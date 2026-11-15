@@ -30,7 +30,10 @@ def main():
                 "operational": sum(r["operational"] is True for r in results),
             }
         )
-    log = (REPORT / "study-pipeline.log").read_text()[-3000:]
+    active_log = REPORT / "study-pipeline-resumed.log"
+    if not active_log.exists():
+        active_log = REPORT / "study-pipeline.log"
+    log = active_log.read_text()[-3000:]
     if "--brief" in sys.argv:
         names = {"development-v2": "Разработка", "final": "Финал", "warm": "Последовательный опыт"}
         print(

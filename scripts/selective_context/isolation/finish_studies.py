@@ -1,5 +1,6 @@
 """Continue sealed studies in order; never tune, replace failures or overlap model runs."""
 
+import argparse
 import json
 from pathlib import Path
 import subprocess
@@ -16,7 +17,7 @@ def execute(name, *arguments):
     subprocess.run([sys.executable, str(SCRIPTS / name), *arguments], check=True, cwd=ROOT)
 
 
-def main():
+def prepare_final():
     protocol = json.loads((REPORT / "development-v2/protocol.json").read_text())
     while True:
         count = sum(
@@ -57,7 +58,20 @@ def main():
         "--candidate",
         decision["candidate"],
     )
-    execute("study.py", "run", "--phase", "final")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--controller-amendment", type=Path)
+    args = parser.parse_args()
+    if args.controller_amendment is None:
+        prepare_final()
+    extra = (
+        ["--controller-amendment", str(args.controller_amendment)]
+        if args.controller_amendment
+        else []
+    )
+    execute("study.py", "run", "--phase", "final", *extra)
     execute("analyze.py", "--phase", "final")
     execute("audit_native.py", "--phase", "final")
     execute("warm_study.py", "run")

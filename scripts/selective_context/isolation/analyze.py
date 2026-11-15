@@ -23,6 +23,9 @@ def summarize(phase):
     arms = list(dict.fromkeys(a['arm'] for a in protocol['attempts']))
     tasks = {t['id']: t for t in protocol['tasks']}
     rows = []
+    amendment_path = report/'controller-amendment.json'
+    amendment = load(amendment_path) if amendment_path.exists() else None
+    repaired = {f['id']:f for f in amendment['pre_admission_failures']} if amendment else {}
     for attempt in protocol['attempts']:
         target = RUN / phase / 'attempts' / attempt['id']
         row = {**attempt, 'status':'not_started', 'quality':None,'operational':False,
@@ -33,6 +36,20 @@ def summarize(phase):
             row['seconds'] = load(target/'timing.json')['seconds']
         elif target.exists():
             row['status'] = 'running'
+        if attempt['id'] in repaired:
+            failed = RUN/repaired[attempt['id']]['archive']
+            row['pre_admission_failure'] = load(failed/'result.json')
+            row['observed_model_quality'] = row['quality']
+            row['observed_model_operational'] = row['operational']
+            row['quality'] = False
+            row['operational'] = False
+            if row['seconds'] is not None:
+                # The failed admission, investigation and retry are one user
+                # latency span. No controller-repair downtime is subtracted.
+                gap = (load(target/'start.json')['time_ns']-load(failed/'start.json')['time_ns'])/1e9
+                assert gap >= 0
+                row['controller_repair_gap_seconds'] = gap
+                row['seconds'] += gap
         rows.append(row)
     complete = all(r['seconds'] is not None for r in rows)
     interrupted = (report/'interrupted.json').exists()
@@ -57,6 +74,7 @@ def summarize(phase):
         totals[arm] = {'scheduled':len(group),'attempted':sum(r['seconds'] is not None for r in group),
                       'operational':sum(r['operational'] for r in group),
                       'quality_pass':sum(r['quality'] is True for r in group),
+                      'canonical_model_quality_pass':sum(r.get('observed_model_quality',r['quality']) is True for r in group),
                       'quality_unknown':sum(r['quality'] is None for r in group),
                       'usage_complete':sum(r['usage_complete'] for r in group),
                       'known_token_subtotal':sum(r.get('known_tokens') or 0 for r in group),
@@ -115,6 +133,8 @@ def summarize(phase):
               'rows':rows,'tasks':by_task,'totals':totals,'quality_by_repository':quality,
               'aggregate':aggregate,'eligible_candidates':eligible,
               'quality_differences':quality_differences,
+              'controller_amendment_sha256':hashlib.sha256(amendment_path.read_bytes()).hexdigest() if amendment else None,
+              'pre_admission_failures_retained':len(repaired),
               'target_50_achieved':bool(target) if complete and phase=='final' else None,
               'limits':protocol['limits']}
     (report/'results.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')

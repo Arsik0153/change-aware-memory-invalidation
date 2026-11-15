@@ -52,6 +52,46 @@ def verify_admission(admission):
         assert sha(RUN / relative) == expected, 'admission evidence changed: ' + relative
 
 
+def validate_tasks(tasks):
+    identifiers = set()
+    for task in tasks:
+        for field in ('id', 'repository', 'folder', 'task', 'input_hashes', 'metadata_sha256'):
+            if field not in task:
+                raise ValueError('task input contract missing ' + field)
+        if task['id'] in identifiers:
+            raise ValueError('duplicate task id')
+        identifiers.add(task['id'])
+        if any(not isinstance(task[k], str) or not task[k] for k in ('id','repository','folder','task')):
+            raise ValueError('task input contract requires nonempty strings')
+        hashes = task['input_hashes']
+        if not isinstance(hashes, dict) or not hashes:
+            raise ValueError('task input_hashes must be a nonempty map')
+        for name, digest in [*hashes.items(), ('task.json', task['metadata_sha256'])]:
+            if (not isinstance(name, str) or Path(name).is_absolute() or '..' in Path(name).parts
+                    or not isinstance(digest, str) or len(digest) != 64
+                    or any(c not in '0123456789abcdef' for c in digest)):
+                raise ValueError('invalid task input_hashes/metadata_sha256')
+
+
+def apply_controller_amendment(protocol, destination, amendment_path):
+    amendment = load(amendment_path)
+    assert sha(amendment_path) == load(amendment_path.with_name('controller-amendment-seal.json'))['sha256']
+    assert amendment['original_protocol_sha256'] == sha(destination/'protocol.json')
+    assert amendment['original_source_files'] == protocol['source_files']
+    assert amendment['controller_source_files'] == code_files()
+    changed = {p for p in protocol['source_files'] if code_files().get(p) != protocol['source_files'][p]}
+    assert changed == {'scripts/selective_context/isolation/study.py'}
+    assert set(protocol['source_files']) == set(code_files())
+    for name, expected in amendment['maintenance_sources'].items():
+        assert (ROOT/name).resolve().is_relative_to(ROOT) and sha(ROOT/name) == expected
+    assert len(amendment['tasks']) == len(protocol['tasks'])
+    for original, repaired in zip(protocol['tasks'], amendment['tasks']):
+        assert all(repaired.get(k) == v for k, v in original.items()), 'amendment changed frozen task data'
+        assert set(repaired)-set(original) <= {'input_hashes','metadata_sha256','canonical_hashes'}
+    assert sha(ROOT/amendment['input_proof']['path']) == amendment['input_proof']['sha256']
+    return {**protocol, 'tasks': amendment['tasks']}
+
+
 def freeze(args):
     admission = load(REPORT/'runtime-admission.json')
     verify_admission(admission)
@@ -69,6 +109,7 @@ def freeze(args):
         assert decision['complete'] and decision['candidate'] == args.candidate
     manifest = load(args.manifest)
     tasks = manifest['tasks']
+    validate_tasks(tasks)
     expected = 30 if args.phase == 'final' else 2
     assert len(tasks) == expected
     excluded = set(load(REPORT / 'cohort-exclusion.json')['excluded_exposed_tasks'])
@@ -148,7 +189,12 @@ def run(args):
     destination = REPORT / args.phase
     assert sha(destination / 'protocol.json') == load(destination / 'seal.json')['sha256']
     protocol = load(destination / 'protocol.json')
-    assert protocol['source_files'] == code_files(), 'runtime/controller changed after sealing'
+    amendment = getattr(args, 'controller_amendment', None)
+    if amendment:
+        protocol = apply_controller_amendment(protocol, destination, amendment)
+    else:
+        assert protocol['source_files'] == code_files(), 'runtime/controller changed after sealing'
+    validate_tasks(protocol['tasks'])
     assert protocol['admission_sha256'] == sha(REPORT/'runtime-admission.json')
     verify_admission(load(REPORT/'runtime-admission.json'))
     stopped = []
@@ -178,6 +224,8 @@ def run(args):
             assert sha(fixture / 'task.json') == task['metadata_sha256']
             actual = {str(p.relative_to(fixture/'base')): sha(p) for p in (fixture/'base').rglob('*') if p.is_file()}
             assert actual == task['input_hashes'], 'base source changed before model admission'
+            for name, expected in task.get('canonical_hashes', {}).items():
+                assert sha(fixture/'gold'/name) == expected, 'canonical check changed before model admission'
             work = target / 'work'
             shutil.copytree(fixture / 'base', work)
             git_initial(work)
@@ -219,6 +267,8 @@ def run(args):
             result['container_cleanup_proven'] = removal.exists() and load(removal)['returncode'] == 0
             grade = grader.grade(work, fixture, target / 'grade')
             result['quality'] = grade['quality_pass']
+            for name, expected in task.get('canonical_hashes', {}).items():
+                assert sha(fixture/'gold'/name) == expected, 'canonical check changed during execution'
             result['status'] = 'terminal'
         except Exception as error:
             result['error'] = type(error).__name__ + ': ' + str(error)
@@ -239,5 +289,6 @@ if __name__ == '__main__':
     parser.add_argument('--runtime-identity', type=Path)
     parser.add_argument('--image')
     parser.add_argument('--candidate', choices=['initial','working-set','incremental'], default='incremental')
+    parser.add_argument('--controller-amendment', type=Path)
     options = parser.parse_args()
     (freeze if options.operation == 'freeze' else run)(options)

@@ -27,11 +27,30 @@ def extract(repo, revision, target):
         archive.extractall(target, filter='data')
 
 
+def complete_input_record(row):
+    folder = Path(row['folder'])
+    metadata_path = folder/'task.json'
+    metadata = json.loads(metadata_path.read_text())
+    canonical = {str(p.relative_to(folder/'gold')):hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in (folder/'gold/tests').rglob('*') if p.is_file()}
+    for name in ['pyproject.toml','pytest.ini','setup.cfg','tox.ini','conftest.py']:
+        path = folder/'gold'/name
+        if path.is_file():
+            canonical[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    if 'canonical_hashes' not in metadata:
+        metadata['canonical_hashes'] = canonical
+        metadata_path.write_text(json.dumps(metadata, indent=2))
+    return {**row, 'canonical_hashes':metadata['canonical_hashes'],
+            'metadata_sha256':hashlib.sha256(metadata_path.read_bytes()).hexdigest(),
+            'input_hashes':{str(p.relative_to(folder/'base')):hashlib.sha256(p.read_bytes()).hexdigest()
+                            for p in (folder/'base').rglob('*') if p.is_file()}}
+
+
 def main():
     REPORT.mkdir(parents=True, exist_ok=True)
     history = REPORT / 'admission-attempts.json'
     attempts = json.loads(history.read_text()) if history.exists() else []
-    tasks = [r for r in attempts if r['admission'] == {'gold':0, 'base':1} and r.get('usable', True)]
+    tasks = [complete_input_record(r) for r in attempts if r['admission'] == {'gold':0, 'base':1} and r.get('usable', True)]
     done = {r['gold'] for r in attempts}
     grader = ROOT / 'scripts/selective_context/final_grader.py'
     # Selection order is source history, with no model outcomes available.
@@ -83,12 +102,12 @@ def main():
                     except subprocess.TimeoutExpired:
                         results[arm] = 124
             row = {**metadata, 'admission':results, 'folder':str(folder)}
+            if results == {'gold':0, 'base':1}:
+                row = complete_input_record(row)
             attempts.append(row)
             (REPORT / 'admission-attempts.json').write_text(json.dumps(attempts, indent=2))
             if results == {'gold':0, 'base':1}:
                 admitted += 1
-                row['input_hashes'] = {str(p.relative_to(folder/'base')):hashlib.sha256(p.read_bytes()).hexdigest()
-                                       for p in (folder/'base').rglob('*') if p.is_file()}
                 tasks.append(row)
                 print(name, admitted, title, flush=True)
         if admitted != target_count:
