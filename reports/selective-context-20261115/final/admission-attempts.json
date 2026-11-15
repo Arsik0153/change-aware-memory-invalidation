@@ -1316,6 +1316,11 @@
       "examples/complex/complex/commands/cmd_init.py": "6068f21b5874685d6e4d467f24bc45ddf2cc28457cd27b1b2dc2aadef24ddde4",
       "examples/complex/complex/commands/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "examples/complex/complex/commands/cmd_status.py": "22bbe1f58b41c89b12ce6b74a3b95932bf607c73cdec9d0ef82e9f948a06803d"
+    },
+    "usable": false,
+    "final_admission": {
+      "gold": 0,
+      "base": 124
     }
   },
   {
@@ -4102,5 +4107,23 @@
       "base": 1
     },
     "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/packaging-development-v1-ddf54e1c7e"
+  },
+  {
+    "id": "click-1cb8609612",
+    "repository": "click",
+    "base": "4c7399eaeb77fae762a96e6aaa714ac591d6661a",
+    "gold": "1cb86096124299579156f2c983efe05585f1a01b",
+    "task": "Resolve this upstream issue in click: Better error message for bad parameter default (#1805)\n\nraise TypeError when multiple parameter has single default\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_options.py"
+    ],
+    "sources": [
+      "src/click/core.py"
+    ],
+    "admission": {
+      "gold": 0,
+      "base": 1
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/click-1cb8609612"
   }
 ]

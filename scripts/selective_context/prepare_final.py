@@ -31,7 +31,7 @@ def main():
     REPORT.mkdir(parents=True, exist_ok=True)
     history = REPORT / 'admission-attempts.json'
     attempts = json.loads(history.read_text()) if history.exists() else []
-    tasks = [r for r in attempts if r['admission'] == {'gold':0, 'base':1}]
+    tasks = [r for r in attempts if r['admission'] == {'gold':0, 'base':1} and r.get('usable', True)]
     done = {r['gold'] for r in attempts}
     grader = ROOT / 'scripts/selective_context/final_grader.py'
     # Selection order is source history, with no model outcomes available.

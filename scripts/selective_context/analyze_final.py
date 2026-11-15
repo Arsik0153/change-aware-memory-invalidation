@@ -33,7 +33,10 @@ def main():
                 events=[(k,json.loads(d)) for k,d in db.execute('select kind,data from events order by seq')]
             finally:
                 db.close()
-            prepared=next(d for k,d in events if k=='prepared')
+            prepared=next((d for k,d in events if k=='prepared'),None)
+            if prepared is None:
+                rows.append(row)
+                continue
             assert prepared['task']==tasks[item['task_id']]['task']
             assert not prepared['request_coverage']
             config=json.loads(prepared['context'])
@@ -82,7 +85,8 @@ def main():
     no_regression=all(q['selective']>=q['plain'] for q in quality.values())
     complete=all(r['usage_complete'] and r['operational'] for r in rows)
     target=all_done and complete and no_regression and all(aggregate[m] and aggregate[m]['median_task_ratio']<=.5 and aggregate[m]['task_cluster_bootstrap_95'][1]<=.5 for m in ['seconds','tokens'])
-    result={'scheduled':len(rows),'terminal':sum(r['status']=='terminal' for r in rows),'rows':rows,'tasks':by_task,'aggregate':aggregate,'quality_by_repository':quality,'all_operational_and_usage_complete':complete,'no_quality_regression':no_regression,'target_50_achieved':bool(target),'limits':protocol['limitations']}
+    totals={a:{m:sum(r[m] for r in rows if r['arm']==a) if all(r[m] is not None for r in rows if r['arm']==a) else None for m in ['seconds','tokens','token_work']} for a in ['plain','selective']}
+    result={'totals':totals,'scheduled':len(rows),'terminal':sum(r['status']=='terminal' for r in rows),'rows':rows,'tasks':by_task,'aggregate':aggregate,'quality_by_repository':quality,'all_operational_and_usage_complete':complete,'no_quality_regression':no_regression,'target_50_achieved':bool(target),'limits':protocol['limitations']}
     (REPORT/'results.json').write_text(json.dumps(result,indent=2))
     print(json.dumps({k:v for k,v in result.items() if k not in {'rows','tasks','limits'}},indent=2))
 

@@ -1,12 +1,23 @@
 {
   "schema": "cami-selective-final-validation-plan/1",
-  "status": "not_admitted",
-  "reason": "The source-only candidate must first pass development checks. A fixed independent task manifest and executable base/gold admission are required before sealing a final experiment.",
-  "target": {"full_time_ratio_max": 0.5, "full_observed_tokens_ratio_max": 0.5, "quality_regression_allowed": false},
-  "intended_volume": {"independent_new_tasks": 30, "repositories_min": 3, "repetitions_per_arm": 5},
+  "status": "running",
+  "reason": "All 30 independent base/gold admissions passed; 300 fixed attempts started.",
+  "target": {
+    "full_time_ratio_max": 0.5,
+    "full_observed_tokens_ratio_max": 0.5,
+    "quality_regression_allowed": false
+  },
+  "intended_volume": {
+    "independent_new_tasks": 30,
+    "repositories_min": 3,
+    "repetitions_per_arm": 5
+  },
   "primary_scenario": "cold new-task execution, complete input-to-durable-result pipeline",
   "secondary_scenario": "chronological related tasks with retained index, source-only memory and isolated conversation epochs",
-  "arms": ["same agent with native tools", "same agent with frozen source-only candidate"],
+  "arms": [
+    "same agent with native tools",
+    "same agent with frozen source-only candidate"
+  ],
   "memory": "Only source from the task's original input; no evaluated answers, patches or hidden checks. No exact replay, method hints or cross-arm writes.",
   "tokens": "Disjoint input, output, reasoning, cache_read, cache_write components; primary sum includes cache_read; incomplete stays unknown, never zero.",
   "time": "Preparation, memory maintenance, model, tools, canonical verification and durable result publication are included. Analysis and timer receipt excluded explicitly.",
@@ -15,5 +26,6 @@
   "failures": "Retain all scheduled attempts, retries, failures and known usage lower bounds; do not substitute successful attempts.",
   "uncertainty": "Cluster at task level. Repetitions of one task are not independent task samples. Report distribution by repository and failures.",
   "freeze": "Seal task/input/model/toolchain/grader/code hashes before final model requests; no tuning against final outcomes. A changed candidate requires a new study.",
-  "acceptance": "Both preselected primary ratios <= 0.5 with no quality regression and reproducible task-level uncertainty; otherwise target not achieved. Never change tasks or denominators after observing results."
+  "acceptance": "Both preselected primary ratios <= 0.5 with no quality regression and reproducible task-level uncertainty; otherwise target not achieved. Never change tasks or denominators after observing results.",
+  "protocol_sha256": "528a90b624de010f7166f64193661877b58e64b19ac0628b38d6b67f12abf58a"
 }

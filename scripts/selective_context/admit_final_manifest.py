@@ -14,9 +14,15 @@ REPORT = ROOT / 'reports/selective-context-20261115/final'
 def main():
     manifest = json.loads((REPORT/'task-manifest.json').read_text())
     rows=[]
+    previous_path=REPORT/'final-admission.json'
+    previous=json.loads(previous_path.read_text())['tasks'] if previous_path.exists() else []
+    memo={t['id']:t for t in previous if t['final_admission']=={'gold':0,'base':1}}
     start=time.monotonic()
     for task in manifest['tasks']:
         folder=Path(task['folder'])
+        if task['id'] in memo and hashlib.sha256((folder/'task.json').read_bytes()).hexdigest()==memo[task['id']]['metadata_sha256']:
+            rows.append(memo[task['id']])
+            continue
         metadata=json.loads((folder/'task.json').read_text())
         metadata['task'] = metadata['task'].split('\nTest interpreter:')[0].split('\nPreserve public APIs')[0] + (
             '\nTest interpreter: '+str(RUN/'testenv/bin/python')+'. Run with PYTHONPATH=src:. '
