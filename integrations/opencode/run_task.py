@@ -188,7 +188,10 @@ def forward(binary, model, prompt, parent_pid=None, journal_dir=None, native_pro
     expected = model_ref(model)
     workspace = str(Path.cwd().resolve())
     if native_profile:
-        plugins = request("GET", "/api/plugin?" + urllib.parse.urlencode({"directory": workspace}))["data"]
+        location = "?" + urllib.parse.urlencode({"location[directory]": workspace})
+        # The managed service initializes configured plugins with the agent catalog.
+        request("GET", "/api/agent" + location)
+        plugins = request("GET", "/api/plugin" + location)["data"]
         if not any(p.get("id") == "cami.source_context" and p.get("state", {}).get("status") == "active" for p in plugins):
             raise ValueError("active cami.source_context plugin required for native mode")
     created = request(

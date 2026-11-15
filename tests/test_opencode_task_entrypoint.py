@@ -136,7 +136,12 @@ def test_native_profile_is_bound_before_prompt_admission(monkeypatch, tmp_path, 
 
     def request(method, path, payload=None):
         calls.append((method, path))
+        if path.startswith('/api/agent'):
+            assert 'location%5Bdirectory%5D=' in path
+            return {'data': []}
         if path.startswith('/api/plugin'):
+            assert any(p.startswith('/api/agent?') for _, p in calls), 'plugin registry is cold until agent catalog initializes it'
+            assert 'location%5Bdirectory%5D=' in path
             return {'data': [{'id': 'cami.source_context', 'state': {'status': 'active'}}] if installed else []}
         if path.endswith('/prompt'):
             profile = json.loads((profiles / 'ses_fixture.json').read_text())
