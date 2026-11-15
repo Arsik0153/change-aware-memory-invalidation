@@ -88,6 +88,22 @@ def summarize(phase):
                 and totals[a]['usage_complete']==totals[a]['scheduled']
                 and totals['plain']['usage_complete']==totals['plain']['scheduled']
                 and all(quality[a][repo]>=quality['plain'][repo] for repo in quality['plain'])]
+    quality_differences = {}
+    for arm in arms:
+        if arm == 'plain':
+            continue
+        differences = [(t['arms'][arm]['quality_pass']-t['arms']['plain']['quality_pass'])/5 for t in by_task]
+        observed = all(r['quality'] is not None for r in rows if r['arm'] in ('plain', arm))
+        interval = None
+        if observed:
+            generator = random.Random(20261115)
+            samples = sorted(statistics.mean(generator.choices(differences,k=len(differences))) for _ in range(10000))
+            interval = [samples[249],samples[9749]]
+        quality_differences[arm] = {
+            'observed_pass_rate_difference':statistics.mean(differences) if observed else None,
+            'task_cluster_bootstrap_95':interval,
+            'tasks_with_fewer_passes':[t['id'] for t in by_task if t['arms'][arm]['quality_pass']<t['arms']['plain']['quality_pass']],
+            'scope':'Descriptive uncertainty only. Primary gate remains the sealed observed overall/per-repository non-regression rule; no population non-inferiority proof.'}
     target = False
     if phase == 'final' and complete:
         candidate = protocol['candidate']
@@ -98,6 +114,7 @@ def summarize(phase):
               'scheduled':len(rows),'attempted':sum(r['seconds'] is not None for r in rows),
               'rows':rows,'tasks':by_task,'totals':totals,'quality_by_repository':quality,
               'aggregate':aggregate,'eligible_candidates':eligible,
+              'quality_differences':quality_differences,
               'target_50_achieved':bool(target) if complete and phase=='final' else None,
               'limits':protocol['limits']}
     (report/'results.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')

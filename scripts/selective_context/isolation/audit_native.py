@@ -85,8 +85,12 @@ def audit_attempt(target):
         "hook_requests": len(audits),
         "hook_elapsed_ms": sum(a.get("elapsedMs", 0) for a in audits),
         "removed_intervals": sum(len(a.get("removals", [])) for a in audits),
-        "sum_request_before_bytes": sum(a.get("beforeBytes", 0) for a in audits),
-        "sum_request_after_bytes": sum(a.get("afterBytes", 0) for a in audits),
+        "sum_request_before_bytes": sum(a["beforeBytes"] for a in audits)
+        if audits and all("beforeBytes" in a for a in audits)
+        else None,
+        "sum_request_after_bytes": sum(a["afterBytes"] for a in audits)
+        if audits and all("afterBytes" in a for a in audits)
+        else None,
         "retrieval_modes": dict(Counter(a.get("retrievalMode", "plain") for a in audits)),
         "initial_packet_proxy_tokens": audits[0].get("packetTokens") if audits else None,
     }
