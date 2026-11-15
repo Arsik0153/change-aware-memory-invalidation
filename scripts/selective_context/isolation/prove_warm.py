@@ -28,7 +28,7 @@ replacement = '''        import importlib.util
         (OUT/'projection.json').write_text(json.dumps(audits,indent=2))
         assert len(audits)==4 and all(a['status']=='projected' for a in audits), [(a['status'],a.get('error')) for a in audits]
         assert len(requests)==4
-        assert all((warm.OUT/'turns'/str(i)/'querykit.py').is_file() for i in range(1,4))
+        assert all((warm.OUT/'turns'/str(i)/'querykit.source.txt').is_file() for i in range(1,4))
         (OUT/'result.json').write_text(json.dumps({'passed':True,'real_model_calls':0,
             'real_credentials_read':False,'native_turns':3,'native_provider_requests_to_authored_stub':4,
             'new_idle_fences':True,'full_audit_coverage':True,'source_checkpoints':3},indent=2))

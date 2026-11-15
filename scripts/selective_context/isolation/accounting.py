@@ -158,6 +158,7 @@ def main():
         "full_rd_time_seconds": None,
         "limits": [
             "Global research/development/setup wall time was not fully instrumented, so no complete R&D total is claimed.",
+            "This ledger counts software-under-test model sessions. Coordinator and design-review agent usage is not available here; complete research token/billing cost remains unknown.",
             "Known subtotals are lower bounds, not zero-imputed full costs. All reported components include cache read.",
             "Native provider normalizer erases missingness; subscription billing, opaque retries and unreported server work are not certified.",
             "Synthetic-provider composition proofs and boundary/admission grader checks make zero real model calls.",

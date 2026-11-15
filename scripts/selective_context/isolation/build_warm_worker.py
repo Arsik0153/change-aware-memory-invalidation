@@ -56,12 +56,13 @@ def warm_turns(server, session, args, manifest, request):
         finally:
             source = WORKSPACE / 'src/querykit.py'
             if source.is_file() and not source.is_symlink():
-                (turn_out / 'querykit.py').write_bytes(source.read_bytes())
+                (turn_out / 'querykit.source.txt').write_bytes(source.read_bytes())
             receipt = {'turn':index,'status':status,'seconds':time.monotonic()-turn_start,
                        'cumulative_seconds':time.monotonic()-started,
                        'before_tokens':before.get('tokens'),'after_tokens':observed.get('tokens'),
                        'assistant_count':sum(m.get('type')=='assistant' for m in entries),
-                       'new_idle_fence':observed.get('time',{}).get('idle') != prior_idle}
+                       'new_idle_fence':observed.get('time',{}).get('idle') != prior_idle,
+                       'source_sha256':sha(source) if (turn_out / 'querykit.source.txt').exists() else None}
             write(turn_out / 'receipt.json', public(receipt))
             receipts.append(receipt)
     write(OUT / 'warm-sequence.json', {'turns':receipts,'all_turns_succeeded':all(r['status']=='succeeded' for r in receipts)})

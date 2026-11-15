@@ -1,6 +1,7 @@
 """Small public progress receipt; never inspect private active-session state."""
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -30,6 +31,19 @@ def main():
             }
         )
     log = (REPORT / "study-pipeline.log").read_text()[-3000:]
+    if "--brief" in sys.argv:
+        names = {"development-v2": "Разработка", "final": "Финал", "warm": "Последовательный опыт"}
+        print(
+            "; ".join(
+                f"{names[s['phase']]} {s['complete']}/{s['scheduled']} (качество {s['quality_pass']}, аудит {s['operational']})"
+                for s in summary
+            )
+        )
+        if "Traceback (most recent call last)" in log or "CalledProcessError" in log:
+            print("Ошибка очереди: требуется разбор.")
+        if "ALL_SEALED_STUDIES_COMPLETED" in log:
+            print("Все запланированные опыты завершены.")
+        return
     print(
         json.dumps(
             {

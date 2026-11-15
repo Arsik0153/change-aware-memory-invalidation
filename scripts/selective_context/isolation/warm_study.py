@@ -125,6 +125,10 @@ def frozen_files():
         RUN / "runtime/warm_worker.py",
         FIXTURE / "manifest.json",
         Path(__file__).with_name("prepare_warm.py"),
+        Path(__file__).with_name("prove_warm.py"),
+        Path(__file__).with_name("prove_composition.py"),
+        Path(__file__).with_name("prove_publication.py"),
+        Path(__file__).with_name("run_composition.py"),
     ]
     return {**cold.code_files(), **{str(p.relative_to(ROOT)): sha(p) for p in files}}
 
@@ -134,7 +138,8 @@ def freeze():
         not r["previous"]["quality"] and r["gold"]["quality"]
         for r in load(REPORT / "admission.json")
     )
-    assert load(RUN / "composition-warm-v4/result.json")["passed"]
+    assert load(RUN / "composition-warm-v5/result.json")["passed"]
+    assert load(RUN / "warm-publication-proof/result.json")["passed"]
     verify_fixture()
     runtime = load(ROOT / "reports/selective-context-20261115/isolated/native-runtime.json")
     arms = ["plain", "initial", "working-set", "incremental"]
@@ -151,7 +156,8 @@ def freeze():
         "runtime_identity": load(RUN / "native-admission/preflight-v10/runtime-identity.json"),
         "turns": load(FIXTURE / "manifest.json")["turns"],
         "network": load(RUN / "network-ownership.json")["network"],
-        "native_sequence_proof_sha256": sha(RUN / "composition-warm-v4/result.json"),
+        "native_sequence_proof_sha256": sha(RUN / "composition-warm-v5/result.json"),
+        "publication_proof_sha256": sha(RUN / "warm-publication-proof/result.json"),
         "boundary": "Full sequence wall time before base copy/Git initialization through startup, all three chronological turns, cleanup, all three offline canonical grades and durable result. No free index preparation or excluded warmup.",
         "tokens": "Final cumulative disjoint native usage once per session including cache read. Per-turn cumulative differences are secondary; provider missingness/hidden retries remain unverified.",
         "checks": "Cumulative independent source-only checks after each turn, hidden from agent; later turns carry the actual previous candidate, never gold repairs.",
@@ -280,8 +286,16 @@ def run():
             result["context_hook_ms"] = sum(a.get("elapsedMs", 0) for a in audits)
             result["removed_intervals"] = sum(len(a.get("removals", [])) for a in audits)
             result["assistant_requests"] = count
+            result["checkpoint_identity_complete"] = all(
+                (evidence / "turns" / str(stage) / "querykit.source.txt").is_file()
+                and (evidence / "turns" / str(stage) / "receipt.json").is_file()
+                and sha(evidence / "turns" / str(stage) / "querykit.source.txt")
+                == load(evidence / "turns" / str(stage) / "receipt.json").get("source_sha256")
+                for stage in range(1, 4)
+            )
             result["operational"] = (
                 code == 0
+                and result["checkpoint_identity_complete"]
                 and receipts.get("all_turns_succeeded", False)
                 and result["audit_coverage_complete"]
                 and all(
@@ -291,13 +305,15 @@ def run():
             )
             result["grades"] = [
                 grade(
-                    evidence / "turns" / str(stage) / "querykit.py",
+                    evidence / "turns" / str(stage) / "querykit.source.txt",
                     stage,
                     target / "grade" / str(stage),
                 )
                 for stage in range(1, 4)
             ]
-            result["quality"] = all(g["quality"] for g in result["grades"])
+            result["quality"] = result["checkpoint_identity_complete"] and all(
+                g["quality"] for g in result["grades"]
+            )
             removal = target / "session/owned-container-remove.json"
             result["container_cleanup_proven"] = (
                 removal.exists() and load(removal)["returncode"] == 0
