@@ -181,12 +181,16 @@ def persist_binding(directory, binding):
         os.close(fd)
 
 
-def forward(binary, model, prompt, parent_pid=None, journal_dir=None):
+def forward(binary, model, prompt, parent_pid=None, journal_dir=None, native_profile=None):
     parent_pid = int(parent_pid) if parent_pid is not None else os.getppid()
     owner_alive(parent_pid)
     request = api_client()
     expected = model_ref(model)
     workspace = str(Path.cwd().resolve())
+    if native_profile:
+        plugins = request("GET", "/api/plugin?" + urllib.parse.urlencode({"directory": workspace}))["data"]
+        if not any(p.get("id") == "cami.source_context" and p.get("state", {}).get("status") == "active" for p in plugins):
+            raise ValueError("active cami.source_context plugin required for native mode")
     created = request(
         "POST",
         "/api/session",
@@ -208,6 +212,19 @@ def forward(binary, model, prompt, parent_pid=None, journal_dir=None):
     owner_alive(parent_pid)
     if journal_dir is not None:
         persist_binding(journal_dir, binding)
+    native_audit = None
+    if native_profile:
+        profiles = Path(native_profile["profiles"]).resolve()
+        profiles.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if profiles.is_relative_to(Path(workspace)):
+            raise ValueError("native profiles must be outside workspace")
+        native_audit = Path(journal_dir) / "native-context.jsonl"
+        profile = {"schema": "cami-native-context/1", "sessionID": sid,
+                   "activation": uuid.uuid4().hex, "workspace": workspace,
+                   "state": native_profile["state"], "task": native_profile["task"],
+                   "budget": 1800, "mode": "incremental", "model": model,
+                   "auditFile": str(native_audit)}
+        task_session.replay.publish(profiles / (sid + ".json"), task_session.replay.canonical(profile))
     # The receipt is durable before prompt admission, independently of stdout.
     emit(binding)
     seen, finished = set(), set()
@@ -237,6 +254,12 @@ def forward(binary, model, prompt, parent_pid=None, journal_dir=None):
                 )
                 if session["location"]["directory"] != workspace or session["model"] != expected:
                     raise ValueError("session identity changed")
+                if native_audit:
+                    audits = [json.loads(line) for line in native_audit.read_text().splitlines()]
+                    if (not audits or len(audits) != len(seen)
+                        or [a.get("requestSequence") for a in audits] != list(range(1, len(seen)+1))
+                        or any(a.get("status") != "projected" or a.get("sessionID") != sid for a in audits)):
+                        raise ValueError("native context hook missing or failed; see audit")
                 return 0 if session["outcome"] == "succeeded" else 1
             time.sleep(0.25)
         raise TimeoutError("task deadline")
@@ -348,7 +371,11 @@ def forward_recorded(binary, model, parent_pid, directory):
         prompts = [data["text"] for kind, data in journal.events() if kind == "task_prompt"]
     finally:
         journal.close()
-    return forward(binary, model, prompts[-1] if prompts else config["task"], parent_pid, str(directory))
+    native = None
+    if config.get("context_mode") == "native":
+        native = {"profiles": json.loads(config["context"])["native_profiles"],
+                  "state": config["v2_state"], "task": config["task"]}
+    return forward(binary, model, prompts[-1] if prompts else config["task"], parent_pid, str(directory), native)
 
 
 def main(argv=None):
@@ -380,9 +407,13 @@ def main(argv=None):
     parser.add_argument("--model", default="openai/gpt-6.1-sol#high")
     parser.add_argument("--opencode-binary", default="opencode")
     parser.add_argument("--origin", choices=["user", "admission", "experiment"], default="user")
-    parser.add_argument("--mode", choices=["legacy", "v2", "selective"], default="legacy")
+    parser.add_argument("--mode", choices=["legacy", "v2", "selective", "native"], default="legacy")
+    parser.add_argument("--native-profiles", type=Path,
+                        help="Directory set as CAMI_CONTEXT_PROFILES in the plugin-enabled OpenCode server")
     parser.add_argument("--memory-root", type=Path, default=Path.home() / ".local/state/cami-task-memory")
     args = parser.parse_args(argv)
+    if args.mode == "native" and (args.native_profiles is None or args.model != "openai/gpt-6.1-sol#high"):
+        parser.error("native mode requires --native-profiles and openai/gpt-6.1-sol#high")
     binary = shutil.which(args.opencode_binary)
     if binary is None:
         parser.error("OpenCode binary not found")
@@ -394,6 +425,8 @@ def main(argv=None):
     )
     if root.returncode or Path(root.stdout.strip()).resolve() != workspace:
         parser.error("workspace must be the Git repository root")
+    if args.mode == "native" and args.native_profiles.resolve().is_relative_to(workspace):
+        parser.error("native profiles must be outside workspace")
     journal_root = args.journal_root.resolve()
     if journal_root.is_relative_to(workspace):
         parser.error("journal root must be outside workspace")
@@ -403,7 +436,7 @@ def main(argv=None):
     external = args.context_file.read_bytes().decode("utf-8")
     grade = json.loads(args.grade_json)
     v2_inputs = {}
-    if args.mode in {"v2", "selective"}:
+    if args.mode in {"v2", "selective", "native"}:
         try:
             from . import task_context, task_memory, selective_context
         except ImportError:
@@ -428,6 +461,7 @@ def main(argv=None):
             ).hexdigest(),
             "capture_sha256": hashlib.sha256(Path(task_session.__file__).read_bytes()).hexdigest(),
             "grade": grade,
+            **({"native_profiles": str(args.native_profiles.resolve())} if args.mode == "native" else {}),
         },
         sort_keys=True,
     )
@@ -435,9 +469,9 @@ def main(argv=None):
         from .task_memory import namespace
     except ImportError:
         from task_memory import namespace
-    state = namespace(args.memory_root, workspace) if args.mode in {"v2", "selective"} else None
-    if state and args.mode == "selective":
-        state = state.parent.parent / "task-selective" / state.name
+    state = namespace(args.memory_root, workspace) if args.mode in {"v2", "selective", "native"} else None
+    if state and args.mode in {"selective", "native"}:
+        state = state.parent.parent / ("task-native" if args.mode == "native" else "task-selective") / state.name
     if state and (state.is_relative_to(workspace) or workspace.is_relative_to(state)):
         parser.error("memory namespace must be outside workspace")
     result = task_session.run(
@@ -457,7 +491,7 @@ def main(argv=None):
         grade,
         cache=state / "replay" if state else None,
         v2_state=state,
-        context_mode="selective" if args.mode == "selective" else "v2",
+        context_mode=args.mode if args.mode in {"selective", "native"} else "v2",
         request_coverage=False,
     )
     print(json.dumps({"journal": str(directory), **result}, sort_keys=True))

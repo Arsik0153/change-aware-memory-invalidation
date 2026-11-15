@@ -24,6 +24,11 @@ def words(text):
     return set(re.findall(r'[^\W_]+', text.casefold())) - STOP
 
 
+def physical_lines(source):
+    from cami.index import _source_lines
+    return [line for line in _source_lines(source) if line]
+
+
 def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -128,7 +133,7 @@ def incremental_builder(state):
     return build
 
 
-def retrieve(workspace, task, state, *, budget=1800, epoch=None, incremental=True):
+def _select(workspace, task, state, *, budget, incremental, epoch, seen, checks):
     from cami.product.store import refresh, state_base
     from cami.product.worktree import capture, repository_root
     from cami.symbol_search import _search_index
@@ -138,120 +143,176 @@ def retrieve(workspace, task, state, *, budget=1800, epoch=None, incremental=Tru
     workspace = Path(workspace).resolve()
     if repository_root(workspace) != workspace:
         raise ValueError("workspace must be the Git repository root")
-    # Each request gets a fresh epoch unless the caller confirms retained conversation state.
+    indexed = refresh(workspace, None, (), incremental_builder(state) if incremental else _search_index)
+    blobs = {b.path: b for b in indexed.capture.blobs if b.content is not None}
+    versions = {p: hashlib.sha256(b.content).hexdigest() for p, b in blobs.items()}
+    query = words(task)
+    candidates = []
+    quoted = [words(value) for value in re.findall(r'`([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)`', task)
+              if words(value)]
+    primary_modules = []
+    explicit = {p for p in blobs if p in task or Path(p).name in task}
+    for module in indexed.generation.index.modules:
+        path = Path(module.path)
+        test_code = (any(part in {'test', 'tests', 'testing'} for part in path.parts[:-1])
+                     or path.name.startswith('test_') or path.name.endswith('_test.py')
+                     or path.name == 'conftest.py')
+        if test_code and module.path not in explicit:
+            continue  # Relevant tests receive their reserved budget after source.
+        primary_modules.append(module)
+        for definition in module.definitions:
+            selector = f'{module.path}:{definition.node.qualname}'
+            identity = words(selector)
+            body = ''.join(physical_lines(module.source)[definition.start_line-1:definition.end_line])
+            score = 8 * len(query & identity) + min(3, len(query & words(body)))
+            if any(terms <= identity for terms in quoted):
+                score += 24
+            leaf = definition.node.qualname.rsplit('.', 1)[-1]
+            named = (f'`{leaf}`' in task or f'`{definition.node.qualname}`' in task
+                     or re.search(r'\b(?:function|method|class|symbol)\s+' + re.escape(leaf) + r'(?!\w)', task))
+            if named or (len(leaf) > 2 and words(leaf) and re.search(r'(?<![\w])' + re.escape(leaf) + r'(?![\w])', task)):
+                score += 20
+            if module.path in explicit:
+                score += 20
+            if score >= 8:
+                candidates.append((score, selector, module, definition))
+    candidates.sort(key=lambda x: (-x[0], x[1]))
+    strong = [c for c in candidates if c[0] >= max(8, candidates[0][0] * .75)] if candidates else []
+    mode = 'direct' if explicit or len(strong) == 1 else 'local' if len(strong) <= 3 and strong else 'map'
+    if not candidates and not explicit:
+        mode = 'miss'
+    header = (f'CAMI {mode}; source snapshot {indexed.capture.snapshot_id[:12]}. '
+              'Excerpts may be incomplete; native reads remain available.\n')
+    blocks, emitted, intervals, selected_nodes = [], {}, {}, set()
+    sources = []
+    audit = {'schema': 'cami-selective-context/1', 'snapshot': indexed.capture.snapshot_id,
+             'cache_reused': indexed.observation.cache_reused, 'epoch': epoch,
+             'mode': mode, 'budget_tokens': budget, 'tokenizer': ENCODING.name,
+             'ranking': [(c[1], c[0]) for c in candidates[:20]], 'blocks': []}
+
+    def add(path, lo, hi, role, limit=None):
+        if path not in blobs:
+            return
+        lines = physical_lines(blobs[path].content.decode('utf-8', errors='replace'))
+        lo, hi = max(1, lo), min(len(lines), hi)
+        remaining = [i for i in range(lo, hi+1) if i not in intervals.get(path, set())]
+        if not remaining:
+            return
+        # Contiguous intervals only; never join code over an undisclosed gap.
+        groups = []
+        for line in remaining:
+            if not groups or groups[-1][-1] + 1 != line:
+                groups.append([])
+            groups[-1].append(line)
+        for group in groups:
+            first, last = group[0], group[-1]
+            text = ''.join(lines[first-1:last])
+            key = f'{path}:{first}-{last}'
+            version = digest(text)
+            known = seen.get(key) == version
+            prefix = f'{role} {key}\n'
+            block = prefix + ('[unchanged; retained in this context epoch]\n' if known else text + '\n')
+            cap = budget if limit is None else limit
+            if count(header + ''.join(blocks) + block) > cap:
+                if first < last:
+                    center = max(group, key=lambda i: len(query & words(lines[i-1])))
+                    start, end = max(first, center-4), min(last, center+8)
+                    if (start, end) != (first, last):
+                        add(path, start, end, 'partial ' + role, limit)
+                continue
+            blocks.append(block)
+            intervals.setdefault(path, set()).update(group)
+            emitted[key] = version
+            audit['blocks'].append({'path': path, 'first': first, 'last': last,
+                                    'sha256': versions[path], 'fragment_sha256': version,
+                                    'retained': known, 'role': role})
+            if not known:
+                sources.append({'path': path, 'first': first, 'last': last, 'text': text,
+                                'rendered': block, 'sha256': versions[path]})
+
+    if mode == 'map':
+        for _, selector, _, definition in candidates[:8]:
+            line = f'{selector}:{definition.start_line}-{definition.end_line}\n'
+            if count(header + ''.join(blocks) + line) <= budget:
+                blocks.append(line)
+    else:
+        for path in sorted(explicit):
+            full_text = blobs[path].content.decode('utf-8', errors='replace')
+            line_count = len(physical_lines(full_text))
+            full_block = f'file {path}:1-{line_count}\n{full_text}\n'
+            fits = count(header + ''.join(blocks) + full_block) <= int(budget*.70)
+            if fits or not any(c[2].path == path for c in candidates):
+                add(path, 1, 1000000, 'file', int(budget*.70))
+        for _, _, module, definition in strong[:3]:
+            add(module.path, definition.start_line, definition.end_line, 'source', int(budget*.70))
+            selected_nodes.add(definition.node)
+        # Reserve space for relevant tests/config before graph neighbors.
+        names = set().union(*(words(n.qualname or '') for n in selected_nodes))
+        test_limit = min(int(budget*.90), count(header + ''.join(blocks)) + int(budget*.20))
+        for path in sorted(blobs):
+            if 'test' not in path and Path(path).name not in CONFIG:
+                continue
+            lines = physical_lines(blobs[path].content.decode('utf-8', errors='replace'))
+            hits = [(len(query & words(line)) + 2 * len(names & words(line)), i)
+                    for i, line in enumerate(lines)]
+            if hits and max(hits)[0] >= 2:
+                _, i = max(hits)
+                add(path, i-3, i+10, 'test/config', test_limit)
+        neighbors = {e.target for e in indexed.generation.index.edges if e.source in selected_nodes}
+        neighbors.update(e.source for e in indexed.generation.index.edges if e.target in selected_nodes)
+        for module in primary_modules:
+            for definition in module.definitions:
+                if definition.node in neighbors - selected_nodes:
+                    add(module.path, definition.start_line, definition.end_line, 'dependency')
+        # The static graph intentionally leaves dynamic method calls unresolved.
+        # A nearby sibling is positional context, never a claimed dependency.
+        for _, _, module, definition in strong[:3]:
+            owner = definition.node.qualname.rpartition('.')[0]
+            nearby = []
+            for other in module.definitions:
+                if other.node in selected_nodes or other.node.qualname.rpartition('.')[0] != owner:
+                    continue
+                gap = max(other.start_line - definition.end_line, definition.start_line - other.end_line)
+                if 0 < gap <= 20:
+                    nearby.append((gap, other.start_line < definition.start_line, other.start_line, other))
+            if nearby:
+                other = min(nearby)[-1]
+                add(module.path, other.start_line, other.end_line, 'adjacent source')
+    packet = header + ''.join(blocks)
+    if not blocks:
+        packet += ('No confident source match. Search with native tools.\n' if mode == 'miss'
+                   else 'No excerpt fits the budget. Read source with native tools.\n')
+    current = capture(workspace, None, (), state_base())
+    if current.snapshot_id != indexed.capture.snapshot_id or current.base_commit != indexed.capture.base_commit:
+        raise ValueError('context inputs changed')
+    packet_id = digest(packet)
+    audit.update(packet_id=packet_id, tokens=count(packet), versions=versions,
+                 checks=[c for c in checks if versions == c['versions']])
+    return packet, audit, sources, emitted
+
+
+def select_source(workspace, task, state, *, budget=1800, incremental=True):
+    """Full source for request-local composition; no delivery ledger or acknowledgement."""
+    workspace, state = Path(workspace).resolve(), Path(state).resolve()
+    if state.is_relative_to(workspace) or workspace.is_relative_to(state):
+        raise ValueError('context state must be outside workspace')
+    packet, audit, sources, _ = _select(workspace, task, state, budget=budget,
+                                      incremental=incremental, epoch=None, seen={}, checks=[])
+    return {'schema': 'cami-full-selection/1', 'packet': packet, 'snapshot': audit['snapshot'],
+            'sources': sources, 'mode': audit['mode'], 'audit': audit}
+
+
+def retrieve(workspace, task, state, *, budget=1800, epoch=None, incremental=True):
     if epoch is None:
         import uuid
         epoch = uuid.uuid4().hex
     with session(state, workspace, epoch) as memory:
-        indexed = refresh(workspace, None, (), incremental_builder(state) if incremental else _search_index)
-        blobs = {b.path: b for b in indexed.capture.blobs if b.content is not None}
-        versions = {p: hashlib.sha256(b.content).hexdigest() for p, b in blobs.items()}
-        query = words(task)
-        candidates = []
-        explicit = {p for p in blobs if p in task or Path(p).name in task}
-        for module in indexed.generation.index.modules:
-            for definition in module.definitions:
-                selector = f'{module.path}:{definition.node.qualname}'
-                identity = words(selector)
-                body = ''.join(module.source.splitlines(True)[definition.start_line-1:definition.end_line])
-                score = 8 * len(query & identity) + min(3, len(query & words(body)))
-                leaf = definition.node.qualname.rsplit('.', 1)[-1]
-                if re.search(r'(?<![\w])' + re.escape(leaf) + r'(?![\w])', task):
-                    score += 20
-                if module.path in explicit:
-                    score += 20
-                if score >= 8:
-                    candidates.append((score, selector, module, definition))
-        candidates.sort(key=lambda x: (-x[0], x[1]))
-        strong = [c for c in candidates if c[0] >= max(8, candidates[0][0] * .75)] if candidates else []
-        mode = 'direct' if explicit or len(strong) == 1 else 'local' if len(strong) <= 3 and strong else 'map'
-        if not candidates and not explicit:
-            mode = 'miss'
-        header = f'CAMI {mode}. Source excerpts may be incomplete; native reads remain available.\n'
-        blocks, emitted, intervals, selected_nodes = [], {}, {}, set()
-        audit = {'schema': 'cami-selective-context/1', 'snapshot': indexed.capture.snapshot_id,
-                 'cache_reused': indexed.observation.cache_reused, 'epoch': epoch,
-                 'mode': mode, 'budget_tokens': budget, 'tokenizer': ENCODING.name,
-                 'ranking': [(c[1], c[0]) for c in candidates[:20]], 'blocks': []}
-
-        def add(path, lo, hi, role, limit=None):
-            if path not in blobs:
-                return
-            lines = blobs[path].content.decode('utf-8', errors='replace').splitlines(True)
-            lo, hi = max(1, lo), min(len(lines), hi)
-            remaining = [i for i in range(lo, hi+1) if i not in intervals.get(path, set())]
-            if not remaining:
-                return
-            # Contiguous intervals only; never join code over an undisclosed gap.
-            groups = []
-            for line in remaining:
-                if not groups or groups[-1][-1] + 1 != line:
-                    groups.append([])
-                groups[-1].append(line)
-            for group in groups:
-                first, last = group[0], group[-1]
-                text = ''.join(lines[first-1:last])
-                key = f'{path}:{first}-{last}'
-                version = digest(text)
-                known = memory['seen'].get(key) == version
-                prefix = f'{role} {key}\n'
-                block = prefix + ('[unchanged; retained in this context epoch]\n' if known else text + '\n')
-                cap = budget if limit is None else limit
-                if count(header + ''.join(blocks) + block) > cap:
-                    if first < last:
-                        center = max(group, key=lambda i: len(query & words(lines[i-1])))
-                        start, end = max(first, center-4), min(last, center+8)
-                        if (start, end) != (first, last):
-                            add(path, start, end, 'partial ' + role, limit)
-                    continue
-                blocks.append(block)
-                intervals.setdefault(path, set()).update(group)
-                emitted[key] = version
-                audit['blocks'].append({'path': path, 'first': first, 'last': last,
-                                        'sha256': versions[path], 'fragment_sha256': version,
-                                        'retained': known, 'role': role})
-
-        if mode == 'map':
-            for _, selector, _, definition in candidates[:8]:
-                line = f'{selector}:{definition.start_line}-{definition.end_line}\n'
-                if count(header + ''.join(blocks) + line) <= budget:
-                    blocks.append(line)
-        else:
-            for path in sorted(explicit):
-                if not any(c[2].path == path for c in candidates):
-                    add(path, 1, 1000000, 'file', int(budget*.70))
-            for _, _, module, definition in strong[:3]:
-                add(module.path, definition.start_line, definition.end_line, 'source', int(budget*.70))
-                selected_nodes.add(definition.node)
-            # Reserve space for relevant tests/config before graph neighbors.
-            names = set().union(*(words(n.qualname or '') for n in selected_nodes))
-            for path in sorted(blobs):
-                if 'test' not in path and Path(path).name not in CONFIG:
-                    continue
-                lines = blobs[path].content.decode('utf-8', errors='replace').splitlines(True)
-                hits = [(len(query & words(line)) + 2 * len(names & words(line)), i)
-                        for i, line in enumerate(lines)]
-                if hits and max(hits)[0] >= 2:
-                    _, i = max(hits)
-                    add(path, i-3, i+10, 'test/config', int(budget*.90))
-            neighbors = {e.target for e in indexed.generation.index.edges if e.source in selected_nodes}
-            for module in indexed.generation.index.modules:
-                for definition in module.definitions:
-                    if definition.node in neighbors - selected_nodes:
-                        add(module.path, definition.start_line, definition.end_line, 'dependency')
-        packet = header + ''.join(blocks)
-        if not blocks:
-            packet += ('No confident source match. Search with native tools.\n' if mode == 'miss'
-                       else 'No excerpt fits the budget. Read source with native tools.\n')
-        current = capture(workspace, None, (), state_base())
-        if current.snapshot_id != indexed.capture.snapshot_id or current.base_commit != indexed.capture.base_commit:
-            raise ValueError('context inputs changed')
-        packet_id = digest(packet)
-        # Do not infer delivery from retrieval. A lost reply must be safe to request again.
-        memory['pending'][packet_id] = emitted
+        packet, audit, _, emitted = _select(workspace, task, state, budget=budget,
+                                           incremental=incremental, epoch=epoch,
+                                           seen=memory['seen'], checks=memory['checks'])
+        # Dispatch is not delivery; a lost response must be safe to request again.
+        memory['pending'][audit['packet_id']] = emitted
         memory['pending'] = dict(list(memory['pending'].items())[-32:])
-        audit.update(packet_id=packet_id, tokens=count(packet), versions=versions,
-                     checks=[c for c in memory['checks'] if versions == c['versions']])
         return packet, audit
 
 

@@ -222,7 +222,7 @@ def run(
     v2_state=None,
     context_mode="v2",
 ):
-    if context_mode not in {"v2", "selective"}:
+    if context_mode not in {"v2", "selective", "native"}:
         raise ValueError("unsupported context mode")
     directory, workspace = Path(directory).resolve(), Path(workspace).resolve()
     if directory.is_relative_to(workspace):
@@ -289,7 +289,9 @@ def run(
                     journal.append("agent_finished", {"returncode": 0})
                     return finish(directory, journal)
                 (directory / "solution").rename(directory / "rejected-replay")
-            if context_mode == "selective":
+            if context_mode == "native":
+                packet, methods = None, None
+            elif context_mode == "selective":
                 try:
                     from . import selective_context
                 except ImportError:
@@ -299,7 +301,9 @@ def run(
             else:
                 packet = task_context.prepare(workspace, task, state, directory / "context.txt")
                 methods = json.dumps(task_memory.hints(state, task), sort_keys=True)
-            prompt = task + "\n\nCurrent source packet (read more with native tools as needed):\n" + packet
+            prompt = task
+            if packet is not None:
+                prompt += "\n\nCurrent source packet (read more with native tools as needed):\n" + packet
             if methods is not None:
                 prompt += "\nVerified previous methods, hints only; reassess applicability:\n" + methods
             if replay.inventory(workspace) != files:

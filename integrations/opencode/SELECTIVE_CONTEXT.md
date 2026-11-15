@@ -19,13 +19,19 @@ header. This is a pinned proxy tokenizer, not a claim that the provider uses the
 same tokenizer. Paths and exact symbol mentions receive higher scores. A strong
 single candidate or explicit path returns source; a small candidate set returns a
 local packet; an ambiguous query returns a short map; a weak query returns a miss.
-Native tools can read any omitted source. Search candidates currently use the
+Quoted identifiers receive priority over incidental prose. Test definitions enter
+primary ranking when their path is explicitly requested; otherwise they use the
+test reserve. Short names require explicit symbol syntax for an exact-name bonus.
+An explicitly requested file is included in full when it fits the source budget, including imports, constants and decorators. Native tools can read any omitted source. Search candidates currently use the
 Python index; explicit captured paths can return other text files. Natural-language
 retrieval across TypeScript symbols is not implemented.
 
 Source intervals do not overlap within a packet. Source receives at most 70% of
-the budget, relevant tests/configuration can use the next 20%, and static neighbors
-can use the remainder. An oversized definition becomes a query-centered partial
+the budget, relevant tests/configuration can use at most 20%, and source neighbors
+can use the remainder. Static neighbors include resolved callers and callees.
+Where dynamic calls cannot be resolved, one sibling within 20 physical lines can
+provide positional context, explicitly labeled `adjacent source`. This is a
+location heuristic rather than a dependency claim. An oversized definition becomes a query-centered partial
 window. A map is a discovery aid; it does not include candidate implementations.
 The `.audit.json` sidecar stores the full snapshot identity, ranking, file/fragment
 hashes, emitted intervals, session epoch and token count. These details do not
@@ -39,7 +45,60 @@ include blob identity, path, module name, interpreter, index version and analyze
 fingerprint. Invalid cached modules are reparsed. This does not incrementally
 analyze TypeScript or eliminate repository capture and global graph construction.
 
-## Retain acknowledged context within a conversation
+## Native request composition
+
+The `native` mode registers source context for one OpenCode session. Install this
+wheel into the interpreter used by the plugin and add the absolute installed
+`cami/opencode/context_plugin` directory to the OpenCode `plugins` array. Start
+that server with `CAMI_CONTEXT_PROFILES=/path/private-profiles` and
+`CAMI_CONTEXT_PYTHON=/absolute/path/to/installed/python`. This branch does not
+change the running user's global server configuration.
+
+```sh
+cami task --mode native --native-profiles /path/private-profiles \
+  --workspace /path/project --memory-root /path/private-memory \
+  --task-file /path/task.txt --context-file /path/context.json \
+  --grade-json '["python", "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider"]'
+```
+
+The supported native ABI is pinned OpenCode 2.2.5, binary SHA256
+`8d060e1d2fbb9bb44cf09ae6ed1f3f6a7cff070b5227e2f90970132b23a92050`,
+with `openai/gpt-6.1-sol#high`. Unregistered sessions pass through unchanged.
+Native state uses a separate `task-native` namespace. The runner verifies the
+active plugin and session binding before publishing a private per-session
+activation, then admits the original task without a second source-packet path.
+It requires a successful hook audit before reporting execution success.
+
+The awaited `context` hook sees the actual retained outgoing messages after
+compaction. It reinserts the initial source packet, selects fresh current source,
+and derives coverage from full matching physical lines in that same request.
+It emits changed selected lines or falls back to the full current packet. A
+strictly parsed native Read can become a reference only when an earlier full
+copy survives in that request and both bytes and proxy tokens decrease. Native
+call/result identities and unfamiliar formats remain intact. No acknowledgement
+or earlier dispatch authorizes omission. Compaction naturally removes missing
+witnesses, so source is inserted again. CRLF native reads conservatively pass
+through. Source records use physical lines, including Unicode inside literals.
+
+Initial source selection is cached per activation, never model answers, patches
+or reasoning. The incremental profile reuses unchanged parsed modules. Each
+request still captures current input and rebuilds the static graph when needed.
+Selection, tokenization or audit failures preserve the original native messages
+and record `failed-open`; they are operational failures in evaluation. Registered
+profiles use the admitted Codex endpoint's default context-limit errors. Its OAuth
+endpoint rejects the public API's `truncation` parameter; explicit automatic
+truncation disables projection. Endpoint admission includes a deliberately
+oversized request, separately from ordinary task measurements. This is evidence
+for the pinned serving surface, not a guarantee for other or future backends.
+Native checks and their outputs remain ordinary
+history; the plugin does not treat historical test success as current success.
+
+Remove the session's JSON file from the private profile directory to disable
+future injection. Original persisted tool results remain full. To start a new
+task in the same session, publish a new activation and task rather than reusing
+the initial selection. The task CLI creates a fresh session each time.
+
+## Explicit receipt API for other adapters
 
 The initial task runner always starts a fresh epoch because every ordinary task
 creates a new OpenCode session. It never assumes that a previous task's code is
@@ -63,9 +122,12 @@ exclusive lock and durable atomic publication.
 
 Use a new epoch after conversation compaction, history truncation or a model
 session change, unless the adapter knows exactly which fragments survived. The
-adapter must not acknowledge a receipt until it has delivered the text. The
-ordinary OpenCode adapter does not expose a proven compaction callback, so automatic
-suppression across its native tool reads is deliberately not enabled.
+adapter must not acknowledge a receipt until it has delivered the text. In a
+runtime with automatic compaction, it must also guarantee retention through the
+next provider request; a context snapshot alone is insufficient. Otherwise use a
+fresh epoch and retransmit. The
+HTTP context snapshots alone do not provide an atomic composition barrier. The
+native plugin above uses the awaited request hook instead of this receipt API.
 
 The source API is also available directly:
 
