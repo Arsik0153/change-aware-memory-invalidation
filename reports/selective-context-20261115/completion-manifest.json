@@ -1,0 +1,33 @@
+{
+  "schema": "cami-selective-delivery/1",
+  "base": "918ec0a",
+  "branch": "feature/cami-selective-context",
+  "complete": false,
+  "target_50_achieved": false,
+  "implemented": [
+    "source-only task mode",
+    "bounded task retrieval",
+    "explicit context epochs and delivery acknowledgement",
+    "version-bound check records",
+    "unchanged Python module reuse with global graph rebuild",
+    "cost audit and reproducible development pilot",
+    "separate evaluated/final wheels and installed checks"
+  ],
+  "validated": [
+    "10 real model attempts, five pairs, independent quality 10/10",
+    "final focused tests 39 passed",
+    "Ruff",
+    "mypy existing src/cami",
+    "installed final wheel retrieval",
+    "broad non-Docker suite 1839 passed"
+  ],
+  "outstanding": [
+    "automatic OpenCode native-read and compaction hooks",
+    "full end-to-end four-arm ablation",
+    "admitted fixed manifest of 30 new tasks across repositories",
+    "five repetitions per arm on independent final tasks",
+    "demonstration of both 50% targets"
+  ],
+  "full_suite": "1839 passed, 4 deselected in 596.89s; final boundary change separately covered by 39 focused tests",
+  "independent_study": "admitting 30 tasks across repositories; final model requests not started"
+}

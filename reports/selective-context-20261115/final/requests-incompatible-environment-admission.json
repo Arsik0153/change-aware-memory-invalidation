@@ -1,0 +1,442 @@
+[
+  {
+    "id": "requests-38f3f8ecb9",
+    "repository": "requests",
+    "base": "0192aac24123735b3eaf9b08df46429bb770c283",
+    "gold": "38f3f8ecb93cadfac03a6b7b3173018ac829d0cf",
+    "task": "Resolve this upstream issue in requests: Fix auth parsing for proxies\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-38f3f8ecb9"
+  },
+  {
+    "id": "requests-2d2447e210",
+    "repository": "requests",
+    "base": "e77dd8de6e3b8df024550c02cd041823c4243043",
+    "gold": "2d2447e210cf0b9e8c7484bfc6f158de9b24c171",
+    "task": "Resolve this upstream issue in requests: Catch AttributeError in utils.super_len (#5239)\n\n* Catch AttributeError in utils.super_len\r\n\r\nThis allows it to handle files obtained via `Tarfile.extractfile()`.\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-2d2447e210"
+  },
+  {
+    "id": "requests-d8829f9f24",
+    "repository": "requests",
+    "base": "b227e3cb82c8d42ea27790d615ecafe12528d3bc",
+    "gold": "d8829f9f242149174e50f45e021ffb81fbbced70",
+    "task": "Resolve this upstream issue in requests: Fix extract_zipped_paths infinite loop when provided invalid unc path (#5851)\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-d8829f9f24"
+  },
+  {
+    "id": "requests-fd13816d01",
+    "repository": "requests",
+    "base": "24bcb9eab60d2db5e71979ea391b3e5675daff1f",
+    "gold": "fd13816d015c4c90ee65297fa996caea6a094ed1",
+    "task": "Resolve this upstream issue in requests: Revert \"Fix for response with UTF-8 BOM #4976\"\n\nThis reverts commit 19cff44ec1b8eeec99459b504a681aa440f6344c.\nThis reverts commit 9e27326d6843e7c26e9847776159eeb68a999675.\nThis reverts commit f507a3ef12ce6e100f68741f68d39bcaf8a70c7a.\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_testserver.py",
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/models.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-fd13816d01"
+  },
+  {
+    "id": "requests-8023a01dba",
+    "repository": "requests",
+    "base": "dffd5d435e2d51958af1ccc9fd5e0f8f9df2fdfe",
+    "gold": "8023a01dba6f7d6c2ae0336c59a368929ef26ac3",
+    "task": "Resolve this upstream issue in requests: Fix assumed hostname when using a 'file' URI scheme adapter\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-8023a01dba"
+  },
+  {
+    "id": "requests-2255c34a65",
+    "repository": "requests",
+    "base": "020f96577f8f44d06acc1ab699a7638653d91bd0",
+    "gold": "2255c34a65b5b1353004dc8d49cc397cd794ec15",
+    "task": "Resolve this upstream issue in requests: Fix DNS resolution by using hostname instead of netloc and strip username and password when comparing against proxy bypass items.\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-2255c34a65"
+  },
+  {
+    "id": "requests-acd2645444",
+    "repository": "requests",
+    "base": "e4fc3539b43416f9e9ba6837d73b1b7392d4b242",
+    "gold": "acd2645444d280ac0c5d2d227fdd222cb1ac609c",
+    "task": "Resolve this upstream issue in requests: #4373, fix possible winreg value type difference (#4377)\n\n* #4373, fix possible winreg value type difference\r\n\r\n* add a test for ProxyOverride and ProxyEnable on win32\r\n\r\n* add tests for winreg key ProxyEnable with two possible types\r\n\r\n* fixing AppVeyor failures\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-acd2645444"
+  },
+  {
+    "id": "requests-c86b09b3c6",
+    "repository": "requests",
+    "base": "81b63419cbd8a6f0c9c2b79083d25dc2260156e3",
+    "gold": "c86b09b3c67a437f8851d3be9232b0a1c8585e20",
+    "task": "Resolve this upstream issue in requests: support extraction of certificate bundle from a zip archive\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/adapters.py",
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-c86b09b3c6"
+  },
+  {
+    "id": "requests-1d7fd6c8b3",
+    "repository": "requests",
+    "base": "b6ee4b2156989d25cc1e873593d2d853a935dc10",
+    "gold": "1d7fd6c8b305351ba34280492fa3a9cf968cfbb8",
+    "task": "Resolve this upstream issue in requests: Fixes error swallowing in set_environ\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-1d7fd6c8b3"
+  },
+  {
+    "id": "requests-1278ecdf71",
+    "repository": "requests",
+    "base": "2d763c90ae6ccee1a3c64bf70add776a2ba395ef",
+    "gold": "1278ecdf71a312dc2268f3bfc0aabfab3c006dcf",
+    "task": "Resolve this upstream issue in requests: Fix requests.packages not having package attributes\n\nFixes #4104\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_packages.py"
+    ],
+    "sources": [
+      "requests/packages.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-1278ecdf71"
+  },
+  {
+    "id": "requests-85400d8d67",
+    "repository": "requests",
+    "base": "ad65b0cb19124b5ae4dd01bf19d82c16ffb2485d",
+    "gold": "85400d8d6751071ef78f042d1efa72bdcf76cc0e",
+    "task": "Resolve this upstream issue in requests: Allow use of 'no_proxy' in the proxies argument\n\nAdd the ability to add 'no_proxy' and a value to the 'proxies'\ndictionary argument.\n\nhttps://github.com/kennethreitz/requests/issues/2817\n\nCloses gh-2817\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/sessions.py",
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-85400d8d67"
+  },
+  {
+    "id": "requests-1c34ac3ae6",
+    "repository": "requests",
+    "base": "8e0a532cad39e28dc6e74002f79513dbb509bad2",
+    "gold": "1c34ac3ae66ef05820d781bde7ae8eda673eaa46",
+    "task": "Resolve this upstream issue in requests: Fixed detection of utf-32-be by BOM.\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-1c34ac3ae6"
+  },
+  {
+    "id": "requests-f5b5c293b9",
+    "repository": "requests",
+    "base": "b8f4c7c7ff82dc4a2d32b1fedd6339d332ac5e90",
+    "gold": "f5b5c293b910ee997748e3cebf092d589309f684",
+    "task": "Resolve this upstream issue in requests: fix issue when the file-like object raises an IOError with tell\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-f5b5c293b9"
+  },
+  {
+    "id": "requests-7c80222afa",
+    "repository": "requests",
+    "base": "3314259185360468056974769d65435f85b6641e",
+    "gold": "7c80222afa17e3c02a41eb465f886699dfd56687",
+    "task": "Resolve this upstream issue in requests: Fixed another scheme proxy over \"all\" priority\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/sessions.py",
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-7c80222afa"
+  },
+  {
+    "id": "requests-77b068bb9e",
+    "repository": "requests",
+    "base": "d3567aacc91476ccb94279f72f93dcb7ceaa9014",
+    "gold": "77b068bb9eb4364ad8c30bedf7654a0d77ebf9ff",
+    "task": "Resolve this upstream issue in requests: Fixed bug to give scheme proxy priority over \"all\"\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-77b068bb9e"
+  },
+  {
+    "id": "requests-5453b88f8f",
+    "repository": "requests",
+    "base": "fb014560611f6ebb97e7deb03ad8336c3c8f2db1",
+    "gold": "5453b88f8fa97e5ff0b7e093802eb6a8b2d90a23",
+    "task": "Resolve this upstream issue in requests: Spelling fixes\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_testserver.py"
+    ],
+    "sources": [
+      "requests/models.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-5453b88f8f"
+  },
+  {
+    "id": "requests-71050e9ab9",
+    "repository": "requests",
+    "base": "bd9e8f22715448258a3cf21d3bdf3bcb72573b8b",
+    "gold": "71050e9ab97dda08ca32b2b4754b6d145680c48e",
+    "task": "Resolve this upstream issue in requests: adding in slice_length fix and test for chunk_size=None (#3370)\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-71050e9ab9"
+  },
+  {
+    "id": "requests-e034dd1140",
+    "repository": "requests",
+    "base": "4f378b0e1a2f5f60e2e57daaec80081483f7150e",
+    "gold": "e034dd1140cb6b6862d5ebc633ba94d332fc2bb2",
+    "task": "Resolve this upstream issue in requests: Allow for exceptions from tell()\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_utils.py"
+    ],
+    "sources": [
+      "requests/utils.py"
+    ],
+    "admission": {
+      "gold": 4,
+      "base": 4
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-e034dd1140"
+  },
+  {
+    "id": "requests-4a9f3572a3",
+    "repository": "requests",
+    "base": "2acce4221e38a76ba603e406b0b30db051b0c3e2",
+    "gold": "4a9f3572a38796d71c5b40f1c506da03161b1c70",
+    "task": "Resolve this upstream issue in requests: logging handlers\n\nCloses #971\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_cookies.py"
+    ],
+    "sources": [
+      "requests/__init__.py",
+      "requests/defaults.py",
+      "requests/models.py"
+    ],
+    "admission": {
+      "gold": 2,
+      "base": 2
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-4a9f3572a3"
+  },
+  {
+    "id": "requests-2dc7db4730",
+    "repository": "requests",
+    "base": "64fd0baa02577d764808f08d7887365864406cb5",
+    "gold": "2dc7db4730fb9763931ad0a7449732d0797959b9",
+    "task": "Resolve this upstream issue in requests: Fixed issue with empty proxies being passed\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_proxies.py"
+    ],
+    "sources": [
+      "requests/models.py"
+    ],
+    "admission": {
+      "gold": 2,
+      "base": 2
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-2dc7db4730"
+  },
+  {
+    "id": "requests-c501784541",
+    "repository": "requests",
+    "base": "2d328d8a7fd151df2c646135e1de25eba5509997",
+    "gold": "c501784541ffe595f25cd62774d392270639c662",
+    "task": "Resolve this upstream issue in requests: Issue #505: Allow disabling of cookie persistence/sending\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_cookies.py"
+    ],
+    "sources": [
+      "requests/api.py",
+      "requests/models.py",
+      "requests/sessions.py"
+    ],
+    "admission": {
+      "gold": 2,
+      "base": 2
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-c501784541"
+  },
+  {
+    "id": "requests-ff169d32fe",
+    "repository": "requests",
+    "base": "404ecaf95bbaaa42013d7ae67b96c7593296d8cf",
+    "gold": "ff169d32fee661a40fd600a86ea6fae931bd99c8",
+    "task": "Resolve this upstream issue in requests: fix and test for a bug dhagrow reported\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_cookies.py"
+    ],
+    "sources": [
+      "requests/models.py"
+    ],
+    "admission": {
+      "gold": 2,
+      "base": 2
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-ff169d32fe"
+  },
+  {
+    "id": "requests-d6827a37d0",
+    "repository": "requests",
+    "base": "5b7a79b0ff403987fb1a7ad3621e60873e26d7b0",
+    "gold": "d6827a37d00f3fcdac56e5dd978400e9ec1a7371",
+    "task": "Resolve this upstream issue in requests: Excluding select from the monkey patching that gevent does to allow select.poll and requests.async in the same project\n\nFix for issue #487, including a regression test that checks the\nexistence of select.poll before and after loading requests.async.\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_requests_async.py"
+    ],
+    "sources": [
+      "requests/async.py"
+    ],
+    "admission": {
+      "gold": 2,
+      "base": 2
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-d6827a37d0"
+  },
+  {
+    "id": "requests-9f55f503b1",
+    "repository": "requests",
+    "base": "253cba373bc393526a15da38aa364ac10631e53c",
+    "gold": "9f55f503b1c5a2b5146792613eb17ba4cad47b68",
+    "task": "Resolve this upstream issue in requests: merge conflict and fixes for python3\nTest interpreter: /root/apps/change-aware-memory-invalidation/runs/selective-final/testenv/bin/python. Run with PYTHONPATH=src:. PYTEST_DISABLE_PLUGIN_AUTOLOAD=1; dependencies are already installed.\nPreserve public APIs and existing behavior outside this issue. Use the source and tests in this checkout. Do not retrieve upstream patches or future repository history.",
+    "tests": [
+      "tests/test_requests_ext.py"
+    ],
+    "sources": [
+      "requests/models.py"
+    ],
+    "admission": {
+      "gold": 1,
+      "base": 1
+    },
+    "folder": "/root/apps/change-aware-memory-invalidation/runs/selective-final/admission/requests-9f55f503b1"
+  }
+]

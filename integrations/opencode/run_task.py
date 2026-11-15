@@ -380,7 +380,7 @@ def main(argv=None):
     parser.add_argument("--model", default="openai/gpt-6.1-sol#high")
     parser.add_argument("--opencode-binary", default="opencode")
     parser.add_argument("--origin", choices=["user", "admission", "experiment"], default="user")
-    parser.add_argument("--mode", choices=["legacy", "v2"], default="legacy")
+    parser.add_argument("--mode", choices=["legacy", "v2", "selective"], default="legacy")
     parser.add_argument("--memory-root", type=Path, default=Path.home() / ".local/state/cami-task-memory")
     args = parser.parse_args(argv)
     binary = shutil.which(args.opencode_binary)
@@ -403,15 +403,16 @@ def main(argv=None):
     external = args.context_file.read_bytes().decode("utf-8")
     grade = json.loads(args.grade_json)
     v2_inputs = {}
-    if args.mode == "v2":
+    if args.mode in {"v2", "selective"}:
         try:
-            from . import task_context, task_memory
+            from . import task_context, task_memory, selective_context
         except ImportError:
             import task_context
             import task_memory
+            import selective_context
         v2_inputs = {"v2_module_sha256": {
             module.__name__.rsplit(".", 1)[-1]: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
-            for module in (task_context, task_memory)}}
+            for module in (task_context, task_memory, selective_context)}}
     context = json.dumps(
         {
             **v2_inputs,
@@ -434,7 +435,9 @@ def main(argv=None):
         from .task_memory import namespace
     except ImportError:
         from task_memory import namespace
-    state = namespace(args.memory_root, workspace) if args.mode == "v2" else None
+    state = namespace(args.memory_root, workspace) if args.mode in {"v2", "selective"} else None
+    if state and args.mode == "selective":
+        state = state.parent.parent / "task-selective" / state.name
     if state and (state.is_relative_to(workspace) or workspace.is_relative_to(state)):
         parser.error("memory namespace must be outside workspace")
     result = task_session.run(
@@ -454,6 +457,7 @@ def main(argv=None):
         grade,
         cache=state / "replay" if state else None,
         v2_state=state,
+        context_mode="selective" if args.mode == "selective" else "v2",
         request_coverage=False,
     )
     print(json.dumps({"journal": str(directory), **result}, sort_keys=True))

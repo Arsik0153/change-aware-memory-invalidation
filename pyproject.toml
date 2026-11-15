@@ -7,7 +7,7 @@ name = "cami"
 version = "0.1.0"
 description = "Change-aware maintenance of fixed repository memory cohorts"
 requires-python = ">=3.12,<3.13"
-dependencies = ["pydantic==2.12.5", "numpy==2.2.6", "matplotlib==3.10.8"]
+dependencies = ["pydantic==2.12.5", "numpy==2.2.6", "matplotlib==3.10.8", "tiktoken==0.12.0"]
 
 [project.optional-dependencies]
 dev = [
@@ -54,3 +54,5 @@ exclude = ["src/cami/_typescript/node_modules/**"]
 
 "integrations/opencode/task_context.py" = "cami/opencode/task_context.py"
 "integrations/opencode/task_memory.py" = "cami/opencode/task_memory.py"
+
+"integrations/opencode/selective_context.py" = "cami/opencode/selective_context.py"

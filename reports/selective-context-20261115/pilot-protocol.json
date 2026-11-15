@@ -1,0 +1,34 @@
+{
+  "schema": "cami-selective-development/1",
+  "task": "Fix src/percent.py parse_percentage(value): accept strings with optional outer whitespace and a mandatory trailing percent sign, parse the number as Decimal, divide by 100, return Decimal exactly. Accept a leading plus and decimal fractions including .5%. Reject negatives, NaN, Infinity, exponent notation, missing sign, empty values and malformed numbers with ValueError. Raise TypeError for non-string inputs. Preserve unrelated_checksum.",
+  "source": "from decimal import Decimal\n\ndef parse_percentage(value):\n    return float(value)\n\ndef unrelated_checksum(text):\n    return sum(map(ord, text)) % 256\n",
+  "grader": "import sys\nfrom decimal import Decimal\nsys.path.insert(0, 'src')\nfrom percent import parse_percentage, unrelated_checksum\nfor value, expected in [('12.5%', '0.125'), (' +.5% ', '0.005'), ('0%', '0'), ('100%', '1'), ('0.0000000000000000000001%', '0.000000000000000000000001')]:\n    result = parse_percentage(value)\n    assert type(result) is Decimal and result == Decimal(expected), (value, result)\nfor value in ['-1%', 'NaN%', 'Infinity%', '1e2%', '', '3', '1%%', '1.2.3%', '%']:\n    try: parse_percentage(value)\n    except ValueError: pass\n    else: raise AssertionError(value)\nfor value in [None, 3, Decimal(1), b'3%']:\n    try: parse_percentage(value)\n    except TypeError: pass\n    else: raise AssertionError(value)\nassert unrelated_checksum('abc') == 38\n",
+  "model": "openai/gpt-6.1-sol#high",
+  "repetitions": 5,
+  "arms": [
+    "plain",
+    "selective"
+  ],
+  "code": {
+    "integrations/opencode/seed_source_literals_v2.py": "661063d24f60947f463aa00047f3337b5b6f82bfaf0d14b08899b93fdf4a7f15",
+    "integrations/opencode/task_memory.py": "20700c1f56f58092d69f095e975ad50691b9f03086975528afab57c14e14355f",
+    "integrations/opencode/task_session.py": "8d2c396a1af4ccd0f9f6e905e738b496e0bc1df1b2af7cbc9ac8fdd4a9551624",
+    "integrations/opencode/task_replay.py": "6e368ae2a3203693cc9f71780e55c2b5b5d5fc5e3fe7db03d9741c29c0c039fa",
+    "integrations/opencode/memory_backend.py": "ac59bd5712ce4936cbc497badb0bf833142fb2c3a22f2a4bc58ec1718de14386",
+    "integrations/opencode/memory_adapter.py": "da1b685893355c23fc859e970e11b8a1a7c0ac2958152f8ae1b3ebed86badbb4",
+    "integrations/opencode/selective_context.py": "7386f68705b4dfcf8a00eb00dc8700ddb4465a41f8779bfaff5f5acfcf79efd9",
+    "integrations/opencode/readable_response.py": "85bd8be9dbf20deffd0dea2c15b09ecbe6341aa6d4956c907cb1f3efe1db19fa",
+    "integrations/opencode/compact_response.py": "1637d681445201b5883db2ccad67834eb408cfe91af4c6eacdf5ac36b1a87d35",
+    "integrations/opencode/run_task.py": "567a34ab6d13ec70aa37202ca8adcb191ef55a4bc608fa10619bfba2c9000c04",
+    "integrations/opencode/literal_source.py": "a9f2d5414ab20d0d0fa5c2dc3bb975b598e73a87bb97d86a5b7a10b4d9821788",
+    "integrations/opencode/task_context.py": "b018768684a72d93c22a124b733b4a36ac9947ed9939190f79e107379b3e44c4",
+    "integrations/opencode/literal_catalog.py": "c210c10621c52878ec7012716edd82e24e4541a16910aadc74192d766548daf7"
+  },
+  "primary_tokens": "sum(input, output, reasoning, cache_read, cache_write); all disjoint as reported by adapter",
+  "secondary_tokens": "input+output+reasoning+cache_write",
+  "time": "before input restoration through terminal publication and fsync of result; timer receipt itself excluded",
+  "quality": "same hidden grader, pristine canonical checks, no solution memory, no method hints",
+  "limits": "one development task, five pairs; no generalization to heldout tasks or production",
+  "gate": "all quality pass and complete observed usage, both ratios <=0.5; uncertainty requires independent tasks",
+  "failures": "no replacement or retry; incomplete usage stays unknown; all attempts retained"
+}

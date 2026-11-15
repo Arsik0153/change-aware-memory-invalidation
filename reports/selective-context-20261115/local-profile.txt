@@ -1,0 +1,33 @@
+         11873859 function calls (10641656 primitive calls) in 4.609 seconds
+
+   Ordered by: cumulative time
+   List reduced from 1941 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.023    0.023    4.636    4.636 /root/apps/change-aware-memory-invalidation/integrations/opencode/selective_context.py:131(retrieve)
+        1    0.000    0.000    3.998    3.998 /root/apps/change-aware-memory-invalidation/src/cami/product/store.py:293(refresh)
+        1    0.000    0.000    3.997    3.997 /root/apps/change-aware-memory-invalidation/src/cami/product/store.py:303(refresh_locked)
+        1    0.001    0.001    3.768    3.768 /root/apps/change-aware-memory-invalidation/integrations/opencode/selective_context.py:100(build)
+        1    0.018    0.018    2.925    2.925 /root/apps/change-aware-memory-invalidation/src/cami/index.py:295(build_index)
+       70    0.005    0.000    2.889    0.041 /root/apps/change-aware-memory-invalidation/src/cami/index.py:177(parse_module)
+  3744/70    0.160    0.000    2.641    0.038 /root/apps/change-aware-memory-invalidation/src/cami/index.py:193(visit)
+1125638/239489    0.482    0.000    1.105    0.000 /root/apps/change-aware-memory-invalidation/src/cami/index.py:130(scope_nodes)
+  1013434    0.517    0.000    1.058    0.000 /usr/lib/python3.12/ast.py:269(iter_child_nodes)
+   306150    0.155    0.000    0.930    0.000 /usr/lib/python3.12/ast.py:369(walk)
+    10340    0.181    0.000    0.819    0.000 /root/apps/change-aware-memory-invalidation/src/cami/index.py:152(bound_names)
+   295703    0.087    0.000    0.716    0.000 {method 'extend' of 'collections.deque' objects}
+        1    0.068    0.068    0.679    0.679 /root/apps/change-aware-memory-invalidation/src/cami/symbol_search.py:27(_local_import_edges)
+4408029/4407984    0.592    0.000    0.595    0.000 {built-in method builtins.isinstance}
+     3880    0.004    0.000    0.510    0.000 /usr/lib/python3.12/ast.py:115(dump)
+186099/3880    0.293    0.000    0.484    0.000 /usr/lib/python3.12/ast.py:127(_format)
+129954/27346    0.040    0.000    0.407    0.000 {method 'join' of 'str' objects}
+50603/12512    0.068    0.000    0.398    0.000 /usr/lib/python3.12/ast.py:172(<genexpr>)
+  1414363    0.289    0.000    0.390    0.000 /usr/lib/python3.12/ast.py:257(iter_fields)
+    15340    0.026    0.000    0.337    0.000 /root/apps/change-aware-memory-invalidation/src/cami/index.py:232(<genexpr>)
+        3    0.000    0.000    0.280    0.093 /root/apps/change-aware-memory-invalidation/src/cami/product/worktree.py:123(capture)
+        3    0.000    0.000    0.280    0.093 /root/apps/change-aware-memory-invalidation/src/cami/product/worktree.py:135(_capture)
+       95    0.001    0.000    0.258    0.003 /usr/lib/python3.12/subprocess.py:506(run)
+     78/3    0.005    0.000    0.230    0.077 /root/apps/change-aware-memory-invalidation/src/cami/product/worktree.py:191(walk)
+       78    0.002    0.000    0.206    0.003 /root/apps/change-aware-memory-invalidation/src/cami/product/worktree.py:100(_ignored_paths)
+
+

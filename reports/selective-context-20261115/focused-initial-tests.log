@@ -1,0 +1,75 @@
+...F...................................                                  [100%]
+=================================== FAILURES ===================================
+________________ test_worktree_isolation_and_check_invalidation ________________
+
+work = PosixPath('/tmp/pytest-of-root/pytest-376/test_worktree_isolation_and_ch0/repo')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-376/test_worktree_isolation_and_ch0')
+
+    def test_worktree_isolation_and_check_invalidation(work, tmp_path):
+        _, audit = get(work, tmp_path)
+        context.record_check(tmp_path / 'state', work, 'conversation-1', ['pytest'], 0, audit['versions'])
+        _, checked = get(work, tmp_path)
+        assert len(checked['checks']) == 1
+        (work / 'src/arithmetic.py').write_text('def add(a,b):\n    return 0\n')
+        _, changed = get(work, tmp_path)
+        assert changed['checks'] == []
+        other = tmp_path / 'other'
+        other.mkdir()
+        with pytest.raises(ValueError, match='another workspace'):
+>           context.retrieve(other, 'add', tmp_path / 'state', epoch='conversation-1')
+
+tests/test_selective_context.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+integrations/opencode/selective_context.py:139: in retrieve
+    if repository_root(workspace) != workspace:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/cami/product/worktree.py:27: in repository_root
+    return Path(os.fsdecode(git(repo, "rev-parse", "--show-toplevel")).strip()).resolve()
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo = PosixPath('/tmp/pytest-of-root/pytest-376/test_worktree_isolation_and_ch0/other')
+input_bytes = None, args = ('rev-parse', '--show-toplevel')
+result = CompletedProcess(args=['git', '--no-replace-objects', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', '/tmp...plevel'], returncode=128, stdout=b'', stderr=b'fatal: not a git repository (or any of the parent directories): .git\n')
+
+    def git(repo: Path, *args: str, input_bytes: bytes | None = None) -> bytes:
+        try:
+            result = subprocess.run(
+                ["git", "--no-replace-objects", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", str(repo), *args],
+                capture_output=True, check=False, timeout=60, input=input_bytes,
+                env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"},
+            )
+        except FileNotFoundError as exc:
+            raise ResourceError("Git is not installed") from exc
+        except subprocess.TimeoutExpired as exc:
+            raise ResourceError("Git command timed out") from exc
+        if result.returncode:
+>           raise InputError(result.stderr.decode("utf-8", errors="replace").strip())
+E           cami.errors.InputError: fatal: not a git repository (or any of the parent directories): .git
+
+src/cami/repository.py:50: InputError
+
+During handling of the above exception, another exception occurred:
+
+work = PosixPath('/tmp/pytest-of-root/pytest-376/test_worktree_isolation_and_ch0/repo')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-376/test_worktree_isolation_and_ch0')
+
+    def test_worktree_isolation_and_check_invalidation(work, tmp_path):
+        _, audit = get(work, tmp_path)
+        context.record_check(tmp_path / 'state', work, 'conversation-1', ['pytest'], 0, audit['versions'])
+        _, checked = get(work, tmp_path)
+        assert len(checked['checks']) == 1
+        (work / 'src/arithmetic.py').write_text('def add(a,b):\n    return 0\n')
+        _, changed = get(work, tmp_path)
+        assert changed['checks'] == []
+        other = tmp_path / 'other'
+        other.mkdir()
+>       with pytest.raises(ValueError, match='another workspace'):
+E       AssertionError: Regex pattern did not match.
+E        Regex: 'another workspace'
+E        Input: 'fatal: not a git repository (or any of the parent directories): .git'
+
+tests/test_selective_context.py:72: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_selective_context.py::test_worktree_isolation_and_check_invalidation
+1 failed, 38 passed in 17.25s

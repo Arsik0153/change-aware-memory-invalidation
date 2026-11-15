@@ -1,0 +1,270 @@
+{
+  "rows": [
+    {
+      "rep": 1,
+      "arm": "plain",
+      "status": "terminal",
+      "tokens": 41070,
+      "seconds": 53.02885037474334,
+      "quality": "pass",
+      "execution": "success",
+      "usage": {
+        "cache_read": 33280,
+        "cache_write": 0,
+        "input": 6040,
+        "output": 1520,
+        "reasoning": 230
+      },
+      "usage_complete": true,
+      "token_work": 7790,
+      "requests": 7,
+      "replayed": false
+    },
+    {
+      "rep": 1,
+      "arm": "selective",
+      "status": "terminal",
+      "tokens": 35311,
+      "seconds": 46.24112247116864,
+      "quality": "pass",
+      "execution": "success",
+      "usage": {
+        "cache_read": 24320,
+        "cache_write": 0,
+        "input": 9501,
+        "output": 1252,
+        "reasoning": 238
+      },
+      "usage_complete": true,
+      "token_work": 10991,
+      "requests": 6,
+      "replayed": false
+    },
+    {
+      "rep": 2,
+      "arm": "plain",
+      "status": "terminal",
+      "tokens": 40325,
+      "seconds": 44.798930518794805,
+      "quality": "pass",
+      "execution": "success",
+      "usage": {
+        "cache_read": 23168,
+        "cache_write": 0,
+        "input": 15603,
+        "output": 1324,
+        "reasoning": 230
+      },
+      "usage_complete": true,
+      "token_work": 17157,
+      "requests": 7,
+      "replayed": false
+    },
+    {
+      "rep": 2,
+      "arm": "selective",
+      "status": "terminal",
+      "tokens": 40832,
+      "seconds": 51.134384765755385,
+      "quality": "pass",
+      "execution": "success",
+      "usage": {
+        "cache_read": 33280,
+        "cache_write": 0,
+        "input": 6001,
+        "output": 1308,
+        "reasoning": 243
+      },
+      "usage_complete": true,
+      "token_work": 7552,
+      "requests": 7,
+      "replayed": false
+    },
+    {
+      "rep": 3,
+      "arm": "plain",
+      "status": "terminal",
+      "tokens": 40667,
+      "seconds": 49.609869425185025,
+      "quality": "pass",
+      "execution": "success",
+      "usage": {
+        "cache_read": 30592,
+        "cache_write": 0,
+        "input": 8385,
+        "output": 1408,
+        "reasoning": 282
+      },
+      "usage_complete": true,
+      "token_work": 10075,
+      "requests": 7,
+      "replayed": false
+    },
+    {
+      "rep": 3,
+      "arm": "selective",
+      "status": "terminal",
+      "tokens": 35913,
+      "seconds": 46.388031715061516,
+      "quality": "pass",
+      "execution": "success",
+      "usage": {
+        "cache_read": 28160,
+        "cache_write": 0,
+        "input": 6153,
+        "output": 1386,
+        "reasoning": 214
+      },
+      "usage_complete": true,
+      "token_work": 7753,
+      "requests": 6,
+      "replayed": false
+    },
+    {
+      "rep": 4,
+      "arm": "plain",
+      "status": "terminal",
+      "tokens": 40185,
+      "seconds": 52.10711668524891,
+      "quality": "pass",
+      "execution": "success",
+      "usage": {
+        "cache_read": 28672,
+        "cache_write": 0,
+        "input": 9958,
+        "output": 1233,
+        "reasoning": 322
+      },
+      "usage_complete": true,
+      "token_work": 11513,
+      "requests": 7,
+      "replayed": false
+    },
+    {
+      "rep": 4,
+      "arm": "selective",
+      "status": "terminal",
+      "tokens": 35973,
+      "seconds": 39.02783020818606,
+      "quality": "pass",
+      "execution": "success",
+      "usage": {
+        "cache_read": 24704,
+        "cache_write": 0,
+        "input": 9941,
+        "output": 1071,
+        "reasoning": 257
+      },
+      "usage_complete": true,
+      "token_work": 11269,
+      "requests": 6,
+      "replayed": false
+    },
+    {
+      "rep": 5,
+      "arm": "plain",
+      "status": "terminal",
+      "tokens": 35495,
+      "seconds": 51.138835147954524,
+      "quality": "pass",
+      "execution": "success",
+      "usage": {
+        "cache_read": 32128,
+        "cache_write": 0,
+        "input": 1863,
+        "output": 1269,
+        "reasoning": 235
+      },
+      "usage_complete": true,
+      "token_work": 3367,
+      "requests": 6,
+      "replayed": false
+    },
+    {
+      "rep": 5,
+      "arm": "selective",
+      "status": "terminal",
+      "tokens": 30552,
+      "seconds": 20.78374558314681,
+      "quality": "pass",
+      "execution": "success",
+      "usage": {
+        "cache_read": 11264,
+        "cache_write": 0,
+        "input": 18725,
+        "output": 441,
+        "reasoning": 122
+      },
+      "usage_complete": true,
+      "token_work": 19288,
+      "requests": 5,
+      "replayed": false
+    }
+  ],
+  "summary": {
+    "plain": {
+      "attempts": 5,
+      "quality_pass": 5,
+      "seconds": {
+        "sum": 250.6836021519266,
+        "median": 51.138835147954524,
+        "range": [
+          44.798930518794805,
+          53.02885037474334
+        ]
+      },
+      "tokens": {
+        "sum": 197742,
+        "median": 40325,
+        "range": [
+          35495,
+          41070
+        ]
+      },
+      "token_work": {
+        "sum": 49902,
+        "median": 10075,
+        "range": [
+          3367,
+          17157
+        ]
+      }
+    },
+    "selective": {
+      "attempts": 5,
+      "quality_pass": 5,
+      "seconds": {
+        "sum": 203.5751147433184,
+        "median": 46.24112247116864,
+        "range": [
+          20.78374558314681,
+          51.134384765755385
+        ]
+      },
+      "tokens": {
+        "sum": 178581,
+        "median": 35913,
+        "range": [
+          30552,
+          40832
+        ]
+      },
+      "token_work": {
+        "sum": 56853,
+        "median": 10991,
+        "range": [
+          7552,
+          19288
+        ]
+      }
+    }
+  },
+  "ratios": {
+    "seconds": 0.8120799007026469,
+    "tokens": 0.9031010104075007,
+    "token_work": 1.1392930143080437
+  },
+  "target_50_observed": false,
+  "gate": true,
+  "interpretation": "One development task, five alternating fresh pairs; no independent-task inference or heldout claim."
+}

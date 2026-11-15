@@ -198,7 +198,7 @@ def finish(directory, journal):
             directory / "before", candidate, config["task"], config["context"], config["cache"]
         )
         terminal["cache_recorded"] = True
-    if config.get("v2_state") and not replayed:
+    if config.get("v2_state") and config.get("context_mode", "v2") == "v2" and not replayed:
         try:
             from . import task_memory
         except ImportError:
@@ -220,7 +220,10 @@ def run(
     request_coverage=False,
     timeout=900,
     v2_state=None,
+    context_mode="v2",
 ):
+    if context_mode not in {"v2", "selective"}:
+        raise ValueError("unsupported context mode")
     directory, workspace = Path(directory).resolve(), Path(workspace).resolve()
     if directory.is_relative_to(workspace):
         raise ValueError("journal must be outside input")
@@ -230,7 +233,7 @@ def run(
             raise ValueError("v2 memory must be outside workspace")
         if cache and Path(cache).resolve() != v2_state / "replay":
             raise ValueError("v2 cache must use its own replay namespace")
-        cache = v2_state / "replay"
+        cache = v2_state / "replay" if context_mode == "v2" else None
     directory.mkdir(exist_ok=False, mode=0o700)
     journal = Journal(directory / "events.sqlite")
     try:
@@ -250,6 +253,7 @@ def run(
                 "cache": str(Path(cache).resolve()) if cache else None,
                 "request_coverage": request_coverage,
                 "v2_state": str(v2_state) if v2_state else None,
+                "context_mode": context_mode,
             },
         )
         if v2_state:
@@ -262,7 +266,7 @@ def run(
             state.mkdir(parents=True, exist_ok=True)
             replay.publish(state / "binding.json", replay.canonical({
                 "schema": "cami-task-state/2", "workspace": str(workspace)}))
-            if task_memory.reusable(state, key, context):
+            if context_mode == "v2" and task_memory.reusable(state, key, context):
                 hit = replay.materialize(directory / "before", task, context, state / "replay", directory / "solution")
             else:
                 hit = {"status": "miss", "reason": "no committed eligible exact solution", "key": key}
@@ -285,10 +289,19 @@ def run(
                     journal.append("agent_finished", {"returncode": 0})
                     return finish(directory, journal)
                 (directory / "solution").rename(directory / "rejected-replay")
-            packet = task_context.prepare(workspace, task, state, directory / "context.txt")
-            methods = json.dumps(task_memory.hints(state, task), sort_keys=True)
+            if context_mode == "selective":
+                try:
+                    from . import selective_context
+                except ImportError:
+                    import selective_context
+                packet = selective_context.prepare(workspace, task, state, directory / "context.txt")
+                methods = None
+            else:
+                packet = task_context.prepare(workspace, task, state, directory / "context.txt")
+                methods = json.dumps(task_memory.hints(state, task), sort_keys=True)
             prompt = task + "\n\nCurrent source packet (read more with native tools as needed):\n" + packet
-            prompt += "\nVerified previous methods, hints only; reassess applicability:\n" + methods
+            if methods is not None:
+                prompt += "\nVerified previous methods, hints only; reassess applicability:\n" + methods
             if replay.inventory(workspace) != files:
                 raise ValueError("workspace changed after capture; model not admitted")
             journal.append("task_prompt", {"text": prompt})

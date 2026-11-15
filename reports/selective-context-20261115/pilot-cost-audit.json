@@ -1,0 +1,289 @@
+{
+  "schema": "cami-agent-cost-audit/1",
+  "rows": [
+    {
+      "journal": "runs/selective-context-pilot/1-plain/journals/c207b864553f4c08a1854a8b4b4e6091",
+      "spans_seconds": {
+        "capture": 0.008680277,
+        "context": 0.002427465,
+        "agent": 52.306351998,
+        "finish": 0.09840468
+      },
+      "tools": {
+        "read": 2,
+        "glob": 2,
+        "shell": 3,
+        "patch": 1
+      },
+      "read_requests": 2,
+      "repeated_identical_reads": 0,
+      "tool_output_chars": 727,
+      "tool_output_chars_before_first_patch": 532,
+      "native_reads_fully_covered_by_initial_packet": 0,
+      "quality": "pass",
+      "usage": {
+        "cache_read": 33280,
+        "cache_write": 0,
+        "input": 6040,
+        "output": 1520,
+        "reasoning": 230
+      }
+    },
+    {
+      "journal": "runs/selective-context-pilot/1-selective/journals/d33e57d132be492589e549bbdba6ec16",
+      "spans_seconds": {
+        "capture": 0.016595644,
+        "context": 0.645606331,
+        "agent": 44.581380701,
+        "finish": 0.091934157
+      },
+      "tools": {
+        "read": 2,
+        "glob": 1,
+        "shell": 3,
+        "patch": 1
+      },
+      "read_requests": 2,
+      "repeated_identical_reads": 0,
+      "tool_output_chars": 430,
+      "tool_output_chars_before_first_patch": 268,
+      "native_reads_fully_covered_by_initial_packet": 0,
+      "quality": "pass",
+      "usage": {
+        "cache_read": 24320,
+        "cache_write": 0,
+        "input": 9501,
+        "output": 1252,
+        "reasoning": 238
+      }
+    },
+    {
+      "journal": "runs/selective-context-pilot/2-plain/journals/6a400cbd171445378b5de7dad412c4d2",
+      "spans_seconds": {
+        "capture": 0.010211854,
+        "context": 0.001865055,
+        "agent": 44.155697089,
+        "finish": 0.182774983
+      },
+      "tools": {
+        "read": 2,
+        "shell": 3,
+        "patch": 1
+      },
+      "read_requests": 2,
+      "repeated_identical_reads": 0,
+      "tool_output_chars": 695,
+      "tool_output_chars_before_first_patch": 504,
+      "native_reads_fully_covered_by_initial_packet": 0,
+      "quality": "pass",
+      "usage": {
+        "cache_read": 23168,
+        "cache_write": 0,
+        "input": 15603,
+        "output": 1324,
+        "reasoning": 230
+      }
+    },
+    {
+      "journal": "runs/selective-context-pilot/2-selective/journals/d7e946bae50b4759ad62bde0db24ee83",
+      "spans_seconds": {
+        "capture": 0.007319275,
+        "context": 0.682063125,
+        "agent": 49.519000728,
+        "finish": 0.091545782
+      },
+      "tools": {
+        "glob": 1,
+        "read": 2,
+        "shell": 3,
+        "patch": 1
+      },
+      "read_requests": 2,
+      "repeated_identical_reads": 0,
+      "tool_output_chars": 633,
+      "tool_output_chars_before_first_patch": 442,
+      "native_reads_fully_covered_by_initial_packet": 0,
+      "quality": "pass",
+      "usage": {
+        "cache_read": 33280,
+        "cache_write": 0,
+        "input": 6001,
+        "output": 1308,
+        "reasoning": 243
+      }
+    },
+    {
+      "journal": "runs/selective-context-pilot/3-plain/journals/fb0b9fcb88334014b688b613f1916099",
+      "spans_seconds": {
+        "capture": 0.008833932,
+        "context": 0.001747547,
+        "agent": 49.034240377,
+        "finish": 0.097594277
+      },
+      "tools": {
+        "read": 3,
+        "glob": 1,
+        "shell": 3,
+        "patch": 1
+      },
+      "read_requests": 3,
+      "repeated_identical_reads": 0,
+      "tool_output_chars": 537,
+      "tool_output_chars_before_first_patch": 323,
+      "native_reads_fully_covered_by_initial_packet": 0,
+      "quality": "pass",
+      "usage": {
+        "cache_read": 30592,
+        "cache_write": 0,
+        "input": 8385,
+        "output": 1408,
+        "reasoning": 282
+      }
+    },
+    {
+      "journal": "runs/selective-context-pilot/3-selective/journals/3de13f236844414b8bdb7f26df82e812",
+      "spans_seconds": {
+        "capture": 0.01317059,
+        "context": 0.654184024,
+        "agent": 44.890003768,
+        "finish": 0.064511757
+      },
+      "tools": {
+        "read": 2,
+        "shell": 3,
+        "glob": 1,
+        "patch": 1
+      },
+      "read_requests": 2,
+      "repeated_identical_reads": 0,
+      "tool_output_chars": 676,
+      "tool_output_chars_before_first_patch": 442,
+      "native_reads_fully_covered_by_initial_packet": 0,
+      "quality": "pass",
+      "usage": {
+        "cache_read": 28160,
+        "cache_write": 0,
+        "input": 6153,
+        "output": 1386,
+        "reasoning": 214
+      }
+    },
+    {
+      "journal": "runs/selective-context-pilot/4-plain/journals/0c194cb698744fba884972755dc58a29",
+      "spans_seconds": {
+        "capture": 0.010345271,
+        "context": 0.002538255,
+        "agent": 51.591390365,
+        "finish": 0.099810128
+      },
+      "tools": {
+        "read": 2,
+        "glob": 1,
+        "shell": 3,
+        "patch": 1
+      },
+      "read_requests": 2,
+      "repeated_identical_reads": 0,
+      "tool_output_chars": 438,
+      "tool_output_chars_before_first_patch": 268,
+      "native_reads_fully_covered_by_initial_packet": 0,
+      "quality": "pass",
+      "usage": {
+        "cache_read": 28672,
+        "cache_write": 0,
+        "input": 9958,
+        "output": 1233,
+        "reasoning": 322
+      }
+    },
+    {
+      "journal": "runs/selective-context-pilot/4-selective/journals/f3201c4447954df692dc7a01f18d3fff",
+      "spans_seconds": {
+        "capture": 0.017220833,
+        "context": 0.627605361,
+        "agent": 37.579404045,
+        "finish": 0.051751323
+      },
+      "tools": {
+        "glob": 1,
+        "read": 2,
+        "shell": 3,
+        "patch": 1
+      },
+      "read_requests": 2,
+      "repeated_identical_reads": 0,
+      "tool_output_chars": 970,
+      "tool_output_chars_before_first_patch": 268,
+      "native_reads_fully_covered_by_initial_packet": 0,
+      "quality": "pass",
+      "usage": {
+        "cache_read": 24704,
+        "cache_write": 0,
+        "input": 9941,
+        "output": 1071,
+        "reasoning": 257
+      }
+    },
+    {
+      "journal": "runs/selective-context-pilot/5-plain/journals/31af89e74b1c4c37bd2e99a9514d29cf",
+      "spans_seconds": {
+        "capture": 0.010497876,
+        "context": 0.002354368,
+        "agent": 50.647434041,
+        "finish": 0.055857973
+      },
+      "tools": {
+        "read": 2,
+        "glob": 2,
+        "shell": 3,
+        "patch": 1
+      },
+      "read_requests": 2,
+      "repeated_identical_reads": 0,
+      "tool_output_chars": 652,
+      "tool_output_chars_before_first_patch": 490,
+      "native_reads_fully_covered_by_initial_packet": 0,
+      "quality": "pass",
+      "usage": {
+        "cache_read": 32128,
+        "cache_write": 0,
+        "input": 1863,
+        "output": 1269,
+        "reasoning": 235
+      }
+    },
+    {
+      "journal": "runs/selective-context-pilot/5-selective/journals/794f6b79534c4fb2ad4caf0d31a4d7a2",
+      "spans_seconds": {
+        "capture": 0.012477392,
+        "context": 0.702966064,
+        "agent": 19.107461696,
+        "finish": 0.059258478
+      },
+      "tools": {
+        "read": 2,
+        "glob": 1,
+        "shell": 3,
+        "patch": 1
+      },
+      "read_requests": 2,
+      "repeated_identical_reads": 0,
+      "tool_output_chars": 2983,
+      "tool_output_chars_before_first_patch": 2305,
+      "native_reads_fully_covered_by_initial_packet": 0,
+      "quality": "pass",
+      "usage": {
+        "cache_read": 11264,
+        "cache_write": 0,
+        "input": 18725,
+        "output": 441,
+        "reasoning": 122
+      }
+    }
+  ],
+  "limitations": [
+    "Only final public tool observations; identical read arguments do not prove identical bytes.",
+    "Tool replacement requires content matching and cannot be inferred from counts.",
+    "Agent span includes model, tools, transport and polling; not provider CPU time."
+  ]
+}
