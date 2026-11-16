@@ -82,11 +82,12 @@ def main():
             aggregate[metric]=None
     quality={repo:{arm:sum(r['quality']=='pass' for r in rows if tasks[r['task_id']]['repository']==repo and r['arm']==arm) for arm in ['plain','selective']} for repo in sorted({t['repository'] for t in tasks.values()})}
     all_done=all(r['status']=='terminal' for r in rows)
+    all_attempted=all(r['seconds'] is not None for r in rows)
     no_regression=all(q['selective']>=q['plain'] for q in quality.values())
     complete=all(r['usage_complete'] and r['operational'] for r in rows)
     target=all_done and complete and no_regression and all(aggregate[m] and aggregate[m]['median_task_ratio']<=.5 and aggregate[m]['task_cluster_bootstrap_95'][1]<=.5 for m in ['seconds','tokens'])
     totals={a:{m:sum(r[m] for r in rows if r['arm']==a) if all(r[m] is not None for r in rows if r['arm']==a) else None for m in ['seconds','tokens','token_work']} for a in ['plain','selective']}
-    result={'totals':totals,'scheduled':len(rows),'terminal':sum(r['status']=='terminal' for r in rows),'rows':rows,'tasks':by_task,'aggregate':aggregate,'quality_by_repository':quality,'all_operational_and_usage_complete':complete,'no_quality_regression':no_regression,'target_50_achieved':bool(target),'limits':protocol['limitations']}
+    result={'status':'completed' if all_attempted else 'running','totals':totals,'scheduled':len(rows),'terminal':sum(r['status']=='terminal' for r in rows),'rows':rows,'tasks':by_task,'aggregate':aggregate,'quality_by_repository':quality,'all_operational_and_usage_complete':complete,'no_quality_regression':no_regression,'target_50_achieved':bool(target) if all_attempted else None,'limits':protocol['limitations']}
     (REPORT/'results.json').write_text(json.dumps(result,indent=2))
     print(json.dumps({k:v for k,v in result.items() if k not in {'rows','tasks','limits'}},indent=2))
 

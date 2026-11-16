@@ -1,0 +1,36 @@
+✔ unregistered sessions are unchanged and never retrieve (2.137409ms)
+✔ cold selection once, later current refresh, no delivery flags (7.404082ms)
+✔ selection failure preserves all native messages and is counted (0.658543ms)
+✔ model mismatch blocks projection (0.214881ms)
+✔ explicit automatic truncation preserves native context (0.850404ms)
+✔ profile lookup failure after registration uses the known audit sink (1.580207ms)
+✔ removing a registered profile records deactivation without omitting source (1.341005ms)
+✔ duplicates preserve IDs, tool catalogs fields, input, and the complete first origin (6.997569ms)
+✔ partial overlap retains raw numbering and changed source/path/coordinates (2.603201ms)
+✔ A to B to A reads retain raw source when the coordinate has multiple versions (0.661913ms)
+✔ multiple source versions still permit profitable omission of unchanged coordinates (0.973054ms)
+✔ compaction removing an anchor restores source from same-process projected part (0.422251ms)
+✔ serialized references never establish coverage or get silently restored (0.335591ms)
+✔ unknown, error, nontext, truncated and unpaired source formats stay unchanged (0.298501ms)
+✔ user and shell source-like text do not establish origins (0.22197ms)
+✔ canonical paths reject traversal, dot segments, and backslash aliases (0.619402ms)
+✔ Unicode preserves displayed text; CRLF formats conservatively pass through (0.548583ms)
+✔ tiny lines and token-negative changes retain complete source (0.376192ms)
+✔ initial full packet is inserted before unchanged task and supplies an actual witness (0.867363ms)
+✔ current delta appends changed source, preserves baseline and fits envelope budget (0.773904ms)
+✔ current unchanged receipts require actual retained full source; full fallback is exact (0.912994ms)
+✔ malformed metadata is conservative and tokenizer operational failures propagate (0.756953ms)
+✔ trusted CRLF and CR-only packets remain complete but cannot authorize omission (0.561453ms)
+✔ changed candidate maps with no source always append their actual full packet (0.220941ms)
+✔ Unicode line separators inside source are not physical line boundaries (0.335841ms)
+✔ malformed neutral content conservatively passes through (0.138611ms)
+✔ mutated projected parts do not restore stale cached source or IDs (0.413992ms)
+✔ unknown text results with a nonstring value stay unchanged (0.161701ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.575066

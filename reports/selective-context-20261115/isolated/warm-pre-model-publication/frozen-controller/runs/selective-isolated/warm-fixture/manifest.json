@@ -1,0 +1,23 @@
+{
+  "schema": "cami-authored-warm-sequence/1",
+  "turns": [
+    "Update coerce_switch in src/querykit.py. Accept bool unchanged and strings true/false after stripping whitespace and ignoring case. Other values, including integers and bytes, must raise ValueError. Keep the other functions compatible. Add suitable visible tests and run python3 -B -m pytest -q -p no:cacheprovider. Keep implementation in src/querykit.py; finish concisely.",
+    "Extend src/querykit.py for multi-valued query strings. parse_query(text) must return dict[str,list[str]], preserving repeated-value order, blank values, plus decoding and percent decoding. first_value(query,name,default=None) must return the first value, or default for missing/empty lists; an actual empty string is a value. Preserve the earlier coerce_switch behavior. Add suitable tests and run python3 -B -m pytest -q -p no:cacheprovider. Keep implementation in src/querykit.py; finish concisely.",
+    "Extend encode_query in src/querykit.py to encode mappings of string keys to lists of strings. Emit one pair per list item, preserve value order and blank values, skip empty lists, and percent-encode using urllib query conventions. Add keyword-only sort_keys=False: default preserves key insertion order; True sorts keys. Preserve all earlier behavior. Add tests and run python3 -B -m pytest -q -p no:cacheprovider. Keep implementation in src/querykit.py; finish concisely."
+  ],
+  "hashes": {
+    "1/test_contract.py": "cc176ebf2c9fe8e76b4e6b67b0744b7babf31e1644848f3333b3e8e9ea35fe4e",
+    "1/previous.py": "58bce123af9bb2d87d2eccbcbc9cc5196bde1c70492310f857f18e55f133dcea",
+    "1/gold.py": "c7cbfef08a622d626b8f2d6b59536ce8a38537104ac4349472adb83a39964d5c",
+    "base/pytest.ini": "363381771127e3479fe49773659cc2a8dc2b2f727459ebd057ac39e79e98a94e",
+    "2/test_contract.py": "9be380049419602f08ad26360a0809d2451d4ed22eae45a88f84130a5812a2f9",
+    "2/previous.py": "c7cbfef08a622d626b8f2d6b59536ce8a38537104ac4349472adb83a39964d5c",
+    "2/gold.py": "73f4509fb9c711bf65e3b54293f500bd99af033568549db8d781578c263e4ff3",
+    "3/test_contract.py": "cb0bd1d0ea062082dc0cb06173baf4dca97e9f8f9e4c2d3b2cfaf225660b52a2",
+    "3/previous.py": "73f4509fb9c711bf65e3b54293f500bd99af033568549db8d781578c263e4ff3",
+    "3/gold.py": "ae1f8317875bf552ff650bfe8c493496a05f59dd036ddccc5e69775a071a9123",
+    "base/tests/test_basic.py": "27ac8be21b7fe7af5ebb05a689f112d7277c6e57b41c10a7644151ad9821803f",
+    "base/src/querykit.py": "58bce123af9bb2d87d2eccbcbc9cc5196bde1c70492310f857f18e55f133dcea"
+  },
+  "scope": "One authored dependent sequence, three turns. Not independent task generalization."
+}

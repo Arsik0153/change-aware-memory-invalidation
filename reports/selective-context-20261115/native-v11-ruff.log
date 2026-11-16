@@ -1,0 +1,248 @@
+E702 Multiple statements on one line (semicolon)
+   --> scripts/selective_context/isolation/prepare_warm.py:111:33
+    |
+109 |     variants.append(two[:two.index('def encode_query')] + ENCODE + '\n')
+110 |     for stage in range(1,4):
+111 |         folder = DEST/str(stage);folder.mkdir()
+    |                                 ^
+112 |         (folder/'gold.py').write_text(variants[stage])
+113 |         (folder/'previous.py').write_text(variants[stage-1])
+    |
+
+E702 Multiple statements on one line (semicolon)
+  --> scripts/selective_context/isolation/run_composition.py:13:23
+   |
+11 | parser.add_argument('--out',type=Path,required=True)
+12 | args=parser.parse_args()
+13 | out=args.out.resolve();assert out.is_relative_to(ROOT/'runs/selective-isolated')
+   |                       ^
+14 | out.mkdir();out.chmod(0o777)
+15 | image=json.loads((ROOT/'reports/selective-context-20261115/isolated/native-runtime.json').read_text())['image']
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> scripts/selective_context/isolation/run_composition.py:14:12
+   |
+12 | args=parser.parse_args()
+13 | out=args.out.resolve();assert out.is_relative_to(ROOT/'runs/selective-isolated')
+14 | out.mkdir();out.chmod(0o777)
+   |            ^
+15 | image=json.loads((ROOT/'reports/selective-context-20261115/isolated/native-runtime.json').read_text())['image']
+16 | mounts=[(out,'/proof'),(ROOT/'scripts/opencode_benchmark/harness','/harness'),(Path('/root/.opencode/bin/opencode'),'/opt/opencode')]
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> scripts/selective_context/isolation/run_composition.py:19:30
+   |
+17 | cmd=['docker','run','--rm','--network=none','--user','65534:65534','--cap-drop=ALL','--security-opt=no-new-privileges','--env','CAMI_A…
+18 | if args.warm:
+19 |     (out/'workspace').mkdir();(out/'workspace').chmod(0o777)
+   |                              ^
+20 |     os.chown(out/'workspace',65534,65534)
+21 |     mounts += [(out/'workspace','/workspace'),(ROOT/'scripts/selective_context/isolation/prove_composition.py','/composition-source.py…
+   |
+
+E701 Multiple statements on one line (colon)
+  --> scripts/selective_context/isolation/run_composition.py:25:26
+   |
+23 | else:
+24 |     mounts += [(ROOT/'scripts/selective_context/isolation/prove_composition.py','/prove.py')]
+25 | for source,dest in mounts:cmd+=['--mount',f'type=bind,src={source},dst={dest}'+(',readonly' if dest not in ['/workspace','/proof'] els…
+   |                          ^
+26 | cmd+=['--entrypoint','python',image,'/prove.py']
+27 | (out/'command.json').write_text(json.dumps(cmd,indent=2))
+   |
+
+E701 Multiple statements on one line (colon)
+  --> scripts/selective_context/isolation/run_composition.py:28:39
+   |
+26 | cmd+=['--entrypoint','python',image,'/prove.py']
+27 | (out/'command.json').write_text(json.dumps(cmd,indent=2))
+28 | with (out/'host.log').open('x') as log:result=subprocess.run(cmd,stdout=log,stderr=log)
+   |                                       ^
+29 | print('native composition proof',result.returncode);raise SystemExit(result.returncode)
+   |
+
+E702 Multiple statements on one line (semicolon)
+  --> scripts/selective_context/isolation/run_composition.py:29:52
+   |
+27 | (out/'command.json').write_text(json.dumps(cmd,indent=2))
+28 | with (out/'host.log').open('x') as log:result=subprocess.run(cmd,stdout=log,stderr=log)
+29 | print('native composition proof',result.returncode);raise SystemExit(result.returncode)
+   |                                                    ^
+   |
+
+F401 [*] `hashlib` imported but unused
+ --> scripts/selective_context/isolation/warm_study.py:5:8
+  |
+4 | import argparse
+5 | import hashlib
+  |        ^^^^^^^
+6 | import importlib.util
+7 | import json
+  |
+help: Remove unused import: `hashlib`
+
+E702 Multiple statements on one line (semicolon)
+  --> scripts/selective_context/isolation/warm_study.py:36:34
+   |
+34 |     os.chown(output,65534,65534)
+35 |     with tempfile.TemporaryDirectory(prefix='warm-grade-',dir=RUN) as temporary:
+36 |         staging = Path(temporary);staging.chmod(0o755)
+   |                                  ^
+37 |         (staging/'src').mkdir()
+38 |         if not source.is_file() or source.is_symlink():
+   |
+
+E702 Multiple statements on one line (semicolon)
+   --> scripts/selective_context/isolation/warm_study.py:107:47
+    |
+105 |     save(REPORT/'seal.json',{'sha256':sha(REPORT/'protocol.json'),'time_ns':time.time_ns()})
+106 |     for name in protocol['source_files']:
+107 |         target=REPORT/'frozen-controller'/name;target.parent.mkdir(parents=True,exist_ok=True)
+    |                                               ^
+108 |         shutil.copyfile(ROOT/name,target)
+    |
+
+E701 Multiple statements on one line (colon)
+   --> scripts/selective_context/isolation/warm_study.py:117:28
+    |
+115 |     verify_fixture()
+116 |     runtime=REPORT/'runtime-identity.json'
+117 |     if not runtime.exists():save(runtime,protocol['runtime_identity'])
+    |                            ^
+118 |     for attempt in protocol['attempts']:
+119 |         target=RUN/'warm/attempts'/attempt['id']
+    |
+
+E701 Multiple statements on one line (colon)
+   --> scripts/selective_context/isolation/warm_study.py:120:43
+    |
+118 |     for attempt in protocol['attempts']:
+119 |         target=RUN/'warm/attempts'/attempt['id']
+120 |         if (target/'timing.json').exists():continue
+    |                                           ^
+121 |         if target.exists():raise ValueError('Incomplete warm attempt requires audit, never automatic retry')
+122 |         started=time.monotonic();target.mkdir(parents=True)
+    |
+
+E701 Multiple statements on one line (colon)
+   --> scripts/selective_context/isolation/warm_study.py:121:27
+    |
+119 |         target=RUN/'warm/attempts'/attempt['id']
+120 |         if (target/'timing.json').exists():continue
+121 |         if target.exists():raise ValueError('Incomplete warm attempt requires audit, never automatic retry')
+    |                           ^
+122 |         started=time.monotonic();target.mkdir(parents=True)
+123 |         save(target/'start.json',{'attempt':attempt,'time_ns':time.time_ns(),'loadavg':os.getloadavg()})
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> scripts/selective_context/isolation/warm_study.py:122:33
+    |
+120 |         if (target/'timing.json').exists():continue
+121 |         if target.exists():raise ValueError('Incomplete warm attempt requires audit, never automatic retry')
+122 |         started=time.monotonic();target.mkdir(parents=True)
+    |                                 ^
+123 |         save(target/'start.json',{'attempt':attempt,'time_ns':time.time_ns(),'loadavg':os.getloadavg()})
+124 |         result={**attempt,'quality':False,'operational':False,'tokens':None,'known_tokens':None,'usage_complete':False}
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> scripts/selective_context/isolation/warm_study.py:126:31
+    |
+124 |         result={**attempt,'quality':False,'operational':False,'tokens':None,'known_tokens':None,'usage_complete':False}
+125 |         try:
+126 |             work=target/'work';shutil.copytree(FIXTURE/'base',work);cold.git_initial(work)
+    |                               ^
+127 |             memory=target/'memory';memory.mkdir()
+128 |             prompt=target/'task.json';save(prompt,{'turns':protocol['turns']})
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> scripts/selective_context/isolation/warm_study.py:126:68
+    |
+124 |         result={**attempt,'quality':False,'operational':False,'tokens':None,'known_tokens':None,'usage_complete':False}
+125 |         try:
+126 |             work=target/'work';shutil.copytree(FIXTURE/'base',work);cold.git_initial(work)
+    |                                                                    ^
+127 |             memory=target/'memory';memory.mkdir()
+128 |             prompt=target/'task.json';save(prompt,{'turns':protocol['turns']})
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> scripts/selective_context/isolation/warm_study.py:127:35
+    |
+125 |         try:
+126 |             work=target/'work';shutil.copytree(FIXTURE/'base',work);cold.git_initial(work)
+127 |             memory=target/'memory';memory.mkdir()
+    |                                   ^
+128 |             prompt=target/'task.json';save(prompt,{'turns':protocol['turns']})
+129 |             command=[str(ROOT/'.venv/bin/python'),str(ROOT/'scripts/selective_context/isolation/container_session.py'),
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> scripts/selective_context/isolation/warm_study.py:128:38
+    |
+126 |             work=target/'work';shutil.copytree(FIXTURE/'base',work);cold.git_initial(work)
+127 |             memory=target/'memory';memory.mkdir()
+128 |             prompt=target/'task.json';save(prompt,{'turns':protocol['turns']})
+    |                                      ^
+129 |             command=[str(ROOT/'.venv/bin/python'),str(ROOT/'scripts/selective_context/isolation/container_session.py'),
+130 |                      '--isolated-network',protocol['network'],'--native-mode',attempt['arm'],
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> scripts/selective_context/isolation/warm_study.py:140:47
+    |
+138 |                 code=subprocess.run(command,stdout=log,stderr=log).returncode
+139 |             result['returncode']=code
+140 |             evidence=target/'session/evidence';result.update(cold.usage_from(evidence))
+    |                                               ^
+141 |             receipts=load(evidence/'warm-sequence.json') if (evidence/'warm-sequence.json').exists() else {}
+142 |             result['turn_receipts']=receipts.get('turns',[])
+    |
+
+E701 Multiple statements on one line (colon)
+   --> scripts/selective_context/isolation/warm_study.py:162:60
+    |
+160 |         save(target/'timing.json',{'seconds':time.monotonic()-started,'loadavg':os.getloadavg()})
+161 |         print(json.dumps({k:result.get(k) for k in ('id','operational','quality','tokens','error')}),flush=True)
+162 |         if not result.get('container_cleanup_proven',False):raise RuntimeError('Warm container cleanup not proven')
+    |                                                            ^
+    |
+
+E702 Multiple statements on one line (semicolon)
+   --> scripts/selective_context/isolation/warm_study.py:166:42
+    |
+165 | def analyze():
+166 |     protocol=load(REPORT/'protocol.json');rows=[]
+    |                                          ^
+167 |     for attempt in protocol['attempts']:
+168 |         target=RUN/'warm/attempts'/attempt['id']
+    |
+
+E701 Multiple statements on one line (colon)
+   --> scripts/selective_context/isolation/warm_study.py:170:43
+    |
+168 |         target=RUN/'warm/attempts'/attempt['id']
+169 |         row={**attempt,'quality':None,'operational':False,'seconds':None,'tokens':None}
+170 |         if (target/'result.json').exists():row.update(load(target/'result.json'))
+    |                                           ^
+171 |         if (target/'timing.json').exists():row['seconds']=load(target/'timing.json')['seconds']
+172 |         rows.append(row)
+    |
+
+E701 Multiple statements on one line (colon)
+   --> scripts/selective_context/isolation/warm_study.py:171:43
+    |
+169 |         row={**attempt,'quality':None,'operational':False,'seconds':None,'tokens':None}
+170 |         if (target/'result.json').exists():row.update(load(target/'result.json'))
+171 |         if (target/'timing.json').exists():row['seconds']=load(target/'timing.json')['seconds']
+    |                                           ^
+172 |         rows.append(row)
+173 |     summary={}
+    |
+
+Found 23 errors.
+[*] 1 fixable with the `--fix` option.

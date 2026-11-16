@@ -1,0 +1,37 @@
+...........................................................FF.           [100%]
+=================================== FAILURES ===================================
+___________ test_source_callers_can_explain_the_selected_definition ____________
+
+work = PosixPath('/tmp/pytest-of-root/pytest-408/test_source_callers_can_explai0/repo')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-408/test_source_callers_can_explai0')
+
+    def test_source_callers_can_explain_the_selected_definition(work, tmp_path):
+        (work/'src/arithmetic.py').write_text('def normalize(value):\n    return value.lower()\n\ndef handle(value):\n    return normalize(value)\n')
+        packet, audit = get(work, tmp_path, 'Fix normalize')
+>       assert 'def handle(value)' in packet
+E       AssertionError: assert 'def handle(value)' in 'CAMI direct; source snapshot 350deeaf230a. Excerpts may be incomplete; native reads remain available.\nsource src/arithmetic.py:1-2\ndef normalize(value):\n    return value.lower()\n\n'
+
+tests/test_selective_context.py:210: AssertionError
+______ test_unused_primary_budget_remains_available_for_source_neighbors _______
+
+work = PosixPath('/tmp/pytest-of-root/pytest-408/test_unused_primary_budget_rem0/repo')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-408/test_unused_primary_budget_rem0')
+
+    def test_unused_primary_budget_remains_available_for_source_neighbors(work, tmp_path):
+        caller = 'def handle(value):\n    important_source_note = "caller setup"\n'
+        caller += ''.join(f'    local_value_{i} = value + {i}\n' for i in range(35))
+        caller += '    return normalize(value)\n'
+        (work/'src/arithmetic.py').write_text('def normalize(value):\n    return value.lower()\n\n' + caller)
+        for i in range(16):
+            test = f'def test_normalize_{i}():\n    result = normalize("VALUE")\n'
+            test += ''.join(f'    another_local_value_{j} = "long test-only filler"\n' for j in range(12))
+            (work/f'tests/test_normalize_{i}.py').write_text(test)
+        packet, audit = get(work, tmp_path, 'Fix normalize')
+>       assert 'important_source_note' in packet and 'return normalize(value)' in packet
+E       assert ('important_source_note' in 'CAMI direct; source snapshot 0afcedd0d525. Excerpts may be incomplete; native reads remain available.\nsource src/ari... filler"\n    another_local_value_7 = "long test-only filler"\n    another_local_value_8 = "long test-only filler"\n\n')
+
+tests/test_selective_context.py:224: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_selective_context.py::test_source_callers_can_explain_the_selected_definition
+FAILED tests/test_selective_context.py::test_unused_primary_budget_remains_available_for_source_neighbors
+2 failed, 60 passed in 20.78s

@@ -1,0 +1,11 @@
+{
+  "complete": true,
+  "candidate": "incremental",
+  "eligible": [
+    "initial",
+    "working-set",
+    "incremental"
+  ],
+  "rule": "First prefer candidates with no development quality loss and complete operational/usage records. Minimize geometric mean of total-time/plain and all-token/plain ratios; ties prefer incremental, then working-set, then initial. If none eligible, diagnostic fallback is incremental and no efficacy claim is allowed.",
+  "results_sha256": "9b34bb7638083f81072ccb3b5a02da9c192b1635b78d5805dd18565eedafbe51"
+}

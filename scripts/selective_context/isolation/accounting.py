@@ -28,6 +28,8 @@ def total(parts):
 
 def main():
     rows = []
+    amendment_path = REPORT / "isolated/final/controller-amendment.json"
+    failures = load(amendment_path)["pre_admission_failures"] if amendment_path.exists() else []
     for row in load(REPORT / "pilot-results.json")["rows"]:
         rows.append(
             {
@@ -107,6 +109,16 @@ def main():
                     "scope": "Sealed experiment; all started sessions, including unfinished/failed, never replaced.",
                 }
             )
+            for failure in failures if phase == "final" else []:
+                if folder.name == failure["id"] and rows[-1]["seconds"] is not None:
+                    archived = RUN / failure["archive"]
+                    gap = (
+                        load(folder / "start.json")["time_ns"]
+                        - load(archived / "start.json")["time_ns"]
+                    ) / 1e9
+                    assert gap >= 0
+                    rows[-1]["controller_repair_gap_seconds"] = gap
+                    rows[-1]["seconds"] += gap
         # Warm worker writes a durable per-turn admission rather than the cold one.
         if phase == "warm":
             for admitted in sorted(
@@ -154,6 +166,16 @@ def main():
         "sessions": rows,
         "summary": summary,
         "started_sessions": len(rows),
+        "pre_admission_controller_failures": [
+            {
+                **f,
+                "recorded_failure": load(RUN / f["archive"] / "result.json"),
+                "model_calls": 0,
+                "observed_model_tokens": 0,
+                "cost_inclusion": "Non-additive record: failure and repair downtime are folded into the affected final session latency.",
+            }
+            for f in failures
+        ],
         "known_observed_token_subtotal": sum(r.get("known_tokens") or 0 for r in rows),
         "full_rd_time_seconds": None,
         "limits": [

@@ -1,0 +1,149 @@
+# Design sketch only: one new integrations/opencode/source_session.py module.
+# No signatures below are current repository APIs.
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal, NewType
+
+# Shared source-selection value types below live in selective_context.py, so
+# the owner imports the helper and the helper never imports the owner. Origin,
+# Delivered and Fenced are owner-private (shown together for readability).
+SourceVersion = NewType('SourceVersion', str)
+PacketId = NewType('PacketId', str)
+Generation = NewType('Generation', str)
+
+@dataclass(frozen=True)
+class SourceSpan:
+    path: str                     # repository relative, resolved inside workspace
+    version: SourceVersion        # complete source blob SHA256
+    first: int                    # inclusive, 1 based
+    last: int
+    line_hashes: tuple[str, ...]   # exact supported source-line representation
+
+@dataclass(frozen=True)
+class Origin:
+    message_id: str
+    tool_id: str | None            # None only for verified initial prompt delivery
+    result_hash: str
+
+@dataclass(frozen=True)
+class Delivered:
+    origin: Origin
+    spans: tuple[SourceSpan, ...]
+    completed_at: float
+
+@dataclass(frozen=True)
+class Fenced:
+    delivery: Delivered
+    assistant_request_id: str
+    request_created_at: float     # strictly later than completed_at
+
+@dataclass(frozen=True)
+class Coverage:
+    # Constructed ONLY by reconciliation from Fenced retained receipts.
+    # Indexed by (path, SourceVersion); interval subtraction hides partial overlap.
+    by_version: dict[tuple[str, SourceVersion], tuple[SourceSpan, ...]]
+
+@dataclass(frozen=True)
+class PendingPacket:
+    id: PacketId                  # unique receipt identity, not just body hash
+    output_hash: str              # hash of exact marked output envelope
+    delivered: tuple[SourceSpan, ...]
+    referenced: tuple[SourceSpan, ...]  # dependencies; NEVER fresh delivery credit
+
+@dataclass(frozen=True)
+class Packet:
+    text: str                     # ephemeral output; do not persist source bodies
+    receipt: PendingPacket
+
+@dataclass(frozen=True)
+class ObservationOnly:
+    reason: str
+
+@dataclass(frozen=True)
+class RunLease:
+    # Private constructor. Minted only following live runtime ownership checks
+    # and validated provider-composition profile, never by loading an epoch/file.
+    generation: Generation
+    runtime_identity: str
+    session_identity: str
+    composition_profile: str
+    # Lifecycle is controlled by SourceSession; caller cannot release at CLI exit.
+
+Retention = ObservationOnly | RunLease
+
+# SourceSession and the remaining runtime/fence policy live in source_session.py.
+class SourceSession:
+    """Single delivery-state owner embedded in the private worker.
+
+    One private state directory per conversation. The local endpoint exposes
+    only lookup, not this object or the service API. CLI processes never write
+    the ledger. Duplicate lookups are safe; only observed/fenced outputs count.
+    Ordinary CLI/legacy acknowledge paths cannot open this ledger namespace.
+    """
+
+    @classmethod
+    def attach_owned(cls, private_binding_path: Path, workspace: Path,
+                     state_dir: Path) -> 'SourceSession':
+        # Parse private binding, live-check controller identity/config provenance,
+        # session/workspace and exclusive transition control. Create the endpoint
+        # and recovery generation. Bind lack of any proof to ObservationOnly.
+        raise NotImplementedError
+
+    def prompt(self, task_text: str, *, initial_query: str,
+               budget: int = 1800) -> 'RunOutcome':
+        # At idle: reconcile; obtain run lease or empty coverage; build packet;
+        # persist PendingPacket before private prompt admission; await idle while
+        # serving CLI queries. The run lease is a lifecycle promise, NOT a mutex
+        # held while waiting: short state transactions must allow endpoint work.
+        # Never pre-ack packet. Hold lease across every
+        # assistant/tool continuation. Observe and reconcile initial delivery.
+        raise NotImplementedError
+
+    def _lookup(self, query: str, budget: int) -> str:
+        # Endpoint handler, serialized in this owner; not public Python API.
+        # Verify active run lease; get authoritative context; reconcile proofs;
+        # ask stateless source selector for packet; durably register pending
+        # packet before reply. If evidence is uncertain, use empty Coverage.
+        raise NotImplementedError
+
+    def _transition_at_idle(self, transition: str) -> None:
+        # Private owner-only operation. Revoke/invalidate generation BEFORE any
+        # manual compaction, context deletion or session/config change.
+        # Never transition while a run or result-consumption lease is live.
+        raise NotImplementedError
+
+    def close(self) -> None:
+        # Close endpoint; revoke proof. Next owner starts with no reusable credit
+        # until full reconciliation and live ownership revalidation succeed.
+        raise NotImplementedError
+
+    def __enter__(self) -> 'SourceSession': raise NotImplementedError
+    def __exit__(self, *exc) -> None: raise NotImplementedError
+
+# Private pure logic inside the same module; external wire dictionaries never
+# escape it. RetainedSnapshot and Ledger below are private internal domain types.
+def _reconcile(retained: 'RetainedSnapshot', ledger: 'Ledger',
+               snapshot: 'SourceSnapshot', retention: Retention) -> 'Reconciled':
+    # Validate and normalize at HTTP boundary; retain original delivery origins.
+    # Rebuild coverage using exact supported read and own-packet output formats,
+    # retained origins, strictly later request fences and current source versions.
+    # Unknown or incomplete evidence returns EMPTY coverage, never previous seen.
+    # Native delivered bodies are checked against source now, not execution path.
+    raise NotImplementedError
+
+# Narrow selective_context.py addition; its existing retrieve/ack/session API
+# remains the legacy path. Existing selection/indexing code is reused internally.
+def select_packet(workspace: Path, query: str, index_state: Path, *,
+                  budget: int, retained: Coverage) -> Packet:
+    # No delivery-ledger writes. Use supplied proven coverage for partial ranges;
+    # retain existing direct/local/map/miss ranking and source consistency check.
+    # Receipt distinguishes actual emitted spans from retained references.
+    raise NotImplementedError
+
+# Existing native Shell invokes this subcommand of source_session.py.
+def cli(query: str, budget: int) -> int:
+    # Bounded query/request to fixed endpoint; bounded exact stdout response.
+    # A missing owner falls back to fresh stateless select_packet(empty coverage).
+    # Never expose private binding/auth/service controls on stdout or argv.
+    raise NotImplementedError

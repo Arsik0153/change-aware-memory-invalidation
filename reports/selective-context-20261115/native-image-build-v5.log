@@ -1,0 +1,121 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.native
+#1 transferring dockerfile: 577B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/cami-selective-isolated:20261115
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 195.50kB done
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/library/cami-selective-isolated:20261115@sha256:831dd0832e451b8d9a36f27054b8274266534ed534aed49665c4f6442898f237
+#5 resolve docker.io/library/cami-selective-isolated:20261115@sha256:831dd0832e451b8d9a36f27054b8274266534ed534aed49665c4f6442898f237 0.0s done
+#5 CACHED
+
+#6 [2/4] COPY cami-0.1.0-py3-none-any.whl /tmp/cami.whl
+#6 DONE 0.0s
+
+#7 [3/4] RUN mv /tmp/cami.whl /tmp/cami-0.1.0-py3-none-any.whl && env -u PYTHONPATH pip install --no-cache-dir /tmp/cami-0.1.0-py3-none-any.whl && rm /tmp/cami-0.1.0-py3-none-any.whl
+#7 0.821 Processing /tmp/cami-0.1.0-py3-none-any.whl
+#7 0.977 Collecting matplotlib==3.10.8 (from cami==0.1.0)
+#7 1.031   Downloading matplotlib-3.10.8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (52 kB)
+#7 1.258 Collecting numpy==2.2.6 (from cami==0.1.0)
+#7 1.269   Downloading numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (62 kB)
+#7 1.350 Collecting pydantic==2.12.5 (from cami==0.1.0)
+#7 1.357   Downloading pydantic-2.12.5-py3-none-any.whl.metadata (90 kB)
+#7 1.387 Collecting tiktoken==0.12.0 (from cami==0.1.0)
+#7 1.401   Downloading tiktoken-0.12.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (6.7 kB)
+#7 1.443 Collecting contourpy>=1.0.1 (from matplotlib==3.10.8->cami==0.1.0)
+#7 1.449   Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+#7 1.459 Collecting cycler>=0.10 (from matplotlib==3.10.8->cami==0.1.0)
+#7 1.467   Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+#7 1.597 Collecting fonttools>=4.22.0 (from matplotlib==3.10.8->cami==0.1.0)
+#7 1.603   Downloading fonttools-4.68.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (139 kB)
+#7 1.660 Collecting kiwisolver>=1.3.1 (from matplotlib==3.10.8->cami==0.1.0)
+#7 1.666   Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+#7 1.673 Requirement already satisfied: packaging>=20.0 in /usr/local/lib/python3.12/site-packages (from matplotlib==3.10.8->cami==0.1.0) (26.0)
+#7 1.800 Collecting pillow>=8 (from matplotlib==3.10.8->cami==0.1.0)
+#7 1.809   Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+#7 1.831 Collecting pyparsing>=3 (from matplotlib==3.10.8->cami==0.1.0)
+#7 1.840   Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+#7 1.855 Collecting python-dateutil>=2.7 (from matplotlib==3.10.8->cami==0.1.0)
+#7 1.861   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+#7 1.872 Collecting annotated-types>=0.6.0 (from pydantic==2.12.5->cami==0.1.0)
+#7 1.878   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#7 2.379 Collecting pydantic-core==2.41.5 (from pydantic==2.12.5->cami==0.1.0)
+#7 2.387   Downloading pydantic_core-2.41.5-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.3 kB)
+#7 2.400 Collecting typing-extensions>=4.14.1 (from pydantic==2.12.5->cami==0.1.0)
+#7 2.406   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#7 2.415 Collecting typing-inspection>=0.4.2 (from pydantic==2.12.5->cami==0.1.0)
+#7 2.421   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#7 2.687 Collecting regex>=2022.1.18 (from tiktoken==0.12.0->cami==0.1.0)
+#7 2.695   Downloading regex-2026.11.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+#7 2.718 Collecting requests>=2.26.0 (from tiktoken==0.12.0->cami==0.1.0)
+#7 2.725   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#7 2.753 Collecting tzdata (from python-dateutil>=2.7->matplotlib==3.10.8->cami==0.1.0)
+#7 2.760   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+#7 2.885 Collecting charset_normalizer<4,>=2 (from requests>=2.26.0->tiktoken==0.12.0->cami==0.1.0)
+#7 2.893   Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (46 kB)
+#7 2.905 Collecting idna<4,>=2.5 (from requests>=2.26.0->tiktoken==0.12.0->cami==0.1.0)
+#7 2.912   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+#7 2.913 Requirement already satisfied: urllib3<3,>=1.26 in /usr/local/lib/python3.12/site-packages (from requests>=2.26.0->tiktoken==0.12.0->cami==0.1.0) (1.26.20)
+#7 2.928 Collecting certifi>=2023.5.7 (from requests>=2.26.0->tiktoken==0.12.0->cami==0.1.0)
+#7 2.933   Downloading certifi-2026.10.23-py3-none-any.whl.metadata (2.5 kB)
+#7 2.951 Downloading matplotlib-3.10.8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (8.7 MB)
+#7 3.034    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.7/8.7 MB 110.6 MB/s eta 0:00:00
+#7 3.043 Downloading numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.5 MB)
+#7 3.215    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.5/16.5 MB 96.7 MB/s eta 0:00:00
+#7 3.224 Downloading pydantic-2.12.5-py3-none-any.whl (463 kB)
+#7 3.242 Downloading tiktoken-0.12.0-cp312-cp312-manylinux_2_28_x86_64.whl (1.2 MB)
+#7 3.252    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 147.8 MB/s eta 0:00:00
+#7 3.266 Downloading pydantic_core-2.41.5-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.1 MB)
+#7 3.279    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 125.3 MB/s eta 0:00:00
+#7 3.287 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#7 3.295 Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+#7 3.305 Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+#7 3.315 Downloading fonttools-4.68.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.4 MB)
+#7 3.352    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.4/5.4 MB 162.8 MB/s eta 0:00:00
+#7 3.359 Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+#7 3.368    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 327.1 MB/s eta 0:00:00
+#7 3.378 Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+#7 3.430    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 144.2 MB/s eta 0:00:00
+#7 3.436 Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+#7 3.443 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+#7 3.452 Downloading regex-2026.11.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (808 kB)
+#7 3.457    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 808.8/808.8 kB 213.0 MB/s eta 0:00:00
+#7 3.464 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#7 3.471 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#7 3.477 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#7 3.485 Downloading certifi-2026.10.23-py3-none-any.whl (135 kB)
+#7 3.495 Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (257 kB)
+#7 3.503 Downloading idna-3.20-py3-none-any.whl (69 kB)
+#7 3.509 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+#7 3.627 Installing collected packages: tzdata, typing-extensions, regex, pyparsing, pillow, numpy, kiwisolver, idna, fonttools, cycler, charset_normalizer, certifi, annotated-types, typing-inspection, requests, python-dateutil, pydantic-core, contourpy, tiktoken, pydantic, matplotlib, cami
+#7 8.380 Successfully installed annotated-types-0.8.0 cami-0.1.0 certifi-2026.10.23 charset_normalizer-3.5.2 contourpy-1.4.0 cycler-0.12.1 fonttools-4.68.0 idna-3.20 kiwisolver-1.5.1 matplotlib-3.10.8 numpy-2.2.6 pillow-13.0.0 pydantic-2.12.5 pydantic-core-2.41.5 pyparsing-3.3.3 python-dateutil-4.0.0 regex-2026.11.9 requests-2.34.2 tiktoken-0.12.0 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6
+#7 8.380 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#7 8.436 
+#7 8.436 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#7 8.436 [notice] To update, run: pip install --upgrade pip
+#7 DONE 8.7s
+
+#8 [4/4] RUN python -c "import tiktoken; tiktoken.get_encoding('o200k_base')" && chmod -R a+rX /opt/tiktoken-cache && cp -r /usr/local/lib/python3.12/site-packages/cami/opencode/context_plugin /opt/cami-context
+#8 DONE 2.9s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 6.3s done
+#9 exporting manifest sha256:d9548bc37b1b0f36f0956b2491011d9b9925a7bca49ffe3c5b046685790b0d32 done
+#9 exporting config sha256:731526dd1c5330e31ae4c30788fa75757855aa54a9b295392237ca74d22564e7 done
+#9 exporting attestation manifest sha256:70b560887fd290f789ba4d094deff8d96732eec6fa422ddb47368698e9fe473a done
+#9 exporting manifest list sha256:bb85089966a98dfe85062468fd37310059e97e28a8728e5cacb35ea65300025c done
+#9 naming to docker.io/library/cami-selective-native-v4:20261115 done
+#9 unpacking to docker.io/library/cami-selective-native-v4:20261115
+#9 unpacking to docker.io/library/cami-selective-native-v4:20261115 1.4s done
+#9 DONE 7.7s

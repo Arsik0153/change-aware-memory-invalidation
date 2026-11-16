@@ -67,7 +67,11 @@ with `openai/gpt-6.1-sol#high`. Unregistered sessions pass through unchanged.
 Native state uses a separate `task-native` namespace. The runner verifies the
 active plugin and session binding before publishing a private per-session
 activation, then admits the original task without a second source-packet path.
-It requires a successful hook audit before reporting execution success.
+It requires complete, contiguous hook audits for every observed assistant request
+before reporting execution success. The CLI registers the combined `incremental`
+profile. Direct native integrations can set the registration's `mode` to `plain`,
+`initial`, `working-set` or `incremental`; the isolated ablation uses these same
+four profiles.
 
 The awaited `context` hook sees the actual retained outgoing messages after
 compaction. It reinserts the initial source packet, selects fresh current source,

@@ -1,4 +1,5 @@
 {
+  "status": "running",
   "totals": {
     "plain": {
       "seconds": null,
@@ -12,20 +13,37 @@
     }
   },
   "scheduled": 300,
-  "terminal": 0,
+  "terminal": 3,
   "rows": [
     {
       "arm": "plain",
       "id": "01-1-plain",
       "rep": 1,
       "task_id": "click-70c673d37e",
-      "status": "not_started",
-      "seconds": null,
-      "tokens": null,
-      "token_work": null,
-      "quality": null,
-      "operational": false,
-      "usage_complete": false,
+      "status": "terminal",
+      "seconds": 90.30569042405114,
+      "tokens": 172668,
+      "token_work": 43644,
+      "quality": "pass",
+      "operational": true,
+      "usage_complete": true,
+      "returncode": 0,
+      "execution": "success",
+      "usage": {
+        "cache_read": 129024,
+        "cache_write": 0,
+        "input": 41044,
+        "output": 1966,
+        "reasoning": 634
+      },
+      "known_subtotal": {
+        "cache_read": 129024,
+        "cache_write": 0,
+        "input": 41044,
+        "output": 1966,
+        "reasoning": 634
+      },
+      "requests": 11,
       "journal": "/root/apps/change-aware-memory-invalidation/runs/selective-final/attempts/01-1-plain/journals/a12a66b541204a9f8c51fc2fb5914769"
     },
     {
@@ -33,26 +51,62 @@
       "id": "01-1-selective",
       "rep": 1,
       "task_id": "click-70c673d37e",
-      "status": "not_started",
-      "seconds": null,
-      "tokens": null,
-      "token_work": null,
-      "quality": null,
-      "operational": false,
-      "usage_complete": false
+      "status": "terminal",
+      "seconds": 92.16068108240142,
+      "tokens": 143183,
+      "token_work": 40655,
+      "quality": "pass",
+      "operational": true,
+      "usage_complete": true,
+      "returncode": 0,
+      "execution": "success",
+      "usage": {
+        "cache_read": 102528,
+        "cache_write": 0,
+        "input": 38190,
+        "output": 1640,
+        "reasoning": 825
+      },
+      "known_subtotal": {
+        "cache_read": 102528,
+        "cache_write": 0,
+        "input": 38190,
+        "output": 1640,
+        "reasoning": 825
+      },
+      "requests": 9,
+      "journal": "/root/apps/change-aware-memory-invalidation/runs/selective-final/attempts/01-1-selective/journals/6276097df9d94416951cd33f24c2ce22"
     },
     {
       "arm": "selective",
       "id": "01-2-selective",
       "rep": 2,
       "task_id": "click-70c673d37e",
-      "status": "not_started",
-      "seconds": null,
-      "tokens": null,
-      "token_work": null,
-      "quality": null,
-      "operational": false,
-      "usage_complete": false
+      "status": "terminal",
+      "seconds": 98.50745218573138,
+      "tokens": 154637,
+      "token_work": 24461,
+      "quality": "pass",
+      "operational": true,
+      "usage_complete": true,
+      "returncode": 0,
+      "execution": "success",
+      "usage": {
+        "cache_read": 130176,
+        "cache_write": 0,
+        "input": 21803,
+        "output": 1717,
+        "reasoning": 941
+      },
+      "known_subtotal": {
+        "cache_read": 130176,
+        "cache_write": 0,
+        "input": 21803,
+        "output": 1717,
+        "reasoning": 941
+      },
+      "requests": 10,
+      "journal": "/root/apps/change-aware-memory-invalidation/runs/selective-final/attempts/01-2-selective/journals/7f016baff5da4183a6162f4b1fa9954c"
     },
     {
       "arm": "plain",
@@ -65,7 +119,8 @@
       "token_work": null,
       "quality": null,
       "operational": false,
-      "usage_complete": false
+      "usage_complete": false,
+      "journal": "/root/apps/change-aware-memory-invalidation/runs/selective-final/attempts/01-2-plain/journals/7d20617fe1614ced8c1f20bf01852432"
     },
     {
       "arm": "plain",
@@ -3922,15 +3977,15 @@
       "repository": "click",
       "arms": {
         "plain": {
-          "quality_pass": 0,
-          "operational": 0,
+          "quality_pass": 1,
+          "operational": 1,
           "seconds": null,
           "tokens": null,
           "token_work": null
         },
         "selective": {
-          "quality_pass": 0,
-          "operational": 0,
+          "quality_pass": 2,
+          "operational": 2,
           "seconds": null,
           "tokens": null,
           "token_work": null
@@ -4675,8 +4730,8 @@
   },
   "quality_by_repository": {
     "click": {
-      "plain": 0,
-      "selective": 0
+      "plain": 1,
+      "selective": 2
     },
     "packaging-development-v1": {
       "plain": 0,
@@ -4689,7 +4744,7 @@
   },
   "all_operational_and_usage_complete": false,
   "no_quality_regression": true,
-  "target_50_achieved": false,
+  "target_50_achieved": null,
   "limits": [
     "Public historical issue descriptions derived from commit messages, not actual private user traffic. Prior model-training exposure cannot be excluded.",
     "Cold independent task study does not validate automatic native-read/compaction hooks or chronological session benefits.",

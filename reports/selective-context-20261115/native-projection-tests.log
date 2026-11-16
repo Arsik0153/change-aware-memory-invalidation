@@ -1,0 +1,27 @@
+✔ duplicates preserve IDs, tool catalogs fields, input, and the complete first origin (3.709305ms)
+✔ partial overlap retains raw numbering and changed source/path/coordinates (0.940291ms)
+✔ compaction removing an anchor restores source from same-process projected part (2.142953ms)
+✔ serialized references never establish coverage or get silently restored (0.36711ms)
+✔ unknown, error, nontext, truncated and unpaired source formats stay unchanged (0.565771ms)
+✔ user and shell source-like text do not establish origins (0.25237ms)
+✔ canonical paths reject traversal, dot segments, and backslash aliases (0.689351ms)
+✔ Unicode preserves displayed text; CRLF formats conservatively pass through (1.042362ms)
+✔ tiny lines and token-negative changes retain complete source (0.37797ms)
+✔ initial full packet is inserted before unchanged task and supplies an actual witness (1.249812ms)
+✔ current delta appends changed source, preserves baseline and fits envelope budget (0.541691ms)
+✔ current unchanged receipts require actual retained full source; full fallback is exact (0.868171ms)
+✔ malformed metadata is conservative and tokenizer operational failures propagate (0.680561ms)
+✔ trusted CRLF and CR-only packets remain complete but cannot authorize omission (0.37567ms)
+✔ changed candidate maps with no source always append their actual full packet (0.190781ms)
+✔ Unicode line separators inside source are not physical line boundaries (0.24029ms)
+✔ malformed neutral content conservatively passes through (0.10811ms)
+✔ mutated projected parts do not restore stale cached source or IDs (0.29327ms)
+✔ unknown text results with a nonstring value stay unchanged (0.135571ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.87952

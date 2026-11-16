@@ -1,0 +1,235 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_native_profile_is_bound_before_prompt_admission[True-1] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7206548fa2a0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-417/test_native_profile_is_bound_b0')
+installed = True, requests = 1
+
+    @pytest.mark.parametrize('installed,requests', [(True, 1), (False, 1), (True, 2)])
+    def test_native_profile_is_bound_before_prompt_admission(monkeypatch, tmp_path, installed, requests):
+        work = tmp_path / 'work'
+        work.mkdir()
+        journal = tmp_path / 'journal'
+        journal.mkdir()
+        profiles = tmp_path / 'profiles'
+        monkeypatch.chdir(work)
+        monkeypatch.setattr(run_task, 'owner_alive', lambda pid: None)
+        monkeypatch.setattr(run_task, 'emit', lambda event: None)
+        def observe(request, sid, seen, finished, **options):
+            seen.update(str(i) for i in range(requests))
+            finished.update(seen)
+        monkeypatch.setattr(run_task, 'observe_requests', observe)
+        calls = []
+        session = {'id': 'ses_fixture', 'location': {'directory': str(work)},
+                   'model': run_task.model_ref('openai/gpt-6.1-sol#high'),
+                   'outcome': 'succeeded', 'time': {'idle': 1}}
+    
+        def request(method, path, payload=None):
+            calls.append((method, path))
+            if path.startswith('/api/agent'):
+                assert 'location%5Bdirectory%5D=' in path
+                return {'data': []}
+            if path.startswith('/api/plugin'):
+                assert any(p.startswith('/api/agent?') for _, p in calls), 'plugin registry is cold until agent catalog initializes it'
+                assert 'location%5Bdirectory%5D=' in path
+                return {'data': [{'id': 'cami.source_context', 'state': {'status': 'active'}}] if installed else []}
+            if path.endswith('/prompt'):
+                profile = json.loads((profiles / 'ses_fixture.json').read_text())
+                assert profile['sessionID'] == session['id'] and profile['task'] == 'Fix add'
+                assert profile['workspace'] == str(work) and profile['mode'] == 'incremental'
+                assert (journal / 'api-session.json').exists()
+                (journal / 'native-context.jsonl').write_text('{"status":"projected","sessionID":"ses_fixture","requestSequence":1}\n')
+                return {'data': {}}
+            return {'data': session}
+    
+        monkeypatch.setattr(run_task, 'api_client', lambda: request)
+        arguments = {'profiles': str(profiles), 'state': str(tmp_path / 'state'), 'task': 'Fix add'}
+        if installed and requests == 1:
+>           assert run_task.forward('opencode', 'openai/gpt-6.1-sol#high', 'Fix add', journal_dir=journal,
+
+/root/apps/change-aware-memory-invalidation/tests/test_opencode_task_entrypoint.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/root/apps/change-aware-memory-invalidation/integrations/opencode/run_task.py:191: in forward
+    plugins = request("GET", "/api/plugin?" + urllib.parse.urlencode({"directory": workspace}))["data"]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+method = 'GET'
+path = '/api/plugin?directory=%2Ftmp%2Fpytest-of-root%2Fpytest-417%2Ftest_native_profile_is_bound_b0%2Fwork'
+payload = None
+
+    def request(method, path, payload=None):
+        calls.append((method, path))
+        if path.startswith('/api/agent'):
+            assert 'location%5Bdirectory%5D=' in path
+            return {'data': []}
+        if path.startswith('/api/plugin'):
+>           assert any(p.startswith('/api/agent?') for _, p in calls), 'plugin registry is cold until agent catalog initializes it'
+E           AssertionError: plugin registry is cold until agent catalog initializes it
+E           assert False
+E            +  where False = any(<generator object test_native_profile_is_bound_before_prompt_admission.<locals>.request.<locals>.<genexpr> at 0x720654a83060>)
+
+/root/apps/change-aware-memory-invalidation/tests/test_opencode_task_entrypoint.py:143: AssertionError
+________ test_native_profile_is_bound_before_prompt_admission[False-1] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x720654945100>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-417/test_native_profile_is_bound_b1')
+installed = False, requests = 1
+
+    @pytest.mark.parametrize('installed,requests', [(True, 1), (False, 1), (True, 2)])
+    def test_native_profile_is_bound_before_prompt_admission(monkeypatch, tmp_path, installed, requests):
+        work = tmp_path / 'work'
+        work.mkdir()
+        journal = tmp_path / 'journal'
+        journal.mkdir()
+        profiles = tmp_path / 'profiles'
+        monkeypatch.chdir(work)
+        monkeypatch.setattr(run_task, 'owner_alive', lambda pid: None)
+        monkeypatch.setattr(run_task, 'emit', lambda event: None)
+        def observe(request, sid, seen, finished, **options):
+            seen.update(str(i) for i in range(requests))
+            finished.update(seen)
+        monkeypatch.setattr(run_task, 'observe_requests', observe)
+        calls = []
+        session = {'id': 'ses_fixture', 'location': {'directory': str(work)},
+                   'model': run_task.model_ref('openai/gpt-6.1-sol#high'),
+                   'outcome': 'succeeded', 'time': {'idle': 1}}
+    
+        def request(method, path, payload=None):
+            calls.append((method, path))
+            if path.startswith('/api/agent'):
+                assert 'location%5Bdirectory%5D=' in path
+                return {'data': []}
+            if path.startswith('/api/plugin'):
+                assert any(p.startswith('/api/agent?') for _, p in calls), 'plugin registry is cold until agent catalog initializes it'
+                assert 'location%5Bdirectory%5D=' in path
+                return {'data': [{'id': 'cami.source_context', 'state': {'status': 'active'}}] if installed else []}
+            if path.endswith('/prompt'):
+                profile = json.loads((profiles / 'ses_fixture.json').read_text())
+                assert profile['sessionID'] == session['id'] and profile['task'] == 'Fix add'
+                assert profile['workspace'] == str(work) and profile['mode'] == 'incremental'
+                assert (journal / 'api-session.json').exists()
+                (journal / 'native-context.jsonl').write_text('{"status":"projected","sessionID":"ses_fixture","requestSequence":1}\n')
+                return {'data': {}}
+            return {'data': session}
+    
+        monkeypatch.setattr(run_task, 'api_client', lambda: request)
+        arguments = {'profiles': str(profiles), 'state': str(tmp_path / 'state'), 'task': 'Fix add'}
+        if installed and requests == 1:
+            assert run_task.forward('opencode', 'openai/gpt-6.1-sol#high', 'Fix add', journal_dir=journal,
+                                    native_profile=arguments) == 0
+        elif not installed:
+            with pytest.raises(ValueError, match='active cami.source_context'):
+>               run_task.forward('opencode', 'openai/gpt-6.1-sol#high', 'Fix add', journal_dir=journal,
+                                 native_profile=arguments)
+
+/root/apps/change-aware-memory-invalidation/tests/test_opencode_task_entrypoint.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/root/apps/change-aware-memory-invalidation/integrations/opencode/run_task.py:191: in forward
+    plugins = request("GET", "/api/plugin?" + urllib.parse.urlencode({"directory": workspace}))["data"]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+method = 'GET'
+path = '/api/plugin?directory=%2Ftmp%2Fpytest-of-root%2Fpytest-417%2Ftest_native_profile_is_bound_b1%2Fwork'
+payload = None
+
+    def request(method, path, payload=None):
+        calls.append((method, path))
+        if path.startswith('/api/agent'):
+            assert 'location%5Bdirectory%5D=' in path
+            return {'data': []}
+        if path.startswith('/api/plugin'):
+>           assert any(p.startswith('/api/agent?') for _, p in calls), 'plugin registry is cold until agent catalog initializes it'
+E           AssertionError: plugin registry is cold until agent catalog initializes it
+E           assert False
+E            +  where False = any(<generator object test_native_profile_is_bound_before_prompt_admission.<locals>.request.<locals>.<genexpr> at 0x720654a83ca0>)
+
+/root/apps/change-aware-memory-invalidation/tests/test_opencode_task_entrypoint.py:143: AssertionError
+_________ test_native_profile_is_bound_before_prompt_admission[True-2] _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x720654945760>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-417/test_native_profile_is_bound_b2')
+installed = True, requests = 2
+
+    @pytest.mark.parametrize('installed,requests', [(True, 1), (False, 1), (True, 2)])
+    def test_native_profile_is_bound_before_prompt_admission(monkeypatch, tmp_path, installed, requests):
+        work = tmp_path / 'work'
+        work.mkdir()
+        journal = tmp_path / 'journal'
+        journal.mkdir()
+        profiles = tmp_path / 'profiles'
+        monkeypatch.chdir(work)
+        monkeypatch.setattr(run_task, 'owner_alive', lambda pid: None)
+        monkeypatch.setattr(run_task, 'emit', lambda event: None)
+        def observe(request, sid, seen, finished, **options):
+            seen.update(str(i) for i in range(requests))
+            finished.update(seen)
+        monkeypatch.setattr(run_task, 'observe_requests', observe)
+        calls = []
+        session = {'id': 'ses_fixture', 'location': {'directory': str(work)},
+                   'model': run_task.model_ref('openai/gpt-6.1-sol#high'),
+                   'outcome': 'succeeded', 'time': {'idle': 1}}
+    
+        def request(method, path, payload=None):
+            calls.append((method, path))
+            if path.startswith('/api/agent'):
+                assert 'location%5Bdirectory%5D=' in path
+                return {'data': []}
+            if path.startswith('/api/plugin'):
+                assert any(p.startswith('/api/agent?') for _, p in calls), 'plugin registry is cold until agent catalog initializes it'
+                assert 'location%5Bdirectory%5D=' in path
+                return {'data': [{'id': 'cami.source_context', 'state': {'status': 'active'}}] if installed else []}
+            if path.endswith('/prompt'):
+                profile = json.loads((profiles / 'ses_fixture.json').read_text())
+                assert profile['sessionID'] == session['id'] and profile['task'] == 'Fix add'
+                assert profile['workspace'] == str(work) and profile['mode'] == 'incremental'
+                assert (journal / 'api-session.json').exists()
+                (journal / 'native-context.jsonl').write_text('{"status":"projected","sessionID":"ses_fixture","requestSequence":1}\n')
+                return {'data': {}}
+            return {'data': session}
+    
+        monkeypatch.setattr(run_task, 'api_client', lambda: request)
+        arguments = {'profiles': str(profiles), 'state': str(tmp_path / 'state'), 'task': 'Fix add'}
+        if installed and requests == 1:
+            assert run_task.forward('opencode', 'openai/gpt-6.1-sol#high', 'Fix add', journal_dir=journal,
+                                    native_profile=arguments) == 0
+        elif not installed:
+            with pytest.raises(ValueError, match='active cami.source_context'):
+                run_task.forward('opencode', 'openai/gpt-6.1-sol#high', 'Fix add', journal_dir=journal,
+                                 native_profile=arguments)
+            assert not any(method == 'POST' for method, _ in calls)
+        else:
+            with pytest.raises(ValueError, match='native context hook missing or failed'):
+>               run_task.forward('opencode', 'openai/gpt-6.1-sol#high', 'Fix add', journal_dir=journal,
+                                 native_profile=arguments)
+
+/root/apps/change-aware-memory-invalidation/tests/test_opencode_task_entrypoint.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/root/apps/change-aware-memory-invalidation/integrations/opencode/run_task.py:191: in forward
+    plugins = request("GET", "/api/plugin?" + urllib.parse.urlencode({"directory": workspace}))["data"]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+method = 'GET'
+path = '/api/plugin?directory=%2Ftmp%2Fpytest-of-root%2Fpytest-417%2Ftest_native_profile_is_bound_b2%2Fwork'
+payload = None
+
+    def request(method, path, payload=None):
+        calls.append((method, path))
+        if path.startswith('/api/agent'):
+            assert 'location%5Bdirectory%5D=' in path
+            return {'data': []}
+        if path.startswith('/api/plugin'):
+>           assert any(p.startswith('/api/agent?') for _, p in calls), 'plugin registry is cold until agent catalog initializes it'
+E           AssertionError: plugin registry is cold until agent catalog initializes it
+E           assert False
+E            +  where False = any(<generator object test_native_profile_is_bound_before_prompt_admission.<locals>.request.<locals>.<genexpr> at 0x7206547209e0>)
+
+/root/apps/change-aware-memory-invalidation/tests/test_opencode_task_entrypoint.py:143: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_opencode_task_entrypoint.py::test_native_profile_is_bound_before_prompt_admission[True-1]
+FAILED tests/test_opencode_task_entrypoint.py::test_native_profile_is_bound_before_prompt_admission[False-1]
+FAILED tests/test_opencode_task_entrypoint.py::test_native_profile_is_bound_before_prompt_admission[True-2]
+3 failed, 5 deselected in 0.34s

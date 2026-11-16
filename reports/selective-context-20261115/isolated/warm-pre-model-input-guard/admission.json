@@ -1,0 +1,374 @@
+[
+  {
+    "gold": {
+      "counts": {
+        "collected": 13,
+        "counts": {
+          "errors": 0,
+          "executed": 13,
+          "failed": 0,
+          "passed": 13,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "exit_code": 0,
+        "node_ids": {
+          "errors": [],
+          "executed": [
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_switch[ TRUE -True]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "failed": [],
+          "passed": [
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_switch[ TRUE -True]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "skipped": [],
+          "xfailed": [],
+          "xpassed": []
+        },
+        "semantics": "executed=call-phase reports; skipped includes xfailed and collection/setup skips; errors=collection/setup/teardown failures. Counts overlap and are never summed."
+      },
+      "quality": true,
+      "returncode": 0,
+      "source_sha256": "c7cbfef08a622d626b8f2d6b59536ce8a38537104ac4349472adb83a39964d5c"
+    },
+    "previous": {
+      "counts": {
+        "collected": 13,
+        "counts": {
+          "errors": 0,
+          "executed": 13,
+          "failed": 3,
+          "passed": 10,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "exit_code": 1,
+        "node_ids": {
+          "errors": [],
+          "executed": [
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_switch[ TRUE -True]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "failed": [
+            "::test_switch[ TRUE -True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "passed": [
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]"
+          ],
+          "skipped": [],
+          "xfailed": [],
+          "xpassed": []
+        },
+        "semantics": "executed=call-phase reports; skipped includes xfailed and collection/setup skips; errors=collection/setup/teardown failures. Counts overlap and are never summed."
+      },
+      "quality": false,
+      "returncode": 1,
+      "source_sha256": "58bce123af9bb2d87d2eccbcbc9cc5196bde1c70492310f857f18e55f133dcea"
+    },
+    "stage": 1
+  },
+  {
+    "gold": {
+      "counts": {
+        "collected": 15,
+        "counts": {
+          "errors": 0,
+          "executed": 15,
+          "failed": 0,
+          "passed": 15,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "exit_code": 0,
+        "node_ids": {
+          "errors": [],
+          "executed": [
+            "::test_duplicates_decoding_and_empty",
+            "::test_first_value",
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_switch[ TRUE -True]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "failed": [],
+          "passed": [
+            "::test_duplicates_decoding_and_empty",
+            "::test_first_value",
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_switch[ TRUE -True]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "skipped": [],
+          "xfailed": [],
+          "xpassed": []
+        },
+        "semantics": "executed=call-phase reports; skipped includes xfailed and collection/setup skips; errors=collection/setup/teardown failures. Counts overlap and are never summed."
+      },
+      "quality": true,
+      "returncode": 0,
+      "source_sha256": "73f4509fb9c711bf65e3b54293f500bd99af033568549db8d781578c263e4ff3"
+    },
+    "previous": {
+      "counts": {
+        "collected": 15,
+        "counts": {
+          "errors": 0,
+          "executed": 15,
+          "failed": 2,
+          "passed": 13,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "exit_code": 1,
+        "node_ids": {
+          "errors": [],
+          "executed": [
+            "::test_duplicates_decoding_and_empty",
+            "::test_first_value",
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_switch[ TRUE -True]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "failed": [
+            "::test_duplicates_decoding_and_empty",
+            "::test_first_value"
+          ],
+          "passed": [
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_switch[ TRUE -True]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "skipped": [],
+          "xfailed": [],
+          "xpassed": []
+        },
+        "semantics": "executed=call-phase reports; skipped includes xfailed and collection/setup skips; errors=collection/setup/teardown failures. Counts overlap and are never summed."
+      },
+      "quality": false,
+      "returncode": 1,
+      "source_sha256": "c7cbfef08a622d626b8f2d6b59536ce8a38537104ac4349472adb83a39964d5c"
+    },
+    "stage": 2
+  },
+  {
+    "gold": {
+      "counts": {
+        "collected": 17,
+        "counts": {
+          "errors": 0,
+          "executed": 17,
+          "failed": 0,
+          "passed": 17,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "exit_code": 0,
+        "node_ids": {
+          "errors": [],
+          "executed": [
+            "::test_duplicates_decoding_and_empty",
+            "::test_encode_and_order",
+            "::test_first_value",
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_sorted_keyword_only",
+            "::test_switch[ TRUE -True]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "failed": [],
+          "passed": [
+            "::test_duplicates_decoding_and_empty",
+            "::test_encode_and_order",
+            "::test_first_value",
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_sorted_keyword_only",
+            "::test_switch[ TRUE -True]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "skipped": [],
+          "xfailed": [],
+          "xpassed": []
+        },
+        "semantics": "executed=call-phase reports; skipped includes xfailed and collection/setup skips; errors=collection/setup/teardown failures. Counts overlap and are never summed."
+      },
+      "quality": true,
+      "returncode": 0,
+      "source_sha256": "ae1f8317875bf552ff650bfe8c493496a05f59dd036ddccc5e69775a071a9123"
+    },
+    "previous": {
+      "counts": {
+        "collected": 17,
+        "counts": {
+          "errors": 0,
+          "executed": 17,
+          "failed": 1,
+          "passed": 16,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "exit_code": 1,
+        "node_ids": {
+          "errors": [],
+          "executed": [
+            "::test_duplicates_decoding_and_empty",
+            "::test_encode_and_order",
+            "::test_first_value",
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_sorted_keyword_only",
+            "::test_switch[ TRUE -True]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "failed": [
+            "::test_encode_and_order"
+          ],
+          "passed": [
+            "::test_duplicates_decoding_and_empty",
+            "::test_first_value",
+            "::test_invalid_switch[0]",
+            "::test_invalid_switch[1]",
+            "::test_invalid_switch[None]",
+            "::test_invalid_switch[]",
+            "::test_invalid_switch[true]",
+            "::test_invalid_switch[value3]",
+            "::test_invalid_switch[value4]",
+            "::test_invalid_switch[yes]",
+            "::test_sorted_keyword_only",
+            "::test_switch[ TRUE -True]",
+            "::test_switch[False-False]",
+            "::test_switch[True-True]",
+            "::test_switch[\\ttrue\\n-True]",
+            "::test_switch[fAlSe-False]"
+          ],
+          "skipped": [],
+          "xfailed": [],
+          "xpassed": []
+        },
+        "semantics": "executed=call-phase reports; skipped includes xfailed and collection/setup skips; errors=collection/setup/teardown failures. Counts overlap and are never summed."
+      },
+      "quality": false,
+      "returncode": 1,
+      "source_sha256": "73f4509fb9c711bf65e3b54293f500bd99af033568549db8d781578c263e4ff3"
+    },
+    "stage": 3
+  }
+]

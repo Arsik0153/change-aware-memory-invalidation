@@ -1,0 +1,48 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.python3123
+#1 transferring dockerfile: 720B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12.3-slim-bookworm@sha256:afc139a0a640942491ec481ad8dda10f2c5b753f5c969393b12480155fe15a63
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/cami-selective-native-v9:20261115
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [interpreter 1/1] FROM docker.io/library/python:3.12.3-slim-bookworm@sha256:afc139a0a640942491ec481ad8dda10f2c5b753f5c969393b12480155fe15a63
+#5 resolve docker.io/library/python:3.12.3-slim-bookworm@sha256:afc139a0a640942491ec481ad8dda10f2c5b753f5c969393b12480155fe15a63 0.0s done
+#5 CACHED
+
+#6 [stage-1 1/5] FROM docker.io/library/cami-selective-native-v9:20261115@sha256:37dcf9e472fe2abe0dddbaa96a9ccb6ccd2d115302e840175cec22024984819a
+#6 resolve docker.io/library/cami-selective-native-v9:20261115@sha256:37dcf9e472fe2abe0dddbaa96a9ccb6ccd2d115302e840175cec22024984819a 0.0s done
+#6 DONE 0.1s
+
+#7 [stage-1 2/5] COPY --from=interpreter /usr/local/bin/python3.12 /usr/local/bin/python3.12
+#7 DONE 0.1s
+
+#8 [stage-1 3/5] COPY --from=interpreter /usr/local/lib/libpython3.12.so.1.0 /usr/local/lib/libpython3.12.so.1.0
+#8 DONE 0.0s
+
+#9 [stage-1 4/5] COPY --from=interpreter /usr/local/lib/python3.12 /usr/local/lib/python3.12
+#9 DONE 0.6s
+
+#10 [stage-1 5/5] RUN python -I -c "import sys,ssl,tiktoken,pydantic; assert sys.version_info[:3] == (3,12,3); tiktoken.get_encoding('o200k_base')"
+#10 DONE 0.8s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 1.4s done
+#11 exporting manifest sha256:5f7322b42c4d9318c7292692637cf61f832fe87502aade76f994cfab9c5f9d59
+#11 exporting manifest sha256:5f7322b42c4d9318c7292692637cf61f832fe87502aade76f994cfab9c5f9d59 done
+#11 exporting config sha256:03a62b7c18808a86fe7e862dae453ef1bf035e77a7a4bff2f36737cf3819635e 0.0s done
+#11 exporting attestation manifest sha256:23b1d663d3dfca1a8fa82f0016c8240b97e7714434826db1d3fb31b07486d703 done
+#11 exporting manifest list sha256:18ea47b99f9126182cd52642c32d288183e4cbb418a811f0b02c2f9263d1b93b done
+#11 naming to docker.io/library/cami-selective-native-v9-py3123:20261115 done
+#11 unpacking to docker.io/library/cami-selective-native-v9-py3123:20261115
+#11 unpacking to docker.io/library/cami-selective-native-v9-py3123:20261115 0.4s done
+#11 DONE 1.8s

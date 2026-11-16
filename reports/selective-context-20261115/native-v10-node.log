@@ -1,0 +1,47 @@
+✔ unregistered sessions are unchanged and never retrieve (3.540056ms)
+✔ cold selection once, later current refresh, no delivery flags (7.311041ms)
+✔ selection failure preserves all native messages and is counted (0.844212ms)
+✔ model mismatch blocks projection (0.24539ms)
+✔ explicit automatic truncation preserves native context (2.051523ms)
+✔ profile lookup failure after registration uses the known audit sink (2.429564ms)
+✔ removing a registered profile records deactivation without omitting source (1.614233ms)
+✔ duplicates preserve IDs, tool catalogs fields, input, and the complete first origin (4.363686ms)
+✔ partial overlap retains raw numbering and changed source/path/coordinates (0.696401ms)
+✔ A to B to A reads retain raw source when the coordinate has multiple versions (0.34287ms)
+✔ multiple source versions still permit profitable omission of unchanged coordinates (0.490391ms)
+✔ compaction removing an anchor restores source from same-process projected part (0.338671ms)
+✔ serialized references never establish coverage or get silently restored (0.427511ms)
+✔ unknown, error, nontext, truncated and unpaired source formats stay unchanged (0.31167ms)
+✔ user and shell source-like text do not establish origins (0.2566ms)
+✔ canonical paths reject traversal, dot segments, and backslash aliases (0.62202ms)
+✔ Unicode preserves displayed text; CRLF formats conservatively pass through (0.671412ms)
+✔ tiny lines and token-negative changes retain complete source (0.46343ms)
+✔ initial full packet is inserted before unchanged task and supplies an actual witness (0.834272ms)
+✔ current delta appends changed source, preserves baseline and fits envelope budget (0.667791ms)
+✔ current unchanged receipts require actual retained full source; full fallback is exact (0.690621ms)
+✔ malformed metadata is conservative and tokenizer operational failures propagate (0.575901ms)
+✔ trusted CRLF and CR-only packets remain complete but cannot authorize omission (0.605941ms)
+✔ changed candidate maps with no source always append their actual full packet (0.19083ms)
+✔ Unicode line separators inside source are not physical line boundaries (0.29938ms)
+✔ malformed neutral content conservatively passes through (0.10685ms)
+✔ mutated projected parts do not restore stale cached source or IDs (0.30502ms)
+✔ unknown text results with a nonstring value stay unchanged (0.12974ms)
+✔ an identical current packet is present once, even when shorter than a receipt (0.189151ms)
+✔ current updates retransmit changed coordinates for both A to B and external ABA histories (1.312442ms)
+✔ tiny ambiguous current packets use full source instead of unchanged receipts or skips (0.27504ms)
+✔ trusted CRLF and CR packets contribute conflicts to native omissions and current receipts (0.862162ms)
+✔ competing native CRLF reads prevent already-current skips but never authorize omissions (0.51334ms)
+✔ identical CRLF and CR current packets cannot skip a competing retained version (0.298121ms)
+✔ task anchoring inserts immediately before the latest exact task without reordering history (0.677321ms)
+✔ a new task gets its packet at its own anchor even when identical source exists earlier (0.249ms)
+✔ a compacted-away task appends its packet after history and remains idempotent (0.267441ms)
+✔ Unicode separators inside a physical source line remain visible as one line (0.29532ms)
+✔ unrecognized reads cannot hide a competing version at a known path (0.379091ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 185.735233

@@ -1,0 +1,1213 @@
+{
+  "schema": "cami-native-cost-audit/1",
+  "phase": "warm",
+  "rows": [
+    {
+      "arm": "plain",
+      "id": "1-plain",
+      "rep": 1,
+      "export_available": true,
+      "assistant_requests": 14,
+      "tools": {
+        "read": 11,
+        "shell": 4,
+        "patch": 3
+      },
+      "native_read_calls": 11,
+      "repeated_identical_read_arguments": 5,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 25
+        },
+        {
+          "path": "tests/test_querykit.py",
+          "first": 1,
+          "last": 47
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 29
+        },
+        {
+          "path": "tests/test_querykit.py",
+          "first": 1,
+          "last": 70
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 7633,
+      "tool_output_chars_before_first_named_mutation": 1025,
+      "first_named_mutation": {
+        "message_id": "msg_1e353e5f4001WN2dwUT0gZL41V",
+        "name": "patch",
+        "message_created_ms": 1794815288826
+      },
+      "hook_requests": 14,
+      "hook_elapsed_ms": 16.071628000021065,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 14
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "initial",
+      "id": "1-initial",
+      "rep": 1,
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "read": 7,
+        "patch": 3,
+        "shell": 3
+      },
+      "native_read_calls": 7,
+      "repeated_identical_read_arguments": 3,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 25
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 44
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 70
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 6208,
+      "tool_output_chars_before_first_named_mutation": 956,
+      "first_named_mutation": {
+        "message_id": "msg_1e3556c0c0012FJXbBFRLkWoOv",
+        "name": "patch",
+        "message_created_ms": 1794815388689
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 2275.243123000025,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 223843,
+      "sum_request_after_bytes": 237198,
+      "retrieval_modes": {
+        "direct": 13
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "working-set",
+      "id": "1-working-set",
+      "rep": 1,
+      "export_available": true,
+      "assistant_requests": 14,
+      "tools": {
+        "read": 6,
+        "patch": 4,
+        "shell": 3
+      },
+      "native_read_calls": 6,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 47
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 81
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5548,
+      "tool_output_chars_before_first_named_mutation": 956,
+      "first_named_mutation": {
+        "message_id": "msg_1e356f6fd001MffImfJWzL2cZM",
+        "name": "patch",
+        "message_created_ms": 1794815490980
+      },
+      "hook_requests": 14,
+      "hook_elapsed_ms": 19829.180930999973,
+      "removed_intervals": 12,
+      "sum_request_before_bytes": 221899,
+      "sum_request_after_bytes": 242715,
+      "retrieval_modes": {
+        "direct": 14
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "incremental",
+      "id": "1-incremental",
+      "rep": 1,
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "read": 6,
+        "patch": 3,
+        "shell": 3
+      },
+      "native_read_calls": 6,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 42
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 66
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5293,
+      "tool_output_chars_before_first_named_mutation": 956,
+      "first_named_mutation": {
+        "message_id": "msg_1e3596da00012jFSvdD93O56Dq",
+        "name": "patch",
+        "message_created_ms": 1794815652377
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 18157.603811999983,
+      "removed_intervals": 12,
+      "sum_request_before_bytes": 177772,
+      "sum_request_after_bytes": 196523,
+      "retrieval_modes": {
+        "direct": 13
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "initial",
+      "id": "2-initial",
+      "rep": 2,
+      "export_available": true,
+      "assistant_requests": 15,
+      "tools": {
+        "read": 4,
+        "patch": 5,
+        "shell": 3
+      },
+      "native_read_calls": 4,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 43
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 75
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5451,
+      "tool_output_chars_before_first_named_mutation": 815,
+      "first_named_mutation": {
+        "message_id": "msg_1e35b237c001n6ZJZAir5SWIA5",
+        "name": "patch",
+        "message_created_ms": 1794815763332
+      },
+      "hook_requests": 15,
+      "hook_elapsed_ms": 2212.033752999996,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 263659,
+      "sum_request_after_bytes": 279374,
+      "retrieval_modes": {
+        "direct": 15
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "working-set",
+      "id": "2-working-set",
+      "rep": 2,
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "read": 5,
+        "patch": 4,
+        "shell": 3
+      },
+      "native_read_calls": 5,
+      "repeated_identical_read_arguments": 1,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 43
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 2974,
+      "tool_output_chars_before_first_named_mutation": 956,
+      "first_named_mutation": {
+        "message_id": "msg_1e35cef8d001Of34WpRw9WHcOX",
+        "name": "patch",
+        "message_created_ms": 1794815882308
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 18238.621844999994,
+      "removed_intervals": 9,
+      "sum_request_before_bytes": 158067,
+      "sum_request_after_bytes": 179420,
+      "retrieval_modes": {
+        "direct": 13
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "incremental",
+      "id": "2-incremental",
+      "rep": 2,
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "read": 4,
+        "patch": 3,
+        "shell": 3
+      },
+      "native_read_calls": 4,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 42
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 68
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5161,
+      "tool_output_chars_before_first_named_mutation": 815,
+      "first_named_mutation": {
+        "message_id": "msg_1e35e88b0001WuvZhhyhLFhPOp",
+        "name": "patch",
+        "message_created_ms": 1794815987022
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 18999.924913,
+      "removed_intervals": 13,
+      "sum_request_before_bytes": 153969,
+      "sum_request_after_bytes": 173443,
+      "retrieval_modes": {
+        "direct": 13
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "plain",
+      "id": "2-plain",
+      "rep": 2,
+      "export_available": true,
+      "assistant_requests": 15,
+      "tools": {
+        "read": 9,
+        "shell": 6,
+        "patch": 4
+      },
+      "native_read_calls": 9,
+      "repeated_identical_read_arguments": 4,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 25
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 45
+        },
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 29
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 78
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 7744,
+      "tool_output_chars_before_first_named_mutation": 1025,
+      "first_named_mutation": {
+        "message_id": "msg_1e3603cfe001muULdmSaDKXBoV",
+        "name": "patch",
+        "message_created_ms": 1794816097539
+      },
+      "hook_requests": 15,
+      "hook_elapsed_ms": 20.35593800002607,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 15
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "working-set",
+      "id": "3-working-set",
+      "rep": 3,
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "read": 6,
+        "shell": 4,
+        "patch": 3
+      },
+      "native_read_calls": 6,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 46
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 70
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5603,
+      "tool_output_chars_before_first_named_mutation": 967,
+      "first_named_mutation": {
+        "message_id": "msg_1e3620ace001LYL4LLcdnVazJi",
+        "name": "patch",
+        "message_created_ms": 1794816217006
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 19042.505997,
+      "removed_intervals": 12,
+      "sum_request_before_bytes": 183953,
+      "sum_request_after_bytes": 202166,
+      "retrieval_modes": {
+        "direct": 13
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "incremental",
+      "id": "3-incremental",
+      "rep": 3,
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "read": 4,
+        "patch": 3,
+        "shell": 3
+      },
+      "native_read_calls": 4,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 42
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 72
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5360,
+      "tool_output_chars_before_first_named_mutation": 815,
+      "first_named_mutation": {
+        "message_id": "msg_1e3640a08001VS1RdoPcBjG96j",
+        "name": "patch",
+        "message_created_ms": 1794816347875
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 19401.91796199999,
+      "removed_intervals": 13,
+      "sum_request_before_bytes": 161693,
+      "sum_request_after_bytes": 180990,
+      "retrieval_modes": {
+        "direct": 13
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "plain",
+      "id": "3-plain",
+      "rep": 3,
+      "export_available": true,
+      "assistant_requests": 14,
+      "tools": {
+        "read": 11,
+        "shell": 5,
+        "patch": 3
+      },
+      "native_read_calls": 11,
+      "repeated_identical_read_arguments": 5,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 25
+        },
+        {
+          "path": "tests/test_querykit.py",
+          "first": 1,
+          "last": 51
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 29
+        },
+        {
+          "path": "tests/test_querykit.py",
+          "first": 1,
+          "last": 79
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 8257,
+      "tool_output_chars_before_first_named_mutation": 1025,
+      "first_named_mutation": {
+        "message_id": "msg_1e3660c3c001XNzl7Y5b7zCgh1",
+        "name": "patch",
+        "message_created_ms": 1794816478275
+      },
+      "hook_requests": 14,
+      "hook_elapsed_ms": 29.516419999996288,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 14
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "initial",
+      "id": "3-initial",
+      "rep": 3,
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "read": 4,
+        "patch": 3,
+        "shell": 3
+      },
+      "native_read_calls": 4,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 43
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 70
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5524,
+      "tool_output_chars_before_first_named_mutation": 815,
+      "first_named_mutation": {
+        "message_id": "msg_1e367b56c001dw4qkvmuj0ifOn",
+        "name": "patch",
+        "message_created_ms": 1794816587121
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 2503.689193999995,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 166516,
+      "sum_request_after_bytes": 180251,
+      "retrieval_modes": {
+        "direct": 13
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "incremental",
+      "id": "4-incremental",
+      "rep": 4,
+      "export_available": true,
+      "assistant_requests": 14,
+      "tools": {
+        "read": 6,
+        "patch": 4,
+        "shell": 3
+      },
+      "native_read_calls": 6,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 42
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 64
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5200,
+      "tool_output_chars_before_first_named_mutation": 956,
+      "first_named_mutation": {
+        "message_id": "msg_1e369a23d0012lC5ynUlaO1RhG",
+        "name": "patch",
+        "message_created_ms": 1794816714455
+      },
+      "hook_requests": 14,
+      "hook_elapsed_ms": 20279.821655999986,
+      "removed_intervals": 12,
+      "sum_request_before_bytes": 220524,
+      "sum_request_after_bytes": 241154,
+      "retrieval_modes": {
+        "direct": 14
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "plain",
+      "id": "4-plain",
+      "rep": 4,
+      "export_available": true,
+      "assistant_requests": 14,
+      "tools": {
+        "read": 8,
+        "shell": 5,
+        "patch": 3
+      },
+      "native_read_calls": 8,
+      "repeated_identical_read_arguments": 4,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 25
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 51
+        },
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 29
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 87
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 7569,
+      "tool_output_chars_before_first_named_mutation": 951,
+      "first_named_mutation": {
+        "message_id": "msg_1e36c4a560011ZnMJei7PPMFbQ",
+        "name": "patch",
+        "message_created_ms": 1794816887386
+      },
+      "hook_requests": 14,
+      "hook_elapsed_ms": 16.292775999995683,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 14
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "initial",
+      "id": "4-initial",
+      "rep": 4,
+      "export_available": true,
+      "assistant_requests": 12,
+      "tools": {
+        "read": 5,
+        "shell": 4,
+        "patch": 3
+      },
+      "native_read_calls": 5,
+      "repeated_identical_read_arguments": 1,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 49
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 3156,
+      "tool_output_chars_before_first_named_mutation": 967,
+      "first_named_mutation": {
+        "message_id": "msg_1e36df5da0011PRhA44y1Q5zqJ",
+        "name": "patch",
+        "message_created_ms": 1794816996831
+      },
+      "hook_requests": 12,
+      "hook_elapsed_ms": 2585.5110270000155,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 166763,
+      "sum_request_after_bytes": 179063,
+      "retrieval_modes": {
+        "direct": 12
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "working-set",
+      "id": "4-working-set",
+      "rep": 4,
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "read": 4,
+        "patch": 3,
+        "shell": 3
+      },
+      "native_read_calls": 4,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 42
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 74
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5639,
+      "tool_output_chars_before_first_named_mutation": 815,
+      "first_named_mutation": {
+        "message_id": "msg_1e36f86cb001YUAI0ZNjs4HOES",
+        "name": "patch",
+        "message_created_ms": 1794817100671
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 19323.773706000018,
+      "removed_intervals": 13,
+      "sum_request_before_bytes": 139298,
+      "sum_request_after_bytes": 158304,
+      "retrieval_modes": {
+        "direct": 13
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "plain",
+      "id": "5-plain",
+      "rep": 5,
+      "export_available": true,
+      "assistant_requests": 16,
+      "tools": {
+        "read": 11,
+        "patch": 4,
+        "shell": 3
+      },
+      "native_read_calls": 11,
+      "repeated_identical_read_arguments": 4,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 25
+        },
+        {
+          "path": "tests/test_querykit.py",
+          "first": 1,
+          "last": 48
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 29
+        },
+        {
+          "path": "tests/test_querykit.py",
+          "first": 1,
+          "last": 81
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 7921,
+      "tool_output_chars_before_first_named_mutation": 1014,
+      "first_named_mutation": {
+        "message_id": "msg_1e371554900155Lkd48n35oOJQ",
+        "name": "patch",
+        "message_created_ms": 1794817217874
+      },
+      "hook_requests": 16,
+      "hook_elapsed_ms": 30.167467000007036,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 16
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "initial",
+      "id": "5-initial",
+      "rep": 5,
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "read": 6,
+        "patch": 3,
+        "shell": 3
+      },
+      "native_read_calls": 6,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 44
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 72
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5716,
+      "tool_output_chars_before_first_named_mutation": 956,
+      "first_named_mutation": {
+        "message_id": "msg_1e373a427001HYH6QA5o6COOza",
+        "name": "patch",
+        "message_created_ms": 1794817369132
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 2363.652907000022,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 178738,
+      "sum_request_after_bytes": 192361,
+      "retrieval_modes": {
+        "direct": 13
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "working-set",
+      "id": "5-working-set",
+      "rep": 5,
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "read": 6,
+        "shell": 4,
+        "patch": 3
+      },
+      "native_read_calls": 6,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 43
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 77
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5666,
+      "tool_output_chars_before_first_named_mutation": 967,
+      "first_named_mutation": {
+        "message_id": "msg_1e37513e8001L5LTc27wM6k8Rz",
+        "name": "patch",
+        "message_created_ms": 1794817464442
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 18289.550234000017,
+      "removed_intervals": 12,
+      "sum_request_before_bytes": 222809,
+      "sum_request_after_bytes": 242281,
+      "retrieval_modes": {
+        "direct": 13
+      },
+      "initial_packet_proxy_tokens": 183
+    },
+    {
+      "arm": "incremental",
+      "id": "5-incremental",
+      "rep": 5,
+      "export_available": true,
+      "assistant_requests": 14,
+      "tools": {
+        "read": 6,
+        "patch": 4,
+        "shell": 3
+      },
+      "native_read_calls": 6,
+      "repeated_identical_read_arguments": 2,
+      "native_read_intervals": [
+        {
+          "path": "src/querykit.py",
+          "first": 1,
+          "last": 23
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 5
+        },
+        {
+          "path": "pytest.ini",
+          "first": 1,
+          "last": 2
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 48
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 85
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 2,
+      "tool_output_chars": 5905,
+      "tool_output_chars_before_first_named_mutation": 956,
+      "first_named_mutation": {
+        "message_id": "msg_1e376d9610015oscawAduZ6r2L",
+        "name": "patch",
+        "message_created_ms": 1794817580499
+      },
+      "hook_requests": 14,
+      "hook_elapsed_ms": 20186.84434,
+      "removed_intervals": 13,
+      "sum_request_before_bytes": 233610,
+      "sum_request_after_bytes": 255274,
+      "retrieval_modes": {
+        "direct": 14
+      },
+      "initial_packet_proxy_tokens": 183
+    }
+  ],
+  "limits": [
+    "Counts use final uniquely identified native messages, not streaming deltas.",
+    "A first patch/edit/write is a named-tool proxy; shell edits may precede it. This is not time to first useful edit.",
+    "Geometric interval coverage does not prove byte identity, currentness, usefulness or a causal saved read.",
+    "Before/after bytes describe projected request messages, not provider token usage or wire totals. Source injection can increase them.",
+    "Full quality is checked independently on final/stage source; no grading of every edit prefix is claimed."
+  ]
+}

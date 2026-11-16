@@ -1,0 +1,17 @@
+{
+  "image": "sha256:d581535e38e6c52e2b5a73daac9e69662577513c72a609d0106398c3436dd92e",
+  "passed_controls": [
+    "native-admission/smoke-v4/result.json",
+    "native-admission/capacity-v2/result.json",
+    "composition-projection-v10/result.json"
+  ],
+  "boundary": "native-admission/preflight-v10/evidence/boundary-proof.json",
+  "artifacts": {
+    "native-admission/smoke-v4/result.json": "59dd1df4622bd578c53a96c1830b923d6621a44859bbc1c3366a0a818c7d2995",
+    "native-admission/capacity-v2/result.json": "8f642584d2b168687c8e4f5e7338188604a359591d81ab3558f3c90465e97a5a",
+    "composition-projection-v10/result.json": "3a862df2dfdf97d5a7e1fd995722b5c13bc4e0a5ed8bfa46136effdbc6b88982",
+    "native-admission/preflight-v10/evidence/boundary-proof.json": "393f612bc094e41158eecc762dbac169322f9dd07c989306c655d2d6ef3d8990"
+  },
+  "endpoint_control_image": "sha256:7792569f7fc8d6bce458ebb1c2a4a9bb0fa2c082629780e3fede98ab7e2cf9fa",
+  "qualification": "Real small-task and oversized retained-conversation controls use v8. Provider model/options/HTTP framing are unchanged in v10; source selection and conservative request projection changed. Actual v10 local native composition and boundary controls pass without real model calls."
+}

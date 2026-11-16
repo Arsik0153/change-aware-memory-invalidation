@@ -114,7 +114,23 @@ def main():
             f'<text x="0" y="{y - 12}" fill="var(--foreground)">{html.escape(title)}</text><rect x="0" y="{y}" width="{value * scale:.1f}" height="24" rx="3" fill="var(--chart-1)"/><line x1="{lo * scale:.1f}" x2="{hi * scale:.1f}" y1="{y + 12}" y2="{y + 12}" stroke="var(--foreground)" stroke-width="2"/><text x="{hi * scale + 8:.1f}" y="{y + 17}" fill="var(--foreground)">{value:.3f}</text>'
         )
     visual = "".join(rows)
+    warm_rows = "".join(
+        f"<tr><td>{html.escape(arm)}</td><td>{warm['summary'][arm]['ratios_to_plain']['seconds']:.3f}</td>"
+        f"<td>{warm['summary'][arm]['ratios_to_plain']['tokens']:.3f}</td></tr>"
+        for arm in arms
+    )
     document = f'''<!doctype html><html><head><meta charset="utf-8"><style>body{{font-family:var(--font-sans,system-ui);color:var(--foreground)}}p{{line-height:1.45}}svg{{width:100%;height:205px}}table{{border-collapse:collapse;width:100%;font-size:14px}}td,th{{padding:8px 4px;text-align:left;border-bottom:1px solid var(--border)}}small{{color:var(--muted-foreground)}}.status{{font-weight:600}}</style></head><body><p class="status">CAMI · 30 новых задач, по 5 запусков каждого варианта</p><svg viewBox="0 0 620 205" role="img" aria-label="Отношение полного времени и всех токенов к обычному агенту">{visual}<line x1="{0.5 * 480 / max_ratio:.1f}" x2="{0.5 * 480 / max_ratio:.1f}" y1="18" y2="177" stroke="var(--destructive)" stroke-dasharray="4 4"/><text x="{0.5 * 480 / max_ratio + 5:.1f}" y="198" fill="var(--muted-foreground)">цель 0,5</text><line x1="{480 / max_ratio:.1f}" x2="{480 / max_ratio:.1f}" y1="18" y2="177" stroke="var(--border)"/><text x="{480 / max_ratio + 5:.1f}" y="198" fill="var(--muted-foreground)">обычный агент 1,0</text></svg><table><tr><th>Метрика</th><th>Отношение</th><th>95% интервал</th></tr>{cells}</table><p><small>Кандидат: {html.escape(candidate)}. Медиана отношений по задачам; bootstrap по задачам. Все наблюдаемые токены включают cache read. Последовательная работа оценена отдельно. Цель 50%: {"подтверждена по установленным правилам" if final["target_50_achieved"] else "не подтверждена"}.</small></p></body></html>'''
+    document = document.replace(
+        "</body>",
+        "<p><small>Качество: база 115/150; кандидат 114/150 по строгому правилу, "
+        "115/150 модельных решений. Полный операционный критерий не пройден. "
+        "Исходный сбой и 1089,7 с перерыва на исправление сохранены.</small></p>"
+        "<p>Отдельно: одна последовательность из трёх зависимых задач</p>"
+        "<table><tr><th>Вариант</th><th>Время / база</th><th>Токены / база</th></tr>"
+        + warm_rows
+        + "</table><p><small>По 5 свежих сессий; качество 20/20 сессий (60/60 этапов). "
+        "Это один авторский сюжет, без обобщения на независимые задачи.</small></p></body>",
+    )
     (destination / "inline.html").write_text(document)
     print(json.dumps(data))
 

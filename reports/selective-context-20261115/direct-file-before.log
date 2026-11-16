@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_explicit_small_file_includes_its_imports_constants_and_decorators ____
+
+work = PosixPath('/tmp/pytest-of-root/pytest-412/test_explicit_small_file_inclu0/repo')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-412/test_explicit_small_file_inclu0')
+
+    def test_explicit_small_file_includes_its_imports_constants_and_decorators(work, tmp_path):
+        source = 'from functools import lru_cache\nOFFSET = 7\n\n@lru_cache()\ndef add(a,b):\n    return a+b+OFFSET\n'
+        (work/'src/arithmetic.py').write_text(source)
+        packet, audit = get(work, tmp_path, 'Read src/arithmetic.py')
+>       assert source in packet
+E       AssertionError: assert 'from functools import lru_cache\nOFFSET = 7\n\n@lru_cache()\ndef add(a,b):\n    return a+b+OFFSET\n' in 'CAMI direct; source snapshot 4b4f022d31cc. Excerpts may be incomplete; native reads remain available.\nsource src/ari...b):\n    return a+b+OFFSET\n\ntest/config tests/test_arithmetic.py:1-2\ndef test_add():\n    assert add(2, 3) == 5\n\n'
+
+tests/test_selective_context.py:244: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_selective_context.py::test_explicit_small_file_includes_its_imports_constants_and_decorators
+1 failed in 0.70s

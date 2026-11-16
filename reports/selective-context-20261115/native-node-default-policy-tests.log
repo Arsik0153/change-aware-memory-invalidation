@@ -1,0 +1,32 @@
+✔ unregistered sessions are unchanged and never retrieve (2.104939ms)
+✔ cold selection once, later current refresh, no delivery flags (8.633506ms)
+✔ selection failure preserves all native messages and is counted (2.062519ms)
+✔ model mismatch blocks projection (0.22384ms)
+✔ explicit automatic truncation preserves native context (1.975599ms)
+✔ duplicates preserve IDs, tool catalogs fields, input, and the complete first origin (3.742308ms)
+✔ partial overlap retains raw numbering and changed source/path/coordinates (2.009589ms)
+✔ compaction removing an anchor restores source from same-process projected part (0.48798ms)
+✔ serialized references never establish coverage or get silently restored (0.406889ms)
+✔ unknown, error, nontext, truncated and unpaired source formats stay unchanged (0.52153ms)
+✔ user and shell source-like text do not establish origins (0.26435ms)
+✔ canonical paths reject traversal, dot segments, and backslash aliases (0.911119ms)
+✔ Unicode preserves displayed text; CRLF formats conservatively pass through (0.49791ms)
+✔ tiny lines and token-negative changes retain complete source (0.66801ms)
+✔ initial full packet is inserted before unchanged task and supplies an actual witness (1.422849ms)
+✔ current delta appends changed source, preserves baseline and fits envelope budget (1.03553ms)
+✔ current unchanged receipts require actual retained full source; full fallback is exact (0.674879ms)
+✔ malformed metadata is conservative and tokenizer operational failures propagate (0.69025ms)
+✔ trusted CRLF and CR-only packets remain complete but cannot authorize omission (0.37776ms)
+✔ changed candidate maps with no source always append their actual full packet (0.18779ms)
+✔ Unicode line separators inside source are not physical line boundaries (0.22652ms)
+✔ malformed neutral content conservatively passes through (0.130679ms)
+✔ mutated projected parts do not restore stale cached source or IDs (0.28322ms)
+✔ unknown text results with a nonstring value stay unchanged (0.14891ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 192.057819

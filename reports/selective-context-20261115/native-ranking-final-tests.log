@@ -1,0 +1,17 @@
+..................F                                                      [100%]
+=================================== FAILURES ===================================
+___________ test_source_callers_can_explain_the_selected_definition ____________
+
+work = PosixPath('/tmp/pytest-of-root/pytest-407/test_source_callers_can_explai0/repo')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-407/test_source_callers_can_explai0')
+
+    def test_source_callers_can_explain_the_selected_definition(work, tmp_path):
+        (work/'src/arithmetic.py').write_text('def normalize(value):\n    return value.lower()\n\ndef handle(value):\n    return normalize(value)\n')
+        packet, audit = get(work, tmp_path, 'Fix normalize')
+>       assert 'def handle(value)' in packet
+E       AssertionError: assert 'def handle(value)' in 'CAMI direct; source snapshot 40150fc63e2f. Excerpts may be incomplete; native reads remain available.\nsource src/arithmetic.py:1-2\ndef normalize(value):\n    return value.lower()\n\n'
+
+tests/test_selective_context.py:210: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_selective_context.py::test_source_callers_can_explain_the_selected_definition
+1 failed, 18 passed in 4.69s

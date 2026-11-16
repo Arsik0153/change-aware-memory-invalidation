@@ -1,0 +1,31 @@
+✔ unregistered sessions are unchanged and never retrieve (2.543524ms)
+✔ cold selection once, later current refresh, no delivery flags (9.500264ms)
+✔ selection failure preserves all native messages and is counted (0.631891ms)
+✔ model mismatch blocks projection (0.820911ms)
+✔ duplicates preserve IDs, tool catalogs fields, input, and the complete first origin (3.483084ms)
+✔ partial overlap retains raw numbering and changed source/path/coordinates (0.616061ms)
+✔ compaction removing an anchor restores source from same-process projected part (1.552672ms)
+✔ serialized references never establish coverage or get silently restored (0.38066ms)
+✔ unknown, error, nontext, truncated and unpaired source formats stay unchanged (0.336551ms)
+✔ user and shell source-like text do not establish origins (0.399221ms)
+✔ canonical paths reject traversal, dot segments, and backslash aliases (0.5524ms)
+✔ Unicode preserves displayed text; CRLF formats conservatively pass through (0.934792ms)
+✔ tiny lines and token-negative changes retain complete source (1.038421ms)
+✔ initial full packet is inserted before unchanged task and supplies an actual witness (0.859221ms)
+✔ current delta appends changed source, preserves baseline and fits envelope budget (1.394082ms)
+✔ current unchanged receipts require actual retained full source; full fallback is exact (0.614621ms)
+✔ malformed metadata is conservative and tokenizer operational failures propagate (1.115511ms)
+✔ trusted CRLF and CR-only packets remain complete but cannot authorize omission (0.400111ms)
+✔ changed candidate maps with no source always append their actual full packet (0.15876ms)
+✔ Unicode line separators inside source are not physical line boundaries (0.22557ms)
+✔ malformed neutral content conservatively passes through (0.14189ms)
+✔ mutated projected parts do not restore stale cached source or IDs (0.32049ms)
+✔ unknown text results with a nonstring value stay unchanged (0.12352ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176.541357

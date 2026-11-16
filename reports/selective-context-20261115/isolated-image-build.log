@@ -1,0 +1,51 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 296B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/cami-practical:20261115
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/cami-practical:20261115@sha256:9e3b5290a54521f5c0e3cb4b4c8b75969ba025aac6ba6cd265b5372cdc4ca356
+#4 resolve docker.io/library/cami-practical:20261115@sha256:9e3b5290a54521f5c0e3cb4b4c8b75969ba025aac6ba6cd265b5372cdc4ca356 0.0s done
+#4 CACHED
+
+#5 [2/2] RUN pip install --no-cache-dir --disable-pip-version-check urllib3==1.26.20 chardet==3.0.4 pytest-mock==3.14.0
+#5 0.815 Collecting urllib3==1.26.20
+#5 0.838   Downloading urllib3-1.26.20-py2.py3-none-any.whl.metadata (50 kB)
+#5 0.902 Collecting chardet==3.0.4
+#5 0.908   Downloading chardet-3.0.4-py2.py3-none-any.whl.metadata (3.2 kB)
+#5 0.933 Collecting pytest-mock==3.14.0
+#5 0.940   Downloading pytest_mock-3.14.0-py3-none-any.whl.metadata (3.8 kB)
+#5 0.948 Requirement already satisfied: pytest>=6.2.5 in /usr/local/lib/python3.12/site-packages (from pytest-mock==3.14.0) (8.4.2)
+#5 0.952 Requirement already satisfied: iniconfig>=1 in /usr/local/lib/python3.12/site-packages (from pytest>=6.2.5->pytest-mock==3.14.0) (2.3.0)
+#5 0.952 Requirement already satisfied: packaging>=20 in /usr/local/lib/python3.12/site-packages (from pytest>=6.2.5->pytest-mock==3.14.0) (26.0)
+#5 0.953 Requirement already satisfied: pluggy<2,>=1.5 in /usr/local/lib/python3.12/site-packages (from pytest>=6.2.5->pytest-mock==3.14.0) (1.6.0)
+#5 0.954 Requirement already satisfied: pygments>=2.7.2 in /usr/local/lib/python3.12/site-packages (from pytest>=6.2.5->pytest-mock==3.14.0) (2.19.2)
+#5 0.967 Downloading urllib3-1.26.20-py2.py3-none-any.whl (144 kB)
+#5 0.977 Downloading chardet-3.0.4-py2.py3-none-any.whl (133 kB)
+#5 0.986 Downloading pytest_mock-3.14.0-py3-none-any.whl (9.9 kB)
+#5 1.027 Installing collected packages: chardet, urllib3, pytest-mock
+#5 1.121   Attempting uninstall: urllib3
+#5 1.122     Found existing installation: urllib3 2.2.3
+#5 1.129     Uninstalling urllib3-2.2.3:
+#5 1.179       Successfully uninstalled urllib3-2.2.3
+#5 1.277 Successfully installed chardet-3.0.4 pytest-mock-3.14.0 urllib3-1.26.20
+#5 1.278 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#5 DONE 1.4s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.2s done
+#6 exporting manifest sha256:9f1600b93f27c80894d9b6c8623d728787d94cc9863a292303093383d577cbdb done
+#6 exporting config sha256:9e479c6a747ae070d569417cce1fb379748eafaa32520e8d67681c9d6d6493cb done
+#6 exporting attestation manifest sha256:3f43e03c19fc08aa77c78f160c339f37c12f812692d99e6b888114f94d5ce943 done
+#6 exporting manifest list sha256:831dd0832e451b8d9a36f27054b8274266534ed534aed49665c4f6442898f237 done
+#6 naming to docker.io/library/cami-selective-isolated:20261115 done
+#6 unpacking to docker.io/library/cami-selective-isolated:20261115 0.0s done
+#6 DONE 0.3s

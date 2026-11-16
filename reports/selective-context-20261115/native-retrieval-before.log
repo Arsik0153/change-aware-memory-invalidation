@@ -1,0 +1,40 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_common_article_does_not_turn_source_query_into_noisy_map _________
+
+work = PosixPath('/tmp/pytest-of-root/pytest-404/test_common_article_does_not_t0/repo')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-404/test_common_article_does_not_t0')
+
+    def test_common_article_does_not_turn_source_query_into_noisy_map(work, tmp_path):
+        (work/'src/arithmetic.py').write_text('def get_help_option_names():\n    return ["--help"]\n')
+        for i in range(8):
+            (work/f'src/noise{i}.py').write_text('def a():\n    return "context"\n')
+        packet, audit = get(work, tmp_path, 'help option names with a fresh context')
+>       assert audit['mode'] == 'direct' and 'return ["--help"]' in packet
+E       AssertionError: assert ('map' == 'direct'
+E         
+E         - direct
+E         + map)
+
+tests/test_selective_context.py:178: AssertionError
+____________ test_test_definitions_cannot_crowd_out_primary_source _____________
+
+work = PosixPath('/tmp/pytest-of-root/pytest-404/test_test_definitions_cannot_c0/repo')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-404/test_test_definitions_cannot_c0')
+
+    def test_test_definitions_cannot_crowd_out_primary_source(work, tmp_path):
+        (work/'src/arithmetic.py').write_text('def get_help_option_names():\n    return ["--help"]\n')
+        for i in range(8):
+            (work/f'tests/test_option{i}.py').write_text('def test_help_option_names():\n    assert True\n')
+        packet, audit = get(work, tmp_path, 'Fix help option names; run visible tests')
+>       assert audit['mode'] == 'direct' and 'return ["--help"]' in packet
+E       AssertionError: assert ('map' == 'direct'
+E         
+E         - direct
+E         + map)
+
+tests/test_selective_context.py:186: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_selective_context.py::test_common_article_does_not_turn_source_query_into_noisy_map
+FAILED tests/test_selective_context.py::test_test_definitions_cannot_crowd_out_primary_source
+2 failed in 0.60s

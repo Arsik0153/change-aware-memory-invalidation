@@ -1,0 +1,70 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_freeze_rejects_missing_input_evidence_before_sealing[input_hashes] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-414/test_freeze_rejects_missing_in0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a33c4e87560>
+missing = 'input_hashes'
+
+    @pytest.mark.parametrize('missing', ['input_hashes', 'metadata_sha256'])
+    def test_freeze_rejects_missing_input_evidence_before_sealing(tmp_path, monkeypatch, missing):
+        tasks = [{'id':f'task-{i}','repository':'example','folder':'/fixture','task':'Fix behavior',
+                  'input_hashes':{'source.py':'a'*64},'metadata_sha256':'b'*64} for i in range(30)]
+        del tasks[5][missing]
+        def load(path):
+            return deepcopy({
+                'runtime-admission.json':{'image':'pin','artifacts':{},'passed_controls':[],'boundary':'boundary.json'},
+                'boundary.json':dict.fromkeys(['readonly_mount_enforced','host_canary_inaccessible','direct_egress_blocked','nonprovider_egress_blocked','provider_route_reachable'],True),
+                'docker-admission-v4.json':[{'base':{'code':1},'gold':{'code':0}}]*30,
+                'native-runtime.json':{'image':'pin','wheel':'wheel.whl'},
+                'decision.json':{'complete':True,'candidate':'incremental'},
+                'manifest.json':{'tasks':tasks},'cohort-exclusion.json':{'excluded_exposed_tasks':['old-a','old-b']},
+                'identity.json':{},'network-ownership.json':{},
+            }[Path(path).name])
+        monkeypatch.setattr(study,'ROOT',tmp_path)
+        monkeypatch.setattr(study,'REPORT',tmp_path/'report')
+        monkeypatch.setattr(study,'RUN',tmp_path/'run')
+        monkeypatch.setattr(study,'load',load)
+        monkeypatch.setattr(study,'sha',lambda _: 'c'*64)
+        monkeypatch.setattr(study,'code_files',lambda: {})
+        arguments=SimpleNamespace(image='pin',phase='final',candidate='incremental',manifest=Path('manifest.json'),runtime_identity=Path('identity.json'))
+>       with pytest.raises(ValueError,match=missing):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_isolated_study_manifest.py:37: Failed
+__ test_freeze_rejects_missing_input_evidence_before_sealing[metadata_sha256] __
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-414/test_freeze_rejects_missing_in1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a33c4c96780>
+missing = 'metadata_sha256'
+
+    @pytest.mark.parametrize('missing', ['input_hashes', 'metadata_sha256'])
+    def test_freeze_rejects_missing_input_evidence_before_sealing(tmp_path, monkeypatch, missing):
+        tasks = [{'id':f'task-{i}','repository':'example','folder':'/fixture','task':'Fix behavior',
+                  'input_hashes':{'source.py':'a'*64},'metadata_sha256':'b'*64} for i in range(30)]
+        del tasks[5][missing]
+        def load(path):
+            return deepcopy({
+                'runtime-admission.json':{'image':'pin','artifacts':{},'passed_controls':[],'boundary':'boundary.json'},
+                'boundary.json':dict.fromkeys(['readonly_mount_enforced','host_canary_inaccessible','direct_egress_blocked','nonprovider_egress_blocked','provider_route_reachable'],True),
+                'docker-admission-v4.json':[{'base':{'code':1},'gold':{'code':0}}]*30,
+                'native-runtime.json':{'image':'pin','wheel':'wheel.whl'},
+                'decision.json':{'complete':True,'candidate':'incremental'},
+                'manifest.json':{'tasks':tasks},'cohort-exclusion.json':{'excluded_exposed_tasks':['old-a','old-b']},
+                'identity.json':{},'network-ownership.json':{},
+            }[Path(path).name])
+        monkeypatch.setattr(study,'ROOT',tmp_path)
+        monkeypatch.setattr(study,'REPORT',tmp_path/'report')
+        monkeypatch.setattr(study,'RUN',tmp_path/'run')
+        monkeypatch.setattr(study,'load',load)
+        monkeypatch.setattr(study,'sha',lambda _: 'c'*64)
+        monkeypatch.setattr(study,'code_files',lambda: {})
+        arguments=SimpleNamespace(image='pin',phase='final',candidate='incremental',manifest=Path('manifest.json'),runtime_identity=Path('identity.json'))
+>       with pytest.raises(ValueError,match=missing):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_isolated_study_manifest.py:37: Failed
+=========================== short test summary info ============================
+FAILED tests/test_isolated_study_manifest.py::test_freeze_rejects_missing_input_evidence_before_sealing[input_hashes]
+FAILED tests/test_isolated_study_manifest.py::test_freeze_rejects_missing_input_evidence_before_sealing[metadata_sha256]
+2 failed in 0.09s

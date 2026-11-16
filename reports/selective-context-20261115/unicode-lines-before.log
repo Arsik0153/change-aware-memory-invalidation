@@ -1,0 +1,18 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_unicode_separator_inside_literal_does_not_hide_definition_suffix _____
+
+work = PosixPath('/tmp/pytest-of-root/pytest-397/test_unicode_separator_inside_0/repo')
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-397/test_unicode_separator_inside_0')
+
+    def test_unicode_separator_inside_literal_does_not_hide_definition_suffix(work, tmp_path):
+        source='def add(a,b):\n    marker = "one\u2028two"\n    return a - b\n'
+        (work/'src/arithmetic.py').write_text(source)
+        packet,audit=get(work,tmp_path,'Fix add')
+>       assert 'return a - b' in packet
+E       assert 'return a - b' in 'CAMI direct. Source excerpts may be incomplete; native reads remain available.\nsource src/arithmetic.py:1-3\ndef add...   marker = "one\u2028two"\n\ntest/config tests/test_arithmetic.py:1-2\ndef test_add():\n    assert add(2, 3) == 5\n\n'
+
+tests/test_selective_context.py:154: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_selective_context.py::test_unicode_separator_inside_literal_does_not_hide_definition_suffix
+1 failed in 0.72s

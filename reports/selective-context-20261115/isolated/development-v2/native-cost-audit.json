@@ -1,0 +1,3226 @@
+{
+  "schema": "cami-native-cost-audit/1",
+  "phase": "development-v2",
+  "rows": [
+    {
+      "arm": "plain",
+      "id": "01-1-plain",
+      "rep": 1,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 10,
+      "tools": {
+        "read": 10,
+        "grep": 3,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1180,
+          "last": 1409
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 430,
+          "last": 562
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 170,
+          "last": 309
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 420,
+          "last": 529
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 95
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 100,
+          "last": 144
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 50
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 8
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 50084,
+      "tool_output_chars_before_first_named_mutation": 37046,
+      "first_named_mutation": {
+        "message_id": "msg_1e0579d3c001A6NIVIJansAw5N",
+        "name": "patch",
+        "message_created_ms": 1794765200706
+      },
+      "hook_requests": 10,
+      "hook_elapsed_ms": 10.99061500001062,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 10
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "initial",
+      "id": "01-1-initial",
+      "rep": 1,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 11,
+      "tools": {
+        "read": 10,
+        "grep": 2,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 90,
+          "last": 154
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1160,
+          "last": 1414
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 480,
+          "last": 562
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 410,
+          "last": 519
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 180,
+          "last": 304
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 55
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1,
+          "last": 40
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 50283,
+      "tool_output_chars_before_first_named_mutation": 36965,
+      "first_named_mutation": {
+        "message_id": "msg_1e059512d001zw45nEB1yUGEq4",
+        "name": "patch",
+        "message_created_ms": 1794765312314
+      },
+      "hook_requests": 11,
+      "hook_elapsed_ms": 2903.810267000001,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 757519,
+      "sum_request_after_bytes": 784557,
+      "retrieval_modes": {
+        "direct": 11
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "working-set",
+      "id": "01-1-working-set",
+      "rep": 1,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 11,
+      "tools": {
+        "read": 10,
+        "grep": 4,
+        "shell": 5,
+        "patch": 2
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1170,
+          "last": 1379
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 470,
+          "last": 562
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 100,
+          "last": 144
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 350,
+          "last": 509
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1380,
+          "last": 1419
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 45385,
+      "tool_output_chars_before_first_named_mutation": 33717,
+      "first_named_mutation": {
+        "message_id": "msg_1e05b2b69001ldi86IfB8V3p8P",
+        "name": "patch",
+        "message_created_ms": 1794765435885
+      },
+      "hook_requests": 11,
+      "hook_elapsed_ms": 27865.482417000007,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 629235,
+      "sum_request_after_bytes": 670146,
+      "retrieval_modes": {
+        "direct": 11
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "incremental",
+      "id": "01-1-incremental",
+      "rep": 1,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 8,
+      "tools": {
+        "read": 9,
+        "grep": 2,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 9,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 100,
+          "last": 139
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1190,
+          "last": 1319
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1400,
+          "last": 1519
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 480,
+          "last": 562
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 210,
+          "last": 284
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 400,
+          "last": 504
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 38338,
+      "tool_output_chars_before_first_named_mutation": 33609,
+      "first_named_mutation": {
+        "message_id": "msg_1e05d213f001V8L5LCCn4ERn6W",
+        "name": "patch",
+        "message_created_ms": 1794765564447
+      },
+      "hook_requests": 8,
+      "hook_elapsed_ms": 18943.309739999997,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 313668,
+      "sum_request_after_bytes": 341898,
+      "retrieval_modes": {
+        "direct": 8
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "initial",
+      "id": "01-2-initial",
+      "rep": 2,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 9,
+      "tools": {
+        "read": 8,
+        "grep": 2,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 8,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1130,
+          "last": 1379
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 100,
+          "last": 169
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1390,
+          "last": 1474
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 510,
+          "last": 562
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 180,
+          "last": 319
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 435,
+          "last": 504
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 90
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 45025,
+      "tool_output_chars_before_first_named_mutation": 33152,
+      "first_named_mutation": {
+        "message_id": "msg_1e05e72fd001rSNOIHQFi473S4",
+        "name": "patch",
+        "message_created_ms": 1794765648645
+      },
+      "hook_requests": 9,
+      "hook_elapsed_ms": 2831.560041000005,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 427360,
+      "sum_request_after_bytes": 449482,
+      "retrieval_modes": {
+        "direct": 9
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "working-set",
+      "id": "01-2-working-set",
+      "rep": 2,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 11,
+      "tools": {
+        "read": 9,
+        "grep": 2,
+        "shell": 5,
+        "patch": 2
+      },
+      "native_read_calls": 9,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1100,
+          "last": 1519
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 105,
+          "last": 138
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 480,
+          "last": 562
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 405,
+          "last": 529
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 190,
+          "last": 304
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 85
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 35
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 60031,
+      "tool_output_chars_before_first_named_mutation": 41550,
+      "first_named_mutation": {
+        "message_id": "msg_1e0607b6e001ksc9C4U6WeFpwm",
+        "name": "patch",
+        "message_created_ms": 1794765784048
+      },
+      "hook_requests": 11,
+      "hook_elapsed_ms": 27211.75062300002,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 763609,
+      "sum_request_after_bytes": 804812,
+      "retrieval_modes": {
+        "direct": 11
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "incremental",
+      "id": "01-2-incremental",
+      "rep": 2,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 10,
+      "tools": {
+        "read": 10,
+        "grep": 2,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 90
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1150,
+          "last": 1419
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 430,
+          "last": 562
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 90,
+          "last": 144
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 380,
+          "last": 524
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 190,
+          "last": 289
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 45
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 8
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 49765,
+      "tool_output_chars_before_first_named_mutation": 38687,
+      "first_named_mutation": {
+        "message_id": "msg_1e062529b001HNw0WcDAEgVVfc",
+        "name": "patch",
+        "message_created_ms": 1794765904697
+      },
+      "hook_requests": 10,
+      "hook_elapsed_ms": 22703.837628999965,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 562877,
+      "sum_request_after_bytes": 599279,
+      "retrieval_modes": {
+        "direct": 10
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "plain",
+      "id": "01-2-plain",
+      "rep": 2,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 11,
+      "tools": {
+        "read": 11,
+        "grep": 4,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 11,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1150,
+          "last": 1379
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 480,
+          "last": 562
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 110
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 175,
+          "last": 289
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 410,
+          "last": 524
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 8
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 100,
+          "last": 144
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1380,
+          "last": 1424
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 40
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 50342,
+      "tool_output_chars_before_first_named_mutation": 37509,
+      "first_named_mutation": {
+        "message_id": "msg_1e063fed6001DlHB1J8CmSva2G",
+        "name": "patch",
+        "message_created_ms": 1794766012122
+      },
+      "hook_requests": 11,
+      "hook_elapsed_ms": 15.938012000040544,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 11
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "working-set",
+      "id": "01-3-working-set",
+      "rep": 3,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 10,
+      "tools": {
+        "read": 8,
+        "grep": 3,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 8,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1130,
+          "last": 1409
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 500,
+          "last": 562
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 390,
+          "last": 519
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 205,
+          "last": 269
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 110,
+          "last": 144
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 39242,
+      "tool_output_chars_before_first_named_mutation": 32900,
+      "first_named_mutation": {
+        "message_id": "msg_1e067a067001jiEhu6u0Kem7FT",
+        "name": "patch",
+        "message_created_ms": 1794766252331
+      },
+      "hook_requests": 10,
+      "hook_elapsed_ms": 24203.57173199999,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 500320,
+      "sum_request_after_bytes": 537642,
+      "retrieval_modes": {
+        "direct": 10
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "incremental",
+      "id": "01-3-incremental",
+      "rep": 3,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 10,
+      "tools": {
+        "read": 9,
+        "grep": 3,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 9,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1140,
+          "last": 1379
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 515,
+          "last": 562
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 60,
+          "last": 134
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1390,
+          "last": 1454
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 205,
+          "last": 279
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 430,
+          "last": 514
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 70
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 39363,
+      "tool_output_chars_before_first_named_mutation": 31456,
+      "first_named_mutation": {
+        "message_id": "msg_1e0690ce9001XVHVKvlLLhrPlM",
+        "name": "patch",
+        "message_created_ms": 1794766345676
+      },
+      "hook_requests": 10,
+      "hook_elapsed_ms": 22926.594568000008,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 491203,
+      "sum_request_after_bytes": 528726,
+      "retrieval_modes": {
+        "direct": 10
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "plain",
+      "id": "01-3-plain",
+      "rep": 3,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 11,
+      "tools": {
+        "read": 11,
+        "grep": 4,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 11,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1140,
+          "last": 1374
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 480,
+          "last": 562
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 95
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 185,
+          "last": 304
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 395,
+          "last": 519
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 8
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 100,
+          "last": 144
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1385,
+          "last": 1434
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 50
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 51386,
+      "tool_output_chars_before_first_named_mutation": 37677,
+      "first_named_mutation": {
+        "message_id": "msg_1e06abef10014OznfQzdPAStXQ",
+        "name": "patch",
+        "message_created_ms": 1794766454517
+      },
+      "hook_requests": 11,
+      "hook_elapsed_ms": 11.888258000019505,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 11
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "initial",
+      "id": "01-3-initial",
+      "rep": 3,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 9,
+      "tools": {
+        "read": 9,
+        "grep": 2,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 9,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1120,
+          "last": 1349
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 100,
+          "last": 149
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1370,
+          "last": 1424
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 480,
+          "last": 562
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 190,
+          "last": 289
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 400,
+          "last": 519
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 90
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 47065,
+      "tool_output_chars_before_first_named_mutation": 34578,
+      "first_named_mutation": {
+        "message_id": "msg_1e06c2e09001U4QjCB8F1R0yyM",
+        "name": "patch",
+        "message_created_ms": 1794766548496
+      },
+      "hook_requests": 9,
+      "hook_elapsed_ms": 2814.3051619999906,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 426623,
+      "sum_request_after_bytes": 448745,
+      "retrieval_modes": {
+        "direct": 9
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "incremental",
+      "id": "01-4-incremental",
+      "rep": 4,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 9,
+      "tools": {
+        "read": 9,
+        "grep": 2,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 9,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 85,
+          "last": 149
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1100,
+          "last": 1339
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1390,
+          "last": 1474
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 475,
+          "last": 562
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 180,
+          "last": 294
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 410,
+          "last": 509
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 85
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 51312,
+      "tool_output_chars_before_first_named_mutation": 37388,
+      "first_named_mutation": {
+        "message_id": "msg_1e06d7c52001cuYz7zfGOXwZvE",
+        "name": "patch",
+        "message_created_ms": 1794766636409
+      },
+      "hook_requests": 9,
+      "hook_elapsed_ms": 20566.030324999985,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 465715,
+      "sum_request_after_bytes": 498043,
+      "retrieval_modes": {
+        "direct": 9
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "plain",
+      "id": "01-4-plain",
+      "rep": 4,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 11,
+      "tools": {
+        "read": 11,
+        "grep": 4,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 11,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1130,
+          "last": 1359
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 450,
+          "last": 562
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 120
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 190,
+          "last": 299
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 410,
+          "last": 534
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 8
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 105,
+          "last": 142
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1380,
+          "last": 1427
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 35
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 53236,
+      "tool_output_chars_before_first_named_mutation": 39591,
+      "first_named_mutation": {
+        "message_id": "msg_1e06f48670017kYWGdYb9nC6Ug",
+        "name": "patch",
+        "message_created_ms": 1794766751852
+      },
+      "hook_requests": 11,
+      "hook_elapsed_ms": 9.846394000007422,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 11
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "initial",
+      "id": "01-4-initial",
+      "rep": 4,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 10,
+      "tools": {
+        "read": 11,
+        "grep": 4,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 11,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 95,
+          "last": 139
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1120,
+          "last": 1419
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 450,
+          "last": 562
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 180,
+          "last": 279
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 410,
+          "last": 509
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 8
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2590,
+          "last": 2689
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 50
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 54922,
+      "tool_output_chars_before_first_named_mutation": 43279,
+      "first_named_mutation": {
+        "message_id": "msg_1e0709cce001WmcUECRzQKL5W9",
+        "name": "patch",
+        "message_created_ms": 1794766838999
+      },
+      "hook_requests": 10,
+      "hook_elapsed_ms": 2799.6808119999987,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 592709,
+      "sum_request_after_bytes": 617289,
+      "retrieval_modes": {
+        "direct": 10
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "working-set",
+      "id": "01-4-working-set",
+      "rep": 4,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 9,
+      "tools": {
+        "read": 7,
+        "grep": 2,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 7,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1090,
+          "last": 1414
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 510,
+          "last": 562
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 100,
+          "last": 164
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 370,
+          "last": 514
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 85
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 40868,
+      "tool_output_chars_before_first_named_mutation": 32039,
+      "first_named_mutation": {
+        "message_id": "msg_1e072089a001Fp4qK9SWVku6gg",
+        "name": "patch",
+        "message_created_ms": 1794766934222
+      },
+      "hook_requests": 9,
+      "hook_elapsed_ms": 21879.72294900003,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 386729,
+      "sum_request_after_bytes": 420001,
+      "retrieval_modes": {
+        "direct": 9
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "plain",
+      "id": "01-5-plain",
+      "rep": 5,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 11,
+      "tools": {
+        "read": 10,
+        "grep": 3,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1190,
+          "last": 1349
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 500,
+          "last": 562
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 100,
+          "last": 139
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1380,
+          "last": 1469
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 175,
+          "last": 299
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 8
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 400,
+          "last": 529
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 51683,
+      "tool_output_chars_before_first_named_mutation": 33532,
+      "first_named_mutation": {
+        "message_id": "msg_1e073c13b001KJuxmK54KnVjgz",
+        "name": "patch",
+        "message_created_ms": 1794767044929
+      },
+      "hook_requests": 11,
+      "hook_elapsed_ms": 13.564759000009872,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 11
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "initial",
+      "id": "01-5-initial",
+      "rep": 5,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 10,
+      "tools": {
+        "read": 10,
+        "grep": 1,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/decorators.py",
+          "first": 490,
+          "last": 562
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 50,
+          "last": 119
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1150,
+          "last": 1359
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 115,
+          "last": 141
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1400,
+          "last": 1459
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 180,
+          "last": 294
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 390,
+          "last": 499
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 85
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 1,
+          "last": 35
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 46011,
+      "tool_output_chars_before_first_named_mutation": 35985,
+      "first_named_mutation": {
+        "message_id": "msg_1e0759063001XKMQ5KQ1n31XJK",
+        "name": "patch",
+        "message_created_ms": 1794767163505
+      },
+      "hook_requests": 10,
+      "hook_elapsed_ms": 2774.1821120000072,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 588011,
+      "sum_request_after_bytes": 612591,
+      "retrieval_modes": {
+        "direct": 10
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "working-set",
+      "id": "01-5-working-set",
+      "rep": 5,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 11,
+      "tools": {
+        "read": 10,
+        "grep": 2,
+        "shell": 5,
+        "patch": 2
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 90,
+          "last": 144
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1190,
+          "last": 1329
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1390,
+          "last": 1524
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 480,
+          "last": 562
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 95
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 385,
+          "last": 529
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 185,
+          "last": 289
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 8
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 50127,
+      "tool_output_chars_before_first_named_mutation": 37070,
+      "first_named_mutation": {
+        "message_id": "msg_1e076f81c001erg9ARU8LM8KHq",
+        "name": "patch",
+        "message_created_ms": 1794767257966
+      },
+      "hook_requests": 11,
+      "hook_elapsed_ms": 26188.406803,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 620779,
+      "sum_request_after_bytes": 660874,
+      "retrieval_modes": {
+        "direct": 11
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "incremental",
+      "id": "01-5-incremental",
+      "rep": 5,
+      "task_id": "click-70c673d37e",
+      "export_available": true,
+      "assistant_requests": 10,
+      "tools": {
+        "read": 9,
+        "grep": 2,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 9,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 100,
+          "last": 144
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1180,
+          "last": 1479
+        },
+        {
+          "path": "src/click/decorators.py",
+          "first": 440,
+          "last": 562
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 90
+        },
+        {
+          "path": "tests/test_basic.py",
+          "first": 400,
+          "last": 549
+        },
+        {
+          "path": "tests/test_formatting.py",
+          "first": 190,
+          "last": 294
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 8
+        },
+        {
+          "path": "pyproject.toml",
+          "first": 1,
+          "last": 103
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 45616,
+      "tool_output_chars_before_first_named_mutation": 38412,
+      "first_named_mutation": {
+        "message_id": "msg_1e078e279001LpnNyjLbL105zd",
+        "name": "patch",
+        "message_created_ms": 1794767383361
+      },
+      "hook_requests": 10,
+      "hook_elapsed_ms": 22898.36181500002,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 458918,
+      "sum_request_after_bytes": 494664,
+      "retrieval_modes": {
+        "direct": 10
+      },
+      "initial_packet_proxy_tokens": 536
+    },
+    {
+      "arm": "initial",
+      "id": "02-1-initial",
+      "rep": 1,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 11,
+      "tools": {
+        "read": 8,
+        "grep": 3,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 8,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2040,
+          "last": 2429
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2450,
+          "last": 2969
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 280
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 840,
+          "last": 924
+        },
+        {
+          "path": "tests/test_defaults.py",
+          "first": 1,
+          "last": 40
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 130,
+          "last": 219
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 193,
+          "last": 267
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 74022,
+      "tool_output_chars_before_first_named_mutation": 68497,
+      "first_named_mutation": {
+        "message_id": "msg_1e07a51fa001KSSo6t0xj7iIu6",
+        "name": "patch",
+        "message_created_ms": 1794767475236
+      },
+      "hook_requests": 11,
+      "hook_elapsed_ms": 2640.771409999995,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 879206,
+      "sum_request_after_bytes": 885707,
+      "retrieval_modes": {
+        "map": 11
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "working-set",
+      "id": "02-1-working-set",
+      "rep": 1,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 12,
+      "tools": {
+        "read": 10,
+        "grep": 5,
+        "shell": 5,
+        "patch": 4
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2090,
+          "last": 2184
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2498,
+          "last": 2727
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2798,
+          "last": 2957
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 300
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 735,
+          "last": 924
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2217,
+          "last": 2381
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 190,
+          "last": 379
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 74828,
+      "tool_output_chars_before_first_named_mutation": 59352,
+      "first_named_mutation": {
+        "message_id": "msg_1e07c820d001GYvT4RDCiArZhm",
+        "name": "patch",
+        "message_created_ms": 1794767620229
+      },
+      "hook_requests": 12,
+      "hook_elapsed_ms": 27925.785368000015,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 947946,
+      "sum_request_after_bytes": 959660,
+      "retrieval_modes": {
+        "map": 12
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "incremental",
+      "id": "02-1-incremental",
+      "rep": 1,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 17,
+      "tools": {
+        "read": 12,
+        "grep": 4,
+        "shell": 6,
+        "patch": 4
+      },
+      "native_read_calls": 12,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2080,
+          "last": 2189
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2510,
+          "last": 2739
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2820,
+          "last": 2964
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 75
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 220
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 700,
+          "last": 924
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2240,
+          "last": 2389
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2750,
+          "last": 2824
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2385,
+          "last": 2459
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 330,
+          "last": 389
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 194,
+          "last": 238
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 83730,
+      "tool_output_chars_before_first_named_mutation": 58456,
+      "first_named_mutation": {
+        "message_id": "msg_1e07f473d001A00lo124ay5TTo",
+        "name": "patch",
+        "message_created_ms": 1794767801925
+      },
+      "hook_requests": 17,
+      "hook_elapsed_ms": 36920.63933099999,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 1691964,
+      "sum_request_after_bytes": 1709094,
+      "retrieval_modes": {
+        "map": 17
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "plain",
+      "id": "02-1-plain",
+      "rep": 1,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 12,
+      "tools": {
+        "read": 12,
+        "grep": 4,
+        "shell": 5,
+        "patch": 3
+      },
+      "native_read_calls": 12,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2090,
+          "last": 2189
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2510,
+          "last": 2739
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2790,
+          "last": 2964
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 300
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 660,
+          "last": 924
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 95
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2220,
+          "last": 2389
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 192,
+          "last": 249
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2848,
+          "last": 2865
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 68457,
+      "tool_output_chars_before_first_named_mutation": 63514,
+      "first_named_mutation": {
+        "message_id": "msg_1e0822996001TcHsKYkUVNSAS6",
+        "name": "patch",
+        "message_created_ms": 1794767989149
+      },
+      "hook_requests": 12,
+      "hook_elapsed_ms": 11.85554800000591,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 12
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "working-set",
+      "id": "02-2-working-set",
+      "rep": 2,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 14,
+      "tools": {
+        "read": 12,
+        "grep": 4,
+        "shell": 6,
+        "glob": 1,
+        "patch": 3
+      },
+      "native_read_calls": 12,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 85
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2510,
+          "last": 2739
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2800,
+          "last": 2959
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2090,
+          "last": 2189
+        },
+        {
+          "path": "tests/test_defaults.py",
+          "first": 1,
+          "last": 40
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2240,
+          "last": 2369
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 245
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 830,
+          "last": 924
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 194,
+          "last": 388
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 87698,
+      "tool_output_chars_before_first_named_mutation": 63456,
+      "first_named_mutation": {
+        "message_id": "msg_1e084450a001S3V2tukQ1pUzB4",
+        "name": "patch",
+        "message_created_ms": 1794768128906
+      },
+      "hook_requests": 14,
+      "hook_elapsed_ms": 32065.435403000003,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 1241111,
+      "sum_request_after_bytes": 1254695,
+      "retrieval_modes": {
+        "map": 14
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "incremental",
+      "id": "02-2-incremental",
+      "rep": 2,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 11,
+      "tools": {
+        "read": 10,
+        "shell": 5,
+        "grep": 3,
+        "glob": 1,
+        "patch": 4
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2090,
+          "last": 2187
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2510,
+          "last": 2953
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 280
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 470,
+          "last": 551
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 820,
+          "last": 924
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2220,
+          "last": 2372
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 130,
+          "last": 191
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 195,
+          "last": 366
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 72835,
+      "tool_output_chars_before_first_named_mutation": 63837,
+      "first_named_mutation": {
+        "message_id": "msg_1e086a8140017yDWtIAqIvZBVy",
+        "name": "patch",
+        "message_created_ms": 1794768285420
+      },
+      "hook_requests": 11,
+      "hook_elapsed_ms": 23988.396605000016,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 863693,
+      "sum_request_after_bytes": 874225,
+      "retrieval_modes": {
+        "map": 11
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "plain",
+      "id": "02-2-plain",
+      "rep": 2,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 17,
+      "tools": {
+        "read": 13,
+        "grep": 3,
+        "shell": 6,
+        "patch": 5
+      },
+      "native_read_calls": 13,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2080,
+          "last": 2194
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2510,
+          "last": 2739
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2820,
+          "last": 2964
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 310
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 740,
+          "last": 924
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2210,
+          "last": 2359
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 160,
+          "last": 249
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2740,
+          "last": 2826
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 335,
+          "last": 383
+        },
+        {
+          "path": ".pre-commit-config.yaml",
+          "first": 1,
+          "last": 31
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 131050,
+      "tool_output_chars_before_first_named_mutation": 62181,
+      "first_named_mutation": {
+        "message_id": "msg_1e088f712001lngYVZavI260jV",
+        "name": "patch",
+        "message_created_ms": 1794768434967
+      },
+      "hook_requests": 17,
+      "hook_elapsed_ms": 21.928955000012593,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 17
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "initial",
+      "id": "02-2-initial",
+      "rep": 2,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 14,
+      "tools": {
+        "read": 11,
+        "grep": 4,
+        "shell": 5,
+        "patch": 4
+      },
+      "native_read_calls": 11,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2060,
+          "last": 2699
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 120,
+          "last": 449
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 65
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2693,
+          "last": 2992
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 310
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 800,
+          "last": 924
+        },
+        {
+          "path": "tests/test_defaults.py",
+          "first": 1,
+          "last": 40
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 190,
+          "last": 373
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 105471,
+      "tool_output_chars_before_first_named_mutation": 84309,
+      "first_named_mutation": {
+        "message_id": "msg_1e08bddfd001Q6jhOwhbr93hh7",
+        "name": "patch",
+        "message_created_ms": 1794768625163
+      },
+      "hook_requests": 14,
+      "hook_elapsed_ms": 2595.884407000009,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 1489421,
+      "sum_request_after_bytes": 1497695,
+      "retrieval_modes": {
+        "map": 14
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "incremental",
+      "id": "02-3-incremental",
+      "rep": 3,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 9,
+      "tools": {
+        "read": 11,
+        "grep": 3,
+        "shell": 4,
+        "patch": 1
+      },
+      "native_read_calls": 11,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2080,
+          "last": 2189
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2510,
+          "last": 2734
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2825,
+          "last": 2959
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 110
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 340
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 730,
+          "last": 924
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2195,
+          "last": 2379
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 130,
+          "last": 199
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 330,
+          "last": 381
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 73648,
+      "tool_output_chars_before_first_named_mutation": 66763,
+      "first_named_mutation": {
+        "message_id": "msg_1e08e900f0015DcjdFZRVeE7no",
+        "name": "patch",
+        "message_created_ms": 1794768803491
+      },
+      "hook_requests": 9,
+      "hook_elapsed_ms": 18260.697549,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 540002,
+      "sum_request_after_bytes": 547676,
+      "retrieval_modes": {
+        "map": 9
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "plain",
+      "id": "02-3-plain",
+      "rep": 3,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 10,
+      "tools": {
+        "read": 14,
+        "grep": 5,
+        "shell": 4,
+        "patch": 1
+      },
+      "native_read_calls": 14,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2080,
+          "last": 2184
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2510,
+          "last": 2739
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2825,
+          "last": 2969
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 85
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 80,
+          "last": 169
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 445,
+          "last": 554
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 840,
+          "last": 924
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2240,
+          "last": 2369
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2380,
+          "last": 2462
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 190,
+          "last": 247
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 330,
+          "last": 371
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1190,
+          "last": 1234
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 65867,
+      "tool_output_chars_before_first_named_mutation": 62665,
+      "first_named_mutation": {
+        "message_id": "msg_1e0903e82001E2drS06klqmcw2",
+        "name": "patch",
+        "message_created_ms": 1794768912006
+      },
+      "hook_requests": 10,
+      "hook_elapsed_ms": 16.354425999997602,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 10
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "initial",
+      "id": "02-3-initial",
+      "rep": 3,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "read": 12,
+        "grep": 3,
+        "shell": 5,
+        "patch": 3
+      },
+      "native_read_calls": 12,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2050,
+          "last": 2189
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2500,
+          "last": 2734
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2810,
+          "last": 2969
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 130,
+          "last": 229
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 85
+        },
+        {
+          "path": "tests/test_defaults.py",
+          "first": 1,
+          "last": 40
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 300
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 140,
+          "last": 349
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2210,
+          "last": 2359
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 840,
+          "last": 924
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 89813,
+      "tool_output_chars_before_first_named_mutation": 66432,
+      "first_named_mutation": {
+        "message_id": "msg_1e09200b2001GK7P5PQF71ERTP",
+        "name": "patch",
+        "message_created_ms": 1794769027260
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 2662.150741999998,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 1116586,
+      "sum_request_after_bytes": 1124269,
+      "retrieval_modes": {
+        "map": 13
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "working-set",
+      "id": "02-3-working-set",
+      "rep": 3,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 10,
+      "tools": {
+        "read": 10,
+        "grep": 5,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2430,
+          "last": 2969
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 85
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1990,
+          "last": 2394
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 370
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 730,
+          "last": 924
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 190,
+          "last": 254
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 295,
+          "last": 384
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 175,
+          "last": 214
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 97186,
+      "tool_output_chars_before_first_named_mutation": 76807,
+      "first_named_mutation": {
+        "message_id": "msg_1e09439ee001tRHz2LSfvo1Eb3",
+        "name": "patch",
+        "message_created_ms": 1794769174727
+      },
+      "hook_requests": 10,
+      "hook_elapsed_ms": 22038.485573000005,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 877275,
+      "sum_request_after_bytes": 886625,
+      "retrieval_modes": {
+        "map": 10
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "plain",
+      "id": "02-4-plain",
+      "rep": 4,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 12,
+      "tools": {
+        "read": 10,
+        "grep": 4,
+        "shell": 5,
+        "patch": 3
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 1990,
+          "last": 2989
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 280
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 680,
+          "last": 924
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 145,
+          "last": 274
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 430,
+          "last": 689
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 27
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 192,
+          "last": 259
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 118194,
+      "tool_output_chars_before_first_named_mutation": 87962,
+      "first_named_mutation": {
+        "message_id": "msg_1e095fc6d0010dDw0fa63BICN5",
+        "name": "patch",
+        "message_created_ms": 1794769288306
+      },
+      "hook_requests": 12,
+      "hook_elapsed_ms": 18.54942999998684,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 12
+      },
+      "initial_packet_proxy_tokens": null
+    },
+    {
+      "arm": "initial",
+      "id": "02-4-initial",
+      "rep": 4,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 14,
+      "tools": {
+        "read": 11,
+        "grep": 6,
+        "shell": 5,
+        "patch": 3
+      },
+      "native_read_calls": 11,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2100,
+          "last": 2419
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2449,
+          "last": 2978
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 90
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 320,
+          "last": 554
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 645,
+          "last": 924
+        },
+        {
+          "path": "tests/test_defaults.py",
+          "first": 1,
+          "last": 40
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 180,
+          "last": 219
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 194,
+          "last": 393
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 100036,
+      "tool_output_chars_before_first_named_mutation": 70368,
+      "first_named_mutation": {
+        "message_id": "msg_1e097ed67001pAgwbFKGV47iEp",
+        "name": "patch",
+        "message_created_ms": 1794769415535
+      },
+      "hook_requests": 14,
+      "hook_elapsed_ms": 2779.5603769999943,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 1355225,
+      "sum_request_after_bytes": 1363499,
+      "retrieval_modes": {
+        "map": 14
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "working-set",
+      "id": "02-4-working-set",
+      "rep": 4,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 12,
+      "tools": {
+        "read": 9,
+        "grep": 4,
+        "shell": 5,
+        "patch": 2
+      },
+      "native_read_calls": 9,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2450,
+          "last": 2934
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 130,
+          "last": 289
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 75
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 1990,
+          "last": 2319
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 275
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 840,
+          "last": 924
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2929,
+          "last": 2993
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 338,
+          "last": 384
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 76768,
+      "tool_output_chars_before_first_named_mutation": 68160,
+      "first_named_mutation": {
+        "message_id": "msg_1e09a768b00169EkcpVQErOgW8",
+        "name": "patch",
+        "message_created_ms": 1794769583464
+      },
+      "hook_requests": 12,
+      "hook_elapsed_ms": 25455.80255600001,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 834541,
+      "sum_request_after_bytes": 845267,
+      "retrieval_modes": {
+        "map": 12
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "incremental",
+      "id": "02-4-incremental",
+      "rep": 4,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 11,
+      "tools": {
+        "read": 10,
+        "grep": 3,
+        "shell": 4,
+        "patch": 2
+      },
+      "native_read_calls": 10,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2040,
+          "last": 2379
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2460,
+          "last": 2969
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 90
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 140,
+          "last": 239
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 330
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 830,
+          "last": 924
+        },
+        {
+          "path": "tests/test_defaults.py",
+          "first": 1,
+          "last": 40
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 77736,
+      "tool_output_chars_before_first_named_mutation": 70627,
+      "first_named_mutation": {
+        "message_id": "msg_1e09c4016001x1cBDnBWaxSqWd",
+        "name": "patch",
+        "message_created_ms": 1794769700517
+      },
+      "hook_requests": 11,
+      "hook_elapsed_ms": 22832.356791999995,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 744734,
+      "sum_request_after_bytes": 754772,
+      "retrieval_modes": {
+        "map": 11
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "initial",
+      "id": "02-5-initial",
+      "rep": 5,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 12,
+      "tools": {
+        "read": 9,
+        "grep": 2,
+        "shell": 7,
+        "patch": 2
+      },
+      "native_read_calls": 9,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2090,
+          "last": 2379
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2460,
+          "last": 2964
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 300
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 620,
+          "last": 924
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 130,
+          "last": 264
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        },
+        {
+          "path": ".pre-commit-config.yaml",
+          "first": 1,
+          "last": 31
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 84274,
+      "tool_output_chars_before_first_named_mutation": 72214,
+      "first_named_mutation": {
+        "message_id": "msg_1e09de9430019QBdZh7eXwv4ov",
+        "name": "patch",
+        "message_created_ms": 1794769807691
+      },
+      "hook_requests": 12,
+      "hook_elapsed_ms": 2702.683599000015,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 1146094,
+      "sum_request_after_bytes": 1153186,
+      "retrieval_modes": {
+        "map": 12
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "working-set",
+      "id": "02-5-working-set",
+      "rep": 5,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 14,
+      "tools": {
+        "read": 12,
+        "grep": 4,
+        "shell": 6,
+        "glob": 1,
+        "patch": 4
+      },
+      "native_read_calls": 12,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 90
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2035,
+          "last": 2214
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2460,
+          "last": 2959
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 100,
+          "last": 229
+        },
+        {
+          "path": "tests/test_defaults.py",
+          "first": 1,
+          "last": 40
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 360
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 610,
+          "last": 924
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2220,
+          "last": 2374
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 27
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 197,
+          "last": 246
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 144539,
+      "tool_output_chars_before_first_named_mutation": 87238,
+      "first_named_mutation": {
+        "message_id": "msg_1e0a054b10013qcc5M9InENRDB",
+        "name": "patch",
+        "message_created_ms": 1794769968037
+      },
+      "hook_requests": 14,
+      "hook_elapsed_ms": 32167.39075700004,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 1762620,
+      "sum_request_after_bytes": 1776204,
+      "retrieval_modes": {
+        "map": 14
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "incremental",
+      "id": "02-5-incremental",
+      "rep": 5,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 13,
+      "tools": {
+        "grep": 4,
+        "read": 13,
+        "shell": 6,
+        "patch": 3
+      },
+      "native_read_calls": 13,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2450,
+          "last": 2989
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2040,
+          "last": 2444
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 85
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 170,
+          "last": 419
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 215
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 825,
+          "last": 924
+        },
+        {
+          "path": "tests/test_defaults.py",
+          "first": 1,
+          "last": 40
+        },
+        {
+          "path": "src/click/parser.py",
+          "first": 160,
+          "last": 214
+        },
+        {
+          "path": "tests/conftest.py",
+          "first": 1,
+          "last": 27
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 93360,
+      "tool_output_chars_before_first_named_mutation": 73150,
+      "first_named_mutation": {
+        "message_id": "msg_1e0a2d09e0019e5i6YgOa7rgaW",
+        "name": "patch",
+        "message_created_ms": 1794770130746
+      },
+      "hook_requests": 13,
+      "hook_elapsed_ms": 27812.670725000014,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": 1230203,
+      "sum_request_after_bytes": 1242605,
+      "retrieval_modes": {
+        "map": 13
+      },
+      "initial_packet_proxy_tokens": 152
+    },
+    {
+      "arm": "plain",
+      "id": "02-5-plain",
+      "rep": 5,
+      "task_id": "click-b36e3ede78",
+      "export_available": true,
+      "assistant_requests": 12,
+      "tools": {
+        "read": 11,
+        "grep": 3,
+        "shell": 4,
+        "patch": 3
+      },
+      "native_read_calls": 11,
+      "repeated_identical_read_arguments": 0,
+      "native_read_intervals": [
+        {
+          "path": "src/click/core.py",
+          "first": 2090,
+          "last": 2191
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2500,
+          "last": 2734
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2840,
+          "last": 2964
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 1,
+          "last": 250
+        },
+        {
+          "path": "tests/test_options.py",
+          "first": 790,
+          "last": 924
+        },
+        {
+          "path": "CHANGES.rst",
+          "first": 1,
+          "last": 100
+        },
+        {
+          "path": "src/click/core.py",
+          "first": 2245,
+          "last": 2374
+        },
+        {
+          "path": "tests/test_defaults.py",
+          "first": 1,
+          "last": 40
+        },
+        {
+          "path": "setup.cfg",
+          "first": 1,
+          "last": 104
+        },
+        {
+          "path": "docs/options.rst",
+          "first": 330,
+          "last": 375
+        }
+      ],
+      "reads_geometrically_covered_by_initial_packet": 0,
+      "tool_output_chars": 74411,
+      "tool_output_chars_before_first_named_mutation": 54613,
+      "first_named_mutation": {
+        "message_id": "msg_1e0a50482001AyxAw6LMguSqM3",
+        "name": "patch",
+        "message_created_ms": 1794770273414
+      },
+      "hook_requests": 12,
+      "hook_elapsed_ms": 12.269011000019873,
+      "removed_intervals": 0,
+      "sum_request_before_bytes": null,
+      "sum_request_after_bytes": null,
+      "retrieval_modes": {
+        "plain": 12
+      },
+      "initial_packet_proxy_tokens": null
+    }
+  ],
+  "limits": [
+    "Counts use final uniquely identified native messages, not streaming deltas.",
+    "A first patch/edit/write is a named-tool proxy; shell edits may precede it. This is not time to first useful edit.",
+    "Geometric interval coverage does not prove byte identity, currentness, usefulness or a causal saved read.",
+    "Before/after bytes describe projected request messages, not provider token usage or wire totals. Source injection can increase them.",
+    "Full quality is checked independently on final/stage source; no grading of every edit prefix is claimed."
+  ]
+}

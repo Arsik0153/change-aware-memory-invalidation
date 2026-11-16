@@ -1,0 +1,6 @@
+# Verify this local base against native-runtime-v10.json before building.
+FROM cami-selective-native-v10-py3123:20261115
+USER root
+COPY cami-0.1.0-py3-none-any.whl /tmp/cami-0.1.0-py3-none-any.whl
+RUN env -u PYTHONPATH pip install --no-deps --no-cache-dir --force-reinstall /tmp/cami-0.1.0-py3-none-any.whl && rm /tmp/cami-0.1.0-py3-none-any.whl
+USER 65534:65534

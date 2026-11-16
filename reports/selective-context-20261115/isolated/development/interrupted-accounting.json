@@ -1,0 +1,138 @@
+{
+  "status": "interrupted_for_correctness_fix",
+  "rows": [
+    {
+      "attempt": "01-1-incremental",
+      "full_seconds": 107.92023695493117,
+      "tokens": 149246,
+      "known_tokens": 149246,
+      "usage_complete": true,
+      "usage": {
+        "input": 120685,
+        "output": 1683,
+        "reasoning": 382,
+        "cache_read": 26496,
+        "cache_write": 0
+      },
+      "provider_error_messages": 0,
+      "token_work": 122750
+    },
+    {
+      "attempt": "01-1-initial",
+      "full_seconds": 105.441618795041,
+      "tokens": 149186,
+      "known_tokens": 149186,
+      "usage_complete": true,
+      "usage": {
+        "input": 19971,
+        "output": 1819,
+        "reasoning": 1060,
+        "cache_read": 126336,
+        "cache_write": 0
+      },
+      "provider_error_messages": 0,
+      "token_work": 22850
+    },
+    {
+      "attempt": "01-1-plain",
+      "full_seconds": 104.3547006030567,
+      "tokens": 179922,
+      "known_tokens": 179922,
+      "usage_complete": true,
+      "usage": {
+        "input": 40662,
+        "output": 1897,
+        "reasoning": 659,
+        "cache_read": 136704,
+        "cache_write": 0
+      },
+      "provider_error_messages": 0,
+      "token_work": 43218
+    },
+    {
+      "attempt": "01-1-working-set",
+      "full_seconds": 129.40629602922127,
+      "tokens": 177136,
+      "known_tokens": 177136,
+      "usage_complete": true,
+      "usage": {
+        "input": 150911,
+        "output": 2054,
+        "reasoning": 619,
+        "cache_read": 23552,
+        "cache_write": 0
+      },
+      "provider_error_messages": 0,
+      "token_work": 153584
+    },
+    {
+      "attempt": "01-2-incremental",
+      "full_seconds": 115.2698783245869,
+      "tokens": 140813,
+      "known_tokens": 140813,
+      "usage_complete": true,
+      "usage": {
+        "input": 111990,
+        "output": 1783,
+        "reasoning": 544,
+        "cache_read": 26496,
+        "cache_write": 0
+      },
+      "provider_error_messages": 0,
+      "token_work": 114317
+    },
+    {
+      "attempt": "01-2-initial",
+      "full_seconds": 99.23761382512748,
+      "tokens": 140801,
+      "known_tokens": 140801,
+      "usage_complete": true,
+      "usage": {
+        "input": 18936,
+        "output": 1866,
+        "reasoning": 575,
+        "cache_read": 119424,
+        "cache_write": 0
+      },
+      "provider_error_messages": 0,
+      "token_work": 21377
+    },
+    {
+      "attempt": "01-2-plain",
+      "full_seconds": null,
+      "tokens": 167862,
+      "known_tokens": 167862,
+      "usage_complete": true,
+      "usage": {
+        "input": 20872,
+        "output": 1971,
+        "reasoning": 763,
+        "cache_read": 144256,
+        "cache_write": 0
+      },
+      "provider_error_messages": 0,
+      "token_work": 23606
+    },
+    {
+      "attempt": "01-2-working-set",
+      "full_seconds": 101.85645398590714,
+      "tokens": 157275,
+      "known_tokens": 157275,
+      "usage_complete": true,
+      "usage": {
+        "input": 128546,
+        "output": 1628,
+        "reasoning": 605,
+        "cache_read": 26496,
+        "cache_write": 0
+      },
+      "provider_error_messages": 0,
+      "token_work": 130779
+    }
+  ],
+  "scheduled": 40,
+  "started": 8,
+  "full_timing_known": 7,
+  "missing_full_time_reason": "Driver was deliberately stopped after allowing current owned model child to finish and remove its container; its grading and full timing receipt were not completed. No replacement or zero-imputed cost.",
+  "time_ns": 1794756635877779065
+}

@@ -1,0 +1,910 @@
+{
+  "aggregate": {
+    "incremental": {
+      "seconds": null,
+      "token_work": null,
+      "tokens": null
+    },
+    "initial": {
+      "seconds": null,
+      "token_work": null,
+      "tokens": null
+    },
+    "working-set": {
+      "seconds": null,
+      "token_work": null,
+      "tokens": null
+    }
+  },
+  "attempted": 7,
+  "eligible_candidates": [],
+  "limits": [
+    "Public historical commit descriptions, not private user traffic; training exposure unknown.",
+    "Cold fresh task study does not estimate warm chronological cross-task reuse.",
+    "Source symbols indexed for Python; TypeScript natural-language symbol selection unsupported.",
+    "Shared VPS; host load recorded, no claimed dedicated benchmark host.",
+    "Provider token normalization and unseen retries prevent certifying actual billed totals."
+  ],
+  "phase": "development",
+  "quality_by_repository": {
+    "incremental": {
+      "click": 2
+    },
+    "initial": {
+      "click": 2
+    },
+    "plain": {
+      "click": 1
+    },
+    "working-set": {
+      "click": 2
+    }
+  },
+  "rows": [
+    {
+      "arm": "plain",
+      "context_hook_ms": 18.8445589999842,
+      "context_statuses": [
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain",
+        "plain"
+      ],
+      "id": "01-1-plain",
+      "known_tokens": 179922,
+      "operational": true,
+      "provider_error_messages": 0,
+      "quality": true,
+      "removed_intervals": 0,
+      "rep": 1,
+      "returncode": 0,
+      "seconds": 104.3547006030567,
+      "status": "terminal",
+      "task_id": "click-70c673d37e",
+      "token_work": 43218,
+      "tokens": 179922,
+      "usage": {
+        "cache_read": 136704,
+        "cache_write": 0,
+        "input": 40662,
+        "output": 1897,
+        "reasoning": 659
+      },
+      "usage_complete": true
+    },
+    {
+      "arm": "initial",
+      "context_hook_ms": 2864.2059270000036,
+      "context_statuses": [
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected"
+      ],
+      "id": "01-1-initial",
+      "known_tokens": 149186,
+      "operational": true,
+      "provider_error_messages": 0,
+      "quality": true,
+      "removed_intervals": 0,
+      "rep": 1,
+      "returncode": 0,
+      "seconds": 105.441618795041,
+      "status": "terminal",
+      "task_id": "click-70c673d37e",
+      "token_work": 22850,
+      "tokens": 149186,
+      "usage": {
+        "cache_read": 126336,
+        "cache_write": 0,
+        "input": 19971,
+        "output": 1819,
+        "reasoning": 1060
+      },
+      "usage_complete": true
+    },
+    {
+      "arm": "working-set",
+      "context_hook_ms": 28967.63282200001,
+      "context_statuses": [
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected"
+      ],
+      "id": "01-1-working-set",
+      "known_tokens": 177136,
+      "operational": true,
+      "provider_error_messages": 0,
+      "quality": true,
+      "removed_intervals": 0,
+      "rep": 1,
+      "returncode": 0,
+      "seconds": 129.40629602922127,
+      "status": "terminal",
+      "task_id": "click-70c673d37e",
+      "token_work": 153584,
+      "tokens": 177136,
+      "usage": {
+        "cache_read": 23552,
+        "cache_write": 0,
+        "input": 150911,
+        "output": 2054,
+        "reasoning": 619
+      },
+      "usage_complete": true
+    },
+    {
+      "arm": "incremental",
+      "context_hook_ms": 25897.11997400001,
+      "context_statuses": [
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected"
+      ],
+      "id": "01-1-incremental",
+      "known_tokens": 149246,
+      "operational": true,
+      "provider_error_messages": 0,
+      "quality": true,
+      "removed_intervals": 0,
+      "rep": 1,
+      "returncode": 0,
+      "seconds": 107.92023695493117,
+      "status": "terminal",
+      "task_id": "click-70c673d37e",
+      "token_work": 122750,
+      "tokens": 149246,
+      "usage": {
+        "cache_read": 26496,
+        "cache_write": 0,
+        "input": 120685,
+        "output": 1683,
+        "reasoning": 382
+      },
+      "usage_complete": true
+    },
+    {
+      "arm": "initial",
+      "context_hook_ms": 3025.1093120000105,
+      "context_statuses": [
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected"
+      ],
+      "id": "01-2-initial",
+      "known_tokens": 140801,
+      "operational": true,
+      "provider_error_messages": 0,
+      "quality": true,
+      "removed_intervals": 0,
+      "rep": 2,
+      "returncode": 0,
+      "seconds": 99.23761382512748,
+      "status": "terminal",
+      "task_id": "click-70c673d37e",
+      "token_work": 21377,
+      "tokens": 140801,
+      "usage": {
+        "cache_read": 119424,
+        "cache_write": 0,
+        "input": 18936,
+        "output": 1866,
+        "reasoning": 575
+      },
+      "usage_complete": true
+    },
+    {
+      "arm": "working-set",
+      "context_hook_ms": 26281.387433,
+      "context_statuses": [
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected"
+      ],
+      "id": "01-2-working-set",
+      "known_tokens": 157275,
+      "operational": true,
+      "provider_error_messages": 0,
+      "quality": true,
+      "removed_intervals": 0,
+      "rep": 2,
+      "returncode": 0,
+      "seconds": 101.85645398590714,
+      "status": "terminal",
+      "task_id": "click-70c673d37e",
+      "token_work": 130779,
+      "tokens": 157275,
+      "usage": {
+        "cache_read": 26496,
+        "cache_write": 0,
+        "input": 128546,
+        "output": 1628,
+        "reasoning": 605
+      },
+      "usage_complete": true
+    },
+    {
+      "arm": "incremental",
+      "context_hook_ms": 25797.268713,
+      "context_statuses": [
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected",
+        "projected"
+      ],
+      "id": "01-2-incremental",
+      "known_tokens": 140813,
+      "operational": true,
+      "provider_error_messages": 0,
+      "quality": true,
+      "removed_intervals": 0,
+      "rep": 2,
+      "returncode": 0,
+      "seconds": 115.2698783245869,
+      "status": "terminal",
+      "task_id": "click-70c673d37e",
+      "token_work": 114317,
+      "tokens": 140813,
+      "usage": {
+        "cache_read": 26496,
+        "cache_write": 0,
+        "input": 111990,
+        "output": 1783,
+        "reasoning": 544
+      },
+      "usage_complete": true
+    },
+    {
+      "arm": "plain",
+      "id": "01-2-plain",
+      "operational": false,
+      "quality": null,
+      "rep": 2,
+      "seconds": null,
+      "status": "running",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "working-set",
+      "id": "01-3-working-set",
+      "operational": false,
+      "quality": null,
+      "rep": 3,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "incremental",
+      "id": "01-3-incremental",
+      "operational": false,
+      "quality": null,
+      "rep": 3,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "plain",
+      "id": "01-3-plain",
+      "operational": false,
+      "quality": null,
+      "rep": 3,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "initial",
+      "id": "01-3-initial",
+      "operational": false,
+      "quality": null,
+      "rep": 3,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "incremental",
+      "id": "01-4-incremental",
+      "operational": false,
+      "quality": null,
+      "rep": 4,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "plain",
+      "id": "01-4-plain",
+      "operational": false,
+      "quality": null,
+      "rep": 4,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "initial",
+      "id": "01-4-initial",
+      "operational": false,
+      "quality": null,
+      "rep": 4,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "working-set",
+      "id": "01-4-working-set",
+      "operational": false,
+      "quality": null,
+      "rep": 4,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "plain",
+      "id": "01-5-plain",
+      "operational": false,
+      "quality": null,
+      "rep": 5,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "initial",
+      "id": "01-5-initial",
+      "operational": false,
+      "quality": null,
+      "rep": 5,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "working-set",
+      "id": "01-5-working-set",
+      "operational": false,
+      "quality": null,
+      "rep": 5,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "incremental",
+      "id": "01-5-incremental",
+      "operational": false,
+      "quality": null,
+      "rep": 5,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-70c673d37e",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "initial",
+      "id": "02-1-initial",
+      "operational": false,
+      "quality": null,
+      "rep": 1,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "working-set",
+      "id": "02-1-working-set",
+      "operational": false,
+      "quality": null,
+      "rep": 1,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "incremental",
+      "id": "02-1-incremental",
+      "operational": false,
+      "quality": null,
+      "rep": 1,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "plain",
+      "id": "02-1-plain",
+      "operational": false,
+      "quality": null,
+      "rep": 1,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "working-set",
+      "id": "02-2-working-set",
+      "operational": false,
+      "quality": null,
+      "rep": 2,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "incremental",
+      "id": "02-2-incremental",
+      "operational": false,
+      "quality": null,
+      "rep": 2,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "plain",
+      "id": "02-2-plain",
+      "operational": false,
+      "quality": null,
+      "rep": 2,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "initial",
+      "id": "02-2-initial",
+      "operational": false,
+      "quality": null,
+      "rep": 2,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "incremental",
+      "id": "02-3-incremental",
+      "operational": false,
+      "quality": null,
+      "rep": 3,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "plain",
+      "id": "02-3-plain",
+      "operational": false,
+      "quality": null,
+      "rep": 3,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "initial",
+      "id": "02-3-initial",
+      "operational": false,
+      "quality": null,
+      "rep": 3,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "working-set",
+      "id": "02-3-working-set",
+      "operational": false,
+      "quality": null,
+      "rep": 3,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "plain",
+      "id": "02-4-plain",
+      "operational": false,
+      "quality": null,
+      "rep": 4,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "initial",
+      "id": "02-4-initial",
+      "operational": false,
+      "quality": null,
+      "rep": 4,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "working-set",
+      "id": "02-4-working-set",
+      "operational": false,
+      "quality": null,
+      "rep": 4,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "incremental",
+      "id": "02-4-incremental",
+      "operational": false,
+      "quality": null,
+      "rep": 4,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "initial",
+      "id": "02-5-initial",
+      "operational": false,
+      "quality": null,
+      "rep": 5,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "working-set",
+      "id": "02-5-working-set",
+      "operational": false,
+      "quality": null,
+      "rep": 5,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "incremental",
+      "id": "02-5-incremental",
+      "operational": false,
+      "quality": null,
+      "rep": 5,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    },
+    {
+      "arm": "plain",
+      "id": "02-5-plain",
+      "operational": false,
+      "quality": null,
+      "rep": 5,
+      "seconds": null,
+      "status": "not_started",
+      "task_id": "click-b36e3ede78",
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": false
+    }
+  ],
+  "scheduled": 40,
+  "status": "interrupted",
+  "target_50_achieved": null,
+  "tasks": [
+    {
+      "arms": {
+        "incremental": {
+          "operational": 2,
+          "quality_pass": 2,
+          "scheduled": 5,
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        },
+        "initial": {
+          "operational": 2,
+          "quality_pass": 2,
+          "scheduled": 5,
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        },
+        "plain": {
+          "operational": 1,
+          "quality_pass": 1,
+          "scheduled": 5,
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        },
+        "working-set": {
+          "operational": 2,
+          "quality_pass": 2,
+          "scheduled": 5,
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        }
+      },
+      "id": "click-70c673d37e",
+      "ratios": {
+        "incremental": {
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        },
+        "initial": {
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        },
+        "working-set": {
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        }
+      },
+      "repository": "click"
+    },
+    {
+      "arms": {
+        "incremental": {
+          "operational": 0,
+          "quality_pass": 0,
+          "scheduled": 5,
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        },
+        "initial": {
+          "operational": 0,
+          "quality_pass": 0,
+          "scheduled": 5,
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        },
+        "plain": {
+          "operational": 0,
+          "quality_pass": 0,
+          "scheduled": 5,
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        },
+        "working-set": {
+          "operational": 0,
+          "quality_pass": 0,
+          "scheduled": 5,
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        }
+      },
+      "id": "click-b36e3ede78",
+      "ratios": {
+        "incremental": {
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        },
+        "initial": {
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        },
+        "working-set": {
+          "seconds": null,
+          "token_work": null,
+          "tokens": null
+        }
+      },
+      "repository": "click"
+    }
+  ],
+  "totals": {
+    "incremental": {
+      "attempted": 2,
+      "context_hook_ms": 51694.38868700001,
+      "known_token_subtotal": 290059,
+      "operational": 2,
+      "quality_pass": 2,
+      "quality_unknown": 8,
+      "removed_intervals": 0,
+      "scheduled": 10,
+      "seconds": null,
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": 2
+    },
+    "initial": {
+      "attempted": 2,
+      "context_hook_ms": 5889.315239000014,
+      "known_token_subtotal": 289987,
+      "operational": 2,
+      "quality_pass": 2,
+      "quality_unknown": 8,
+      "removed_intervals": 0,
+      "scheduled": 10,
+      "seconds": null,
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": 2
+    },
+    "plain": {
+      "attempted": 1,
+      "context_hook_ms": 18.8445589999842,
+      "known_token_subtotal": 179922,
+      "operational": 1,
+      "quality_pass": 1,
+      "quality_unknown": 9,
+      "removed_intervals": 0,
+      "scheduled": 10,
+      "seconds": null,
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": 1
+    },
+    "working-set": {
+      "attempted": 2,
+      "context_hook_ms": 55249.02025500001,
+      "known_token_subtotal": 334411,
+      "operational": 2,
+      "quality_pass": 2,
+      "quality_unknown": 8,
+      "removed_intervals": 0,
+      "scheduled": 10,
+      "seconds": null,
+      "token_work": null,
+      "tokens": null,
+      "usage_complete": 2
+    }
+  }
+}
