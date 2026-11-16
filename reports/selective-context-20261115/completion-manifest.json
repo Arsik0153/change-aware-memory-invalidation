@@ -2,7 +2,7 @@
   "schema": "cami-selective-delivery/1",
   "base": "918ec0a",
   "branch": "feature/cami-selective-context",
-  "complete": false,
+  "complete": true,
   "target_50_achieved": false,
   "implemented": [
     "source-only task mode",
@@ -32,11 +32,14 @@
     "20/20 warm sessions and 60/60 cumulative quality stages complete",
     "7 controller input-contract regression tests",
     "Installed delivery-v11 cold CLI proof without caller overlay; zero real model calls",
-    "Byte comparison: only caller module and wheel RECORD changed from measured v10"
+    "Byte comparison: only caller module and wheel RECORD changed from measured v10",
+    "Evidence archive: 90036 regular files, every SHA256 verified, no archive links or escaping paths"
   ],
-  "outstanding": [
-    "publish sanitized evidence archive and final explicit-path commit"
-  ],
+  "outstanding": [],
   "full_suite": "1839 passed, 4 deselected in 596.89s before the native hook; final Python contracts 64 passed, JavaScript 44 passed, controller 7 passed, installed v11 cold CLI passed. Scopes are not additive.",
-  "independent_study": "Completed: development 40, final 300, warm 20 sessions. Cold median time ratio 1.143259 (95% 1.075154–1.240896), all-token ratio 1.005099 (0.952011–1.068000). Strict quality plain115/150, incremental114/150; observed model quality115/150 each. Operational plain147/150, incremental148/150 strict. Target50 false. All failures retained, including pre-model recovery downtime."
+  "independent_study": "Completed: development 40, final 300, warm 20 sessions. Cold median time ratio 1.143259 (95% 1.075154–1.240896), all-token ratio 1.005099 (0.952011–1.068000). Strict quality plain115/150, incremental114/150; observed model quality115/150 each. Operational plain147/150, incremental148/150 strict. Target50 false. All failures retained, including pre-model recovery downtime.",
+  "report_commit": "c35afe4",
+  "archive": "output/cami-selective-context-20261116.tar.gz",
+  "archive_receipt": "isolated/delivery-archive.json",
+  "archive_verification": "isolated/archive-verification.json"
 }
