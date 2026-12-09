@@ -46,6 +46,7 @@ def call(argv, **kwargs):
 
 def source_pins():
     paths = [*HERE.glob('*.py'), *HERE.glob('Dockerfile*'), *HERE.glob('requirements-*'),
+             *sorted((HERE / 'task_env_plugin').glob('*')),
              *[HARNESS / name for name in ('container_common.py', 'container_session.py', 'container_worker.py', 'native_read_evidence.py', 'evidence_safety.py', 'trial_guards.py')],
              *[ROOT / 'scripts/selective_context/isolation' / name for name in ('network.py', 'allowlist_proxy.py')]]
     return {str(path.relative_to(ROOT)): sha(path) for path in sorted(paths)}
@@ -54,6 +55,7 @@ def source_pins():
 def configuration(arm, candidate_profile='additive', agent_steps=16):
     assert candidate_profile in ('additive', 'replacement')
     config = lifecycle.configuration('plain', None)
+    config['plugins'].append('/opt/task-env-plugin')
     config['agents']['research']['steps'] = agent_steps
     config['agents']['research']['system'] = ('Complete the user task using the available tools efficiently. '
         'Batch independent searches, reads or shell work when useful. Use only /workspace. '
@@ -275,6 +277,25 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True):
         runtime_image = task.get('runtime_image', protocol['image'])
         config_path = state / 'config/opencode/opencode.json'
         config_path.parent.mkdir(parents=True)
+        proxy_keys = {'HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY',
+                      'http_proxy', 'https_proxy', 'all_proxy', 'no_proxy'}
+        # Docker image defaults are genuine task inputs; provider injection
+        # must not erase them. The immutable image ID already pins this input.
+        image_environment = call(['docker', 'image', 'inspect', runtime_image, '--format', '{{json .Config.Env}}'])
+        if image_environment['returncode'] != 0:
+            raise RuntimeError('cannot read pinned image task environment')
+        defaults = dict(item.split('=', 1) for item in json.loads(image_environment['stdout']) or [] if '=' in item)
+        task_proxy = {key: value for key, value in defaults.items() if key in proxy_keys}
+        explicit_proxy = task.get('task_proxy_environment', {})
+        if not isinstance(explicit_proxy, dict):
+            raise ValueError('invalid explicit task proxy environment')
+        task_proxy.update(explicit_proxy)
+        if (not isinstance(task_proxy, dict) or any(key not in proxy_keys or not isinstance(value, str)
+                                                  for key, value in task_proxy.items())):
+            raise ValueError('invalid explicit task proxy environment')
+        # This overlay is explicit project input, independent of provider-only
+        # transport variables injected below. Do not copy controller host env.
+        save(state / 'task-proxy-env.json', task_proxy)
         configs = protocol.get('configurations_by_image', {}).get(runtime_image, protocol['configurations'])
         save(config_path, configs[attempt['arm']])
         lifecycle.chown_owned(state)
@@ -284,7 +305,8 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True):
             '--memory=1200m', '--cpus=1', '--pids-limit=128', '--tmpfs', '/tmp:rw,nosuid,nodev,size=256m', '--workdir', '/workspace']
         mounts = [(workspace, '/workspace', False), (state, '/state', False), (HARNESS, '/opt/harness', True),
                   (HERE / 'worker.py', '/opt/worker.py', True), (Path(protocol['opencode_binary']), '/opt/opencode', True),
-                  (Path(protocol['rust_binary']), '/opt/code-tools', True)]
+                  (Path(protocol['rust_binary']), '/opt/code-tools', True),
+                  (HERE / 'task_env_plugin', '/opt/task-env-plugin', True)]
         # Both arms have the same generic runtime mounts; only MCP registration differs.
         for host, guest, readonly in mounts:
             argv += ['--mount', f'type=bind,src={host},dst={guest}' + (',readonly' if readonly else '')]
@@ -295,6 +317,8 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True):
                'XDG_DATA_HOME': '/state/data', 'XDG_CONFIG_HOME': '/state/config', 'XDG_CACHE_HOME': '/state/cache',
             'XDG_STATE_HOME': '/state/state', 'OPENCODE_TEST_HOME': '/state/home',
                'HOME': '/state/home',
+               'CAMI_TASK_PROXY_ENV_FILE': '/state/task-proxy-env.json',
+               'CAMI_TASK_PROXY_AUDIT_FILE': '/state/evidence/task-proxy-normalization.jsonl',
                'HTTP_PROXY': 'http://provider-proxy:8080', 'HTTPS_PROXY': 'http://provider-proxy:8080',
                'ALL_PROXY': 'http://provider-proxy:8080', 'NO_PROXY': 'localhost,127.0.0.1'}
         for key, value in env.items():

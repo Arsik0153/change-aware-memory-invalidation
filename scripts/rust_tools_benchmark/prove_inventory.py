@@ -70,9 +70,13 @@ await api.session.hook('http.request',event=>{event.request=new Request(ADDRESS,
         path = local / 'config/opencode/opencode.json'
         path.parent.mkdir()
         path.write_text(json.dumps(config))
+        overlay_path = local / 'task-proxy-env.json'
+        overlay_path.write_text('{}')
         environment.update(OPENCODE_DB=str(local / 'synthetic-only.sqlite3'), OPENCODE_CONFIG=str(path),
                            OPENCODE_CONFIG_DIR=str(path.parent), OPENCODE_CONFIG_PROJECT_DISABLE='1',
-                           OPENCODE_DISABLE_MODELS_FETCH='1', OPENCODE_DISABLE_CLAUDE_CODE='1')
+                           OPENCODE_DISABLE_MODELS_FETCH='1', OPENCODE_DISABLE_CLAUDE_CODE='1',
+                           CAMI_TASK_PROXY_ENV_FILE=str(overlay_path),
+                           CAMI_TASK_PROXY_AUDIT_FILE=str(local / 'task-proxy-normalization.jsonl'))
         private = local / 'private'
         private.mkdir()
         server = PrivateServer(environment, Path('/workspace'), private)
@@ -151,6 +155,7 @@ def main():
     for host, guest, readonly in [(args.out, '/proof', False), (work, '/workspace', False), (Path(__file__).resolve(), '/prove.py', True),
         (run.HARNESS, '/opt/harness', True), (Path('/root/.opencode/bin/opencode'), '/opt/opencode', True),
         (args.rust_binary.resolve(), '/opt/code-tools', True), (args.out / 'specification.json', '/spec.json', True),
+        (run.HERE / 'task_env_plugin', '/opt/task-env-plugin', True),
         (run.ROOT / 'scripts/selective_context/isolation/prove_composition.py', '/opt/composition.py', True)]:
         argv += ['--mount', f'type=bind,src={host},dst={guest}' + (',readonly' if readonly else '')]
     argv += ['--entrypoint', 'python', args.image, '/prove.py', '--inside']

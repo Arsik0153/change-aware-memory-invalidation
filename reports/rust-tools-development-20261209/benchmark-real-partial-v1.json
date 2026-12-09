@@ -1,0 +1,1053 @@
+{
+  "schema": "cami-real-development-partial-v1/1",
+  "verdict": "Mixed, incomplete development diagnostic with shared runtime confound; no 2x efficacy claim.",
+  "scheduled": 16,
+  "terminal": 6,
+  "unrun": 10,
+  "quality_pass": 6,
+  "usage_complete": 6,
+  "failed_commands": 2,
+  "failed_tool_calls": 0,
+  "implementation_commit": "78d88af41896b8ab8e346b3766e6405c5e5ab21e",
+  "controller_commit": "48f52f4",
+  "rust_sha256": "8841d43361a6ee4638992e4c554f0cd3c228f38450afc0100b801b2d99e5833f",
+  "protocol": "runs/rust-tools-real-20261209-protocol-v1/protocol.json",
+  "protocol_sha256": "34faa8f0c503ee57fd1b5f6a5659fb16c2a6724855204080befe00bdc48c9919",
+  "stop": {
+    "time_ns": 1796846861699072330,
+    "protocol_sha256": "34faa8f0c503ee57fd1b5f6a5659fb16c2a6724855204080befe00bdc48c9919",
+    "status": "stopped",
+    "terminal": [
+      "realdev-click-color-route-v1-1-rust",
+      "realdev-click-color-route-v1-1-native",
+      "realdev-click-context-unwind-v1-1-rust",
+      "realdev-click-context-unwind-v1-1-native",
+      "realdev-requests-proxy-isolation-v1-1-rust",
+      "realdev-requests-proxy-isolation-v1-1-native"
+    ],
+    "unrun": [
+      "realdev-requests-redirect-route-v1-1-rust",
+      "realdev-requests-redirect-route-v1-1-native",
+      "navigate-1-rust",
+      "navigate-1-native",
+      "bounded-retry-1-native",
+      "bounded-retry-1-rust",
+      "header-redaction-1-native",
+      "header-redaction-1-rust",
+      "dirty-followup-1-rust",
+      "dirty-followup-1-native"
+    ],
+    "reason": "Parent STOP before Requests navigation: provider transport HTTP(S)/ALL_PROXY/NO_PROXY leaks into native shell test children; both Requests proxy attempts had one failed broad pytest command then recovered. Preserve all time/tokens/errors and correct focused grades. New boundary fix requires a new protocol; no paid reruns authorized. Provider latency/reasoning causes remain unknown.",
+    "model_implementation_commit": "78d88af41896b8ab8e346b3766e6405c5e5ab21e",
+    "paid_attempts_after_stop_authorized": false
+  },
+  "cases": [
+    {
+      "id": "realdev-click-color-route-v1",
+      "arms": {
+        "native": {
+          "observed_tokens": 27695,
+          "assistant_requests": 5,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "session_tokens": {
+            "input": 11961,
+            "output": 711,
+            "reasoning": 47,
+            "cache": {
+              "read": 14976,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.1097266674041748,
+            "container_launch_seconds": 0.2997604440897703,
+            "credential_transfer_seconds": 1.6166020976379514,
+            "worker_inclusive_seconds": 26.24399032536894,
+            "container_cleanup_seconds": 0.16879004053771496,
+            "startup_seconds": 1.7821813877671957,
+            "agent_interval_seconds": 23.905633225105703,
+            "server_cleanup_seconds": 0.12485766783356667,
+            "offline_grading_seconds": 1.402411856688559
+          },
+          "acceptance_checks_executed": 17,
+          "regression_counts": {
+            "collected": 2,
+            "error": 0,
+            "executed": 2,
+            "failed": 0,
+            "passed": 2,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "source_policy_pass": true,
+          "tools": [
+            {
+              "name": "read",
+              "id": "call_7aea5719b48f4650b275cec2996828eb",
+              "status": "completed",
+              "elapsed_seconds": 0.01,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 310
+            },
+            {
+              "name": "grep",
+              "id": "call_d432a0e2b2e043e9b0e90a4f1afcc7bb",
+              "status": "completed",
+              "elapsed_seconds": 0.039,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 1867
+            },
+            {
+              "name": "read",
+              "id": "call_0a9f6b273a894e4580fd1bb8a0c81082",
+              "status": "completed",
+              "elapsed_seconds": 0.046,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 2403
+            },
+            {
+              "name": "read",
+              "id": "call_3798112bd0b6472a8fa8bb74e200b285",
+              "status": "completed",
+              "elapsed_seconds": 0.04,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 4800
+            },
+            {
+              "name": "read",
+              "id": "call_7e11d01e3a21435ca675a6c459f82b03",
+              "status": "completed",
+              "elapsed_seconds": 0.03,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 2475
+            },
+            {
+              "name": "grep",
+              "id": "call_ec434976fbfb4ed6beef044ef26629b6",
+              "status": "completed",
+              "elapsed_seconds": 0.026,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 338
+            },
+            {
+              "name": "read",
+              "id": "call_332a772fb8d24063922fad2bdfd6a320",
+              "status": "completed",
+              "elapsed_seconds": 0.023,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 3646
+            },
+            {
+              "name": "read",
+              "id": "call_6f40192d32254dfbb87e28a39994304e",
+              "status": "completed",
+              "elapsed_seconds": 0.101,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 2500
+            },
+            {
+              "name": "grep",
+              "id": "call_c224c46a2f6e426e8b4d823cd402d5ee",
+              "status": "completed",
+              "elapsed_seconds": 0.089,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 135
+            },
+            {
+              "name": "shell",
+              "id": "call_c309ea22e9ca4c5b8768deded88c6c7b",
+              "status": "completed",
+              "elapsed_seconds": 0.28,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 180
+            }
+          ],
+          "provider_tiers": [
+            "default",
+            "default",
+            "default",
+            "default",
+            "default"
+          ],
+          "candidate_test_changes": [],
+          "outside_source_changes": [],
+          "full_seconds": 29.920071666128933
+        },
+        "rust": {
+          "observed_tokens": 33143,
+          "assistant_requests": 5,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "session_tokens": {
+            "input": 28947,
+            "output": 691,
+            "reasoning": 49,
+            "cache": {
+              "read": 3456,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.09331632498651743,
+            "container_launch_seconds": 0.22137412801384926,
+            "credential_transfer_seconds": 4.795869769528508,
+            "worker_inclusive_seconds": 26.988469704054296,
+            "container_cleanup_seconds": 0.268818368203938,
+            "startup_seconds": 2.9202220775187016,
+            "agent_interval_seconds": 23.53096675593406,
+            "server_cleanup_seconds": 0.15083045791834593,
+            "offline_grading_seconds": 1.5829410292208195
+          },
+          "acceptance_checks_executed": 17,
+          "regression_counts": {
+            "collected": 2,
+            "error": 0,
+            "executed": 2,
+            "failed": 0,
+            "passed": 2,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "source_policy_pass": true,
+          "tools": [
+            {
+              "name": "code_tools_code_find",
+              "id": "call_5c23700718d149a982a776ca30fdd11e",
+              "status": "completed",
+              "elapsed_seconds": 0.037,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 5378
+            },
+            {
+              "name": "code_tools_code_read",
+              "id": "call_6c34558b803f439a8d444af0b8e48a72",
+              "status": "completed",
+              "elapsed_seconds": 0.014,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 7386
+            },
+            {
+              "name": "code_tools_code_find",
+              "id": "call_d2e5f40b5ced436a8875271d009f30ae",
+              "status": "completed",
+              "elapsed_seconds": 0.015,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 3636
+            },
+            {
+              "name": "code_tools_code_read",
+              "id": "call_71f5d7cc670c4ba5a47643d75d8e2259",
+              "status": "completed",
+              "elapsed_seconds": 0.065,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 1079
+            },
+            {
+              "name": "shell",
+              "id": "call_85e345ec668b4077a9e12d54f08c1808",
+              "status": "completed",
+              "elapsed_seconds": 0.227,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 180
+            }
+          ],
+          "provider_tiers": [
+            "default",
+            "default",
+            "default",
+            "default",
+            "default"
+          ],
+          "candidate_test_changes": [],
+          "outside_source_changes": [],
+          "full_seconds": 34.023362641222775
+        }
+      },
+      "rust_over_native": {
+        "full_seconds": 1.1371417495546636,
+        "observed_tokens": 1.1967142083408557
+      },
+      "confounded": false
+    },
+    {
+      "id": "realdev-click-context-unwind-v1",
+      "arms": {
+        "native": {
+          "observed_tokens": 65892,
+          "assistant_requests": 7,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "session_tokens": {
+            "input": 11521,
+            "output": 1209,
+            "reasoning": 298,
+            "cache": {
+              "read": 52864,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.09250926785171032,
+            "container_launch_seconds": 0.21593325678259134,
+            "credential_transfer_seconds": 1.6008646143600345,
+            "worker_inclusive_seconds": 58.21467265393585,
+            "container_cleanup_seconds": 0.16518699936568737,
+            "startup_seconds": 2.498602476902306,
+            "agent_interval_seconds": 55.222752617672086,
+            "server_cleanup_seconds": 0.1317016575485468,
+            "offline_grading_seconds": 1.3083363510668278
+          },
+          "acceptance_checks_executed": 11,
+          "regression_counts": {
+            "collected": 3,
+            "error": 0,
+            "executed": 3,
+            "failed": 0,
+            "passed": 3,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "source_policy_pass": true,
+          "tools": [
+            {
+              "name": "grep",
+              "id": "call_ef398390b57d433d9f3e9325a1f0ea96",
+              "status": "completed",
+              "elapsed_seconds": 0.022,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 323
+            },
+            {
+              "name": "read",
+              "id": "call_b6e4df30ccda4711b0a96e6c543bb959",
+              "status": "completed",
+              "elapsed_seconds": 0.117,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 10478
+            },
+            {
+              "name": "read",
+              "id": "call_913d8649f1b74b298948a19485ee7199",
+              "status": "completed",
+              "elapsed_seconds": 0.102,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 11110
+            },
+            {
+              "name": "read",
+              "id": "call_65966f1c9a014d8ea71a8d37c5ea1c6f",
+              "status": "completed",
+              "elapsed_seconds": 0.086,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 2805
+            },
+            {
+              "name": "read",
+              "id": "call_d85d333fda9b4ba68ee1b03c32509091",
+              "status": "completed",
+              "elapsed_seconds": 0.087,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 2403
+            },
+            {
+              "name": "patch",
+              "id": "call_21b4a6fd3ca44883801b73b2fd5791a2",
+              "status": "completed",
+              "elapsed_seconds": 0.049,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 113
+            },
+            {
+              "name": "shell",
+              "id": "call_6633ec52489b4eb6ab6541951a04d725",
+              "status": "completed",
+              "elapsed_seconds": 1.246,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 131
+            },
+            {
+              "name": "grep",
+              "id": "call_f101bcc16ecb499eb95c6f943e241f3b",
+              "status": "completed",
+              "elapsed_seconds": 0.074,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 934
+            },
+            {
+              "name": "shell",
+              "id": "call_3c7baf8d50d449469f544cd2ade8d735",
+              "status": "completed",
+              "elapsed_seconds": 0.098,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 200
+            },
+            {
+              "name": "glob",
+              "id": "call_0fce772f04984668aede7615b9781acb",
+              "status": "completed",
+              "elapsed_seconds": 0.026,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 739
+            },
+            {
+              "name": "shell",
+              "id": "call_39062f9ec9f74928b31318be686d7752",
+              "status": "completed",
+              "elapsed_seconds": 1.374,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 224
+            }
+          ],
+          "provider_tiers": [
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default"
+          ],
+          "candidate_test_changes": [
+            "tests/test_context.py"
+          ],
+          "outside_source_changes": [],
+          "full_seconds": 61.67027871217579
+        },
+        "rust": {
+          "observed_tokens": 49262,
+          "assistant_requests": 5,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "session_tokens": {
+            "input": 12091,
+            "output": 1045,
+            "reasoning": 286,
+            "cache": {
+              "read": 35840,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.09182500466704369,
+            "container_launch_seconds": 0.24485437851399183,
+            "credential_transfer_seconds": 1.5563261713832617,
+            "worker_inclusive_seconds": 45.134272284805775,
+            "container_cleanup_seconds": 0.18635109718888998,
+            "startup_seconds": 3.0956509578973055,
+            "agent_interval_seconds": 41.55192765686661,
+            "server_cleanup_seconds": 0.12449934985488653,
+            "offline_grading_seconds": 1.1951054660603404
+          },
+          "acceptance_checks_executed": 11,
+          "regression_counts": {
+            "collected": 3,
+            "error": 0,
+            "executed": 3,
+            "failed": 0,
+            "passed": 3,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "source_policy_pass": true,
+          "tools": [
+            {
+              "name": "code_tools_code_find",
+              "id": "call_12ad5f587b9a46a8b046245475245662",
+              "status": "completed",
+              "elapsed_seconds": 0.028,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 12854
+            },
+            {
+              "name": "code_tools_code_read",
+              "id": "call_88b912a496554c099bd76929bd00e9fb",
+              "status": "completed",
+              "elapsed_seconds": 0.017,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 19549
+            },
+            {
+              "name": "shell",
+              "id": "call_b748b017a54f49878e2b25ef641b3d1a",
+              "status": "completed",
+              "elapsed_seconds": 0.033,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 161
+            },
+            {
+              "name": "patch",
+              "id": "call_14732a6b4e7b49d48652f796e78a597d",
+              "status": "completed",
+              "elapsed_seconds": 0.054,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 113
+            },
+            {
+              "name": "shell",
+              "id": "call_d3e786aac3514b9da6e405934b9b17ef",
+              "status": "completed",
+              "elapsed_seconds": 1.344,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 394
+            }
+          ],
+          "provider_tiers": [
+            "default",
+            "default",
+            "default",
+            "default",
+            "default"
+          ],
+          "candidate_test_changes": [
+            "tests/test_context.py"
+          ],
+          "outside_source_changes": [],
+          "full_seconds": 48.47914497740567
+        }
+      },
+      "rust_over_native": {
+        "full_seconds": 0.7861022520048098,
+        "observed_tokens": 0.7476173131791416
+      },
+      "confounded": false
+    },
+    {
+      "id": "realdev-requests-proxy-isolation-v1",
+      "arms": {
+        "native": {
+          "observed_tokens": 115285,
+          "assistant_requests": 10,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 1,
+          "failed_tool_calls": 0,
+          "session_tokens": {
+            "input": 13726,
+            "output": 2485,
+            "reasoning": 898,
+            "cache": {
+              "read": 98176,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.16254525911062956,
+            "container_launch_seconds": 0.20675136055797338,
+            "credential_transfer_seconds": 1.7447291053831577,
+            "worker_inclusive_seconds": 109.89764174260199,
+            "container_cleanup_seconds": 0.1283557377755642,
+            "startup_seconds": 2.7350954841822386,
+            "agent_interval_seconds": 106.6750271525234,
+            "server_cleanup_seconds": 0.11672141030430794,
+            "offline_grading_seconds": 1.641649273224175
+          },
+          "acceptance_checks_executed": 9,
+          "regression_counts": {
+            "collected": 4,
+            "error": 0,
+            "executed": 4,
+            "failed": 0,
+            "passed": 4,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "source_policy_pass": true,
+          "tools": [
+            {
+              "name": "read",
+              "id": "call_64ea4f06ee904c39ab28be09afc86c25",
+              "status": "completed",
+              "elapsed_seconds": 0.013,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 350
+            },
+            {
+              "name": "grep",
+              "id": "call_61d703a4871748ef9acdee6f779f9c45",
+              "status": "completed",
+              "elapsed_seconds": 0.105,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 267
+            },
+            {
+              "name": "grep",
+              "id": "call_3853d42bfbf4407e9c50369ea8f453b7",
+              "status": "completed",
+              "elapsed_seconds": 0.09,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 825
+            },
+            {
+              "name": "read",
+              "id": "call_7a2be64cd7d2419a9b594e2379bc77c8",
+              "status": "completed",
+              "elapsed_seconds": 0.066,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 370
+            },
+            {
+              "name": "shell",
+              "id": "call_7bb0439fc9944c66a618134d4626d91f",
+              "status": "completed",
+              "elapsed_seconds": 0.086,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 41
+            },
+            {
+              "name": "read",
+              "id": "call_df3d21f9692241efaeeb2d862c865bdf",
+              "status": "completed",
+              "elapsed_seconds": 0.038,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 2518
+            },
+            {
+              "name": "read",
+              "id": "call_9bd41341acdf478a8d42555aa511f4c4",
+              "status": "completed",
+              "elapsed_seconds": 0.035,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 3642
+            },
+            {
+              "name": "read",
+              "id": "call_6c45a94a04e7454b9c445b433af57794",
+              "status": "completed",
+              "elapsed_seconds": 0.028,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 10983
+            },
+            {
+              "name": "read",
+              "id": "call_397e3c239d1445eca15e2233e7a641a9",
+              "status": "completed",
+              "elapsed_seconds": 0.029,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 1958
+            },
+            {
+              "name": "read",
+              "id": "call_f9bf5ece58b54216ad1fa6dca8efebce",
+              "status": "completed",
+              "elapsed_seconds": 0.022,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 498
+            },
+            {
+              "name": "read",
+              "id": "call_fbb752fa409140b7bd52aa9577a46662",
+              "status": "completed",
+              "elapsed_seconds": 0.079,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 3413
+            },
+            {
+              "name": "grep",
+              "id": "call_396d814cdd2f4e7fbce7b6cc8d30244f",
+              "status": "completed",
+              "elapsed_seconds": 0.071,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 2243
+            },
+            {
+              "name": "read",
+              "id": "call_105f392f97cd48a0b1e1570e3129c3de",
+              "status": "completed",
+              "elapsed_seconds": 0.056,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 202
+            },
+            {
+              "name": "glob",
+              "id": "call_e1663b37bd07463fbd7268e268ca38d4",
+              "status": "completed",
+              "elapsed_seconds": 0.037,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 44
+            },
+            {
+              "name": "read",
+              "id": "call_ecc79204b759432e9c4ce1d6f8a9ff4d",
+              "status": "completed",
+              "elapsed_seconds": 0.038,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 6071
+            },
+            {
+              "name": "grep",
+              "id": "call_75f88946ba554f0dbbd16b2ae5713ed7",
+              "status": "completed",
+              "elapsed_seconds": 0.038,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 1059
+            },
+            {
+              "name": "patch",
+              "id": "call_9eafea803dc64c5286df15182e5e6d9d",
+              "status": "completed",
+              "elapsed_seconds": 0.061,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 121
+            },
+            {
+              "name": "shell",
+              "id": "call_4258fafbd2784f3d9ded864772ed39ee",
+              "status": "completed",
+              "elapsed_seconds": 1.831,
+              "command_exit_code": 1,
+              "success": false,
+              "output_field": "content",
+              "output_json_bytes": 10249
+            },
+            {
+              "name": "shell",
+              "id": "call_30fccb0704bf4bc184ba231e65504198",
+              "status": "completed",
+              "elapsed_seconds": 0.034,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 183
+            },
+            {
+              "name": "patch",
+              "id": "call_54f3b7f47c834a16896ca04da635fe12",
+              "status": "completed",
+              "elapsed_seconds": 0.026,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 93
+            },
+            {
+              "name": "shell",
+              "id": "call_33630a1034284ca38f458f0d6abbf85b",
+              "status": "completed",
+              "elapsed_seconds": 1.741,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 241
+            },
+            {
+              "name": "shell",
+              "id": "call_5638ee7f3fca446c8ee1902ba031e0b6",
+              "status": "completed",
+              "elapsed_seconds": 0.037,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 581
+            }
+          ],
+          "provider_tiers": [
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default"
+          ],
+          "candidate_test_changes": [
+            "tests/test_requests.py"
+          ],
+          "outside_source_changes": [],
+          "full_seconds": 113.86295388266444
+        },
+        "rust": {
+          "observed_tokens": 123467,
+          "assistant_requests": 10,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 1,
+          "failed_tool_calls": 0,
+          "session_tokens": {
+            "input": 23862,
+            "output": 1960,
+            "reasoning": 365,
+            "cache": {
+              "read": 97280,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.16247387323528528,
+            "container_launch_seconds": 0.2216065125539899,
+            "credential_transfer_seconds": 1.5777846397832036,
+            "worker_inclusive_seconds": 95.90879860147834,
+            "container_cleanup_seconds": 0.158304825425148,
+            "startup_seconds": 3.4237201483920217,
+            "agent_interval_seconds": 91.88948327023536,
+            "server_cleanup_seconds": 0.17943501099944115,
+            "offline_grading_seconds": 1.5658306749537587
+          },
+          "acceptance_checks_executed": 9,
+          "regression_counts": {
+            "collected": 4,
+            "error": 0,
+            "executed": 4,
+            "failed": 0,
+            "passed": 4,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "source_policy_pass": true,
+          "tools": [
+            {
+              "name": "code_tools_code_find",
+              "id": "call_3c6ff063dbb540c5b52d3985bfb530b1",
+              "status": "completed",
+              "elapsed_seconds": 0.019,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 1425
+            },
+            {
+              "name": "code_tools_code_read",
+              "id": "call_b1039d6899924c3890df09407a07fa18",
+              "status": "completed",
+              "elapsed_seconds": 0.029,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 15220
+            },
+            {
+              "name": "code_tools_code_find",
+              "id": "call_c5abc694499248dd87e1a7003eef01f3",
+              "status": "completed",
+              "elapsed_seconds": 0.015,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 16058
+            },
+            {
+              "name": "shell",
+              "id": "call_6ef935804a7a40f5a819752160b13fec",
+              "status": "completed",
+              "elapsed_seconds": 0.057,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 252
+            },
+            {
+              "name": "patch",
+              "id": "call_db240a2c1c184344bc6586a63a874856",
+              "status": "completed",
+              "elapsed_seconds": 0.018,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 121
+            },
+            {
+              "name": "shell",
+              "id": "call_d2bd8185c54b43eda1e9d8a6c6640e34",
+              "status": "completed",
+              "elapsed_seconds": 1.609,
+              "command_exit_code": 1,
+              "success": false,
+              "output_field": "content",
+              "output_json_bytes": 8585
+            },
+            {
+              "name": "shell",
+              "id": "call_81ff0b52f5604ca6ae1205b03d9fae0d",
+              "status": "completed",
+              "elapsed_seconds": 0.027,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 566
+            },
+            {
+              "name": "patch",
+              "id": "call_1878979211da487d840866291edd254f",
+              "status": "completed",
+              "elapsed_seconds": 0.008,
+              "command_exit_code": null,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 93
+            },
+            {
+              "name": "shell",
+              "id": "call_be890adfdc824f2787f73179f4028130",
+              "status": "completed",
+              "elapsed_seconds": 1.48,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 1481
+            },
+            {
+              "name": "shell",
+              "id": "call_c4f00b00a5254bf1bacce54c982232bb",
+              "status": "completed",
+              "elapsed_seconds": 0.033,
+              "command_exit_code": 0,
+              "success": true,
+              "output_field": "content",
+              "output_json_bytes": 86
+            }
+          ],
+          "provider_tiers": [
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default",
+            "default"
+          ],
+          "candidate_test_changes": [
+            "tests/test_sessions.py"
+          ],
+          "outside_source_changes": [],
+          "full_seconds": 99.67210830375552
+        }
+      },
+      "rust_over_native": {
+        "full_seconds": 0.8753690722486213,
+        "observed_tokens": 1.0709719391074295
+      },
+      "confounded": true
+    }
+  ],
+  "tool_attributable_provider_tokens": null,
+  "token_limit": "Observed normalized input/output/reasoning/cache-read/cache-write; hidden provider retries/billing and exact tool attribution unknown.",
+  "aggregation": "No complete-real-stratum or combined-matrix aggregate: one real case and eight control attempts unrun.",
+  "evidence": {
+    "archive": "benchmark-real-partial-v1-evidence.tar.gz",
+    "sha256": "06c8449a857232d0a98b2bf1636750f5801f20bd94b8b60d43a9b06bd2c07065",
+    "bytes": 360954
+  },
+  "expenditure": {
+    "workflow_attempts": 6,
+    "assistant_requests": 42,
+    "observed_tokens": 414744,
+    "full_workflow_seconds": 387.6279201833531,
+    "scope": "Six real workflow boundaries, excludes authoring/image builds/offline setup gates; not billing or complete project spend."
+  }
+}

@@ -147,3 +147,27 @@ unchanged. Each image requires a matching actual inventory proof; use
 and proof identities are frozen before execution. The existing turns list also
 supports later chronological nav-to-edit sessions; charge their initial setup
 and all prior turns, and evaluate warm and cold strata separately.
+
+## Provider transport and shell environment
+
+The first real v4 protocol stopped at six of sixteen attempts. Its Requests
+edit pair passed the canonical grade but inherited provider proxy variables in
+ordinary shell tests, causing failed commands and recovery. All costs remain.
+
+Future protocols load `task_env_plugin` in both arms. The supported OpenCode
+`api.shell.hook('create.before')` restores the eight upper/lowercase proxy keys
+from an explicit task overlay before the command executes. That overlay starts
+with the immutable image's defaults and optional declared project overrides,
+before the harness injects provider routing. Controller host proxy values are
+never implicitly imported. Provider process environment and network confinement
+remain unchanged. Explicit assignments or exports inside a command still work.
+The audit logs changed key names and whether provider environment stayed equal;
+it logs neither command text nor proxy values, which may contain credentials.
+
+`prove_task_env.py` runs actual OpenCode session shells with `--network=none`,
+no real credentials and no model requests. It checks empty task defaults,
+project proxy defaults, explicit command assignments and the upstream Requests
+checks affected by this specific inherited-environment problem. Their skips
+remain explicit; this is a runtime regression proof, not whole-project quality
+or performance evidence. A new inventory proof and freeze are required before
+any later paid comparison.

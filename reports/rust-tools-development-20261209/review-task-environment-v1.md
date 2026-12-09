@@ -1,0 +1,11 @@
+# Independent task-environment review
+
+Verdict: **NO BLOCKER** for the reviewed shell boundary and partial development report. Read-only inspection; no new model requests, builds or test runs.
+
+`run.py` captures the pinned image's eight proxy variables, then applies explicit task overrides before injecting provider routing. It does not import controller-host proxy defaults. The plugin restores that overlay only in child shell environments through `api.shell.hook('create.before')`, identically for both arms. Provider process variables remain unchanged; command-level assignments still apply. Audit records contain key names and a preservation boolean, without command text or proxy values. The saved overlay is private runtime state.
+
+The actual supported session-shell proof in `runs/rust-tools-real-20261209-task-env-proof-v2/result.json` passes ordinary defaults, genuine project overrides and explicit command assignments with zero model calls and no real credentials. Selected upstream Requests checks report 227 passed / 13 skipped, and 82 passed / 12 skipped / 451 deselected. This is scoped runtime evidence, not a full-suite certificate. The earlier setup failure remains preserved. Image-default capture was reviewed in source; the shell proof constructs its overlays directly.
+
+The partial report consistently retains six terminal attempts, ten unrun attempts, both failed Requests commands and all recovery costs. Its six-workflow totals match the arm records: 414,744 observed tokens, 42 assistant requests and 387.627920 seconds. The 360,954-byte evidence archive matches its recorded SHA-256, contains 200 members and passes the reviewed private-path exclusion check. Boundary source hashes match the receipt. No complete-matrix or 2× efficacy claim is supported.
+
+Timing limitation: `worker.py` includes a common fixed one-second registry-settling sleep in both arms. Readiness polls at 100 ms, with a possible one-second request timeout; completion polls at 250 ms. `credential_pipe` contains no seconds-long polling sleep. The common startup delay alone does not explain the observed 1–3-second credential-transfer differences. A prospective observable readiness fence and poll/phase counters would improve attribution. Historical timings and costs must remain unchanged.

@@ -7,8 +7,9 @@
 
 1. Проверьте branch, commit и `git status --short` перед любыми изменениями.
 2. Продолжайте продуктовую разработку в `/root/apps/change-aware-memory-invalidation`,
-   ветка `feature/cami-selective-context`. Точка начала нового пакета `9049883`.
-   Здесь находятся действующие Python/OpenCode интеграция и native context plugin.
+   ветка `feature/cami-selective-context`. Актуальные product/controller commits
+   и заморозки указаны ниже в текущем продолжении Rust/OpenCode.
+   Здесь находятся Python/OpenCode интеграция, native context plugin и Rust MCP.
 3. Сохраняйте существующий Rust checkout как read-only доказательства:
    `/root/.t3/worktrees/change-aware-memory-invalidation/experiment-cami-post-cl-0745828633aadb5f`.
    При проверке он чистый, HEAD `dc8618d`. Это standalone-эксперименты `rustc`,
@@ -123,6 +124,46 @@ Remote root checkout при проверке: `origin`,
 
 ## Текущее продолжение Rust/OpenCode
 
+[Реальный dev diagnostic v4](../reports/rust-tools-development-20261209/benchmark-real-partial-v1.md)
+остановлен: **6 из 16** попыток завершены, десять не запускались. Все шесть
+прошли узкие внешние проверки и usage. Rust/native по трём завершённым парам:
+Click navigation — время 1,137142 / токены 1,196714; Click context cleanup —
+0,786102 / 0,747617; Requests proxy isolation — 0,875369 / 1,070972.
+Это раскрытые development cases, по одному запуску на вариант, без вывода 2×.
+Последняя Requests navigation и восемь tiny controls остаются незапущенными;
+полную матрицу и заранее объявленное взвешивание не считать завершёнными.
+
+Продукт измерения `78d88af`, controller `48f52f4`, Rust 0.4.0 SHA-256
+`8841d43361a6ee4638992e4c554f0cd3c228f38450afc0100b801b2d99e5833f`.
+Frozen protocol: `runs/rust-tools-real-20261209-protocol-v1/protocol.json`, SHA-256
+`34faa8f0c503ee57fd1b5f6a5659fb16c2a6724855204080befe00bdc48c9919`.
+Execution: `runs/rust-tools-real-20261209-pilot-v1`; `STOPPED.json` запрещает
+возобновление. Сохранённая сборка v4 находится под `runtime` frozen protocol.
+Лимиты реальных задач были одинаковыми: 300 секунд / 150 000 наблюдаемых токенов /
+64 шага. Ни одна завершённая попытка не исчерпала лимит.
+
+Requests выявил общий runtime confound: provider proxy-переменные проникали в
+shell tests. В обеих попытках одна broad pytest-команда завершилась exit 1,
+затем повтор с очищенным окружением прошёл. Canonical grade — 9 acceptance / 4
+protected tests — прошёл в обеих. Все ошибки, токены и задержки остаются в старых
+данных; причины отдельных provider/model задержек неизвестны, ничего не вычитать.
+Шесть real workflows суммарно стоили 414 744 наблюдаемых токена и 42 assistant
+requests; это не весь расход проекта и не billing.
+
+Следующий пакет отделяет provider transport от task environment через
+поддерживаемый `api.shell.hook('create.before')`: восстанавливаются восемь proxy
+ключей из task overlay до transport injection, включая defaults immutable image.
+Явные назначения внутри команды сохраняются, provider process и confinement не
+меняются; audit не содержит proxy values. [Локальное доказательство](../reports/rust-tools-development-20261209/task-environment-boundary-v1.json)
+без моделей проверило defaults, project overlay, explicit assignments и конкретные
+затронутые upstream Requests проверки: 227 passed / 13 skipped и 82 passed /
+12 skipped / 451 deselected. Это воспроизведение runtime-сбоя, а не сертификат
+всего Requests. Первый сбой настройки самого proof также сохранён.
+Независимый review и syntax-aware Rust пакет требуют новых identities и freeze;
+платные перезапуски пока остановлены. Цель остаётся активной.
+
+### Предыдущие tiny controls
+
 [Опыт v3](../reports/rust-tools-development-20261209/benchmark-pilot-v3.md)
 завершён: восемь из восьми workflow прошли узкие внешние проверки и учёт usage.
 Медиана Rust/native: время 1,03490685; все наблюдаемые токены 0,93359520.
@@ -140,9 +181,7 @@ Execution: `runs/rust-tools-dev-20261209-pilot-v3`;
 PYTHONSAFEPATH для native child исправлен, shell exit учитывается отдельно.
 Replacement прошёл
 [фактическую проверку сериализованных инструментов](../reports/rust-tools-development-20261209/inventory-v3.json).
-Дальнейшие цели активны: v4 компактных receipts/listing готовится отдельно без
-новых paid tiny-циклов; затем четыре заранее отобранные реальные dev-задачи из
-двух репозиториев и новая заморозка. Текущие четыре controls сохранить, не выбирать
-только выигравшие строки. [Metadata-only варианты](../reports/rust-tools-development-20261209/real-repository-options.json)
-не являются выбранными заданиями или heldout. Новых моделей этой фазы не запускать
-без отдельного решения и нового протокола; 2× и итоговая независимая приёмка впереди.
+Четыре controls сохраняются в следующем плане без выбора только выигравших строк.
+[Отбор Click и Requests](../reports/rust-tools-development-20261209/real-repository-selection-v1.md)
+проведён до результатов реальных dev cases. Будущая независимая heldout-приёмка
+отдельна от раскрытых development-задач; 2× пока не доказано.
