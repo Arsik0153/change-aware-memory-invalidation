@@ -1,0 +1,52 @@
+{
+  "evidence": "/tmp/cami-native-audit-smoke-0ovsx2pz/evidence",
+  "seconds": 12.19524226989597,
+  "error": null,
+  "timed_out": false,
+  "outcome": "succeeded",
+  "assistant_requests": 2,
+  "tools": [
+    {
+      "type": "tool",
+      "id": "call_7d8e7a19922648fb914d26becd7ab279",
+      "name": "read",
+      "executed": false,
+      "native": {
+        "itemId": "fc_0a968592271aea63016b19a006017887d2b030d953d0fb2ec6"
+      },
+      "state": {
+        "status": "error",
+        "input": {
+          "path": "/tmp/cami-native-audit-smoke-0ovsx2pz/workspace/note.txt"
+        },
+        "error": {
+          "type": "permission.rejected",
+          "message": "Permission denied: read"
+        }
+      },
+      "time": {
+        "created": 1796841478191,
+        "ran": 1796841478607,
+        "completed": 1796841478617
+      }
+    }
+  ],
+  "answer_matches": false,
+  "tokens": {
+    "input": 1922,
+    "output": 50,
+    "reasoning": 27,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  },
+  "observed_total": 1999,
+  "usage_complete": false,
+  "usage_reconciliation_matches": true,
+  "provider_tiers": [
+    "default",
+    "default"
+  ],
+  "isolation": "shared-service smoke only; not full paired benchmark admission"
+}

@@ -1,0 +1,4 @@
+from .redact import safe_headers
+
+def event_record(url, headers):
+    return {"url": url, "headers": safe_headers(headers)}

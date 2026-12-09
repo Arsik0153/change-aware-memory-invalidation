@@ -1,0 +1,6 @@
+from .client import request_options
+
+def batch_options(options):
+    merged = dict(options)
+    merged.setdefault("timeout_ms", 1500)
+    return request_options(merged)

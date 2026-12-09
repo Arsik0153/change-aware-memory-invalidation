@@ -1,0 +1,14 @@
+{
+  "scope": "One native read auth smoke; shared service, restricted session permissions, not benchmark isolation proof",
+  "model": {
+    "providerID": "openai",
+    "id": "gpt-6.1-sol",
+    "variant": "high"
+  },
+  "deadline_seconds": 60,
+  "observed_token_threshold": 60000,
+  "threshold_scope": "interrupt after observed normalized usage exceeds threshold; in-flight usage may overshoot; not provider hard quota",
+  "fixture_sha256": "bdab012fb229334d41fb516375f60240e5893e0fb70b37ffe62a95620a9f9ecb",
+  "expected": "native-00cd84ec84ca",
+  "binary_sha256": "8d060e1d2fbb9bb44cf09ae6ed1f3f6a7cff070b5227e2f90970132b23a92050"
+}

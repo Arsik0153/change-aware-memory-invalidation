@@ -1,0 +1,5 @@
+DEFAULT_TIMEOUT_MS = 3000
+
+def timeout_ms(options):
+    value = options.get("timeout_ms")
+    return DEFAULT_TIMEOUT_MS if value is None else value

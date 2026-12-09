@@ -1,0 +1,6 @@
+import unittest
+from dispatch.retry import delays
+
+class RetryTest(unittest.TestCase):
+    def test_count(self):
+        self.assertEqual(len(delays(3, 1, 8)), 3)

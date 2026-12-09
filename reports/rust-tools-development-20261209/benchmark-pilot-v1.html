@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenCode Rust v1 — диагностический опыт</title>
+<style>
+:root{color:var(--foreground,#202124);font-family:var(--font-sans,system-ui,sans-serif)}
+html,body,main{background:transparent;margin:0;padding:0}main{max-width:780px}h1{font-size:19px;line-height:1.35;margin:0 0 8px}p{font-size:13px;line-height:1.5;margin:6px 0;color:var(--muted,#62666d)}
+.metric{margin:22px 0}.metric h2{font-size:15px;font-weight:600;margin:0 0 10px}.row{display:grid;grid-template-columns:66px minmax(0,1fr) 126px;align-items:center;gap:8px;margin:9px 0;font-size:13px}.track{height:27px;border-bottom:1px solid var(--border,#d6d9df);position:relative}.bar{height:23px;border-radius:3px;background:var(--chart-1,#667caa)}.rust{background:var(--chart-2,#c77850)}.value{text-align:right;font-variant-numeric:tabular-nums}.axis{font-size:11px;color:var(--muted,#62666d);display:flex;justify-content:space-between;margin:0 134px 0 74px}.note{border-top:1px solid var(--border,#d6d9df);padding-top:10px}strong{color:var(--foreground,#202124)}@media(max-width:420px){.row{grid-template-columns:55px minmax(0,1fr) 103px;gap:6px;font-size:12px}.axis{margin-left:61px;margin-right:109px}h1{font-size:17px}}
+</style>
+<main>
+<h1>Отрицательный диагностический результат · n=1 на вариант</h1>
+<p>Одна раскрытая задача навигации. Качество: оба pass. Цель 2× не достигнута; вывод об эффективности не допускается.</p>
+<section class="metric" aria-label="Отношение полного времени Rust к штатным инструментам 1.244">
+<h2>Полное время workflow</h2>
+<div class="row"><span>Native</span><div class="track"><div class="bar" style="width:50%"></div></div><span class="value">1,000 · 15,217 с</span></div>
+<div class="row"><span>Rust v1</span><div class="track"><div class="bar rust" style="width:62.2002445%"></div></div><span class="value">1,244 · 18,930 с</span></div>
+<div class="axis"><span>0</span><span>1</span><span>2</span></div>
+</section>
+<section class="metric" aria-label="Отношение всех наблюдаемых токенов Rust к штатным инструментам 1.754">
+<h2>Все наблюдаемые токены, включая cache read</h2>
+<div class="row"><span>Native</span><div class="track"><div class="bar" style="width:50%"></div></div><span class="value">1,000 · 13 299</span></div>
+<div class="row"><span>Rust v1</span><div class="track"><div class="bar rust" style="width:87.7058425%"></div></div><span class="value">1,754 · 23 328</span></div>
+<div class="axis"><span>0</span><span>1</span><span>2</span></div>
+</section>
+<p class="note"><strong>Меньше — лучше; цель ≤0,500 по обеим метрикам.</strong> Порядок Rust → Native зафиксирован заранее. Rust отклонил абсолютный путь в первом поиске, затем модель использовала штатный fallback. Все ошибки и затраты сохранены. Отдельная атрибуция provider-токенов инструментам неизвестна.</p>
+<p>Cold setup, авторизация, MCP, модель, инструменты, очистка и offline grading включены. Это не предел пользы в долгоживущей сессии. Один повтор: нет доверительного интервала и обобщения.</p>
+</main></html>

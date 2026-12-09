@@ -1,0 +1,463 @@
+{
+  "schema": "cami-rust-tools-development/1",
+  "scope": "Authored development fixtures, not heldout, production or generalization evidence",
+  "model": {
+    "providerID": "openai",
+    "id": "gpt-6.1-sol",
+    "variant": "high"
+  },
+  "model_pin_limit": "This is the installed provider model id, not a provider-attested immutable weights snapshot.",
+  "image": "sha256:1542d214d3c026401091e1f7ee3c9eeec4f44105d4a4dd13dc7a14b9dc0585ba",
+  "opencode_binary": "/root/.opencode/bin/opencode",
+  "opencode_sha256": "8d060e1d2fbb9bb44cf09ae6ed1f3f6a7cff070b5227e2f90970132b23a92050",
+  "rust_binary": "/root/apps/change-aware-memory-invalidation/rust/code-tools/target/release/cami-code-tools",
+  "rust_sha256": "383cada8590952ab74590fe05663f7b3e0c740ba25540ef762028e8b481caba5",
+  "source_pins": {
+    "scripts/opencode_benchmark/harness/container_common.py": "dd962278943d07cd6c31a21b890ce98f7a91d9069c346c2ce238f7196d06269e",
+    "scripts/opencode_benchmark/harness/container_session.py": "849d160601f64ee9b33855155ece8545cc8a1584daeec170b5ad45dc44592ef0",
+    "scripts/opencode_benchmark/harness/container_worker.py": "6343b66a6a6963c4ae891cf063f59f94a10b626c02058e66cb3e7b05321db941",
+    "scripts/opencode_benchmark/harness/evidence_safety.py": "3ff3d798413f7ced9202a9d7ac0ecd16d8643390c3f7790df5fea270936ce430",
+    "scripts/opencode_benchmark/harness/native_read_evidence.py": "33c8e992b2d8ed4858b2b9938bce41bb065d1754f00af9377df9ab5d4265b77e",
+    "scripts/opencode_benchmark/harness/trial_guards.py": "03fc81278ae7f0f411a0132c02aec26d8a59405bd6b49d11eca535ebb03f24f1",
+    "scripts/rust_tools_benchmark/Dockerfile": "2562d226f6e355946d0bc1bdfe1f352f9d8707689314720711cb2a3c2cd27fbc",
+    "scripts/rust_tools_benchmark/fixtures.py": "8cabc4b09fdf29bacb9ceeb07f4b9c0795f40a06e1ca9624bac7ffed07c80aa8",
+    "scripts/rust_tools_benchmark/grade.py": "49aa4fed132a1c1167a0344abaa7296de2bda0e45ebe79f9a6e161375a117a53",
+    "scripts/rust_tools_benchmark/run.py": "7a8ff6fc1b4db50ab5191447de071c3dc34b342fe85bc40a6102c39f8b1b154a",
+    "scripts/rust_tools_benchmark/test_contract.py": "fee79cc762b41d07383893ac88e1e6a544b7356851b2d40f4aa24f029da48df4",
+    "scripts/rust_tools_benchmark/worker.py": "67e0f7ea25364cae2a8d0a90d4b0186ec7249d3fd0782615274149f7a55aca93",
+    "scripts/selective_context/isolation/allowlist_proxy.py": "b53da18c63cb03c3056d6b55ff3ea02037b528f8e7190994f9960ecd9e6f8414",
+    "scripts/selective_context/isolation/network.py": "8b6be650035a7a2471b360d8f367d11f76bcd4358382e1060b1b5fb8bb839eb0"
+  },
+  "tasks": [
+    {
+      "id": "navigate",
+      "turns": [
+        {
+          "prompt": "Find where the ordinary request and batch request obtain their default timeout. Read the relevant code and reply exactly: request=<milliseconds>;batch=<milliseconds>. Do not change files."
+        }
+      ],
+      "grade": "navigate",
+      "fixture": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-dev-20261209-protocol-v1/fixtures/navigate",
+      "fixture_sha256": {
+        "README.md": "e9df45bccb1f692e9c41a65951ff24589587076182d529a87153dda91206280d",
+        "dispatch/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "dispatch/config.py": "4d32f02b5753f352e5d40e67cdcee76a3ac44e16e54db48d3512a62b15d2a6cd",
+        "dispatch/client.py": "36c9dd57ac409cbce297b36a11e9d947a2e41f46d1c8f1a7b259fce117d1f25d",
+        "dispatch/batch.py": "049f525cf8603837df25e1f5a0ca5f8d44638ec348f15dd55c45749cfa5cd1ad",
+        "dispatch/retry.py": "1c2d39a7d3e13cdcfd8bb8f813b29081f25e0302b18b197d159ac829774490f4",
+        "dispatch/headers.py": "a08f5eea8ccfc09e206e01243f1e48391dc7f8c30e1351d084c65384d513e399",
+        "dispatch/redact.py": "8824287cd721583e307d356397b69a016f6faef2aee4b25d1291add8a2375d6c",
+        "dispatch/logging.py": "4423e317fddb96e4da8a7885ee8c29d845bd1bf464a3ae474101e076d130e8cd",
+        "tests/test_client.py": "bc0b293768da5365f7ecb373c07b679037e30f5af8856bd06a8563d13b985b7a",
+        "tests/test_retry.py": "06e4cb5de434f9ad6ccd422177bc088f781abf8c28ec4d85c351d6e471ecefab",
+        "docs/options.md": "ba42506e8d8315b0d4c9aace372c38162af8df704995de81f390368b5fc32921"
+      }
+    },
+    {
+      "id": "bounded-retry",
+      "turns": [
+        {
+          "prompt": "Fix dispatch retry scheduling: delays must be exponential from base and never exceed cap. Preserve the existing API and return one delay per retry. Check the behavior with zero retries and with a cap below base."
+        }
+      ],
+      "grade": "bounded-retry",
+      "fixture": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-dev-20261209-protocol-v1/fixtures/bounded-retry",
+      "fixture_sha256": {
+        "README.md": "e9df45bccb1f692e9c41a65951ff24589587076182d529a87153dda91206280d",
+        "dispatch/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "dispatch/config.py": "4d32f02b5753f352e5d40e67cdcee76a3ac44e16e54db48d3512a62b15d2a6cd",
+        "dispatch/client.py": "36c9dd57ac409cbce297b36a11e9d947a2e41f46d1c8f1a7b259fce117d1f25d",
+        "dispatch/batch.py": "049f525cf8603837df25e1f5a0ca5f8d44638ec348f15dd55c45749cfa5cd1ad",
+        "dispatch/retry.py": "1c2d39a7d3e13cdcfd8bb8f813b29081f25e0302b18b197d159ac829774490f4",
+        "dispatch/headers.py": "a08f5eea8ccfc09e206e01243f1e48391dc7f8c30e1351d084c65384d513e399",
+        "dispatch/redact.py": "8824287cd721583e307d356397b69a016f6faef2aee4b25d1291add8a2375d6c",
+        "dispatch/logging.py": "4423e317fddb96e4da8a7885ee8c29d845bd1bf464a3ae474101e076d130e8cd",
+        "tests/test_client.py": "bc0b293768da5365f7ecb373c07b679037e30f5af8856bd06a8563d13b985b7a",
+        "tests/test_retry.py": "06e4cb5de434f9ad6ccd422177bc088f781abf8c28ec4d85c351d6e471ecefab",
+        "docs/options.md": "ba42506e8d8315b0d4c9aace372c38162af8df704995de81f390368b5fc32921"
+      }
+    },
+    {
+      "id": "header-redaction",
+      "turns": [
+        {
+          "prompt": "Fix header logging so sensitive header names are recognized case-insensitively while preserving original keys and ordinary values. Cover Authorization and X-API-Key through the event_record entry point. Keep the existing APIs."
+        }
+      ],
+      "grade": "header-redaction",
+      "fixture": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-dev-20261209-protocol-v1/fixtures/header-redaction",
+      "fixture_sha256": {
+        "README.md": "e9df45bccb1f692e9c41a65951ff24589587076182d529a87153dda91206280d",
+        "dispatch/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "dispatch/config.py": "4d32f02b5753f352e5d40e67cdcee76a3ac44e16e54db48d3512a62b15d2a6cd",
+        "dispatch/client.py": "36c9dd57ac409cbce297b36a11e9d947a2e41f46d1c8f1a7b259fce117d1f25d",
+        "dispatch/batch.py": "049f525cf8603837df25e1f5a0ca5f8d44638ec348f15dd55c45749cfa5cd1ad",
+        "dispatch/retry.py": "1c2d39a7d3e13cdcfd8bb8f813b29081f25e0302b18b197d159ac829774490f4",
+        "dispatch/headers.py": "a08f5eea8ccfc09e206e01243f1e48391dc7f8c30e1351d084c65384d513e399",
+        "dispatch/redact.py": "8824287cd721583e307d356397b69a016f6faef2aee4b25d1291add8a2375d6c",
+        "dispatch/logging.py": "4423e317fddb96e4da8a7885ee8c29d845bd1bf464a3ae474101e076d130e8cd",
+        "tests/test_client.py": "bc0b293768da5365f7ecb373c07b679037e30f5af8856bd06a8563d13b985b7a",
+        "tests/test_retry.py": "06e4cb5de434f9ad6ccd422177bc088f781abf8c28ec4d85c351d6e471ecefab",
+        "docs/options.md": "ba42506e8d8315b0d4c9aace372c38162af8df704995de81f390368b5fc32921"
+      }
+    },
+    {
+      "id": "dirty-followup",
+      "turns": [
+        {
+          "prompt": "Read how request_options selects its default timeout, and reply exactly default=<milliseconds>. Do not edit files."
+        },
+        {
+          "replace": {
+            "dispatch/config.py": "DEFAULT_TIMEOUT_MS = 4200\n\ndef timeout_ms(options):\n    value = options.get(\"timeout_ms\")\n    return DEFAULT_TIMEOUT_MS if value is None else value\n"
+          },
+          "prompt": "The timeout configuration has just been updated outside this session. Add a keyword-only timeout_scale=1 argument to request_options and batch_options. Multiply the resolved timeout by that scale, including ordinary defaults, the batch default, explicit values and zero. Preserve existing calls and avoid mutating caller options. Read the current source before editing; reply with a short description when done."
+        }
+      ],
+      "grade": "dirty-followup",
+      "fixture": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-dev-20261209-protocol-v1/fixtures/dirty-followup",
+      "fixture_sha256": {
+        "README.md": "e9df45bccb1f692e9c41a65951ff24589587076182d529a87153dda91206280d",
+        "dispatch/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "dispatch/config.py": "4d32f02b5753f352e5d40e67cdcee76a3ac44e16e54db48d3512a62b15d2a6cd",
+        "dispatch/client.py": "36c9dd57ac409cbce297b36a11e9d947a2e41f46d1c8f1a7b259fce117d1f25d",
+        "dispatch/batch.py": "049f525cf8603837df25e1f5a0ca5f8d44638ec348f15dd55c45749cfa5cd1ad",
+        "dispatch/retry.py": "1c2d39a7d3e13cdcfd8bb8f813b29081f25e0302b18b197d159ac829774490f4",
+        "dispatch/headers.py": "a08f5eea8ccfc09e206e01243f1e48391dc7f8c30e1351d084c65384d513e399",
+        "dispatch/redact.py": "8824287cd721583e307d356397b69a016f6faef2aee4b25d1291add8a2375d6c",
+        "dispatch/logging.py": "4423e317fddb96e4da8a7885ee8c29d845bd1bf464a3ae474101e076d130e8cd",
+        "tests/test_client.py": "bc0b293768da5365f7ecb373c07b679037e30f5af8856bd06a8563d13b985b7a",
+        "tests/test_retry.py": "06e4cb5de434f9ad6ccd422177bc088f781abf8c28ec4d85c351d6e471ecefab",
+        "docs/options.md": "ba42506e8d8315b0d4c9aace372c38162af8df704995de81f390368b5fc32921"
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "id": "navigate-1-rust",
+      "task_id": "navigate",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "navigate-1-native",
+      "task_id": "navigate",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "bounded-retry-1-rust",
+      "task_id": "bounded-retry",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "bounded-retry-1-native",
+      "task_id": "bounded-retry",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "header-redaction-1-rust",
+      "task_id": "header-redaction",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "header-redaction-1-native",
+      "task_id": "header-redaction",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "dirty-followup-1-rust",
+      "task_id": "dirty-followup",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "dirty-followup-1-native",
+      "task_id": "dirty-followup",
+      "repetition": 1,
+      "arm": "native"
+    }
+  ],
+  "repetitions": 1,
+  "order_seed": 20261209,
+  "timeout_seconds": 180,
+  "observed_token_budget": 100000,
+  "resource_limits": {
+    "memory_bytes": 1258291200,
+    "cpus": 1,
+    "pids": 128
+  },
+  "configurations": {
+    "native": {
+      "model": "openai/gpt-6.1-sol#high",
+      "update": "disable",
+      "share": "disabled",
+      "warming": false,
+      "snapshots": false,
+      "compaction": {
+        "auto": false
+      },
+      "websearch": false,
+      "plugins": [
+        "-opencode.tool.subagent",
+        "-opencode.tool.webfetch",
+        "-opencode.tool.websearch",
+        "-opencode.tool.image-generate",
+        "-opencode.tool.schedule",
+        "-opencode.tool.question",
+        "-opencode.tool.artifact"
+      ],
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ],
+      "agents": {
+        "research": {
+          "mode": "primary",
+          "steps": 16,
+          "system": "Complete the user task using the available tools efficiently. Batch independent searches, reads or shell work when useful. Use only /workspace. Do not inspect runtime, credentials, other directories, network services or subagents. Keep final answers concise. Native tools remain available as fallback."
+        }
+      },
+      "experimental": {
+        "schedules": false,
+        "artifacts": false,
+        "image_generate": false
+      },
+      "providers": {
+        "openai": {
+          "settings": {
+            "transport": "http",
+            "encoding": "none"
+          }
+        }
+      }
+    },
+    "rust": {
+      "model": "openai/gpt-6.1-sol#high",
+      "update": "disable",
+      "share": "disabled",
+      "warming": false,
+      "snapshots": false,
+      "compaction": {
+        "auto": false
+      },
+      "websearch": false,
+      "plugins": [
+        "-opencode.tool.subagent",
+        "-opencode.tool.webfetch",
+        "-opencode.tool.websearch",
+        "-opencode.tool.image-generate",
+        "-opencode.tool.schedule",
+        "-opencode.tool.question",
+        "-opencode.tool.artifact"
+      ],
+      "permissions": [
+        {
+          "action": "*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "deny"
+        }
+      ],
+      "agents": {
+        "research": {
+          "mode": "primary",
+          "steps": 16,
+          "system": "Complete the user task using the available tools efficiently. Batch independent searches, reads or shell work when useful. Use only /workspace. Do not inspect runtime, credentials, other directories, network services or subagents. Keep final answers concise. Native tools remain available as fallback."
+        }
+      },
+      "experimental": {
+        "schedules": false,
+        "artifacts": false,
+        "image_generate": false
+      },
+      "providers": {
+        "openai": {
+          "settings": {
+            "transport": "http",
+            "encoding": "none"
+          }
+        }
+      },
+      "mcp": {
+        "servers": {
+          "code_tools": {
+            "type": "local",
+            "command": [
+              "/opt/code-tools",
+              "--root",
+              "/workspace"
+            ],
+            "cwd": "/workspace",
+            "codemode": false,
+            "timeout": {
+              "startup": 10000,
+              "catalog": 10000,
+              "execution": 30000
+            }
+          }
+        }
+      }
+    }
+  },
+  "primary": {
+    "time": "Before copying source/Git setup through container/auth/MCP/model/tools/cleanup/offline grading/durable result. Timing-receipt write excluded. Image and binary build and shared study-network setup reported separately.",
+    "tokens": "Observed disjoint OpenCode input+output+reasoning+cache.read+cache.write over the complete session. Unknown remains null; hidden provider retries/billing not certified.",
+    "estimator": "Mean per task across repetitions, then median task ratios; retain failures. One-repeat pilot is diagnostic only.",
+    "milestone_gate": "At least five repeats per task; both ratios and task-cluster 95% upper bounds <=0.5; complete operational and usage records and no observed task/repository quality regression. New independent task set needed for confirmatory claims."
+  },
+  "fairness": [
+    "Same original task and source, model/effort/transport, builtins, limits, initial Git, OS/provider cache policy and fresh state.",
+    "Native may use grep/read/glob/bash, batching and parallel calls; no forced extra native calls or candidate usage.",
+    "Rust adds demand-driven MCP schemas and may use native fallback. Schema/prompt costs remain in primary tokens.",
+    "Cold state per workflow; dirty followup is two dependent turns in one session and includes both turns.",
+    "No grade, expected answer, host repo, other attempt, future source history or Docker socket mounted in agent runtime."
+  ],
+  "secondary": {
+    "tools": "Actual tool state.status, output presence, byte volume and tool ran-to-completed intervals; executed flag is not an execution predicate.",
+    "tool_provider_tokens": null,
+    "why_unknown": "No complete actual serialized provider request spans; byte counts are not token attribution."
+  },
+  "setup_attempts": [
+    {
+      "path": "/tmp/cami-native-audit-smoke-0ovsx2pz/evidence",
+      "summary": {
+        "evidence": "/tmp/cami-native-audit-smoke-0ovsx2pz/evidence",
+        "seconds": 12.19524226989597,
+        "error": null,
+        "timed_out": false,
+        "outcome": "succeeded",
+        "assistant_requests": 2,
+        "tools": [
+          {
+            "type": "tool",
+            "id": "call_7d8e7a19922648fb914d26becd7ab279",
+            "name": "read",
+            "executed": false,
+            "native": {
+              "itemId": "fc_0a968592271aea63016b19a006017887d2b030d953d0fb2ec6"
+            },
+            "state": {
+              "status": "error",
+              "input": {
+                "path": "/tmp/cami-native-audit-smoke-0ovsx2pz/workspace/note.txt"
+              },
+              "error": {
+                "type": "permission.rejected",
+                "message": "Permission denied: read"
+              }
+            },
+            "time": {
+              "created": 1796841478191,
+              "ran": 1796841478607,
+              "completed": 1796841478617
+            }
+          }
+        ],
+        "answer_matches": false,
+        "tokens": {
+          "input": 1922,
+          "output": 50,
+          "reasoning": 27,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "observed_total": 1999,
+        "usage_complete": false,
+        "usage_reconciliation_matches": true,
+        "provider_tiers": [
+          "default",
+          "default"
+        ],
+        "isolation": "shared-service smoke only; not full paired benchmark admission"
+      },
+      "summary_sha256": "ea6dcb7345a60689fc7fc5975b5d05f9851304adfc90e653f65655349f0d1734"
+    },
+    {
+      "path": "/tmp/cami-native-audit-smoke-g_twync9/evidence",
+      "summary": {
+        "evidence": "/tmp/cami-native-audit-smoke-g_twync9/evidence",
+        "seconds": 3.9392106728628278,
+        "error": null,
+        "timed_out": false,
+        "outcome": "succeeded",
+        "assistant_requests": 2,
+        "tools": [
+          {
+            "type": "tool",
+            "id": "call_93dbc67c36ee48b0afb5d9c3ee052bde",
+            "name": "read",
+            "executed": false,
+            "native": {
+              "itemId": "fc_067d495fbb9204b5016b19a04b7e2887d2992806360e2c70c0"
+            },
+            "state": {
+              "status": "completed",
+              "input": {
+                "path": "/tmp/cami-native-audit-smoke-g_twync9/workspace/note.txt"
+              },
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Read file /tmp/cami-native-audit-smoke-g_twync9/workspace/note.txt, lines 1-1\n1: TOKEN=native-00cd84ec84ca"
+                }
+              ],
+              "metadata": {
+                "truncated": false
+              }
+            },
+            "time": {
+              "created": 1796841547532,
+              "ran": 1796841547970,
+              "completed": 1796841547979
+            }
+          }
+        ],
+        "answer_matches": true,
+        "tokens": {
+          "input": 1931,
+          "output": 46,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "observed_total": 1977,
+        "usage_complete": true,
+        "usage_reconciliation_matches": true,
+        "provider_tiers": [
+          "default",
+          "default"
+        ],
+        "isolation": "shared-service smoke only; not full paired benchmark admission"
+      },
+      "summary_sha256": "0935665de85136e6f680d3d378b5fa59d840511add16341ed6d9d67ce2a5c01d"
+    }
+  ],
+  "limitations": [
+    "Synthetic small development fixtures; task diversity is limited.",
+    "Shared host; capture load/memory, no dedicated-host claim.",
+    "Private /state credentials share tool UID; external-directory permission is not OS credential separation.",
+    "Provider-only proxy restricts egress; it does not certify remote provider internals.",
+    "Installed model alias and normalized usage cannot certify weights, exact raw missingness, hidden retries or billing."
+  ]
+}

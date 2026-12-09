@@ -1,0 +1,3 @@
+def delays(attempts, base, cap):
+    """Return one delay per retry, capped at cap."""
+    return [max(cap, base * (2 ** index)) for index in range(attempts)]

@@ -1,0 +1,88 @@
+{
+  "status": "passed",
+  "answers": [
+    "request=3000;batch=1500"
+  ],
+  "turns": [
+    {
+      "message_count": 6,
+      "outcome": "succeeded"
+    }
+  ],
+  "usage_complete": true,
+  "startup_seconds": 2.303712584078312,
+  "agent_interval_seconds": 10.02926775533706,
+  "session_tokens": {
+    "input": 3946,
+    "output": 137,
+    "reasoning": 0,
+    "cache": {
+      "read": 9216,
+      "write": 0
+    }
+  },
+  "message_token_sum": {
+    "input": 3946,
+    "output": 137,
+    "reasoning": 0,
+    "cache": {
+      "read": 9216,
+      "write": 0
+    }
+  },
+  "known_observed_tokens": 13299,
+  "observed_tokens": 13299,
+  "assistant_requests": 4,
+  "tools": [
+    {
+      "name": "read",
+      "id": "call_c6d0e6339fbc435781ad0b5fe2047fe7",
+      "status": "completed",
+      "elapsed_seconds": 0.013,
+      "output_field": "content",
+      "output_json_bytes": 112
+    },
+    {
+      "name": "grep",
+      "id": "call_e62a553b226042d9923e1180e40a667b",
+      "status": "completed",
+      "elapsed_seconds": 0.035,
+      "output_field": "content",
+      "output_json_bytes": 745
+    },
+    {
+      "name": "read",
+      "id": "call_5189b30c59c440a79bb73baa314b9e15",
+      "status": "completed",
+      "elapsed_seconds": 0.004,
+      "output_field": "content",
+      "output_json_bytes": 250
+    },
+    {
+      "name": "read",
+      "id": "call_9609846fa20f4bea80fb0e92462a36bf",
+      "status": "completed",
+      "elapsed_seconds": 0.01,
+      "output_field": "content",
+      "output_json_bytes": 347
+    },
+    {
+      "name": "read",
+      "id": "call_f86206f03b1f4b159c91fe0ccd1f62e2",
+      "status": "completed",
+      "elapsed_seconds": 0.007,
+      "output_field": "content",
+      "output_json_bytes": 274
+    }
+  ],
+  "tool_attributable_provider_tokens": null,
+  "token_attribution_limit": "Actual serialized provider request spans and schemas unavailable; session totals are observed native normalization, hidden retries/billing unverified.",
+  "provider_tiers": [
+    "default",
+    "default",
+    "default",
+    "default"
+  ],
+  "server_cleanup_seconds": 0.13749521132558584,
+  "worker_seconds": 12.501397498883307
+}

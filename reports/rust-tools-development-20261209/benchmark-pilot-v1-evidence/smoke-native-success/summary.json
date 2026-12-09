@@ -1,0 +1,57 @@
+{
+  "evidence": "/tmp/cami-native-audit-smoke-g_twync9/evidence",
+  "seconds": 3.9392106728628278,
+  "error": null,
+  "timed_out": false,
+  "outcome": "succeeded",
+  "assistant_requests": 2,
+  "tools": [
+    {
+      "type": "tool",
+      "id": "call_93dbc67c36ee48b0afb5d9c3ee052bde",
+      "name": "read",
+      "executed": false,
+      "native": {
+        "itemId": "fc_067d495fbb9204b5016b19a04b7e2887d2992806360e2c70c0"
+      },
+      "state": {
+        "status": "completed",
+        "input": {
+          "path": "/tmp/cami-native-audit-smoke-g_twync9/workspace/note.txt"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Read file /tmp/cami-native-audit-smoke-g_twync9/workspace/note.txt, lines 1-1\n1: TOKEN=native-00cd84ec84ca"
+          }
+        ],
+        "metadata": {
+          "truncated": false
+        }
+      },
+      "time": {
+        "created": 1796841547532,
+        "ran": 1796841547970,
+        "completed": 1796841547979
+      }
+    }
+  ],
+  "answer_matches": true,
+  "tokens": {
+    "input": 1931,
+    "output": 46,
+    "reasoning": 0,
+    "cache": {
+      "read": 0,
+      "write": 0
+    }
+  },
+  "observed_total": 1977,
+  "usage_complete": true,
+  "usage_reconciliation_matches": true,
+  "provider_tiers": [
+    "default",
+    "default"
+  ],
+  "isolation": "shared-service smoke only; not full paired benchmark admission"
+}

@@ -1,0 +1,4 @@
+def authorization_headers(token, extra=None):
+    result = dict(extra or {})
+    result["Authorization"] = "Bearer " + token
+    return result

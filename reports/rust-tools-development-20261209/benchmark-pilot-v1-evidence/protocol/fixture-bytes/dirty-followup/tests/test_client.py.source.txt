@@ -1,0 +1,6 @@
+import unittest
+from dispatch.client import request_options
+
+class ClientTest(unittest.TestCase):
+    def test_explicit_timeout(self):
+        self.assertEqual(request_options({"timeout_ms": 600})["timeout_ms"], 600)

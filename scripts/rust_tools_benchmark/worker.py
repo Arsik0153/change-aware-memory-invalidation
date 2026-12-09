@@ -1,0 +1,199 @@
+"""One private native OpenCode session; no evaluator or expected answers."""
+import json
+import math
+import os
+from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0, '/opt/harness')
+import container_common as common  # noqa: E402
+import container_worker as existing  # noqa: E402
+
+OUT = Path('/state/evidence')
+
+
+def write(name, value):
+    common.write(OUT / name, value)
+
+
+def messages(server, sid):
+    entries, pages, seen = [], [], set()
+    cursor = None
+    for _ in range(1000):
+        query = {'limit': '200', **({'cursor': cursor} if cursor else {'order': 'asc'})}
+        page = server.request('GET', f'/api/session/{sid}/message?' + __import__('urllib.parse', fromlist=['urlencode']).urlencode(query))
+        pages.append({'count': len(page['data']), 'cursor': page.get('cursor')})
+        for item in page['data']:
+            if item['id'] in seen:
+                raise ValueError('repeated message ID')
+            seen.add(item['id'])
+            entries.append(item)
+        following = page.get('cursor', {}).get('next')
+        if not page['data'] or not following:
+            return entries, pages
+        if following == cursor:
+            raise ValueError('pagination did not advance')
+        cursor = following
+    raise ValueError('pagination limit')
+
+
+def summarize(session, entries, export_complete):
+    assistants = [m for m in entries if m.get('type') == 'assistant']
+    sums = {'input': 0, 'output': 0, 'reasoning': 0, 'cache': {'read': 0, 'write': 0}}
+    tools = []
+    normalized_fields_complete = True
+    for message in assistants:
+        usage = message.get('tokens', {})
+        try:
+            parts = [usage[key] for key in ('input', 'output', 'reasoning')]
+            parts += [usage['cache'][key] for key in ('read', 'write')]
+            normalized_fields_complete = normalized_fields_complete and all(
+                type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in parts)
+        except (KeyError, TypeError):
+            normalized_fields_complete = False
+        for key in ('input', 'output', 'reasoning'):
+            sums[key] += usage.get(key, 0)
+        for key in ('read', 'write'):
+            sums['cache'][key] += usage.get('cache', {}).get(key, 0)
+        for part in message.get('content', []):
+            if part.get('type') == 'tool':
+                state = part.get('state', {})
+                timestamps = part.get('time', {})
+                duration = (timestamps['completed'] - timestamps['ran']) / 1000 if all(k in timestamps for k in ('completed', 'ran')) else None
+                output_field = 'content' if 'content' in state else 'output' if 'output' in state else None
+                tools.append({'name': part.get('name'), 'id': part.get('id'), 'status': state.get('status'),
+                              'elapsed_seconds': duration,
+                              'output_field': output_field,
+                              'output_json_bytes': len(json.dumps(state[output_field], ensure_ascii=False).encode()) if output_field else None})
+    tokens = session.get('tokens')
+    terminal = session.get('outcome') in ('succeeded', 'failed', 'interrupted') and bool(session.get('time', {}).get('idle'))
+    complete = (export_complete and normalized_fields_complete and terminal and bool(assistants) and tokens == sums
+                and all(m.get('time', {}).get('completed') and not m.get('error') for m in assistants))
+    return {'session_tokens': tokens, 'message_token_sum': sums,
+            'known_observed_tokens': existing.reported_tokens(tokens) if tokens else None,
+            'observed_tokens': existing.reported_tokens(tokens) if complete else None,
+            'usage_complete': complete, 'assistant_requests': len(assistants), 'tools': tools,
+            'tool_attributable_provider_tokens': None,
+            'token_attribution_limit': 'Actual serialized provider request spans and schemas unavailable; session totals are observed native normalization, hidden retries/billing unverified.',
+            'provider_tiers': [(m.get('native') or {}).get('serviceTier') for m in assistants]}
+
+
+def main():
+    specification = json.load(sys.stdin)
+    OUT.mkdir(parents=True, exist_ok=True)
+    private = Path('/state/server-private')
+    private.mkdir(parents=True, exist_ok=True)
+    existing.load_redaction_secrets()
+    server = common.PrivateServer(os.environ, Path('/workspace'), private)
+    existing.SECRETS.add(server.password)
+    (private / 'server-password.private').write_text(server.password)
+    os.chmod(private / 'server-password.private', 0o600)
+    result = {'status': 'failed', 'answers': [], 'turns': [], 'usage_complete': False}
+    sid, entries, complete = None, [], False
+    started = time.monotonic()
+    try:
+        boundary = {'workspace': str(Path.cwd()),
+                    'host_repo_visible': os.access('/root/apps/change-aware-memory-invalidation', os.R_OK),
+                    'docker_socket_visible': Path('/var/run/docker.sock').exists(),
+                    'evaluation_visible': Path('/grade.py').exists(),
+                    'uid': os.getuid()}
+        write('boundary.json', boundary)
+        assert boundary == {'workspace': '/workspace', 'host_repo_visible': False,
+                            'docker_socket_visible': False, 'evaluation_visible': False, 'uid': 65534}
+        write('mounts.json', {'mountinfo': Path('/proc/self/mountinfo').read_text()})
+        write('readiness.json', existing.public(server.wait_ready()))
+        query = '?location%5Bdirectory%5D=%2Fworkspace'
+        registry_deadline = time.monotonic() + 30
+        while True:
+            catalog = server.request('GET', '/api/mcp' + query)['data']
+            if specification['arm'] == 'native':
+                if catalog:
+                    raise ValueError('unexpected MCP on native baseline')
+                break
+            if len(catalog) == 1 and catalog[0]['name'] == 'code_tools':
+                status = catalog[0]['status']['status']
+                if status == 'connected':
+                    break
+                if status != 'pending':
+                    raise ValueError('MCP terminal startup error')
+            if time.monotonic() > registry_deadline:
+                raise TimeoutError('MCP readiness')
+            time.sleep(.1)
+        write('mcp.json', existing.public(catalog))
+        time.sleep(1)  # Same installed registry settling interval in both arms.
+        created = server.request('POST', '/api/session', {'location': {'directory': '/workspace'},
+                                 'title': 'Rust tools development comparison', 'agent': 'research', 'model': specification['model']})['data']
+        sid = created['id']
+        assert created['location']['directory'] == '/workspace' and created['model'] == specification['model']
+        write('binding.json', existing.public(created))
+        write('cgroup-before.json', existing.cgroup())
+        result['startup_seconds'] = time.monotonic() - started
+        agent_started = time.monotonic()
+        deadline = time.monotonic() + specification['timeout_seconds']
+        for index, turn in enumerate(specification['turns']):
+            for path, content in turn.get('replace', {}).items():
+                target = Path('/workspace') / path
+                if not target.resolve().is_relative_to(Path('/workspace')) or target.is_symlink():
+                    raise ValueError('invalid trusted mutation path')
+                target.write_text(content)
+            write(f'prompt-{index}.json', {'text': turn['prompt']})
+            write(f'admission-{index}.json', {'time_ns': time.time_ns(), 'session_id': sid})
+            prior_idle = server.request('GET', f'/api/session/{sid}')['data'].get('time', {}).get('idle')
+            server.request('POST', f'/api/session/{sid}/prompt', {'text': turn['prompt']})
+            while time.monotonic() < deadline:
+                session = server.request('GET', f'/api/session/{sid}')['data']
+                if existing.reported_tokens(session['tokens']) > specification['token_budget']:
+                    raise RuntimeError('observed token threshold exceeded (may overshoot)')
+                if (session.get('time', {}).get('idle') and session['time']['idle'] != prior_idle
+                        and session.get('outcome') in ('succeeded', 'failed', 'interrupted')):
+                    break
+                time.sleep(.25)
+            else:
+                raise TimeoutError('task deadline')
+            entries, pages = messages(server, sid)
+            complete = True
+            write(f'message-pages-{index}.json', pages)
+            previous = result['turns'][-1]['message_count'] if result['turns'] else 0
+            added = entries[previous:]
+            assert any(item.get('type') == 'assistant' for item in added), 'new turn has no new assistant request'
+            text = [part.get('text', '') for item in added if item.get('type') == 'assistant'
+                    for part in item.get('content', []) if part.get('type') == 'text']
+            result['answers'].append(text[-1] if text else '')
+            result['turns'].append({'message_count': len(entries), 'outcome': session.get('outcome')})
+            write('partial-result.json', result)
+            if session.get('outcome') != 'succeeded':
+                raise RuntimeError('model session failed')
+        result['agent_interval_seconds'] = time.monotonic() - agent_started
+        result['status'] = 'passed'
+    except BaseException as error:
+        result['error'] = type(error).__name__ + ': ' + str(error)
+        if sid:
+            try:
+                server.request('POST', f'/api/session/{sid}/interrupt', {})
+            except Exception:
+                pass
+    finally:
+        if sid:
+            try:
+                session = server.request('GET', f'/api/session/{sid}')['data']
+                entries, pages = messages(server, sid)
+                complete = True
+                write('message-pages.json', pages)
+                write('messages.json', existing.public(entries))
+                write('session.json', existing.public(session))
+                result.update(summarize(session, entries, complete))
+            except Exception as error:
+                result['capture_error'] = type(error).__name__
+                result['usage_complete'] = False
+        write('cgroup-after.json', existing.cgroup())
+        cleanup_started = time.monotonic()
+        write('server-stop.json', server.stop())
+        result['server_cleanup_seconds'] = time.monotonic() - cleanup_started
+        result['worker_seconds'] = time.monotonic() - started
+        write('manifest.json', existing.public(result))
+    return result['status'] == 'passed'
+
+
+if __name__ == '__main__':
+    raise SystemExit(0 if main() else 1)

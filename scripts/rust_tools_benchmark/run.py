@@ -1,0 +1,416 @@
+"""Frozen, sequential OpenCode native-versus-Rust development comparisons."""
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import random
+import shutil
+import statistics
+import sys
+import time
+import uuid
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+HARNESS = ROOT / 'scripts/opencode_benchmark/harness'
+sys.path.insert(0, str(HARNESS))
+import container_session as lifecycle  # noqa: E402
+from evidence_safety import collect_private_values, scrub_state_evidence  # noqa: E402
+from fixtures import CASES, FILES, case_by_id  # noqa: E402
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def save(path, value):
+    path.write_text(json.dumps(value, indent=2, allow_nan=False) + '\n')
+    with path.open('rb') as stream:
+        os.fsync(stream.fileno())
+
+
+def load(path):
+    return json.loads(Path(path).read_text())
+
+
+def call(argv, **kwargs):
+    return lifecycle.command(list(map(str, argv)), **kwargs)
+
+
+def source_pins():
+    paths = [*HERE.glob('*.py'), HERE / 'Dockerfile',
+             *[HARNESS / name for name in ('container_common.py', 'container_session.py', 'container_worker.py', 'native_read_evidence.py', 'evidence_safety.py', 'trial_guards.py')],
+             *[ROOT / 'scripts/selective_context/isolation' / name for name in ('network.py', 'allowlist_proxy.py')]]
+    return {str(path.relative_to(ROOT)): sha(path) for path in sorted(paths)}
+
+
+def configuration(arm):
+    config = lifecycle.configuration('plain', None)
+    config['agents']['research']['steps'] = 16
+    config['agents']['research']['system'] = ('Complete the user task using the available tools efficiently. '
+        'Batch independent searches, reads or shell work when useful. Use only /workspace. '
+        'Do not inspect runtime, credentials, other directories, network services or subagents. '
+        'Keep final answers concise. Native tools remain available as fallback.')
+    config['providers'] = {'openai': {'settings': {'transport': 'http', 'encoding': 'none'}}}
+    if arm == 'rust':
+        config['mcp'] = {'servers': {'code_tools': {'type': 'local', 'command': ['/opt/code-tools', '--root', '/workspace'],
+            'cwd': '/workspace', 'codemode': False,
+            'timeout': {'startup': 10000, 'catalog': 10000, 'execution': 30000}}}}
+    return config
+
+
+def freeze(args):
+    destination = args.out.resolve()
+    destination.mkdir(parents=True, exist_ok=False)
+    image = call(['docker', 'image', 'inspect', args.image, '--format', '{{.Id}}'])
+    assert image['returncode'] == 0 and image['stdout'].strip() == args.image and args.image.startswith('sha256:')
+    assert args.repetitions >= 1
+    selected = CASES if not args.tasks else [case_by_id(name) for name in args.tasks]
+    assert len({c['id'] for c in selected}) == len(selected)
+    tasks = []
+    for case in selected:
+        folder = destination / 'fixtures' / case['id']
+        folder.mkdir(parents=True)
+        for name, content in FILES.items():
+            path = folder / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+        tasks.append({**case, 'fixture': str(folder), 'fixture_sha256': {name: sha(folder / name) for name in FILES}})
+    attempts = []
+    generator = random.Random(args.order_seed)
+    for index, case in enumerate(tasks):
+        initial = generator.randrange(2)
+        for repetition in range(args.repetitions):
+            arms = ['native', 'rust'] if (initial + repetition) % 2 == 0 else ['rust', 'native']
+            attempts.extend({'id': f'{case["id"]}-{repetition+1}-{arm}', 'task_id': case['id'], 'repetition': repetition+1, 'arm': arm} for arm in arms)
+    protocol = {'schema': 'cami-rust-tools-development/1', 'scope': 'Authored development fixtures, not heldout, production or generalization evidence',
+        'model': {'providerID': 'openai', 'id': 'gpt-6.1-sol', 'variant': 'high'},
+        'model_pin_limit': 'This is the installed provider model id, not a provider-attested immutable weights snapshot.',
+        'image': args.image, 'opencode_binary': str(args.opencode_binary.resolve()), 'opencode_sha256': sha(args.opencode_binary),
+        'rust_binary': str(args.rust_binary.resolve()), 'rust_sha256': sha(args.rust_binary),
+        'source_pins': source_pins(), 'tasks': tasks, 'attempts': attempts, 'repetitions': args.repetitions,
+        'order_seed': args.order_seed,
+        'timeout_seconds': 180, 'observed_token_budget': 100000,
+        'resource_limits': {'memory_bytes': 1258291200, 'cpus': 1, 'pids': 128},
+        'configurations': {arm: configuration(arm) for arm in ('native', 'rust')},
+        'primary': {'time': 'Before copying source/Git setup through container/auth/MCP/model/tools/cleanup/offline grading/durable result. Timing-receipt write excluded. Image and binary build and shared study-network setup reported separately.',
+                    'tokens': 'Observed disjoint OpenCode input+output+reasoning+cache.read+cache.write over the complete session. Unknown remains null; hidden provider retries/billing not certified.',
+                    'estimator': 'Mean per task across repetitions, then median task ratios; retain failures. One-repeat pilot is diagnostic only.',
+                    'milestone_gate': 'At least five repeats per task; both ratios and task-cluster 95% upper bounds <=0.5; complete operational and usage records and no observed task/repository quality regression. New independent task set needed for confirmatory claims.'},
+        'fairness': ['Same original task and source, model/effort/transport, builtins, limits, initial Git, OS/provider cache policy and fresh state.',
+                     'Native may use grep/read/glob/bash, batching and parallel calls; no forced extra native calls or candidate usage.',
+                     'Rust adds demand-driven MCP schemas and may use native fallback. Schema/prompt costs remain in primary tokens.',
+                     'Cold state per workflow; dirty followup is two dependent turns in one session and includes both turns.',
+                     'No grade, expected answer, host repo, other attempt, future source history or Docker socket mounted in agent runtime.'],
+        'secondary': {'tools': 'Actual tool state.status, output presence, byte volume and tool ran-to-completed intervals; executed flag is not an execution predicate.',
+                      'tool_provider_tokens': None, 'why_unknown': 'No complete actual serialized provider request spans; byte counts are not token attribution.'},
+        'setup_attempts': [{'path': str(Path(path).resolve()), 'summary': load(Path(path)/'summary.json'),
+                            'summary_sha256': sha(Path(path)/'summary.json')} for path in (args.setup_evidence or [])],
+        'limitations': ['Synthetic small development fixtures; task diversity is limited.', 'Shared host; capture load/memory, no dedicated-host claim.',
+                       'Private /state credentials share tool UID; external-directory permission is not OS credential separation.',
+                       'Provider-only proxy restricts egress; it does not certify remote provider internals.',
+                       'Installed model alias and normalized usage cannot certify weights, exact raw missingness, hidden retries or billing.']}
+    save(destination / 'protocol.json', protocol)
+    save(destination / 'seal.json', {'sha256': sha(destination / 'protocol.json'), 'time_ns': time.time_ns()})
+    print(json.dumps({'protocol': str(destination / 'protocol.json'), 'attempts': len(attempts), 'model_calls': 0}))
+
+
+def network_module(folder, image):
+    spec = importlib.util.spec_from_file_location('rust_tools_network', ROOT / 'scripts/selective_context/isolation/network.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.RUN, module.IMAGE = folder, image
+    return module
+
+
+def stop_network(module):
+    record = load(module.RUN / 'network-ownership.json')
+    results = []
+    for kind, key in [('container', 'proxy'), ('network', 'network')]:
+        inspected = call(['docker', kind, 'inspect', record[key]])
+        if inspected['returncode']:
+            results.append({'kind': kind, 'name': record[key], 'absent': True})
+            continue
+        item = json.loads(inspected['stdout'])[0]
+        labels = item.get('Config', {}).get('Labels', {}) if kind == 'container' else item.get('Labels', {})
+        assert labels.get('cami.selective.owned') == 'true' and record['nonce'] in record[key]
+        argv = ['docker', 'rm', '--force', record[key]] if kind == 'container' else ['docker', 'network', 'rm', record[key]]
+        removed = call(argv)
+        results.append(removed)
+        assert removed['returncode'] == 0, 'owned network cleanup failed'
+    save(module.RUN / 'network-cleanup.json', results)
+
+
+def resource_snapshot():
+    values = {}
+    for line in Path('/proc/meminfo').read_text().splitlines():
+        name, value = line.split(':', 1)
+        if name in ('MemAvailable', 'SwapTotal', 'SwapFree'):
+            values[name] = int(value.strip().split()[0]) * 1024
+    values.update(loadavg=os.getloadavg(), free_disk_bytes=shutil.disk_usage(ROOT).free)
+    return values
+
+
+def verify(protocol_path):
+    protocol = load(protocol_path)
+    assert load(protocol_path.with_name('seal.json'))['sha256'] == sha(protocol_path)
+    assert protocol['source_pins'] == source_pins(), 'controller or helper changed after freeze'
+    assert sha(protocol['opencode_binary']) == protocol['opencode_sha256']
+    assert sha(protocol['rust_binary']) == protocol['rust_sha256']
+    for task in protocol['tasks']:
+        actual = {str(p.relative_to(task['fixture'])): sha(p) for p in Path(task['fixture']).rglob('*') if p.is_file()}
+        assert actual == task['fixture_sha256'], 'fixture changed'
+    return protocol
+
+
+def grade(protocol, task, workspace, answers, folder):
+    answer_path = folder / 'answers.json'
+    save(answer_path, answers)
+    if any(p.is_symlink() or (not p.is_file() and not p.is_dir()) for p in workspace.rglob('*')):
+        return {'quality': False, 'error': 'nonregular candidate submission'}
+    if sum(p.stat().st_size for p in workspace.rglob('*') if p.is_file()) > 16 * 1024**2:
+        return {'quality': False, 'error': 'candidate submission exceeds 16MiB'}
+    result = call(['docker', 'run', '--rm', '--pull=never', '--network=none', '--user=65534:65534', '--cap-drop=ALL',
+        '--security-opt=no-new-privileges', '--read-only', '--memory=256m', '--cpus=1', '--pids-limit=64',
+        '--tmpfs', '/tmp:rw,nosuid,nodev,size=32m', '--mount', f'type=bind,src={workspace},dst=/workspace,readonly',
+        '--mount', f'type=bind,src={HERE / "grade.py"},dst=/grade.py,readonly',
+        '--mount', f'type=bind,src={answer_path},dst=/answers.json,readonly', '--entrypoint', 'python', protocol['image'], '-I', '/grade.py', task['id']], timeout=30)
+    save(folder / 'grade-process.json', result)
+    return {'quality': result['returncode'] == 0, 'returncode': result['returncode']}
+
+
+def execute(protocol, task, attempt, folder, network, *, run_model=True):
+    started = time.monotonic()
+    folder.mkdir()
+    save(folder / 'start.json', {'time_ns': time.time_ns(), 'resources': resource_snapshot(), 'attempt': attempt})
+    result = {**attempt, 'operational': False, 'quality': False, 'usage_complete': False, 'observed_tokens': None}
+    workspace, state = folder / 'workspace', folder / 'private-state'
+    name = 'cami-rust-dev-' + uuid.uuid4().hex
+    writers_stopped = False
+    private_values = set()
+    phases = {}
+    try:
+        shutil.copytree(task['fixture'], workspace)
+        for argv in [['git', 'init', '-q', workspace], ['git', '-C', workspace, 'add', '.'],
+                     ['git', '-C', workspace, '-c', 'user.name=Development', '-c', 'user.email=dev@example.invalid', 'commit', '-qm', 'Initial source']]:
+            control = call(argv)
+            assert control['returncode'] == 0, 'initial Git failed'
+        phases['source_copy_and_git_seconds'] = time.monotonic() - started
+        state.mkdir()
+        config_path = state / 'config/opencode/opencode.json'
+        config_path.parent.mkdir(parents=True)
+        save(config_path, protocol['configurations'][attempt['arm']])
+        lifecycle.chown_owned(state)
+        lifecycle.chown_owned(workspace)
+        argv = ['docker', 'run', '--detach', '--pull=never', '--init', '--name', name, '--label', 'cami.rust.dev.owned=true',
+            '--network', network, '--user=65534:65534', '--cap-drop=ALL', '--security-opt=no-new-privileges', '--read-only',
+            '--memory=1200m', '--cpus=1', '--pids-limit=128', '--tmpfs', '/tmp:rw,nosuid,nodev,size=256m', '--workdir', '/workspace']
+        mounts = [(workspace, '/workspace', False), (state, '/state', False), (HARNESS, '/opt/harness', True),
+                  (HERE / 'worker.py', '/opt/worker.py', True), (Path(protocol['opencode_binary']), '/opt/opencode', True),
+                  (Path(protocol['rust_binary']), '/opt/code-tools', True)]
+        # Both arms have the same generic runtime mounts; only MCP registration differs.
+        for host, guest, readonly in mounts:
+            argv += ['--mount', f'type=bind,src={host},dst={guest}' + (',readonly' if readonly else '')]
+        env = {'PYTHONPATH': '/opt/harness', 'PYTHONSAFEPATH': '1', 'PYTHONDONTWRITEBYTECODE': '1',
+               'OPENCODE_DB': '/state/data/opencode/session.db', 'OPENCODE_CONFIG_DIR': '/state/config/opencode',
+               'OPENCODE_CONFIG': '/state/config/opencode/opencode.json', 'OPENCODE_CONFIG_PROJECT_DISABLE': '1',
+               'OPENCODE_DISABLE_CLAUDE_CODE': '1', 'OPENCODE_DISABLE_MODELS_FETCH': '1', 'OPENCODE_LOG_LEVEL': 'none',
+               'XDG_DATA_HOME': '/state/data', 'XDG_CONFIG_HOME': '/state/config', 'XDG_CACHE_HOME': '/state/cache',
+            'XDG_STATE_HOME': '/state/state', 'OPENCODE_TEST_HOME': '/state/home',
+               'HTTP_PROXY': 'http://provider-proxy:8080', 'HTTPS_PROXY': 'http://provider-proxy:8080',
+               'ALL_PROXY': 'http://provider-proxy:8080', 'NO_PROXY': 'localhost,127.0.0.1'}
+        for key, value in env.items():
+            argv += ['--env', key + '=' + value]
+        argv += ['--entrypoint', 'python', protocol['image'], '-c', 'import time;time.sleep(86400)']
+        launch = call(argv)
+        phases['container_launch_seconds'] = launch['wall_seconds']
+        save(folder / 'launch.json', launch)
+        assert launch['returncode'] == 0, 'container startup failed'
+        # No auth body is materialized by this controller or written to evidence.
+        if run_model:
+            transfer = lifecycle.credential_pipe(name, state, lifecycle.shared_service_url(), binary=Path(protocol['opencode_binary']))
+            phases['credential_transfer_seconds'] = transfer['wall_seconds']
+            save(folder / 'credential-transfer.json', transfer)
+            assert transfer['status'] == 'passed', 'credential import failed'
+        private_values = collect_private_values(state, expect_credential=run_model)
+        specification = {'arm': attempt['arm'], 'model': protocol['model'], 'turns': task['turns'] if run_model else [],
+                         'timeout_seconds': protocol['timeout_seconds'], 'token_budget': protocol['observed_token_budget']}
+        process = call(['docker', 'exec', '-i', name, 'python', '/opt/worker.py'],
+                       input_bytes=json.dumps(specification).encode(), timeout=protocol['timeout_seconds'] + 100)
+        phases['worker_inclusive_seconds'] = process['wall_seconds']
+        process['stdout'] = process['stderr'] = '[Private diagnostics; sanitized worker evidence is exported after stopping writers.]'
+        save(folder / 'worker-process.json', process)
+        result['worker_returncode'] = process['returncode']
+    except BaseException as error:
+        result['error'] = type(error).__name__ + ': ' + str(error)
+    finally:
+        removal = call(['docker', 'rm', '--force', name])
+        phases['container_cleanup_seconds'] = removal['wall_seconds']
+        save(folder / 'container-remove.json', removal)
+        writers_stopped = removal['returncode'] == 0
+        result['container_cleanup_proven'] = writers_stopped
+        try:
+            if writers_stopped and state.exists():
+                publication = scrub_state_evidence(state, expect_credential=run_model, initial_private_values=private_values)
+                save(folder / 'publication.json', publication)
+                if publication['status'] == 'passed':
+                    shutil.copytree(state / 'evidence', folder / 'evidence')
+                    worker = load(folder / 'evidence/manifest.json')
+                    result.update({k: worker.get(k) for k in ('usage_complete', 'observed_tokens', 'known_observed_tokens', 'session_tokens', 'assistant_requests', 'tools', 'provider_tiers', 'tool_attributable_provider_tokens')})
+                    result['operational'] = worker['status'] == 'passed' and result.get('worker_returncode') == 0
+                    phases.update({k: worker.get(k) for k in ('startup_seconds', 'agent_interval_seconds', 'server_cleanup_seconds')})
+                    if run_model:
+                        grade_started = time.monotonic()
+                        result.update(grade(protocol, task, workspace, worker.get('answers', []), folder))
+                        phases['offline_grading_seconds'] = time.monotonic() - grade_started
+                    else:
+                        result['no_model_verified'] = worker.get('assistant_requests') == 0 and worker.get('known_observed_tokens') == 0
+                else:
+                    result['publication_error'] = publication['status']
+        except BaseException as error:
+            result['publication_or_grade_error'] = type(error).__name__ + ': ' + str(error)
+        if writers_stopped and state.exists():
+            shutil.rmtree(state)
+        result['state_removed'] = not state.exists()
+        result['phases'] = phases
+        save(folder / 'result.json', result)
+        save(folder / 'timing.json', {'seconds': time.monotonic() - started, 'resources': resource_snapshot()})
+    return result
+
+
+def preflight(args):
+    args.out = args.out.resolve()
+    args.out.mkdir(parents=True, exist_ok=False)
+    fixture = args.out / 'fixture'
+    fixture.mkdir()
+    for name, content in FILES.items():
+        path = fixture / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+    protocol = {'image': args.image, 'rust_binary': str(args.rust_binary.resolve()),
+                'opencode_binary': str(args.opencode_binary.resolve()),
+                'model': {'providerID': 'openai', 'id': 'gpt-6.1-sol', 'variant': 'high'},
+                'configurations': {arm: configuration(arm) for arm in ('native', 'rust')},
+                'timeout_seconds': 60, 'observed_token_budget': 100000}
+    network = network_module(args.out / 'network', protocol['image'])
+    records = []
+    try:
+        network.start()
+        name = load(network.RUN / 'network-ownership.json')['network']
+        for arm in ('native', 'rust'):
+            result = execute(protocol, {'fixture': str(fixture), 'turns': [], 'id': 'preflight'},
+                             {'id': arm, 'arm': arm}, args.out / arm, name, run_model=False)
+            records.append(result)
+            assert result['operational'] and result['no_model_verified'] and result['container_cleanup_proven'] and result['state_removed'], result
+    finally:
+        if (network.RUN / 'network-ownership.json').exists():
+            stop_network(network)
+        save(args.out / 'preflight.json', {'records': records, 'model_calls': 0})
+    print(json.dumps({'preflight': str(args.out), 'passed': True, 'model_calls': 0}))
+
+
+def run(args):
+    assert args.run_model, 'explicit --run-model required'
+    protocol = verify(args.protocol.resolve())
+    args.out = args.out.resolve()
+    args.out.mkdir(parents=True, exist_ok=True)
+    identity = {'protocol_sha256': sha(args.protocol)}
+    binding = args.out / 'protocol-binding.json'
+    if binding.exists():
+        assert load(binding) == identity
+    else:
+        save(binding, identity)
+    network = network_module(args.out / ('network-' + uuid.uuid4().hex), protocol['image'])
+    setup_started = time.monotonic()
+    try:
+        network.start()
+        save(network.RUN / 'setup-time.json', {'seconds': time.monotonic() - setup_started})
+        name = load(network.RUN / 'network-ownership.json')['network']
+        tasks = {task['id']: task for task in protocol['tasks']}
+        attempts = 0
+        for attempt in protocol['attempts']:
+            folder = args.out / attempt['id']
+            if (folder / 'timing.json').exists():
+                continue  # Immutable terminal attempt, including failures; never rerun.
+            if folder.exists():
+                raise ValueError('incomplete attempt requires audit, never silently retry')
+            resources = resource_snapshot()
+            if resources['MemAvailable'] < 768 * 1024**2 or resources['free_disk_bytes'] < 5 * 1024**3:
+                raise RuntimeError('resource admission failed before new model session')
+            if sum(p.stat().st_size for p in args.out.rglob('*') if p.is_file()) > 1700 * 1024**2:
+                raise RuntimeError('evidence retention admission limit; preserve existing artifacts before continuing')
+            result = execute(protocol, tasks[attempt['task_id']], attempt, folder, name)
+            print(json.dumps({'id': attempt['id'], 'quality': result['quality'], 'operational': result['operational'], 'observed_tokens': result['observed_tokens']}), flush=True)
+            attempts += 1
+            if not result['container_cleanup_proven'] or not result['state_removed'] or not result['operational'] or not result['usage_complete']:
+                raise RuntimeError('operational/usage failure; diagnose before any more paid attempts')
+            if attempts >= args.max_attempts:
+                break
+    finally:
+        if (network.RUN / 'network-ownership.json').exists():
+            stopped = time.monotonic()
+            stop_network(network)
+            save(network.RUN / 'cleanup-time.json', {'seconds': time.monotonic() - stopped})
+
+
+def analyze(args):
+    protocol = load(args.protocol)
+    rows = []
+    for attempt in protocol['attempts']:
+        folder = args.out / attempt['id']
+        row = {**attempt, 'seconds': None, 'observed_tokens': None, 'quality': False, 'operational': False}
+        if (folder / 'result.json').exists():
+            row.update(load(folder / 'result.json'))
+        if (folder / 'timing.json').exists():
+            row['seconds'] = load(folder / 'timing.json')['seconds']
+        rows.append(row)
+    ratios = []
+    for task in protocol['tasks']:
+        group = [row for row in rows if row['task_id'] == task['id']]
+        metrics = {}
+        for metric in ('seconds', 'observed_tokens'):
+            by_arm = {arm: [r[metric] for r in group if r['arm'] == arm] for arm in ('native', 'rust')}
+            metrics[metric] = (statistics.mean(by_arm['rust']) / statistics.mean(by_arm['native'])
+                               if all(v is not None for values in by_arm.values() for v in values) and statistics.mean(by_arm['native']) else None)
+        ratios.append({'task_id': task['id'], **metrics})
+    result = {'schema': 'cami-rust-tools-development-results/1', 'scheduled': len(rows),
+              'terminal': sum(r['seconds'] is not None for r in rows), 'rows': rows, 'task_ratios': ratios,
+              'median_task_ratios': {m: statistics.median([r[m] for r in ratios]) if all(r[m] is not None for r in ratios) else None for m in ('seconds', 'observed_tokens')},
+              'efficacy_claim_allowed': False, 'reason': 'Development only; tiny pilots and disclosed tasks cannot establish independent efficacy.',
+              'tool_attributable_provider_tokens': None, 'limitations': protocol['limitations']}
+    save(args.out / 'analysis.json', result)
+    print(json.dumps({key: value for key, value in result.items() if key != 'rows'}))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='operation', required=True)
+    freeze_parser = sub.add_parser('freeze')
+    freeze_parser.add_argument('--image', required=True)
+    freeze_parser.add_argument('--rust-binary', type=Path, required=True)
+    freeze_parser.add_argument('--opencode-binary', type=Path, default=Path('/root/.opencode/bin/opencode'))
+    freeze_parser.add_argument('--out', type=Path, required=True)
+    freeze_parser.add_argument('--repetitions', type=int, default=1)
+    freeze_parser.add_argument('--order-seed', type=int, default=20261209)
+    freeze_parser.add_argument('--tasks', nargs='+', choices=[case['id'] for case in CASES])
+    freeze_parser.add_argument('--setup-evidence', nargs='*')
+    check_parser = sub.add_parser('preflight')
+    check_parser.add_argument('--image', required=True)
+    check_parser.add_argument('--rust-binary', type=Path, required=True)
+    check_parser.add_argument('--opencode-binary', type=Path, default=Path('/root/.opencode/bin/opencode'))
+    check_parser.add_argument('--out', type=Path, required=True)
+    for name in ('run', 'analyze'):
+        command = sub.add_parser(name)
+        command.add_argument('--protocol', type=Path, required=True)
+        command.add_argument('--out', type=Path, required=True)
+        if name == 'run':
+            command.add_argument('--run-model', action='store_true')
+            command.add_argument('--max-attempts', type=int, default=2)
+    args = parser.parse_args()
+    {'freeze': freeze, 'run': run, 'analyze': analyze, 'preflight': preflight}[args.operation](args)
+
+
+if __name__ == '__main__':
+    main()

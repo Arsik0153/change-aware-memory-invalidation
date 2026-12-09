@@ -1,0 +1,102 @@
+[
+  {
+    "id": "msg_25c1a2058001y5OEFg0lL7hCjX",
+    "type": "user",
+    "time": {
+      "created": 1796841545896
+    }
+  },
+  {
+    "id": "msg_25c1a20ac001IY1jgHLwAbbJy3",
+    "type": "assistant",
+    "time": {
+      "created": 1796841545904,
+      "streamed": 1796841547988,
+      "completed": 1796841547991
+    },
+    "model": {
+      "id": "gpt-6.1-sol",
+      "providerID": "openai",
+      "variant": "high"
+    },
+    "agent": "build",
+    "finish": "tool-calls",
+    "cost": 0,
+    "tokens": {
+      "input": 924,
+      "output": 34,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "content": [
+      {
+        "type": "tool",
+        "id": "call_93dbc67c36ee48b0afb5d9c3ee052bde",
+        "name": "read",
+        "executed": false,
+        "state": {
+          "status": "completed",
+          "input": {
+            "path": "/tmp/cami-native-audit-smoke-g_twync9/workspace/note.txt"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Read file /tmp/cami-native-audit-smoke-g_twync9/workspace/note.txt, lines 1-1\n1: TOKEN=native-00cd84ec84ca"
+            }
+          ],
+          "metadata": {
+            "truncated": false
+          }
+        },
+        "time": {
+          "created": 1796841547532,
+          "ran": 1796841547970,
+          "completed": 1796841547979
+        }
+      }
+    ]
+  },
+  {
+    "id": "msg_25c1a28e5001k7AC2a6VelJqdK",
+    "type": "assistant",
+    "time": {
+      "created": 1796841548013,
+      "streamed": 1796841549500,
+      "completed": 1796841549502
+    },
+    "model": {
+      "id": "gpt-6.1-sol",
+      "providerID": "openai",
+      "variant": "high"
+    },
+    "agent": "build",
+    "finish": "stop",
+    "cost": 0,
+    "tokens": {
+      "input": 1007,
+      "output": 12,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "native-00cd84ec84ca"
+      }
+    ]
+  },
+  {
+    "id": "msg_25c1a2ec2001WwmYb3NsYKJFHV",
+    "type": "idle",
+    "time": {
+      "created": 1796841549506
+    }
+  }
+]

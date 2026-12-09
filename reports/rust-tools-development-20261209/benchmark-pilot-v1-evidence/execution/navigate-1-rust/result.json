@@ -1,0 +1,103 @@
+{
+  "id": "navigate-1-rust",
+  "task_id": "navigate",
+  "repetition": 1,
+  "arm": "rust",
+  "operational": true,
+  "quality": true,
+  "usage_complete": true,
+  "observed_tokens": 23328,
+  "worker_returncode": 0,
+  "container_cleanup_proven": true,
+  "known_observed_tokens": 23328,
+  "session_tokens": {
+    "input": 4693,
+    "output": 203,
+    "reasoning": 0,
+    "cache": {
+      "read": 18432,
+      "write": 0
+    }
+  },
+  "assistant_requests": 6,
+  "tools": [
+    {
+      "name": "code_tools_code_find",
+      "id": "call_8097bff6a9d54cb2800b0af7ab8b760a",
+      "status": "error",
+      "elapsed_seconds": 0.015,
+      "output_field": null,
+      "output_json_bytes": null
+    },
+    {
+      "name": "read",
+      "id": "call_379ed09126014ffba2cefdc02122bfd2",
+      "status": "completed",
+      "elapsed_seconds": 0.005,
+      "output_field": "content",
+      "output_json_bytes": 112
+    },
+    {
+      "name": "grep",
+      "id": "call_0fe9a3575b3b4f2b976feafc15101fc8",
+      "status": "completed",
+      "elapsed_seconds": 0.038,
+      "output_field": "content",
+      "output_json_bytes": 745
+    },
+    {
+      "name": "read",
+      "id": "call_36dec3edf95f48c48515f6f4a70472a7",
+      "status": "completed",
+      "elapsed_seconds": 0.006,
+      "output_field": "content",
+      "output_json_bytes": 167
+    },
+    {
+      "name": "read",
+      "id": "call_6bccb982100441f7bb1844d5bd485c9b",
+      "status": "completed",
+      "elapsed_seconds": 0.03,
+      "output_field": "content",
+      "output_json_bytes": 250
+    },
+    {
+      "name": "read",
+      "id": "call_b4d61f97746347308087b50b887df143",
+      "status": "completed",
+      "elapsed_seconds": 0.016,
+      "output_field": "content",
+      "output_json_bytes": 347
+    },
+    {
+      "name": "read",
+      "id": "call_24abfc0f9fea49f6add7c723573cd11e",
+      "status": "completed",
+      "elapsed_seconds": 0.012,
+      "output_field": "content",
+      "output_json_bytes": 274
+    }
+  ],
+  "provider_tiers": [
+    "default",
+    "default",
+    "default",
+    "default",
+    "default",
+    "default"
+  ],
+  "tool_attributable_provider_tokens": null,
+  "returncode": 0,
+  "state_removed": true,
+  "phases": {
+    "source_copy_and_git_seconds": 0.020352952182292938,
+    "container_launch_seconds": 0.2983958162367344,
+    "credential_transfer_seconds": 1.985255604609847,
+    "worker_inclusive_seconds": 16.10642037075013,
+    "container_cleanup_seconds": 0.16125465277582407,
+    "startup_seconds": 2.7041326481848955,
+    "agent_interval_seconds": 12.880928666330874,
+    "server_cleanup_seconds": 0.15411606431007385,
+    "offline_grading_seconds": 0.30374656710773706
+  }
+}

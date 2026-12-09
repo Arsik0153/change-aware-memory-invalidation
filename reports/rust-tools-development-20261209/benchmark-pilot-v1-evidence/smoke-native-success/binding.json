@@ -1,0 +1,30 @@
+{
+  "id": "ses_da3e5e01fffeE26foZAvM0b0Nc",
+  "title": "Native read bounded smoke",
+  "model": {
+    "id": "gpt-6.1-sol",
+    "providerID": "openai",
+    "variant": "high"
+  },
+  "location": {
+    "directory": "/tmp/cami-native-audit-smoke-g_twync9/workspace"
+  },
+  "agent": "build",
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "/tmp/cami-native-audit-smoke-g_twync9/workspace/note.txt",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "note.txt",
+      "effect": "allow"
+    }
+  ]
+}

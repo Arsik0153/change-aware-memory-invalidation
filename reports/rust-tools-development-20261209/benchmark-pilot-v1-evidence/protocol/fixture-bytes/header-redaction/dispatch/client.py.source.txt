@@ -1,0 +1,7 @@
+from .config import timeout_ms
+
+def request_options(options):
+    return {"timeout_ms": timeout_ms(options), "retries": options.get("retries", 2)}
+
+def endpoint(base, path):
+    return base.rstrip("/") + "/" + path.lstrip("/")

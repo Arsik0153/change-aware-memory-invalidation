@@ -1,0 +1,97 @@
+[
+  {
+    "id": "msg_25c19052b001a7pWBm76o0rlCe",
+    "type": "user",
+    "time": {
+      "created": 1796841473505
+    }
+  },
+  {
+    "id": "msg_25c1905e9001txpIY7dK1Nhf95",
+    "type": "assistant",
+    "time": {
+      "created": 1796841473518,
+      "streamed": 1796841478624,
+      "completed": 1796841478627
+    },
+    "model": {
+      "id": "gpt-6.1-sol",
+      "providerID": "openai",
+      "variant": "high"
+    },
+    "agent": "build",
+    "finish": "tool-calls",
+    "cost": 0,
+    "tokens": {
+      "input": 928,
+      "output": 36,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "content": [
+      {
+        "type": "tool",
+        "id": "call_7d8e7a19922648fb914d26becd7ab279",
+        "name": "read",
+        "executed": false,
+        "state": {
+          "status": "error",
+          "input": {
+            "path": "/tmp/cami-native-audit-smoke-0ovsx2pz/workspace/note.txt"
+          },
+          "error": {
+            "type": "permission.rejected",
+            "message": "Permission denied: read"
+          }
+        },
+        "time": {
+          "created": 1796841478191,
+          "ran": 1796841478607,
+          "completed": 1796841478617
+        }
+      }
+    ]
+  },
+  {
+    "id": "msg_25c1919f4001OccgcCeAVBNcZy",
+    "type": "assistant",
+    "time": {
+      "created": 1796841478652,
+      "streamed": 1796841485231,
+      "completed": 1796841485234
+    },
+    "model": {
+      "id": "gpt-6.1-sol",
+      "providerID": "openai",
+      "variant": "high"
+    },
+    "agent": "build",
+    "finish": "stop",
+    "cost": 0,
+    "tokens": {
+      "input": 994,
+      "output": 14,
+      "reasoning": 27,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Unable to read TOKEN: permission denied."
+      }
+    ]
+  },
+  {
+    "id": "msg_25c1933b80010qI79bcVSRLUVM",
+    "type": "idle",
+    "time": {
+      "created": 1796841485240
+    }
+  }
+]

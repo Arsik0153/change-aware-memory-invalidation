@@ -1,0 +1,356 @@
+{
+  "schema": "cami-rust-tools-development-pilot/1",
+  "verdict": "negative diagnostic; no 2x or generalization claim",
+  "repetitions_per_arm": 1,
+  "tasks": 1,
+  "task": "navigate",
+  "order": [
+    "rust",
+    "native"
+  ],
+  "protocol_sha256": "869c386b9c937aa8a66047d5115d016bbf74defe9fcaf2a1b960f4971bb810db",
+  "product_commit": "ba051e1",
+  "rust_sha256": "383cada8590952ab74590fe05663f7b3e0c740ba25540ef762028e8b481caba5",
+  "opencode_sha256": "8d060e1d2fbb9bb44cf09ae6ed1f3f6a7cff070b5227e2f90970132b23a92050",
+  "image": "sha256:1542d214d3c026401091e1f7ee3c9eeec4f44105d4a4dd13dc7a14b9dc0585ba",
+  "arms": {
+    "native": {
+      "id": "navigate-1-native",
+      "task_id": "navigate",
+      "repetition": 1,
+      "arm": "native",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 13299,
+      "worker_returncode": 0,
+      "container_cleanup_proven": true,
+      "known_observed_tokens": 13299,
+      "session_tokens": {
+        "input": 3946,
+        "output": 137,
+        "reasoning": 0,
+        "cache": {
+          "read": 9216,
+          "write": 0
+        }
+      },
+      "assistant_requests": 4,
+      "tools": [
+        {
+          "name": "read",
+          "id": "call_c6d0e6339fbc435781ad0b5fe2047fe7",
+          "status": "completed",
+          "elapsed_seconds": 0.013,
+          "output_field": "content",
+          "output_json_bytes": 112
+        },
+        {
+          "name": "grep",
+          "id": "call_e62a553b226042d9923e1180e40a667b",
+          "status": "completed",
+          "elapsed_seconds": 0.035,
+          "output_field": "content",
+          "output_json_bytes": 745
+        },
+        {
+          "name": "read",
+          "id": "call_5189b30c59c440a79bb73baa314b9e15",
+          "status": "completed",
+          "elapsed_seconds": 0.004,
+          "output_field": "content",
+          "output_json_bytes": 250
+        },
+        {
+          "name": "read",
+          "id": "call_9609846fa20f4bea80fb0e92462a36bf",
+          "status": "completed",
+          "elapsed_seconds": 0.01,
+          "output_field": "content",
+          "output_json_bytes": 347
+        },
+        {
+          "name": "read",
+          "id": "call_f86206f03b1f4b159c91fe0ccd1f62e2",
+          "status": "completed",
+          "elapsed_seconds": 0.007,
+          "output_field": "content",
+          "output_json_bytes": 274
+        }
+      ],
+      "provider_tiers": [
+        "default",
+        "default",
+        "default",
+        "default"
+      ],
+      "tool_attributable_provider_tokens": null,
+      "returncode": 0,
+      "state_removed": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.018127926625311375,
+        "container_launch_seconds": 0.19560968037694693,
+        "credential_transfer_seconds": 1.6530192401260138,
+        "worker_inclusive_seconds": 12.812671065330505,
+        "container_cleanup_seconds": 0.16579138301312923,
+        "startup_seconds": 2.303712584078312,
+        "agent_interval_seconds": 10.02926775533706,
+        "server_cleanup_seconds": 0.13749521132558584,
+        "offline_grading_seconds": 0.31942636519670486
+      },
+      "full_seconds": 15.217186396941543
+    },
+    "rust": {
+      "id": "navigate-1-rust",
+      "task_id": "navigate",
+      "repetition": 1,
+      "arm": "rust",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 23328,
+      "worker_returncode": 0,
+      "container_cleanup_proven": true,
+      "known_observed_tokens": 23328,
+      "session_tokens": {
+        "input": 4693,
+        "output": 203,
+        "reasoning": 0,
+        "cache": {
+          "read": 18432,
+          "write": 0
+        }
+      },
+      "assistant_requests": 6,
+      "tools": [
+        {
+          "name": "code_tools_code_find",
+          "id": "call_8097bff6a9d54cb2800b0af7ab8b760a",
+          "status": "error",
+          "elapsed_seconds": 0.015,
+          "output_field": null,
+          "output_json_bytes": null
+        },
+        {
+          "name": "read",
+          "id": "call_379ed09126014ffba2cefdc02122bfd2",
+          "status": "completed",
+          "elapsed_seconds": 0.005,
+          "output_field": "content",
+          "output_json_bytes": 112
+        },
+        {
+          "name": "grep",
+          "id": "call_0fe9a3575b3b4f2b976feafc15101fc8",
+          "status": "completed",
+          "elapsed_seconds": 0.038,
+          "output_field": "content",
+          "output_json_bytes": 745
+        },
+        {
+          "name": "read",
+          "id": "call_36dec3edf95f48c48515f6f4a70472a7",
+          "status": "completed",
+          "elapsed_seconds": 0.006,
+          "output_field": "content",
+          "output_json_bytes": 167
+        },
+        {
+          "name": "read",
+          "id": "call_6bccb982100441f7bb1844d5bd485c9b",
+          "status": "completed",
+          "elapsed_seconds": 0.03,
+          "output_field": "content",
+          "output_json_bytes": 250
+        },
+        {
+          "name": "read",
+          "id": "call_b4d61f97746347308087b50b887df143",
+          "status": "completed",
+          "elapsed_seconds": 0.016,
+          "output_field": "content",
+          "output_json_bytes": 347
+        },
+        {
+          "name": "read",
+          "id": "call_24abfc0f9fea49f6add7c723573cd11e",
+          "status": "completed",
+          "elapsed_seconds": 0.012,
+          "output_field": "content",
+          "output_json_bytes": 274
+        }
+      ],
+      "provider_tiers": [
+        "default",
+        "default",
+        "default",
+        "default",
+        "default",
+        "default"
+      ],
+      "tool_attributable_provider_tokens": null,
+      "returncode": 0,
+      "state_removed": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.020352952182292938,
+        "container_launch_seconds": 0.2983958162367344,
+        "credential_transfer_seconds": 1.985255604609847,
+        "worker_inclusive_seconds": 16.10642037075013,
+        "container_cleanup_seconds": 0.16125465277582407,
+        "startup_seconds": 2.7041326481848955,
+        "agent_interval_seconds": 12.880928666330874,
+        "server_cleanup_seconds": 0.15411606431007385,
+        "offline_grading_seconds": 0.30374656710773706
+      },
+      "full_seconds": 18.930254303850234
+    }
+  },
+  "ratios": {
+    "time": 1.2440048909208978,
+    "all_observed_tokens": 1.7541168508910445
+  },
+  "setup_model_attempts": [
+    {
+      "evidence": "/tmp/cami-native-audit-smoke-0ovsx2pz/evidence",
+      "seconds": 12.19524226989597,
+      "error": null,
+      "timed_out": false,
+      "outcome": "succeeded",
+      "assistant_requests": 2,
+      "tools": [
+        {
+          "type": "tool",
+          "id": "call_7d8e7a19922648fb914d26becd7ab279",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "itemId": "fc_0a968592271aea63016b19a006017887d2b030d953d0fb2ec6"
+          },
+          "state": {
+            "status": "error",
+            "input": {
+              "path": "/tmp/cami-native-audit-smoke-0ovsx2pz/workspace/note.txt"
+            },
+            "error": {
+              "type": "permission.rejected",
+              "message": "Permission denied: read"
+            }
+          },
+          "time": {
+            "created": 1796841478191,
+            "ran": 1796841478607,
+            "completed": 1796841478617
+          }
+        }
+      ],
+      "answer_matches": false,
+      "tokens": {
+        "input": 1922,
+        "output": 50,
+        "reasoning": 27,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "observed_total": 1999,
+      "usage_complete": false,
+      "usage_reconciliation_matches": true,
+      "provider_tiers": [
+        "default",
+        "default"
+      ],
+      "isolation": "shared-service smoke only; not full paired benchmark admission"
+    },
+    {
+      "evidence": "/tmp/cami-native-audit-smoke-g_twync9/evidence",
+      "seconds": 3.9392106728628278,
+      "error": null,
+      "timed_out": false,
+      "outcome": "succeeded",
+      "assistant_requests": 2,
+      "tools": [
+        {
+          "type": "tool",
+          "id": "call_93dbc67c36ee48b0afb5d9c3ee052bde",
+          "name": "read",
+          "executed": false,
+          "native": {
+            "itemId": "fc_067d495fbb9204b5016b19a04b7e2887d2992806360e2c70c0"
+          },
+          "state": {
+            "status": "completed",
+            "input": {
+              "path": "/tmp/cami-native-audit-smoke-g_twync9/workspace/note.txt"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "Read file /tmp/cami-native-audit-smoke-g_twync9/workspace/note.txt, lines 1-1\n1: TOKEN=native-00cd84ec84ca"
+              }
+            ],
+            "metadata": {
+              "truncated": false
+            }
+          },
+          "time": {
+            "created": 1796841547532,
+            "ran": 1796841547970,
+            "completed": 1796841547979
+          }
+        }
+      ],
+      "answer_matches": true,
+      "tokens": {
+        "input": 1931,
+        "output": 46,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      },
+      "observed_total": 1977,
+      "usage_complete": true,
+      "usage_reconciliation_matches": true,
+      "provider_tiers": [
+        "default",
+        "default"
+      ],
+      "isolation": "shared-service smoke only; not full paired benchmark admission"
+    }
+  ],
+  "preflight_failures": [
+    {
+      "attempt": "v1",
+      "model_calls": 0,
+      "cause": "relative Docker bind source rejected; owned partial network cleaned with exact receipt"
+    },
+    {
+      "attempt": "v2-native",
+      "model_calls": 0,
+      "cause": "Path.exists probe on unreadable /root raised PermissionError; corrected to os.access"
+    }
+  ],
+  "no_model_preflight_pass": "v3 native+rust, zero assistants and known tokens",
+  "all_attempt_accounting": {
+    "model_workflows_started": 4,
+    "assistant_requests": 14,
+    "known_observed_tokens": 40603,
+    "known_seconds": 50.281893643550575,
+    "billing": null,
+    "authoring_usage": null,
+    "missingness": "First smoke declared usage_complete=false because its initial exporter stopped before following a nonempty next cursor; known components reconcile. Its flag and all costs remain preserved."
+  },
+  "tool_attributable_provider_tokens": null,
+  "root_cause": "Candidate first code_find received paths:[/workspace], rejected the absolute path, and the model recovered through native tools. All rejected-call and fallback costs retained.",
+  "limits": [
+    "one small authored development navigation case; no patch-quality evidence from this pair",
+    "shared host, single serial observation",
+    "model alias locally pinned, remote immutable weights not attested",
+    "hidden provider retries/raw missingness/billing unverified",
+    "auth/image/network setup differs from steady-session user operation and is separately itemized",
+    "tool output JSON byte counts are not provider token attribution"
+  ],
+  "v1_binary_backup": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-dev-20261209-protocol-v1/runtime/cami-code-tools-v1"
+}

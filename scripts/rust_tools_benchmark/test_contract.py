@@ -1,0 +1,108 @@
+"""Cheap controls for behavior grading and observed usage accounting."""
+import copy
+import importlib.util
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import fixtures  # noqa: E402
+import grade  # noqa: E402
+import run  # noqa: E402
+
+spec = importlib.util.spec_from_file_location('rust_tools_worker', HERE / 'worker.py')
+worker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(worker)
+
+
+class ContractTest(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.workspace = Path(self.temporary.name)
+        for name, content in fixtures.FILES.items():
+            path = self.workspace / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+
+    def tearDown(self):
+        self.temporary.cleanup()
+        for name in list(sys.modules):
+            if name == 'dispatch' or name.startswith('dispatch.'):
+                del sys.modules[name]
+        sys.path[:] = [p for p in sys.path if p != str(self.workspace)]
+
+    def test_base_rejects_bugs_even_when_model_tests_are_removed(self):
+        for path in (self.workspace / 'tests').glob('*.py'):
+            path.write_text('')
+        for identifier in ('bounded-retry', 'header-redaction'):
+            with self.subTest(case=identifier), self.assertRaises(AssertionError):
+                grade.grade(identifier, self.workspace, ['done'])
+
+    def test_fixed_retry_passes_and_wrong_cap_fails(self):
+        path = self.workspace / 'dispatch/retry.py'
+        path.write_text(path.read_text().replace('max(cap,', 'min(cap,'))
+        grade.grade('bounded-retry', self.workspace, ['done'])
+
+    def test_fixed_redaction_preserves_names_and_inputs(self):
+        path = self.workspace / 'dispatch/redact.py'
+        path.write_text(path.read_text().replace('name in SENSITIVE', 'name.lower() in SENSITIVE'))
+        grade.grade('header-redaction', self.workspace, ['done'])
+
+    def test_navigation_requires_actual_correct_answer(self):
+        with self.assertRaises(AssertionError):
+            grade.grade('navigate', self.workspace, ['request=1;batch=1'])
+        grade.grade('navigate', self.workspace, ['request=3000;batch=1500'])
+
+    def test_dirty_followup_requires_updated_source_and_cross_file_api(self):
+        path = self.workspace / 'dispatch/config.py'
+        path.write_text(path.read_text().replace('3000', '4200'))
+        with self.assertRaises(TypeError):
+            grade.grade('dirty-followup', self.workspace, ['default=3000', 'done'])
+        for name in list(sys.modules):
+            if name == 'dispatch' or name.startswith('dispatch.'):
+                del sys.modules[name]
+        path = self.workspace / 'dispatch/client.py'
+        path.write_text(path.read_text().replace('def request_options(options):', 'def request_options(options, *, timeout_scale=1):').replace('timeout_ms(options),', 'timeout_ms(options) * timeout_scale,'))
+        path = self.workspace / 'dispatch/batch.py'
+        path.write_text(path.read_text().replace('def batch_options(options):', 'def batch_options(options, *, timeout_scale=1):').replace('request_options(merged)', 'request_options(merged, timeout_scale=timeout_scale)'))
+        grade.grade('dirty-followup', self.workspace, ['default=3000', 'done'])
+
+    def test_usage_counts_cache_once_and_uses_completed_tool_state(self):
+        tokens = {'input': 2, 'output': 3, 'reasoning': 5, 'cache': {'read': 11, 'write': 7}}
+        message = {'type': 'assistant', 'time': {'completed': 10}, 'tokens': tokens,
+                   'content': [{'type': 'tool', 'name': 'read', 'executed': False,
+                                'state': {'status': 'completed', 'content': [{'type': 'text', 'text': 'actual source'}]},
+                                'time': {'ran': 1, 'completed': 6}}]}
+        session = {'outcome': 'succeeded', 'time': {'idle': 11}, 'tokens': copy.deepcopy(tokens)}
+        result = worker.summarize(session, [message], True)
+        self.assertTrue(result['usage_complete'])
+        self.assertEqual(result['observed_tokens'], 28)
+        self.assertEqual(result['tools'][0]['status'], 'completed')
+        self.assertEqual(result['tools'][0]['output_field'], 'content')
+        self.assertGreater(result['tools'][0]['output_json_bytes'], 0)
+        self.assertIsNone(result['tool_attributable_provider_tokens'])
+        session['tokens']['input'] += 1
+        self.assertFalse(worker.summarize(session, [message], True)['usage_complete'])
+        self.assertIsNone(worker.summarize(session, [message], True)['observed_tokens'])
+
+    def test_missing_normalized_zero_usage_is_not_complete(self):
+        tokens = {'input': 2, 'output': 3, 'reasoning': 0, 'cache': {'read': 0, 'write': 0}}
+        message = {'type': 'assistant', 'time': {'completed': 10}, 'tokens': copy.deepcopy(tokens)}
+        del message['tokens']['reasoning']
+        session = {'outcome': 'succeeded', 'time': {'idle': 11}, 'tokens': tokens}
+        self.assertFalse(worker.summarize(session, [message], True)['usage_complete'])
+
+    def test_native_baseline_keeps_production_tools_and_batching(self):
+        native, rust = run.configuration('native'), run.configuration('rust')
+        self.assertNotIn('mcp', native)
+        rust.pop('mcp')
+        self.assertEqual(native, rust)
+        self.assertIn('Batch independent', native['agents']['research']['system'])
+        self.assertNotIn('-opencode.tool.shell', native['plugins'])
+        self.assertNotIn('-opencode.tool.read', native['plugins'])
+
+
+if __name__ == '__main__':
+    unittest.main()

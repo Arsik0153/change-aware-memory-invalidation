@@ -1,0 +1,5 @@
+SENSITIVE = {"authorization", "x-api-key"}
+
+def safe_headers(headers):
+    return {name: "[redacted]" if name in SENSITIVE else value
+            for name, value in headers.items()}
