@@ -94,6 +94,24 @@ class ContractTest(unittest.TestCase):
         session = {'outcome': 'succeeded', 'time': {'idle': 11}, 'tokens': tokens}
         self.assertFalse(worker.summarize(session, [message], True)['usage_complete'])
 
+    def test_completed_shell_with_nonzero_exit_remains_failed_command(self):
+        tokens = {'input': 2, 'output': 3, 'reasoning': 0, 'cache': {'read': 0, 'write': 0}}
+        message = {'type': 'assistant', 'time': {'completed': 10}, 'tokens': tokens,
+                   'content': [{'type': 'tool', 'name': 'shell', 'state': {'status': 'completed', 'metadata': {'exit': 1}, 'content': []}}]}
+        session = {'outcome': 'succeeded', 'time': {'idle': 11}, 'tokens': tokens}
+        result = worker.summarize(session, [message], True)
+        self.assertTrue(result['usage_complete'])
+        self.assertFalse(result['tools'][0]['success'])
+        self.assertEqual(result['failed_commands'], 1)
+        self.assertEqual(result['failed_tool_calls'], 0)
+
+    def test_native_task_environment_restores_normal_python_imports(self):
+        original = {'PYTHONSAFEPATH': '1', 'PYTHONPATH': '/opt/harness', 'OTHER': 'unchanged'}
+        actual = worker.task_environment(original)
+        self.assertNotIn('PYTHONSAFEPATH', actual)
+        self.assertEqual(actual, {'PYTHONPATH': '/opt/harness', 'OTHER': 'unchanged'})
+        self.assertIn('PYTHONSAFEPATH', original)
+
     def test_native_baseline_keeps_production_tools_and_batching(self):
         native, rust = run.configuration('native'), run.configuration('rust')
         self.assertNotIn('mcp', native)
@@ -102,6 +120,15 @@ class ContractTest(unittest.TestCase):
         self.assertIn('Batch independent', native['agents']['research']['system'])
         self.assertNotIn('-opencode.tool.shell', native['plugins'])
         self.assertNotIn('-opencode.tool.read', native['plugins'])
+
+    def test_replacement_profile_changes_inventory_and_keeps_native_fallback(self):
+        native = run.configuration('native', 'replacement')
+        replacement = run.configuration('rust', 'replacement')
+        self.assertEqual(native, run.configuration('native'))
+        added = set(replacement['plugins']) - set(native['plugins'])
+        self.assertEqual(added, {'-opencode.tool.read', '-opencode.tool.grep', '-opencode.tool.glob'})
+        self.assertNotIn('-opencode.tool.shell', replacement['plugins'])
+        self.assertNotIn('-opencode.tool.patch', replacement['plugins'])
 
 
 if __name__ == '__main__':

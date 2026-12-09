@@ -1,9 +1,12 @@
 # OpenCode Rust tools development comparison
 
-This compares the real installed OpenCode builtins with the same agent plus the
-Rust MCP tools. Native grep, glob, read, shell, editing, batching and parallel
-calls remain available in both arms. No extra native call or candidate tool use
-is forced. Additional MCP schemas and candidate startup are charged.
+This compares real installed OpenCode builtins with the same agent and an explicit
+Rust MCP profile. The default additive profile keeps native tools. The opt-in
+replacement profile removes native read/grep/glob in the candidate and keeps
+native shell, patch, execute and other fallback. The baseline always keeps all
+its normal tools, batching and parallel calls. No extra native call or candidate
+tool use is forced. Inventory/schema changes and startup are part of the combined
+candidate, not an isolated Rust CPU effect.
 
 The four small authored cases cover navigation, a bounded retry bug, cross-file
 header redaction and a two-turn dirty followup. They are disclosed development
@@ -80,3 +83,29 @@ Only a separate diverse independent evaluation with at least five repeats and
 task-cluster uncertainty can support a 2x latency and 2x token claim at matched
 quality. This script never promotes its disclosed development fixtures to that
 claim.
+
+Before a replacement-profile freeze, prove its actual serialized tool inventory
+with the credential-free local Responses control. This uses the real pinned
+OpenCode binary in a network-disabled container and synthetic credentials only.
+It captures names and schemas, verifies native read/grep/glob are absent in the
+candidate and MCP plus shell/patch fallback are present. It makes no real model
+calls and does not establish token attribution for real provider requests.
+
+```sh
+.venv/bin/python scripts/rust_tools_benchmark/prove_inventory.py \
+  --image sha256:EXACT_IMAGE --rust-binary /absolute/release/cami-code-tools \
+  --candidate-profile replacement --out runs/NEW_INVENTORY_PROOF
+```
+
+Pass `--candidate-profile replacement --inventory-proof
+runs/NEW_INVENTORY_PROOF/readiness.json` to `freeze`. The proof must match the
+binary hashes, image and both actual base configurations. Its hash is then pinned
+and checked on execution. The additive protocol is a separate configuration.
+
+The v2 diagnostic was explicitly stopped after six of eight attempts. Four
+completed shell tools contained exit 1 from an inherited PYTHONSAFEPATH setting,
+then recovered with PYTHONPATH. Their original costs and records remain. Future
+workers clear PYTHONSAFEPATH only in the native child environment, keeping trusted
+worker imports separate. Shell `metadata.exit` is captured alongside tool status;
+completed is not synonymous with a successful command. An explicit `STOPPED.json`
+blocks continuation; a changed runtime requires a new protocol.

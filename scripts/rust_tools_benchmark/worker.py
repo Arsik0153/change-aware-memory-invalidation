@@ -13,6 +13,14 @@ import container_worker as existing  # noqa: E402
 OUT = Path('/state/evidence')
 
 
+def task_environment(environment):
+    result = dict(environment)
+    # Keep trusted Python imports for this worker, while native user commands
+    # use Python's ordinary cwd imports, as in the existing isolated worker.
+    result.pop('PYTHONSAFEPATH', None)
+    return result
+
+
 def write(name, value):
     common.write(OUT / name, value)
 
@@ -62,8 +70,14 @@ def summarize(session, entries, export_complete):
                 timestamps = part.get('time', {})
                 duration = (timestamps['completed'] - timestamps['ran']) / 1000 if all(k in timestamps for k in ('completed', 'ran')) else None
                 output_field = 'content' if 'content' in state else 'output' if 'output' in state else None
+                exit_code = state.get('metadata', {}).get('exit') if part.get('name') == 'shell' else None
+                success = state.get('status') == 'completed'
+                if part.get('name') == 'shell':
+                    success = None if exit_code is None else success and exit_code == 0
                 tools.append({'name': part.get('name'), 'id': part.get('id'), 'status': state.get('status'),
                               'elapsed_seconds': duration,
+                              'command_exit_code': exit_code,
+                              'success': success,
                               'output_field': output_field,
                               'output_json_bytes': len(json.dumps(state[output_field], ensure_ascii=False).encode()) if output_field else None})
     tokens = session.get('tokens')
@@ -74,6 +88,8 @@ def summarize(session, entries, export_complete):
             'known_observed_tokens': existing.reported_tokens(tokens) if tokens else None,
             'observed_tokens': existing.reported_tokens(tokens) if complete else None,
             'usage_complete': complete, 'assistant_requests': len(assistants), 'tools': tools,
+            'failed_tool_calls': sum(t['status'] == 'error' for t in tools),
+            'failed_commands': sum(t['command_exit_code'] is not None and t['command_exit_code'] != 0 for t in tools),
             'tool_attributable_provider_tokens': None,
             'token_attribution_limit': 'Actual serialized provider request spans and schemas unavailable; session totals are observed native normalization, hidden retries/billing unverified.',
             'provider_tiers': [(m.get('native') or {}).get('serviceTier') for m in assistants]}
@@ -85,7 +101,7 @@ def main():
     private = Path('/state/server-private')
     private.mkdir(parents=True, exist_ok=True)
     existing.load_redaction_secrets()
-    server = common.PrivateServer(os.environ, Path('/workspace'), private)
+    server = common.PrivateServer(task_environment(os.environ), Path('/workspace'), private)
     existing.SECRETS.add(server.password)
     (private / 'server-password.private').write_text(server.password)
     os.chmod(private / 'server-password.private', 0o600)

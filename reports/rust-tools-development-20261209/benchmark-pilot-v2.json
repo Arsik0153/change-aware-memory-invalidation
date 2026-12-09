@@ -1,0 +1,1293 @@
+{
+  "scope": "Stopped mixed/confounded development diagnostic, not a completed four-case suite or efficacy claim",
+  "protocol_sha256": "50122650f90c05acac4bf4fb95c9422b1df69c3d198161c30ac73a41be6ccf35",
+  "implementation_commit": "35c06d5a6aba8a3729c48713711c43a2abac3bc7",
+  "scheduled": 8,
+  "terminal": 6,
+  "unrun": [
+    "dirty-followup-1-native",
+    "dirty-followup-1-rust"
+  ],
+  "stop": {
+    "time_ns": 1796842830094978298,
+    "protocol_sha256": "50122650f90c05acac4bf4fb95c9422b1df69c3d198161c30ac73a41be6ccf35",
+    "status": "stopped",
+    "terminal": [
+      "navigate-1-rust",
+      "navigate-1-native",
+      "bounded-retry-1-rust",
+      "bounded-retry-1-native",
+      "header-redaction-1-rust",
+      "header-redaction-1-native"
+    ],
+    "unrun": [
+      "dirty-followup-1-native",
+      "dirty-followup-1-rust"
+    ],
+    "reason": "Shared native child PYTHONSAFEPATH=1 prevents documented unittest cwd package imports. Four inner shell commands exited1 and recovered with explicit PYTHONPATH. Preserve all costs; do not treat completed tool state as command success. Stop before dirty workflow; new runtime/product changes require a new protocol and separate authorization.",
+    "model_implementation_commit": "35c06d5a6aba8a3729c48713711c43a2abac3bc7",
+    "paid_attempts_after_stop_authorized": false
+  },
+  "cases": [
+    {
+      "id": "navigate",
+      "arms": {
+        "native": {
+          "seconds": 14.495155062526464,
+          "observed_tokens": 13299,
+          "assistant_requests": 4,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "phases": {
+            "source_copy_and_git_seconds": 0.025825373828411102,
+            "container_launch_seconds": 0.2004825547337532,
+            "credential_transfer_seconds": 1.6018225811421871,
+            "worker_inclusive_seconds": 12.163055910728872,
+            "container_cleanup_seconds": 0.14392452500760555,
+            "startup_seconds": 1.6021847315132618,
+            "agent_interval_seconds": 10.082491429522634,
+            "server_cleanup_seconds": 0.12278999295085669,
+            "offline_grading_seconds": 0.3141763638705015
+          }
+        },
+        "rust": {
+          "seconds": 10.59634854644537,
+          "observed_tokens": 7843,
+          "assistant_requests": 2,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "phases": {
+            "source_copy_and_git_seconds": 0.02398143894970417,
+            "container_launch_seconds": 0.2881132708862424,
+            "credential_transfer_seconds": 1.7499016802757978,
+            "worker_inclusive_seconds": 7.988387309014797,
+            "container_cleanup_seconds": 0.1761418953537941,
+            "startup_seconds": 2.811575531028211,
+            "agent_interval_seconds": 4.681718065403402,
+            "server_cleanup_seconds": 0.11906365398317575,
+            "offline_grading_seconds": 0.31884046737104654
+          }
+        }
+      },
+      "ratios": {
+        "seconds": 0.7310269190454908,
+        "observed_tokens": 0.5897435897435898
+      }
+    },
+    {
+      "id": "bounded-retry",
+      "arms": {
+        "native": {
+          "seconds": 26.98985335137695,
+          "observed_tokens": 22984,
+          "assistant_requests": 6,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 1,
+          "failed_tool_calls": 0,
+          "phases": {
+            "source_copy_and_git_seconds": 0.028572780080139637,
+            "container_launch_seconds": 0.20551848411560059,
+            "credential_transfer_seconds": 1.6323343273252249,
+            "worker_inclusive_seconds": 24.558587534353137,
+            "container_cleanup_seconds": 0.19735347386449575,
+            "startup_seconds": 2.226461123675108,
+            "agent_interval_seconds": 21.760562299750745,
+            "server_cleanup_seconds": 0.1405828334391117,
+            "offline_grading_seconds": 0.31618219520896673
+          }
+        },
+        "rust": {
+          "seconds": 28.1680030208081,
+          "observed_tokens": 27640,
+          "assistant_requests": 6,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 1,
+          "failed_tool_calls": 0,
+          "phases": {
+            "source_copy_and_git_seconds": 0.01897028647363186,
+            "container_launch_seconds": 0.22071729321032763,
+            "credential_transfer_seconds": 1.7060386957600713,
+            "worker_inclusive_seconds": 25.613539080135524,
+            "container_cleanup_seconds": 0.18525887466967106,
+            "startup_seconds": 2.8079307544976473,
+            "agent_interval_seconds": 22.308038592338562,
+            "server_cleanup_seconds": 0.11637964565306902,
+            "offline_grading_seconds": 0.36635501962155104
+          }
+        }
+      },
+      "ratios": {
+        "seconds": 1.0436515772832475,
+        "observed_tokens": 1.2025757048381482
+      }
+    },
+    {
+      "id": "header-redaction",
+      "arms": {
+        "native": {
+          "seconds": 40.87258562911302,
+          "observed_tokens": 32244,
+          "assistant_requests": 8,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 1,
+          "failed_tool_calls": 0,
+          "phases": {
+            "source_copy_and_git_seconds": 0.02608465403318405,
+            "container_launch_seconds": 0.20037561748176813,
+            "credential_transfer_seconds": 1.7192032830789685,
+            "worker_inclusive_seconds": 38.42530927155167,
+            "container_cleanup_seconds": 0.12359769083559513,
+            "startup_seconds": 2.3046278711408377,
+            "agent_interval_seconds": 35.71019357070327,
+            "server_cleanup_seconds": 0.06795500498265028,
+            "offline_grading_seconds": 0.31339231319725513
+          }
+        },
+        "rust": {
+          "seconds": 37.520058014430106,
+          "observed_tokens": 35999,
+          "assistant_requests": 7,
+          "quality": true,
+          "usage_complete": true,
+          "failed_commands": 1,
+          "failed_tool_calls": 0,
+          "phases": {
+            "source_copy_and_git_seconds": 0.022015883587300777,
+            "container_launch_seconds": 0.20558130275458097,
+            "credential_transfer_seconds": 1.669466881081462,
+            "worker_inclusive_seconds": 35.108419481664896,
+            "container_cleanup_seconds": 0.13588983099907637,
+            "startup_seconds": 2.515642950311303,
+            "agent_interval_seconds": 32.101767061278224,
+            "server_cleanup_seconds": 0.12005422171205282,
+            "offline_grading_seconds": 0.3229088680818677
+          }
+        }
+      },
+      "ratios": {
+        "seconds": 0.9179761308691234,
+        "observed_tokens": 1.116455774717777
+      }
+    },
+    {
+      "id": "dirty-followup",
+      "arms": {
+        "native": {
+          "seconds": null,
+          "observed_tokens": null,
+          "assistant_requests": null,
+          "quality": null,
+          "usage_complete": null,
+          "failed_commands": null,
+          "failed_tool_calls": null,
+          "phases": null
+        },
+        "rust": {
+          "seconds": null,
+          "observed_tokens": null,
+          "assistant_requests": null,
+          "quality": null,
+          "usage_complete": null,
+          "failed_commands": null,
+          "failed_tool_calls": null,
+          "phases": null
+        }
+      },
+      "ratios": {
+        "seconds": null,
+        "observed_tokens": null
+      }
+    }
+  ],
+  "rows": [
+    {
+      "id": "navigate-1-rust",
+      "task_id": "navigate",
+      "repetition": 1,
+      "arm": "rust",
+      "status": "terminal",
+      "quality": true,
+      "observed_tokens": 7843,
+      "seconds": 10.59634854644537,
+      "operational": true,
+      "usage_complete": true,
+      "worker_returncode": 0,
+      "container_cleanup_proven": true,
+      "known_observed_tokens": 7843,
+      "session_tokens": {
+        "input": 4342,
+        "output": 45,
+        "reasoning": 0,
+        "cache": {
+          "read": 3456,
+          "write": 0
+        }
+      },
+      "assistant_requests": 2,
+      "tools": [
+        {
+          "name": "code_tools_code_find",
+          "id": "call_d9726e0bce45409ab2dc4b2bbdbda3cd",
+          "status": "completed",
+          "elapsed_seconds": 0.025,
+          "output_field": "content",
+          "output_json_bytes": 1728
+        }
+      ],
+      "provider_tiers": [
+        "default",
+        "default"
+      ],
+      "tool_attributable_provider_tokens": null,
+      "returncode": 0,
+      "state_removed": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.02398143894970417,
+        "container_launch_seconds": 0.2881132708862424,
+        "credential_transfer_seconds": 1.7499016802757978,
+        "worker_inclusive_seconds": 7.988387309014797,
+        "container_cleanup_seconds": 0.1761418953537941,
+        "startup_seconds": 2.811575531028211,
+        "agent_interval_seconds": 4.681718065403402,
+        "server_cleanup_seconds": 0.11906365398317575,
+        "offline_grading_seconds": 0.31884046737104654
+      },
+      "failed_commands": 0,
+      "failed_tool_calls": 0,
+      "tools_with_command_exits": [
+        {
+          "name": "code_tools_code_find",
+          "id": "call_d9726e0bce45409ab2dc4b2bbdbda3cd",
+          "status": "completed",
+          "elapsed_seconds": 0.025,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 1728
+        }
+      ]
+    },
+    {
+      "id": "navigate-1-native",
+      "task_id": "navigate",
+      "repetition": 1,
+      "arm": "native",
+      "status": "terminal",
+      "quality": true,
+      "observed_tokens": 13299,
+      "seconds": 14.495155062526464,
+      "operational": true,
+      "usage_complete": true,
+      "worker_returncode": 0,
+      "container_cleanup_proven": true,
+      "known_observed_tokens": 13299,
+      "session_tokens": {
+        "input": 6890,
+        "output": 137,
+        "reasoning": 0,
+        "cache": {
+          "read": 6272,
+          "write": 0
+        }
+      },
+      "assistant_requests": 4,
+      "tools": [
+        {
+          "name": "read",
+          "id": "call_abb948ce081d411fad176f22c2fcfe77",
+          "status": "completed",
+          "elapsed_seconds": 0.01,
+          "output_field": "content",
+          "output_json_bytes": 112
+        },
+        {
+          "name": "grep",
+          "id": "call_fa1a11c8faea4e18b1225eeb72bc370e",
+          "status": "completed",
+          "elapsed_seconds": 0.034,
+          "output_field": "content",
+          "output_json_bytes": 745
+        },
+        {
+          "name": "read",
+          "id": "call_4d4d58fa768b4b5a87085cdd5ca63483",
+          "status": "completed",
+          "elapsed_seconds": 0.033,
+          "output_field": "content",
+          "output_json_bytes": 250
+        },
+        {
+          "name": "read",
+          "id": "call_f97859c2d5034de684f30597b32342b4",
+          "status": "completed",
+          "elapsed_seconds": 0.027,
+          "output_field": "content",
+          "output_json_bytes": 347
+        },
+        {
+          "name": "read",
+          "id": "call_3b827c3cfc624ded92b3c393af63dd61",
+          "status": "completed",
+          "elapsed_seconds": 0.014,
+          "output_field": "content",
+          "output_json_bytes": 274
+        }
+      ],
+      "provider_tiers": [
+        "default",
+        "default",
+        "default",
+        "default"
+      ],
+      "tool_attributable_provider_tokens": null,
+      "returncode": 0,
+      "state_removed": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.025825373828411102,
+        "container_launch_seconds": 0.2004825547337532,
+        "credential_transfer_seconds": 1.6018225811421871,
+        "worker_inclusive_seconds": 12.163055910728872,
+        "container_cleanup_seconds": 0.14392452500760555,
+        "startup_seconds": 1.6021847315132618,
+        "agent_interval_seconds": 10.082491429522634,
+        "server_cleanup_seconds": 0.12278999295085669,
+        "offline_grading_seconds": 0.3141763638705015
+      },
+      "failed_commands": 0,
+      "failed_tool_calls": 0,
+      "tools_with_command_exits": [
+        {
+          "name": "read",
+          "id": "call_abb948ce081d411fad176f22c2fcfe77",
+          "status": "completed",
+          "elapsed_seconds": 0.01,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 112
+        },
+        {
+          "name": "grep",
+          "id": "call_fa1a11c8faea4e18b1225eeb72bc370e",
+          "status": "completed",
+          "elapsed_seconds": 0.034,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 745
+        },
+        {
+          "name": "read",
+          "id": "call_4d4d58fa768b4b5a87085cdd5ca63483",
+          "status": "completed",
+          "elapsed_seconds": 0.033,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 250
+        },
+        {
+          "name": "read",
+          "id": "call_f97859c2d5034de684f30597b32342b4",
+          "status": "completed",
+          "elapsed_seconds": 0.027,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 347
+        },
+        {
+          "name": "read",
+          "id": "call_3b827c3cfc624ded92b3c393af63dd61",
+          "status": "completed",
+          "elapsed_seconds": 0.014,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 274
+        }
+      ]
+    },
+    {
+      "id": "bounded-retry-1-rust",
+      "task_id": "bounded-retry",
+      "repetition": 1,
+      "arm": "rust",
+      "status": "terminal",
+      "quality": true,
+      "observed_tokens": 27640,
+      "seconds": 28.1680030208081,
+      "operational": true,
+      "usage_complete": true,
+      "worker_returncode": 0,
+      "container_cleanup_proven": true,
+      "known_observed_tokens": 27640,
+      "session_tokens": {
+        "input": 10099,
+        "output": 517,
+        "reasoning": 0,
+        "cache": {
+          "read": 17024,
+          "write": 0
+        }
+      },
+      "assistant_requests": 6,
+      "tools": [
+        {
+          "name": "code_tools_code_find",
+          "id": "call_ae8768445662471ab01d3a04b4cb3ae1",
+          "status": "completed",
+          "elapsed_seconds": 0.023,
+          "output_field": "content",
+          "output_json_bytes": 1190
+        },
+        {
+          "name": "code_tools_code_read",
+          "id": "call_984744ec726d4a9da18b11bd97be0f8f",
+          "status": "completed",
+          "elapsed_seconds": 0.008,
+          "output_field": "content",
+          "output_json_bytes": 1029
+        },
+        {
+          "name": "patch",
+          "id": "call_b8fbd040f0dd4765934d47bf07e0f531",
+          "status": "completed",
+          "elapsed_seconds": 0.018,
+          "output_field": "content",
+          "output_json_bytes": 111
+        },
+        {
+          "name": "shell",
+          "id": "call_222449ada8aa4ae4a09a1d903e77df4d",
+          "status": "completed",
+          "elapsed_seconds": 0.235,
+          "output_field": "content",
+          "output_json_bytes": 1706
+        },
+        {
+          "name": "shell",
+          "id": "call_08752f0228d046ebae5befa89dc4178a",
+          "status": "completed",
+          "elapsed_seconds": 0.246,
+          "output_field": "content",
+          "output_json_bytes": 139
+        }
+      ],
+      "provider_tiers": [
+        "default",
+        "default",
+        "default",
+        "default",
+        "default",
+        "default"
+      ],
+      "tool_attributable_provider_tokens": null,
+      "returncode": 0,
+      "state_removed": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.01897028647363186,
+        "container_launch_seconds": 0.22071729321032763,
+        "credential_transfer_seconds": 1.7060386957600713,
+        "worker_inclusive_seconds": 25.613539080135524,
+        "container_cleanup_seconds": 0.18525887466967106,
+        "startup_seconds": 2.8079307544976473,
+        "agent_interval_seconds": 22.308038592338562,
+        "server_cleanup_seconds": 0.11637964565306902,
+        "offline_grading_seconds": 0.36635501962155104
+      },
+      "failed_commands": 1,
+      "failed_tool_calls": 0,
+      "tools_with_command_exits": [
+        {
+          "name": "code_tools_code_find",
+          "id": "call_ae8768445662471ab01d3a04b4cb3ae1",
+          "status": "completed",
+          "elapsed_seconds": 0.023,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 1190
+        },
+        {
+          "name": "code_tools_code_read",
+          "id": "call_984744ec726d4a9da18b11bd97be0f8f",
+          "status": "completed",
+          "elapsed_seconds": 0.008,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 1029
+        },
+        {
+          "name": "patch",
+          "id": "call_b8fbd040f0dd4765934d47bf07e0f531",
+          "status": "completed",
+          "elapsed_seconds": 0.018,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 111
+        },
+        {
+          "name": "shell",
+          "id": "call_222449ada8aa4ae4a09a1d903e77df4d",
+          "status": "completed",
+          "elapsed_seconds": 0.235,
+          "command_exit_code": 1,
+          "success": false,
+          "output_field": "content",
+          "output_json_bytes": 1706
+        },
+        {
+          "name": "shell",
+          "id": "call_08752f0228d046ebae5befa89dc4178a",
+          "status": "completed",
+          "elapsed_seconds": 0.246,
+          "command_exit_code": 0,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 139
+        }
+      ]
+    },
+    {
+      "id": "bounded-retry-1-native",
+      "task_id": "bounded-retry",
+      "repetition": 1,
+      "arm": "native",
+      "status": "terminal",
+      "quality": true,
+      "observed_tokens": 22984,
+      "seconds": 26.98985335137695,
+      "operational": true,
+      "usage_complete": true,
+      "worker_returncode": 0,
+      "container_cleanup_proven": true,
+      "known_observed_tokens": 22984,
+      "session_tokens": {
+        "input": 7594,
+        "output": 542,
+        "reasoning": 0,
+        "cache": {
+          "read": 14848,
+          "write": 0
+        }
+      },
+      "assistant_requests": 6,
+      "tools": [
+        {
+          "name": "grep",
+          "id": "call_74da4824a60a4ffba9aa87c8665554b0",
+          "status": "completed",
+          "elapsed_seconds": 0.033,
+          "output_field": "content",
+          "output_json_bytes": 433
+        },
+        {
+          "name": "read",
+          "id": "call_35e21803cba64e2fa663980e17329b36",
+          "status": "completed",
+          "elapsed_seconds": 0.03,
+          "output_field": "content",
+          "output_json_bytes": 255
+        },
+        {
+          "name": "read",
+          "id": "call_9a17a0f5b7bb47a7a257a57d577bf6cf",
+          "status": "completed",
+          "elapsed_seconds": 0.023,
+          "output_field": "content",
+          "output_json_bytes": 268
+        },
+        {
+          "name": "read",
+          "id": "call_79cf9c426213400b8207684eee441397",
+          "status": "completed",
+          "elapsed_seconds": 0.022,
+          "output_field": "content",
+          "output_json_bytes": 250
+        },
+        {
+          "name": "read",
+          "id": "call_ccc1b3d9df3f4f3ea4bf4f6a6dfd0bac",
+          "status": "completed",
+          "elapsed_seconds": 0.012,
+          "output_field": "content",
+          "output_json_bytes": 112
+        },
+        {
+          "name": "shell",
+          "id": "call_438bf6708ae7433083034aade8d7bd21",
+          "status": "completed",
+          "elapsed_seconds": 0.02,
+          "output_field": "content",
+          "output_json_bytes": 41
+        },
+        {
+          "name": "patch",
+          "id": "call_eca6a4c914b14cbb8fa4e7270a44a5db",
+          "status": "completed",
+          "elapsed_seconds": 0.017,
+          "output_field": "content",
+          "output_json_bytes": 111
+        },
+        {
+          "name": "shell",
+          "id": "call_138ee910994648a6b85d67d830b3307c",
+          "status": "completed",
+          "elapsed_seconds": 0.268,
+          "output_field": "content",
+          "output_json_bytes": 1832
+        },
+        {
+          "name": "shell",
+          "id": "call_1521012f2a454fb7acc3b61b6fe805cc",
+          "status": "completed",
+          "elapsed_seconds": 0.242,
+          "output_field": "content",
+          "output_json_bytes": 502
+        }
+      ],
+      "provider_tiers": [
+        "default",
+        "default",
+        "default",
+        "default",
+        "default",
+        "default"
+      ],
+      "tool_attributable_provider_tokens": null,
+      "returncode": 0,
+      "state_removed": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.028572780080139637,
+        "container_launch_seconds": 0.20551848411560059,
+        "credential_transfer_seconds": 1.6323343273252249,
+        "worker_inclusive_seconds": 24.558587534353137,
+        "container_cleanup_seconds": 0.19735347386449575,
+        "startup_seconds": 2.226461123675108,
+        "agent_interval_seconds": 21.760562299750745,
+        "server_cleanup_seconds": 0.1405828334391117,
+        "offline_grading_seconds": 0.31618219520896673
+      },
+      "failed_commands": 1,
+      "failed_tool_calls": 0,
+      "tools_with_command_exits": [
+        {
+          "name": "grep",
+          "id": "call_74da4824a60a4ffba9aa87c8665554b0",
+          "status": "completed",
+          "elapsed_seconds": 0.033,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 433
+        },
+        {
+          "name": "read",
+          "id": "call_35e21803cba64e2fa663980e17329b36",
+          "status": "completed",
+          "elapsed_seconds": 0.03,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 255
+        },
+        {
+          "name": "read",
+          "id": "call_9a17a0f5b7bb47a7a257a57d577bf6cf",
+          "status": "completed",
+          "elapsed_seconds": 0.023,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 268
+        },
+        {
+          "name": "read",
+          "id": "call_79cf9c426213400b8207684eee441397",
+          "status": "completed",
+          "elapsed_seconds": 0.022,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 250
+        },
+        {
+          "name": "read",
+          "id": "call_ccc1b3d9df3f4f3ea4bf4f6a6dfd0bac",
+          "status": "completed",
+          "elapsed_seconds": 0.012,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 112
+        },
+        {
+          "name": "shell",
+          "id": "call_438bf6708ae7433083034aade8d7bd21",
+          "status": "completed",
+          "elapsed_seconds": 0.02,
+          "command_exit_code": 0,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 41
+        },
+        {
+          "name": "patch",
+          "id": "call_eca6a4c914b14cbb8fa4e7270a44a5db",
+          "status": "completed",
+          "elapsed_seconds": 0.017,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 111
+        },
+        {
+          "name": "shell",
+          "id": "call_138ee910994648a6b85d67d830b3307c",
+          "status": "completed",
+          "elapsed_seconds": 0.268,
+          "command_exit_code": 1,
+          "success": false,
+          "output_field": "content",
+          "output_json_bytes": 1832
+        },
+        {
+          "name": "shell",
+          "id": "call_1521012f2a454fb7acc3b61b6fe805cc",
+          "status": "completed",
+          "elapsed_seconds": 0.242,
+          "command_exit_code": 0,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 502
+        }
+      ]
+    },
+    {
+      "id": "header-redaction-1-rust",
+      "task_id": "header-redaction",
+      "repetition": 1,
+      "arm": "rust",
+      "status": "terminal",
+      "quality": true,
+      "observed_tokens": 35999,
+      "seconds": 37.520058014430106,
+      "operational": true,
+      "usage_complete": true,
+      "worker_returncode": 0,
+      "container_cleanup_proven": true,
+      "known_observed_tokens": 35999,
+      "session_tokens": {
+        "input": 20955,
+        "output": 796,
+        "reasoning": 40,
+        "cache": {
+          "read": 14208,
+          "write": 0
+        }
+      },
+      "assistant_requests": 7,
+      "tools": [
+        {
+          "name": "code_tools_code_find",
+          "id": "call_bf848837c3c840c9a9fcb606e807dd87",
+          "status": "completed",
+          "elapsed_seconds": 0.027,
+          "output_field": "content",
+          "output_json_bytes": 427
+        },
+        {
+          "name": "code_tools_code_find",
+          "id": "call_61cc0032542243d9abdd22d3a79c9855",
+          "status": "completed",
+          "elapsed_seconds": 0.009,
+          "output_field": "content",
+          "output_json_bytes": 1373
+        },
+        {
+          "name": "code_tools_code_read",
+          "id": "call_cb5d359e5bf849ecb5905e459da0e33e",
+          "status": "completed",
+          "elapsed_seconds": 0.009,
+          "output_field": "content",
+          "output_json_bytes": 1948
+        },
+        {
+          "name": "patch",
+          "id": "call_573b122482fa494a860b016c99c215ff",
+          "status": "completed",
+          "elapsed_seconds": 0.011,
+          "output_field": "content",
+          "output_json_bytes": 114
+        },
+        {
+          "name": "shell",
+          "id": "call_217e6900b1874057bb73e9311cd1f460",
+          "status": "completed",
+          "elapsed_seconds": 0.375,
+          "output_field": "content",
+          "output_json_bytes": 2470
+        },
+        {
+          "name": "shell",
+          "id": "call_798d7962054c493da874fb30b722e784",
+          "status": "completed",
+          "elapsed_seconds": 0.222,
+          "output_field": "content",
+          "output_json_bytes": 186
+        }
+      ],
+      "provider_tiers": [
+        "default",
+        "default",
+        "default",
+        "default",
+        "default",
+        "default",
+        "default"
+      ],
+      "tool_attributable_provider_tokens": null,
+      "returncode": 0,
+      "state_removed": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.022015883587300777,
+        "container_launch_seconds": 0.20558130275458097,
+        "credential_transfer_seconds": 1.669466881081462,
+        "worker_inclusive_seconds": 35.108419481664896,
+        "container_cleanup_seconds": 0.13588983099907637,
+        "startup_seconds": 2.515642950311303,
+        "agent_interval_seconds": 32.101767061278224,
+        "server_cleanup_seconds": 0.12005422171205282,
+        "offline_grading_seconds": 0.3229088680818677
+      },
+      "failed_commands": 1,
+      "failed_tool_calls": 0,
+      "tools_with_command_exits": [
+        {
+          "name": "code_tools_code_find",
+          "id": "call_bf848837c3c840c9a9fcb606e807dd87",
+          "status": "completed",
+          "elapsed_seconds": 0.027,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 427
+        },
+        {
+          "name": "code_tools_code_find",
+          "id": "call_61cc0032542243d9abdd22d3a79c9855",
+          "status": "completed",
+          "elapsed_seconds": 0.009,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 1373
+        },
+        {
+          "name": "code_tools_code_read",
+          "id": "call_cb5d359e5bf849ecb5905e459da0e33e",
+          "status": "completed",
+          "elapsed_seconds": 0.009,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 1948
+        },
+        {
+          "name": "patch",
+          "id": "call_573b122482fa494a860b016c99c215ff",
+          "status": "completed",
+          "elapsed_seconds": 0.011,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 114
+        },
+        {
+          "name": "shell",
+          "id": "call_217e6900b1874057bb73e9311cd1f460",
+          "status": "completed",
+          "elapsed_seconds": 0.375,
+          "command_exit_code": 1,
+          "success": false,
+          "output_field": "content",
+          "output_json_bytes": 2470
+        },
+        {
+          "name": "shell",
+          "id": "call_798d7962054c493da874fb30b722e784",
+          "status": "completed",
+          "elapsed_seconds": 0.222,
+          "command_exit_code": 0,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 186
+        }
+      ]
+    },
+    {
+      "id": "header-redaction-1-native",
+      "task_id": "header-redaction",
+      "repetition": 1,
+      "arm": "native",
+      "status": "terminal",
+      "quality": true,
+      "observed_tokens": 32244,
+      "seconds": 40.87258562911302,
+      "operational": true,
+      "usage_complete": true,
+      "worker_returncode": 0,
+      "container_cleanup_proven": true,
+      "known_observed_tokens": 32244,
+      "session_tokens": {
+        "input": 13015,
+        "output": 900,
+        "reasoning": 25,
+        "cache": {
+          "read": 18304,
+          "write": 0
+        }
+      },
+      "assistant_requests": 8,
+      "tools": [
+        {
+          "name": "grep",
+          "id": "call_74dce425514f428598587ff1f994a808",
+          "status": "completed",
+          "elapsed_seconds": 0.033,
+          "output_field": "content",
+          "output_json_bytes": 123
+        },
+        {
+          "name": "read",
+          "id": "call_bee1961868ed47c5ba81e52357123788",
+          "status": "completed",
+          "elapsed_seconds": 0.045,
+          "output_field": "content",
+          "output_json_bytes": 225
+        },
+        {
+          "name": "read",
+          "id": "call_9696bd6b1ba6428796f9d73e1776a161",
+          "status": "completed",
+          "elapsed_seconds": 0.027,
+          "output_field": "content",
+          "output_json_bytes": 112
+        },
+        {
+          "name": "shell",
+          "id": "call_d43049dbb8cf4613946c209a35af30a0",
+          "status": "completed",
+          "elapsed_seconds": 0.024,
+          "output_field": "content",
+          "output_json_bytes": 41
+        },
+        {
+          "name": "read",
+          "id": "call_6b8fe4d6499c467190342bffa21eda4f",
+          "status": "completed",
+          "elapsed_seconds": 0.036,
+          "output_field": "content",
+          "output_json_bytes": 288
+        },
+        {
+          "name": "read",
+          "id": "call_8fffedde7c764963a249284dd22ac923",
+          "status": "completed",
+          "elapsed_seconds": 0.031,
+          "output_field": "content",
+          "output_json_bytes": 105
+        },
+        {
+          "name": "read",
+          "id": "call_3f11885d00ef4755803b28d584600209",
+          "status": "completed",
+          "elapsed_seconds": 0.017,
+          "output_field": "content",
+          "output_json_bytes": 205
+        },
+        {
+          "name": "glob",
+          "id": "call_0491248a5de74db8966bb2f2e53087ec",
+          "status": "completed",
+          "elapsed_seconds": 0.024,
+          "output_field": "content",
+          "output_json_bytes": 56
+        },
+        {
+          "name": "read",
+          "id": "call_cfb3607a89704b68ad34d94f76dc9ee9",
+          "status": "completed",
+          "elapsed_seconds": 0.031,
+          "output_field": "content",
+          "output_json_bytes": 327
+        },
+        {
+          "name": "read",
+          "id": "call_2b62d61d15444cb786c0fa22d8df16af",
+          "status": "completed",
+          "elapsed_seconds": 0.024,
+          "output_field": "content",
+          "output_json_bytes": 268
+        },
+        {
+          "name": "read",
+          "id": "call_e2fb2cfa10724241866e5f744ba915c3",
+          "status": "completed",
+          "elapsed_seconds": 0.012,
+          "output_field": "content",
+          "output_json_bytes": 167
+        },
+        {
+          "name": "patch",
+          "id": "call_5e068daae2c54e208dc7413273185a10",
+          "status": "completed",
+          "elapsed_seconds": 0.025,
+          "output_field": "content",
+          "output_json_bytes": 114
+        },
+        {
+          "name": "shell",
+          "id": "call_86ae46bcc0aa411294a97494f463e367",
+          "status": "completed",
+          "elapsed_seconds": 0.259,
+          "output_field": "content",
+          "output_json_bytes": 2470
+        },
+        {
+          "name": "shell",
+          "id": "call_caf7620ba4aa415488be52d33d3ba2df",
+          "status": "completed",
+          "elapsed_seconds": 0.23,
+          "output_field": "content",
+          "output_json_bytes": 137
+        }
+      ],
+      "provider_tiers": [
+        "default",
+        "default",
+        "default",
+        "default",
+        "default",
+        "default",
+        "default",
+        "default"
+      ],
+      "tool_attributable_provider_tokens": null,
+      "returncode": 0,
+      "state_removed": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.02608465403318405,
+        "container_launch_seconds": 0.20037561748176813,
+        "credential_transfer_seconds": 1.7192032830789685,
+        "worker_inclusive_seconds": 38.42530927155167,
+        "container_cleanup_seconds": 0.12359769083559513,
+        "startup_seconds": 2.3046278711408377,
+        "agent_interval_seconds": 35.71019357070327,
+        "server_cleanup_seconds": 0.06795500498265028,
+        "offline_grading_seconds": 0.31339231319725513
+      },
+      "failed_commands": 1,
+      "failed_tool_calls": 0,
+      "tools_with_command_exits": [
+        {
+          "name": "grep",
+          "id": "call_74dce425514f428598587ff1f994a808",
+          "status": "completed",
+          "elapsed_seconds": 0.033,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 123
+        },
+        {
+          "name": "read",
+          "id": "call_bee1961868ed47c5ba81e52357123788",
+          "status": "completed",
+          "elapsed_seconds": 0.045,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 225
+        },
+        {
+          "name": "read",
+          "id": "call_9696bd6b1ba6428796f9d73e1776a161",
+          "status": "completed",
+          "elapsed_seconds": 0.027,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 112
+        },
+        {
+          "name": "shell",
+          "id": "call_d43049dbb8cf4613946c209a35af30a0",
+          "status": "completed",
+          "elapsed_seconds": 0.024,
+          "command_exit_code": 0,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 41
+        },
+        {
+          "name": "read",
+          "id": "call_6b8fe4d6499c467190342bffa21eda4f",
+          "status": "completed",
+          "elapsed_seconds": 0.036,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 288
+        },
+        {
+          "name": "read",
+          "id": "call_8fffedde7c764963a249284dd22ac923",
+          "status": "completed",
+          "elapsed_seconds": 0.031,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 105
+        },
+        {
+          "name": "read",
+          "id": "call_3f11885d00ef4755803b28d584600209",
+          "status": "completed",
+          "elapsed_seconds": 0.017,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 205
+        },
+        {
+          "name": "glob",
+          "id": "call_0491248a5de74db8966bb2f2e53087ec",
+          "status": "completed",
+          "elapsed_seconds": 0.024,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 56
+        },
+        {
+          "name": "read",
+          "id": "call_cfb3607a89704b68ad34d94f76dc9ee9",
+          "status": "completed",
+          "elapsed_seconds": 0.031,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 327
+        },
+        {
+          "name": "read",
+          "id": "call_2b62d61d15444cb786c0fa22d8df16af",
+          "status": "completed",
+          "elapsed_seconds": 0.024,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 268
+        },
+        {
+          "name": "read",
+          "id": "call_e2fb2cfa10724241866e5f744ba915c3",
+          "status": "completed",
+          "elapsed_seconds": 0.012,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 167
+        },
+        {
+          "name": "patch",
+          "id": "call_5e068daae2c54e208dc7413273185a10",
+          "status": "completed",
+          "elapsed_seconds": 0.025,
+          "command_exit_code": null,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 114
+        },
+        {
+          "name": "shell",
+          "id": "call_86ae46bcc0aa411294a97494f463e367",
+          "status": "completed",
+          "elapsed_seconds": 0.259,
+          "command_exit_code": 1,
+          "success": false,
+          "output_field": "content",
+          "output_json_bytes": 2470
+        },
+        {
+          "name": "shell",
+          "id": "call_caf7620ba4aa415488be52d33d3ba2df",
+          "status": "completed",
+          "elapsed_seconds": 0.23,
+          "command_exit_code": 0,
+          "success": true,
+          "output_field": "content",
+          "output_json_bytes": 137
+        }
+      ]
+    },
+    {
+      "id": "dirty-followup-1-native",
+      "task_id": "dirty-followup",
+      "repetition": 1,
+      "arm": "native",
+      "status": "not_started",
+      "quality": null,
+      "observed_tokens": null,
+      "seconds": null
+    },
+    {
+      "id": "dirty-followup-1-rust",
+      "task_id": "dirty-followup",
+      "repetition": 1,
+      "arm": "rust",
+      "status": "not_started",
+      "quality": null,
+      "observed_tokens": null,
+      "seconds": null
+    }
+  ],
+  "known_completed_subtotals": {
+    "native": {
+      "seconds": 82.35759404301643,
+      "observed_tokens": 68527
+    },
+    "rust": {
+      "seconds": 76.28440958168358,
+      "observed_tokens": 71482
+    }
+  },
+  "full_suite_primary_estimator": null,
+  "geometric_mean": null,
+  "reason_no_aggregate": "Two scheduled dirty attempts unrun. Do not select only complete pairs for the full four-case estimator.",
+  "confound": "Worker inherited PYTHONSAFEPATH=1; each edit task arm had one failed unittest import command and recovered by PYTHONPATH. Four inner command failures retained; completed tool state is not successful shell exit.",
+  "causality": "v2 changed absolute-path handling and rendering simultaneously. Live navigation find omitted paths, so actual path-fix behavior is proven separately by the offline release probe; no isolated cause claimed.",
+  "code_apply_live_calls": 0,
+  "tool_attributable_provider_tokens": null,
+  "all_attempt_accounting": {
+    "unique_model_workflows_started": 10,
+    "assistant_requests": 47,
+    "known_observed_tokens": 180612,
+    "known_seconds_across_recorded_scopes": 208.92389726825058,
+    "includes": "two setup smokes + v1 pair + six v2 attempts, counted once",
+    "billing": null,
+    "authoring_usage": null,
+    "limit": "Setup smoke times and paired full-workflow times have different documented boundaries. These known spans are not complete research effort or total provider billing."
+  }
+}

@@ -120,3 +120,13 @@ Remote root checkout при проверке: `origin`,
 - Не обещайте удвоения всего агента от замены языка.
   [Ноябрьское продолжение](../reports/session-20261114/README.md) отмечает малую
   долю наблюдаемых backend-операций и неполноту этого профиля.
+
+## Текущее продолжение Rust/OpenCode
+
+[Опыт v2](../reports/rust-tools-development-20261209/benchmark-pilot-v2.md)
+остановлен после шести из восьми попыток из-за inherited PYTHONSAFEPATH.
+Dirty-followup не запускался. Runtime исправлен и проверен offline на всех
+четырёх fixtures; shell exit теперь учитывается отдельно от completed tool.
+Продукт v3 — `54f91ef`; replacement-профиль прошёл
+[проверку фактически сериализованных инструментов](../reports/rust-tools-development-20261209/inventory-v3.json).
+Новые модельные попытки требуют нового frozen протокола; старый v2 не продолжать.

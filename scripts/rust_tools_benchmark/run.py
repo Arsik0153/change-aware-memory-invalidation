@@ -25,6 +25,10 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def json_sha(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
 def save(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + '\n')
     with path.open('rb') as stream:
@@ -46,7 +50,8 @@ def source_pins():
     return {str(path.relative_to(ROOT)): sha(path) for path in sorted(paths)}
 
 
-def configuration(arm):
+def configuration(arm, candidate_profile='additive'):
+    assert candidate_profile in ('additive', 'replacement')
     config = lifecycle.configuration('plain', None)
     config['agents']['research']['steps'] = 16
     config['agents']['research']['system'] = ('Complete the user task using the available tools efficiently. '
@@ -55,6 +60,8 @@ def configuration(arm):
         'Keep final answers concise. Native tools remain available as fallback.')
     config['providers'] = {'openai': {'settings': {'transport': 'http', 'encoding': 'none'}}}
     if arm == 'rust':
+        if candidate_profile == 'replacement':
+            config['plugins'].extend('-opencode.tool.' + name for name in ('read', 'grep', 'glob'))
         config['mcp'] = {'servers': {'code_tools': {'type': 'local', 'command': ['/opt/code-tools', '--root', '/workspace'],
             'cwd': '/workspace', 'codemode': False,
             'timeout': {'startup': 10000, 'catalog': 10000, 'execution': 30000}}}}
@@ -94,14 +101,15 @@ def freeze(args):
         'order_seed': args.order_seed,
         'timeout_seconds': 180, 'observed_token_budget': 100000,
         'resource_limits': {'memory_bytes': 1258291200, 'cpus': 1, 'pids': 128},
-        'configurations': {arm: configuration(arm) for arm in ('native', 'rust')},
+        'candidate_profile': args.candidate_profile,
+        'configurations': {arm: configuration(arm, args.candidate_profile) for arm in ('native', 'rust')},
         'primary': {'time': 'Before copying source/Git setup through container/auth/MCP/model/tools/cleanup/offline grading/durable result. Timing-receipt write excluded. Image and binary build and shared study-network setup reported separately.',
                     'tokens': 'Observed disjoint OpenCode input+output+reasoning+cache.read+cache.write over the complete session. Unknown remains null; hidden provider retries/billing not certified.',
                     'estimator': 'Mean per task across repetitions, then median task ratios; retain failures. One-repeat pilot is diagnostic only.',
                     'milestone_gate': 'At least five repeats per task; both ratios and task-cluster 95% upper bounds <=0.5; complete operational and usage records and no observed task/repository quality regression. New independent task set needed for confirmatory claims.'},
-        'fairness': ['Same original task and source, model/effort/transport, builtins, limits, initial Git, OS/provider cache policy and fresh state.',
+        'fairness': ['Same original task and source, model/effort/transport, limits, initial Git, OS/provider cache policy and fresh state; native baseline unchanged.',
                      'Native may use grep/read/glob/bash, batching and parallel calls; no forced extra native calls or candidate usage.',
-                     'Rust adds demand-driven MCP schemas and may use native fallback. Schema/prompt costs remain in primary tokens.',
+                     'Rust adds demand-driven MCP schemas. Additive retains native tools; replacement omits native read/grep/glob and retains shell/editing fallback. These inventory and schema costs are part of the combined candidate.',
                      'Cold state per workflow; dirty followup is two dependent turns in one session and includes both turns.',
                      'No grade, expected answer, host repo, other attempt, future source history or Docker socket mounted in agent runtime.'],
         'secondary': {'tools': 'Actual tool state.status, output presence, byte volume and tool ran-to-completed intervals; executed flag is not an execution predicate.',
@@ -112,6 +120,15 @@ def freeze(args):
                        'Private /state credentials share tool UID; external-directory permission is not OS credential separation.',
                        'Provider-only proxy restricts egress; it does not certify remote provider internals.',
                        'Installed model alias and normalized usage cannot certify weights, exact raw missingness, hidden retries or billing.']}
+    if args.candidate_profile == 'replacement':
+        assert args.inventory_proof, 'replacement needs actual serialized offline tool inventory proof'
+        proof = load(args.inventory_proof)
+        assert proof['passed'] and proof['real_model_calls'] == 0
+        assert proof['candidate_profile'] == args.candidate_profile and proof['image'] == protocol['image']
+        assert proof['rust_sha256'] == protocol['rust_sha256'] and proof['opencode_sha256'] == protocol['opencode_sha256']
+        for arm in ('native', 'rust'):
+            assert proof['profiles'][arm]['base_configuration_sha256'] == json_sha(protocol['configurations'][arm])
+        protocol['inventory_readiness'] = {'path': str(args.inventory_proof.resolve()), 'sha256': sha(args.inventory_proof)}
     save(destination / 'protocol.json', protocol)
     save(destination / 'seal.json', {'sha256': sha(destination / 'protocol.json'), 'time_ns': time.time_ns()})
     print(json.dumps({'protocol': str(destination / 'protocol.json'), 'attempts': len(attempts), 'model_calls': 0}))
@@ -159,6 +176,8 @@ def verify(protocol_path):
     assert protocol['source_pins'] == source_pins(), 'controller or helper changed after freeze'
     assert sha(protocol['opencode_binary']) == protocol['opencode_sha256']
     assert sha(protocol['rust_binary']) == protocol['rust_sha256']
+    if protocol.get('inventory_readiness'):
+        assert sha(protocol['inventory_readiness']['path']) == protocol['inventory_readiness']['sha256']
     for task in protocol['tasks']:
         actual = {str(p.relative_to(task['fixture'])): sha(p) for p in Path(task['fixture']).rglob('*') if p.is_file()}
         assert actual == task['fixture_sha256'], 'fixture changed'
@@ -258,7 +277,7 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True):
                 if publication['status'] == 'passed':
                     shutil.copytree(state / 'evidence', folder / 'evidence')
                     worker = load(folder / 'evidence/manifest.json')
-                    result.update({k: worker.get(k) for k in ('usage_complete', 'observed_tokens', 'known_observed_tokens', 'session_tokens', 'assistant_requests', 'tools', 'provider_tiers', 'tool_attributable_provider_tokens')})
+                    result.update({k: worker.get(k) for k in ('usage_complete', 'observed_tokens', 'known_observed_tokens', 'session_tokens', 'assistant_requests', 'tools', 'failed_tool_calls', 'failed_commands', 'provider_tiers', 'tool_attributable_provider_tokens')})
                     result['operational'] = worker['status'] == 'passed' and result.get('worker_returncode') == 0
                     phases.update({k: worker.get(k) for k in ('startup_seconds', 'agent_interval_seconds', 'server_cleanup_seconds')})
                     if run_model:
@@ -292,7 +311,7 @@ def preflight(args):
     protocol = {'image': args.image, 'rust_binary': str(args.rust_binary.resolve()),
                 'opencode_binary': str(args.opencode_binary.resolve()),
                 'model': {'providerID': 'openai', 'id': 'gpt-6.1-sol', 'variant': 'high'},
-                'configurations': {arm: configuration(arm) for arm in ('native', 'rust')},
+                'configurations': {arm: configuration(arm, args.candidate_profile) for arm in ('native', 'rust')},
                 'timeout_seconds': 60, 'observed_token_budget': 100000}
     network = network_module(args.out / 'network', protocol['image'])
     records = []
@@ -316,6 +335,8 @@ def run(args):
     protocol = verify(args.protocol.resolve())
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
+    if (args.out / 'STOPPED.json').exists():
+        raise ValueError('study explicitly stopped; preserve it and create a new protocol')
     identity = {'protocol_sha256': sha(args.protocol)}
     binding = args.out / 'protocol-binding.json'
     if binding.exists():
@@ -360,11 +381,12 @@ def analyze(args):
     rows = []
     for attempt in protocol['attempts']:
         folder = args.out / attempt['id']
-        row = {**attempt, 'seconds': None, 'observed_tokens': None, 'quality': False, 'operational': False}
+        row = {**attempt, 'seconds': None, 'observed_tokens': None, 'quality': None, 'operational': None, 'status': 'not_started'}
         if (folder / 'result.json').exists():
             row.update(load(folder / 'result.json'))
         if (folder / 'timing.json').exists():
             row['seconds'] = load(folder / 'timing.json')['seconds']
+            row['status'] = 'terminal'
         rows.append(row)
     ratios = []
     for task in protocol['tasks']:
@@ -396,11 +418,14 @@ def main():
     freeze_parser.add_argument('--order-seed', type=int, default=20261209)
     freeze_parser.add_argument('--tasks', nargs='+', choices=[case['id'] for case in CASES])
     freeze_parser.add_argument('--setup-evidence', nargs='*')
+    freeze_parser.add_argument('--candidate-profile', choices=['additive', 'replacement'], default='additive')
+    freeze_parser.add_argument('--inventory-proof', type=Path)
     check_parser = sub.add_parser('preflight')
     check_parser.add_argument('--image', required=True)
     check_parser.add_argument('--rust-binary', type=Path, required=True)
     check_parser.add_argument('--opencode-binary', type=Path, default=Path('/root/.opencode/bin/opencode'))
     check_parser.add_argument('--out', type=Path, required=True)
+    check_parser.add_argument('--candidate-profile', choices=['additive', 'replacement'], default='additive')
     for name in ('run', 'analyze'):
         command = sub.add_parser(name)
         command.add_argument('--protocol', type=Path, required=True)

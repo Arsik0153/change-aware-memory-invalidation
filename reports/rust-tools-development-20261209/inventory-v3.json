@@ -1,0 +1,74 @@
+{
+  "passed": true,
+  "scope": "Actual serialized tools in the pinned binary through synthetic local Responses; no real inference",
+  "profiles": {
+    "native": {
+      "tool_names": [
+        "execute",
+        "glob",
+        "grep",
+        "patch",
+        "read",
+        "shell",
+        "skill"
+      ],
+      "base_configuration_sha256": "fe5a86273ace72feb596b65b1e9609b49777ac33680ac7de5e2203c820e5870c",
+      "synthetic_requests": 1,
+      "native_normalized_synthetic_tokens": {
+        "input": 7,
+        "output": 3,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    },
+    "rust": {
+      "tool_names": [
+        "code_tools_code_apply",
+        "code_tools_code_find",
+        "code_tools_code_read",
+        "execute",
+        "patch",
+        "shell",
+        "skill"
+      ],
+      "base_configuration_sha256": "276b6b8d226671dbe6418ba57eb11a13afa41ecf8f4508b9bfada0597fe048a0",
+      "synthetic_requests": 1,
+      "native_normalized_synthetic_tokens": {
+        "input": 7,
+        "output": 3,
+        "reasoning": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    }
+  },
+  "candidate_profile": "replacement",
+  "rust_sha256": "71d87afe7efc66b5fd94ddba425b897d74fcf69b31c04f4973c2022430006655",
+  "opencode_sha256": "8d060e1d2fbb9bb44cf09ae6ed1f3f6a7cff070b5227e2f90970132b23a92050",
+  "image": "sha256:1542d214d3c026401091e1f7ee3c9eeec4f44105d4a4dd13dc7a14b9dc0585ba",
+  "real_model_calls": 0,
+  "real_credentials_read": false,
+  "network": "none",
+  "archive": {
+    "path": "inventory-v3-proof.tar.gz",
+    "sha256": "d194df0352df63aec6ec46c7f0e17ddc491d2c20a38daed1cb8251f8734ff8e0",
+    "bytes": 15528,
+    "files": {
+      "rust-tools-dev-20261209-inventory-v3/process.json": "a127618ac404642f78bab9c38d18618c51617973e2c996f7bcdc93f07e0fab9d",
+      "rust-tools-dev-20261209-inventory-v3/specification.json": "853fafb109330b49ba1c09e4c18b0d594f9e289915be7686fc15239c85805e35",
+      "rust-tools-dev-20261209-inventory-v3/wire-native.json": "268bda82b61679a88ac864e2f51f7747f4b89b68dea7b012cb330c05b0e72deb",
+      "rust-tools-dev-20261209-inventory-v3/wire-rust.json": "0d9ddc819e79ce7619ee7d35c748cfded1499ff117a9605d0c8756da65e46bc5",
+      "rust-tools-dev-20261209-inventory-v3b/process.json": "590b2136e59ef984e078735be7f3c5aaaa8d580722b7972858c4419e316821ea",
+      "rust-tools-dev-20261209-inventory-v3b/readiness.json": "0015d1c516985302abccf28e4bdd2cf641cc063320756d9385ce3ba2d76f6878",
+      "rust-tools-dev-20261209-inventory-v3b/specification.json": "853fafb109330b49ba1c09e4c18b0d594f9e289915be7686fc15239c85805e35",
+      "rust-tools-dev-20261209-inventory-v3b/wire-native.json": "c46338db45cbde8c2e64111beee44220b996d5fdd2a29dd52dadb4452b83898d",
+      "rust-tools-dev-20261209-inventory-v3b/wire-rust.json": "778d88a731f52441f95c0ac69ba9ed9110b6885fa868fde8bc86fb9357381aa3"
+    }
+  },
+  "earlier_probe_failure": "First probe completed schema assertions, then final metadata used str where sha helper expected Path. Failure receipt retained; corrected fresh probe passed, zero real model calls in both."
+}

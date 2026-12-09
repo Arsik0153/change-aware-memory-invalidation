@@ -54,6 +54,12 @@ credential setup, worker execution, cleanup, grading, and result publication.
 Image/binary build and shared study-network setup are separate protocol costs.
 Nested phase timers cannot be added to the total again.
 
+Both recorded cgroups use the same one-CPU limit. Rust records 1.640106 seconds
+of CPU throttling; native records 2.069401 seconds. Their memory peaks are
+257,863,680 and 256,258,048 bytes, with no OOM or memory-limit event. These
+resource observations constrain interpretation of local timing. They do not
+identify the cause of the attempt-time difference.
+
 ## Quality and fairness
 
 Each final workspace contains the same 12 non-Git files as the frozen navigation
