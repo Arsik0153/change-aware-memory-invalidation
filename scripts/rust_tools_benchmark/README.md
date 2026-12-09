@@ -215,3 +215,56 @@ time remains mandatory under `secondary.full_workflow_time`; the default stays
 `full-workflow`. Historical frozen labels and results are unchanged. The legacy
 `analyze` helper's `seconds` remains full workflow; a report must use the declared
 primary field explicitly, alongside the full value.
+
+## Chronological episode mode
+
+`episode.py` adds a host-owned driver to the same worker/session. The cold loop
+and its timers remain unchanged. A host-only `cami-real-episode/1` JSON manifest
+contains `id`, positive `timeout_seconds` and `observed_token_budget`, and ordered
+`turns: [{id, task_id, prompt}]`. Stage task records use the admitted real-case
+interface; their canonical repository, package prefix, links and runtime image
+must match. Each stage grader must check the cumulative public prefix semantics.
+A previous navigation no-edit guard is not automatically reapplied after edits.
+The host `episode` command accepts `--protocol`, `--manifest`, `--out`, `--arm`
+and explicit `--run-model`. A separate admitted three-stage package can be loaded
+with `--stage-manifest`, `--real-preparation`, and `--runtime-images`, through the
+existing `real_cases.load_tasks` boundary. Its public prompts must exactly match
+the episode plan; its IDs cannot replace earlier protocol tasks. Manifest hashes
+are recorded before execution. This does not alter the cold four-plus-four freeze.
+
+The worker's initial JSONL header has no turns. The controller sends only the
+current prompt and an opaque sequence ID. Future prompts and evaluator assets
+remain outside all mounts. A new matching user ID, completed assistant/tool
+states, final stop and subsequent new idle are required for success; stale
+session outcome alone cannot advance. The worker then waits for snapshot ACK.
+
+The controller pauses only its labelled owned container, verifies Paused=true,
+exports source and current answer/messages/usage, verifies inventories, then
+unpauses and ACKs. Source export reuses the bounded strict link/special-file
+policy. Saved stage directories are outside worker mounts and never reset the
+live workspace. An ambiguous pause, export or resume stops future prompt delivery;
+cleanup and failures remain recorded. Containers must be removed before the
+controller dispatches each snapshot to canonical grading. Candidate production
+deletions remain deletions; canonical tests/config cannot repair production.
+Private evidence is sanitized after removal; original capture hashes and public
+evidence hashes are separate because publication can redact text.
+
+Final cumulative session usage is counted once. Stage receipts contain unique
+message fences, cumulative normalized components, component/total deltas and a
+per-turn client interval. The episode client interval also includes inter-turn
+IPC, pause/export/ACK and the final handoff; full workflow additionally includes
+setup, cleanup, all canonical grades and durable artifacts. These capture costs
+are symmetric and never subtracted. Stage quality failures and unrun stages stay
+explicit. No paid episode is authorized by implementing this mode.
+An attempted prompt without a snapshot is `submitted_without_snapshot`, not
+`unrun` or zero-cost. Pre-export terminal metadata preserves known cumulative
+usage as a lower bound; unknown delivery/costs remain unknown. Only unsent turns
+are unrun. Recovery and publication failures cannot silently advance the episode.
+
+`prove_episode.py` is one synthetic two-turn integration control using actual
+OpenCode, a local Responses stub and network=none. It proves source continuity,
+distinct fences, a frozen background writer during pause, host-only future
+prompt/grader mounts and cumulative synthetic usage. Its post-removal source
+checks are synthetic, not admission of a real episode or a performance result.
+Real BASE/reference cumulative grader dispatch still needs its separate author
+admission before a new frozen paid protocol.

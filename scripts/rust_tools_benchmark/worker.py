@@ -124,8 +124,113 @@ def summarize(session, entries, export_complete):
             'provider_tiers': [(m.get('native') or {}).get('serviceTier') for m in assistants]}
 
 
+def episode_fence(entries, previous_ids, prompt):
+    """Require a new genuine user, completed assistants and a subsequent idle."""
+    added = [m for m in entries if m['id'] not in previous_ids]
+    users = [i for i, m in enumerate(added) if m.get('type') == 'user' and m.get('text') == prompt]
+    if len(users) != 1:
+        return None
+    current = added[users[0]:]
+    assistants = [m for m in current if m.get('type') == 'assistant']
+    if (not assistants or current[-1].get('type') != 'idle'
+            or any(not m.get('time', {}).get('completed') for m in assistants)):
+        return None
+    if any(p.get('state', {}).get('status') not in ('completed', 'error')
+           for m in assistants for p in m.get('content', []) if p.get('type') == 'tool'):
+        return None
+    if current[-1].get('outcome') == 'succeeded' and assistants[-1].get('finish') != 'stop':
+        return None
+    return {'user_id': current[0]['id'], 'assistant_ids': [m['id'] for m in assistants],
+            'idle_id': current[-1]['id'], 'outcome': current[-1].get('outcome')}
+
+
+def episode_turns(server, sid, specification, result, deadline):
+    """Current-turn JSONL only; controller owns every future prompt and grader."""
+    import queue
+    import threading
+    commands = queue.Queue()
+    def receive():
+        for line in sys.stdin:
+            commands.put(line)
+        commands.put(None)
+    threading.Thread(target=receive, daemon=True).start()
+    def emit(event):
+        print(json.dumps(event, allow_nan=False), flush=True)
+    def command():
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError('episode IPC deadline')
+        line = commands.get(timeout=remaining)
+        if not line:
+            raise EOFError('episode controller disconnected')
+        return json.loads(line)
+    emit({'event': 'episode_ready'})
+    seen_turns = set()
+    before_usage = 0
+    before_components = {'input': 0, 'output': 0, 'reasoning': 0, 'cache': {'read': 0, 'write': 0}}
+    while True:
+        turn = command()
+        if turn == {'op': 'finish'}:
+            emit({'event': 'episode_finished'})
+            return
+        if (set(turn) != {'op', 'turn_id', 'prompt'} or turn['op'] != 'turn'
+                or not isinstance(turn['prompt'], str) or not turn['prompt']
+                or not isinstance(turn['turn_id'], str) or turn['turn_id'] in seen_turns):
+            raise ValueError('invalid current-turn command')
+        seen_turns.add(turn['turn_id'])
+        previous, _ = messages(server, sid)
+        previous_ids = {m['id'] for m in previous}
+        prior_idle = server.request('GET', f'/api/session/{sid}')['data'].get('time', {}).get('idle')
+        started = time.monotonic()
+        server.request('POST', f'/api/session/{sid}/prompt', {'text': turn['prompt']})
+        while time.monotonic() < deadline:
+            session = server.request('GET', f'/api/session/{sid}')['data']
+            if existing.reported_tokens(session['tokens']) > specification['token_budget']:
+                raise RuntimeError('episode observed token threshold exceeded (may overshoot)')
+            if session.get('time', {}).get('idle') and session['time']['idle'] != prior_idle:
+                entries, pages = messages(server, sid)
+                fence = episode_fence(entries, previous_ids, turn['prompt'])
+                if fence and fence['outcome'] == session.get('outcome'):
+                    break
+            time.sleep(.25)
+        else:
+            raise TimeoutError('episode turn deadline')
+        summary = summarize(session, entries, True)
+        answers = [p.get('text', '') for m in entries if m['id'] in fence['assistant_ids']
+                   for p in m.get('content', []) if p.get('type') == 'text']
+        answer = answers[-1] if answers else ''
+        usage = summary['known_observed_tokens']
+        delta = None
+        if summary['usage_complete']:
+            delta = {key: session['tokens'][key] - before_components[key] for key in ('input', 'output', 'reasoning')}
+            delta['cache'] = {key: session['tokens']['cache'][key] - before_components['cache'][key] for key in ('read', 'write')}
+            if any(value < 0 for value in [delta['input'], delta['output'], delta['reasoning'], *delta['cache'].values()]):
+                raise ValueError('episode cumulative normalized usage decreased')
+        receipt = {'turn_id': turn['turn_id'], 'terminal_fence': fence, 'answer': answer,
+                   'client_seconds': time.monotonic() - started,
+                   'cumulative_usage': summary, 'normalized_token_delta': delta,
+                   'observed_token_delta': usage - before_usage if usage is not None else None}
+        current = OUT / 'episode-current'
+        current.mkdir(exist_ok=True)
+        for name, value in [('receipt.json', receipt), ('messages.json', entries), ('session.json', session),
+                            ('message-pages.json', pages)]:
+            common.write(current / name, existing.public(value))
+        result['answers'].append(answer)
+        result['turns'].append({'turn_id': turn['turn_id'], 'message_count': len(entries),
+                                'outcome': session.get('outcome'), 'terminal_fence': fence})
+        operational = summary['usage_complete'] and fence['outcome'] == 'succeeded'
+        emit({'event': 'turn_terminal', 'turn_id': turn['turn_id'], 'operational': operational,
+              'known_observed_tokens': usage, 'usage_complete': summary['usage_complete']})
+        if command() != {'op': 'ack', 'turn_id': turn['turn_id']}:
+            raise ValueError('snapshot ACK mismatch')
+        if not operational:
+            raise RuntimeError('episode turn failed')
+        before_usage = usage
+        before_components = session['tokens']
+
+
 def main():
-    specification = json.load(sys.stdin)
+    specification = json.loads(sys.stdin.readline())
     OUT.mkdir(parents=True, exist_ok=True)
     private = Path('/state/server-private')
     private.mkdir(parents=True, exist_ok=True)
@@ -194,7 +299,11 @@ print(json.dumps({'module':module.__name__,'file':str(origin),'python':sys.execu
         result['startup_seconds'] = time.monotonic() - started
         agent_started = time.monotonic()
         deadline = time.monotonic() + specification['timeout_seconds']
-        for index, turn in enumerate(specification['turns']):
+        if specification.get('mode') == 'episode':
+            if 'turns' in specification:
+                raise ValueError('future turns must remain controller-only')
+            episode_turns(server, sid, specification, result, deadline)
+        for index, turn in enumerate(specification.get('turns', [])):
             for path, content in turn.get('replace', {}).items():
                 target = Path('/workspace') / path
                 if not target.resolve().is_relative_to(Path('/workspace')) or target.is_symlink():

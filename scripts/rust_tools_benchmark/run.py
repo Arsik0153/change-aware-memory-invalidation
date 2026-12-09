@@ -20,6 +20,7 @@ import container_session as lifecycle  # noqa: E402
 from evidence_safety import collect_private_values, scrub_state_evidence  # noqa: E402
 from fixtures import CASES, FILES  # noqa: E402
 import real_cases  # noqa: E402
+import episode  # noqa: E402
 
 
 def sha(path):
@@ -278,7 +279,7 @@ def grade(protocol, task, workspace, answers, folder):
     return {'quality': result['returncode'] == 0, 'returncode': result['returncode']}
 
 
-def execute(protocol, task, attempt, folder, network, *, run_model=True):
+def execute(protocol, task, attempt, folder, network, *, run_model=True, episode_plan=None, episode_tasks=None):
     started = time.monotonic()
     folder.mkdir()
     save(folder / 'start.json', {'time_ns': time.time_ns(), 'resources': resource_snapshot(), 'attempt': attempt})
@@ -365,8 +366,15 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True):
                          'timeout_seconds': task_timeout, 'token_budget': task.get('observed_token_budget', protocol['observed_token_budget'])}
         if task.get('kind') == 'repository':
             specification['runtime_subject'] = {'module': task['subject_module'], 'source_prefix': task['source_prefix']}
-        process = call(['docker', 'exec', '-i', name, 'python', '/opt/worker.py'],
-                       input_bytes=json.dumps(specification).encode(), timeout=task_timeout + 100)
+        if episode_plan is not None:
+            specification.pop('turns')
+            specification.update(mode='episode', timeout_seconds=episode_plan['timeout_seconds'],
+                                 token_budget=episode_plan['observed_token_budget'])
+            process = episode.drive(name, specification, episode_plan, workspace, state,
+                                    folder / 'episode', task['symlinks'], call)
+        else:
+            process = call(['docker', 'exec', '-i', name, 'python', '/opt/worker.py'],
+                           input_bytes=json.dumps(specification).encode(), timeout=task_timeout + 100)
         phases['worker_inclusive_seconds'] = process['wall_seconds']
         process['stdout'] = process['stderr'] = '[Private diagnostics; sanitized worker evidence is exported after stopping writers.]'
         save(folder / 'worker-process.json', process)
@@ -381,6 +389,8 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True):
         result['container_cleanup_proven'] = writers_stopped
         try:
             if writers_stopped and state.exists():
+                if episode_plan is not None:
+                    private_values |= collect_private_values(state, expect_credential=run_model)
                 publication = scrub_state_evidence(state, expect_credential=run_model, initial_private_values=private_values)
                 save(folder / 'publication.json', publication)
                 if publication['status'] == 'passed':
@@ -389,23 +399,82 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True):
                     result.update({k: worker.get(k) for k in ('usage_complete', 'observed_tokens', 'known_observed_tokens', 'session_tokens', 'assistant_requests', 'tools', 'failed_tool_calls', 'failed_commands', 'provider_tiers', 'tool_attributable_provider_tokens')})
                     result['operational'] = worker['status'] == 'passed' and result.get('worker_returncode') == 0
                     phases.update({k: worker.get(k) for k in ('startup_seconds', 'agent_interval_seconds', 'server_cleanup_seconds')})
-                    if run_model:
+                    if run_model and episode_plan is None:
                         grade_started = time.monotonic()
                         result.update(grade(protocol, task, workspace, worker.get('answers', []), folder))
                         phases['offline_grading_seconds'] = time.monotonic() - grade_started
-                    else:
+                    elif episode_plan is None:
                         result['no_model_verified'] = worker.get('assistant_requests') == 0 and worker.get('known_observed_tokens') == 0
                 else:
                     result['publication_error'] = publication['status']
         except BaseException as error:
             result['publication_or_grade_error'] = type(error).__name__ + ': ' + str(error)
+        if writers_stopped and episode_plan is not None:
+            grade_started = time.monotonic()
+            outcomes = episode.finalize(folder / 'episode', episode_plan, episode_tasks, task['symlinks'],
+                private_values, scrub_state_evidence,
+                lambda stage_task, source, answer, stage: grade(protocol, stage_task, source, [answer], stage))
+            result['episode_turns'] = outcomes
+            result['quality'] = all(row['status'] == 'graded' and row['quality'] for row in outcomes)
+            result['last_observed_episode_tokens_lower_bound'] = next((row['known_observed_tokens'] for row in reversed(outcomes)
+                if row.get('known_observed_tokens') is not None), None)
+            phases['episode_finalization_and_grading_seconds'] = time.monotonic() - grade_started
         if writers_stopped and state.exists():
             shutil.rmtree(state)
+        if writers_stopped and episode_plan is not None:
+            diagnostics = folder / 'episode/worker-stderr.private'
+            if diagnostics.exists():
+                save(folder / 'episode/diagnostics-retention.json', {'private_stderr_bytes': diagnostics.stat().st_size,
+                                                                  'private_stderr_sha256': sha(diagnostics), 'body_published': False})
+                diagnostics.unlink()
         result['state_removed'] = not state.exists()
         result['phases'] = phases
         save(folder / 'result.json', result)
         save(folder / 'timing.json', {'seconds': time.monotonic() - started, 'resources': resource_snapshot()})
     return result
+
+
+def run_episode(args):
+    """Explicit new episode invocation; never reuse an old cold attempt folder."""
+    assert args.run_model, 'explicit --run-model required; no paid episode currently admitted by PM'
+    protocol = verify(args.protocol.resolve())
+    plan = load(args.manifest)
+    tasks = {task['id']: task for task in protocol['tasks']}
+    if args.stage_manifest:
+        if not args.real_preparation or not args.runtime_images:
+            raise ValueError('episode stage manifest requires canonical preparation and runtime images')
+        stages = real_cases.load_tasks(args.stage_manifest, args.real_preparation, args.runtime_images)
+        if set(tasks) & {stage['id'] for stage in stages}:
+            raise ValueError('episode stage IDs must not replace existing protocol tasks')
+        tasks.update({stage['id']: stage for stage in stages})
+    task = episode.validate(plan, tasks)
+    require_inventory(protocol, task)
+    resources = resource_snapshot()
+    if resources['MemAvailable'] < 768 * 1024**2 or resources['free_disk_bytes'] < 5 * 1024**3:
+        raise RuntimeError('episode resource admission failed')
+    args.out = args.out.resolve()
+    args.out.mkdir(exist_ok=False)
+    save(args.out / 'host-episode-manifest.json', plan)
+    save(args.out / 'binding.json', {'protocol_sha256': sha(args.protocol), 'episode_manifest_sha256': sha(args.manifest),
+        'stage_manifest_sha256': sha(args.stage_manifest) if args.stage_manifest else None,
+        'runtime_images_sha256': sha(args.runtime_images) if args.runtime_images else None,
+        'latency': 'Episode client span includes inter-turn IPC/pause/export/ACK; per-turn client intervals separate. Full workflow mandatory.',
+        'tokens': 'Final cumulative normalized session total once; stage deltas diagnostic, no cumulative double counting.',
+        'quality': 'Every stage grader must assert cumulative public prefix semantics; no live source reset or reference repair.'})
+    network = network_module(args.out / 'network', protocol['image'])
+    setup_started = time.monotonic()
+    try:
+        network.start()
+        save(network.RUN / 'setup-time.json', {'seconds': time.monotonic() - setup_started})
+        name = load(network.RUN / 'network-ownership.json')['network']
+        result = execute(protocol, task, {'id': plan['id'], 'arm': args.arm}, args.out / 'attempt', name,
+                         episode_plan=plan, episode_tasks=tasks)
+        print(json.dumps({key: result.get(key) for key in ('operational', 'quality', 'observed_tokens', 'episode_turns')}))
+    finally:
+        if (network.RUN / 'network-ownership.json').exists():
+            cleanup_started = time.monotonic()
+            stop_network(network)
+            save(network.RUN / 'cleanup-time.json', {'seconds': time.monotonic() - cleanup_started})
 
 
 def preflight(args):
@@ -551,6 +620,15 @@ def main():
     check_parser.add_argument('--out', type=Path, required=True)
     check_parser.add_argument('--candidate-profile', choices=['additive', 'replacement'], default='additive')
     check_parser.add_argument('--rust-profile', choices=['compatibility', 'context'], default='compatibility')
+    episode_parser = sub.add_parser('episode')
+    episode_parser.add_argument('--protocol', type=Path, required=True)
+    episode_parser.add_argument('--manifest', type=Path, required=True)
+    episode_parser.add_argument('--stage-manifest', type=Path)
+    episode_parser.add_argument('--real-preparation', type=Path)
+    episode_parser.add_argument('--runtime-images', type=Path)
+    episode_parser.add_argument('--out', type=Path, required=True)
+    episode_parser.add_argument('--arm', choices=['native', 'rust'], required=True)
+    episode_parser.add_argument('--run-model', action='store_true')
     for name in ('run', 'analyze'):
         command = sub.add_parser(name)
         command.add_argument('--protocol', type=Path, required=True)
@@ -559,7 +637,7 @@ def main():
             command.add_argument('--run-model', action='store_true')
             command.add_argument('--max-attempts', type=int, default=2)
     args = parser.parse_args()
-    {'freeze': freeze, 'run': run, 'analyze': analyze, 'preflight': preflight}[args.operation](args)
+    {'freeze': freeze, 'run': run, 'analyze': analyze, 'preflight': preflight, 'episode': run_episode}[args.operation](args)
 
 
 if __name__ == '__main__':

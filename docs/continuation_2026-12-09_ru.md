@@ -124,6 +124,23 @@ Remote root checkout при проверке: `origin`,
 
 ## Текущее продолжение Rust/OpenCode
 
+
+Цель активна; платные запуски остановлены. Добавлен общий chronological episode
+mode: host передаёт только текущий prompt, затем снимает immutable source/answer/
+usage под подтверждённой паузой собственного контейнера; будущие prompts/graders
+не монтируются. Одна session и живой workspace продолжаются без reset. После
+удаления worker каждый snapshot направляется в cumulative canonical stage grader.
+[Контракт runner](../scripts/rust_tools_benchmark/README.md#chronological-episode-mode).
+36 focused contracts и Ruff проходят. Единственный zero-model proof
+`runs/rust-tools-episode-proof-20261209-v1/receipt.json` прошёл: два turns, разные
+user/assistant/idle fences, два независимых snapshots и неподвижный background
+writer при pause; synthetic usage 40 = 20 + 20, реальные модели/credentials — 0.
+Proof предшествует уточнениям finalization/receipt accounting,
+которые проверены локальными contracts; submitted без snapshot не считается unrun. Это не natural corpus и не результат
+скорости. Независимый critical-path source review — NO BLOCKER; accounting finding закрыт.
+Реальный authored episode и BASE/reference cumulative sanity готовятся
+отдельно; paid GO пока нет. V7 STOP и восемь unrun controls остаются без изменений.
+
 [V7 diagnostic](../reports/rust-tools-development-20261209/diagnostic-real-v7.md)
 остановлен на **8/16**: все real quality/source/usage проверки пройдены, восемь
 controls не запускались. Не heldout, не независимая приёмка, n=1; цель 2× не достигнута.

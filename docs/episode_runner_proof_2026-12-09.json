@@ -1,0 +1,77 @@
+{
+  "schema": "cami-episode-runner-proof-receipt/1",
+  "receipt": {
+    "passed": true,
+    "real_model_calls": 0,
+    "real_credentials_read": false,
+    "ordinary_user_turns": 2,
+    "snapshots_cumulative_quality": [
+      true,
+      true
+    ],
+    "writer_barriers": [
+      {
+        "background_counter_frozen": true,
+        "counter_value": "183"
+      },
+      {
+        "background_counter_frozen": true,
+        "counter_value": "224"
+      }
+    ],
+    "unique_turn_fences": [
+      {
+        "user_id": "msg_25cdc4937001L3vh6cg8j1iXKt",
+        "assistant_ids": [
+          "msg_25cdc49840014FfXZX96Nf4IZY",
+          "msg_25cdc4a6e0016bu1FKKMmh23Ek"
+        ],
+        "idle_id": "msg_25cdc4a89001xh3wL9WcjX4AKX",
+        "outcome": "succeeded"
+      },
+      {
+        "user_id": "msg_25cdc4b62001SrJxz92nL1xGyd",
+        "assistant_ids": [
+          "msg_25cdc4b7b0019gIEiuoPjXRlVw",
+          "msg_25cdc4c23001xOWnW4lqAI3o6f"
+        ],
+        "idle_id": "msg_25cdc4c3a002J66vhCVjymhJTO",
+        "outcome": "succeeded"
+      }
+    ],
+    "cumulative_observed_synthetic_tokens": 40,
+    "stage_observed_synthetic_token_deltas": [
+      20,
+      20
+    ],
+    "container_removed_before_quality": true,
+    "future_prompt_and_grader_unmounted": true,
+    "client_interval_definition": "Includes current-turn POST/poll/pagination/capture; episode span also includes IPC/pause/export/ACK.",
+    "seconds": 3.9917120710015297,
+    "scope": "Synthetic controls only; no real corpus or provider efficacy claim."
+  },
+  "evidence": {
+    "runs/rust-tools-episode-proof-20261209-v1/receipt.json": "9590e0ea72406c42fd5398bf3f635fe1ec46b3c1123043f7a508739c66c7775b",
+    "runs/rust-tools-episode-proof-20261209-v1/launch.json": "ec59eb02d0e0fdf7f8095d64d67e6a26f1b69b08913dd38e4312ec221b5cb55b",
+    "runs/rust-tools-episode-proof-20261209-v1/process.json": "4747c40582ec3e3423a6f875824a64f741b47e4d55e6359a8e26ef9b6551f835",
+    "runs/rust-tools-episode-proof-20261209-v1/container-remove.json": "99cee9393ec4aa040373e7ece6bec9b74dea5c07974aa4b6cc38265b6449e92d",
+    "runs/rust-tools-episode-proof-20261209-v1/episode/controller.json": "f8e300b8540573b52f681805bd245b1987c6f04c53fa09a278e197e27f2867f2",
+    "runs/rust-tools-episode-proof-20261209-v1/episode/1/capture.json": "a09f52b5bf4766f5e0ad1843f0476f32eed1b327d3fb78c7fa3b557eff1668ac",
+    "runs/rust-tools-episode-proof-20261209-v1/episode/2/capture.json": "569ab6b679842f67174f5ef61e678f0da903eb33aebcff98a0a93203ebdcc0b6"
+  },
+  "limitations": [
+    "Synthetic local Responses only; no real corpus or provider inference.",
+    "Post-removal cumulative source assertions were synthetic; real episode canonical BASE/reference admission is separate.",
+    "Proof preceded finalization and receipt/accounting metadata refinements; final source covered by focused contracts and critical-path review, without another container run."
+  ],
+  "checks": {
+    "focused_contracts": 36,
+    "ruff": "passed"
+  },
+  "paid_execution_authorized": false,
+  "independent_source_review": {
+    "status": "NO BLOCKER",
+    "reviewer": "manifest_resources",
+    "closed_finding": "Submitted-but-uncaptured turns retain unknown costs/known usage lower bounds and are distinct from unsent unrun turns."
+  }
+}
