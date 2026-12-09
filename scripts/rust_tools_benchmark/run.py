@@ -52,8 +52,9 @@ def source_pins():
     return {str(path.relative_to(ROOT)): sha(path) for path in sorted(paths)}
 
 
-def configuration(arm, candidate_profile='additive', agent_steps=16):
+def configuration(arm, candidate_profile='additive', agent_steps=16, rust_profile='compatibility'):
     assert candidate_profile in ('additive', 'replacement')
+    assert rust_profile in ('compatibility', 'context')
     config = lifecycle.configuration('plain', None)
     config['plugins'].append('/opt/task-env-plugin')
     config['agents']['research']['steps'] = agent_steps
@@ -65,7 +66,10 @@ def configuration(arm, candidate_profile='additive', agent_steps=16):
     if arm == 'rust':
         if candidate_profile == 'replacement':
             config['plugins'].extend('-opencode.tool.' + name for name in ('read', 'grep', 'glob'))
-        config['mcp'] = {'servers': {'code_tools': {'type': 'local', 'command': ['/opt/code-tools', '--root', '/workspace'],
+        command = ['/opt/code-tools', '--root', '/workspace']
+        if rust_profile == 'context':
+            command += ['--profile', 'context']
+        config['mcp'] = {'servers': {'code_tools': {'type': 'local', 'command': command,
             'cwd': '/workspace', 'codemode': False,
             'timeout': {'startup': 10000, 'catalog': 10000, 'execution': 30000}}}}
     return config
@@ -123,7 +127,8 @@ def freeze(args):
         'timeout_seconds': 180, 'observed_token_budget': 100000,
         'resource_limits': {'memory_bytes': 1258291200, 'cpus': 1, 'pids': 128},
         'candidate_profile': args.candidate_profile,
-        'configurations': {arm: configuration(arm, args.candidate_profile) for arm in ('native', 'rust')},
+        'rust_profile': args.rust_profile,
+        'configurations': {arm: configuration(arm, args.candidate_profile, rust_profile=args.rust_profile) for arm in ('native', 'rust')},
         'primary': {'time': 'Before copying source/Git setup through container/auth/MCP/model/tools/cleanup/offline grading/durable result. Timing-receipt write excluded. Image and binary build and shared study-network setup reported separately.',
                     'tokens': 'Observed disjoint OpenCode input+output+reasoning+cache.read+cache.write over the complete session. Unknown remains null; hidden provider retries/billing not certified.',
                     'estimator': 'Mean per task across repetitions, then median task ratios; retain failures. One-repeat pilot is diagnostic only.',
@@ -145,7 +150,7 @@ def freeze(args):
         protocol['real_manifest'] = {'path': str(args.real_manifest.resolve()), 'sha256': sha(args.real_manifest)}
         protocol['scope'] = 'Authored real-library development cases plus retained tiny controls; no heldout or production-traffic claim.'
         protocol['real_case_limits'] = {'timeout_seconds': 300, 'observed_token_budget': 150000, 'agent_steps': 64}
-        protocol['configurations_by_image'] = {task['runtime_image']: {arm: configuration(arm, args.candidate_profile, 64)
+        protocol['configurations_by_image'] = {task['runtime_image']: {arm: configuration(arm, args.candidate_profile, 64, args.rust_profile)
                                                for arm in ('native', 'rust')}
                                                for task in tasks if task.get('kind') == 'repository'}
         for task in tasks:
@@ -165,13 +170,17 @@ def freeze(args):
             proof = load(path)
             assert proof['passed'] and proof['real_model_calls'] == 0
             assert proof['candidate_profile'] == args.candidate_profile
+            assert proof.get('rust_profile', 'compatibility') == args.rust_profile
             assert proof['rust_sha256'] == protocol['rust_sha256'] and proof['opencode_sha256'] == protocol['opencode_sha256']
             expected_config = protocol.get('configurations_by_image', {}).get(proof['image'], protocol['configurations'])
             for arm in ('native', 'rust'):
                 assert proof['profiles'][arm]['base_configuration_sha256'] == json_sha(expected_config[arm])
             readiness[proof['image']] = {'path': str(path.resolve()), 'sha256': sha(path)}
-        assert {protocol['image'], *[t['runtime_image'] for t in tasks if t.get('runtime_image')]} <= set(readiness)
+        expected_images = {protocol['image'], *[t['runtime_image'] for t in tasks if t.get('runtime_image')]}
+        first_image = tasks[0].get('runtime_image', protocol['image'])
+        assert first_image in readiness, 'first task image needs actual inventory proof'
         protocol['inventory_readiness_by_image'] = readiness
+        protocol['inventory_readiness_deferred_images'] = sorted(expected_images - set(readiness))
     save(destination / 'protocol.json', protocol)
     save(destination / 'seal.json', {'sha256': sha(destination / 'protocol.json'), 'time_ns': time.time_ns()})
     print(json.dumps({'protocol': str(destination / 'protocol.json'), 'attempts': len(attempts), 'model_calls': 0}))
@@ -395,8 +404,9 @@ def preflight(args):
         path.write_text(content)
     protocol = {'image': args.image, 'rust_binary': str(args.rust_binary.resolve()),
                 'opencode_binary': str(args.opencode_binary.resolve()),
+                'candidate_profile': args.candidate_profile, 'rust_profile': args.rust_profile,
                 'model': {'providerID': 'openai', 'id': 'gpt-6.1-sol', 'variant': 'high'},
-                'configurations': {arm: configuration(arm, args.candidate_profile) for arm in ('native', 'rust')},
+                'configurations': {arm: configuration(arm, args.candidate_profile, rust_profile=args.rust_profile) for arm in ('native', 'rust')},
                 'timeout_seconds': 60, 'observed_token_budget': 100000}
     network = network_module(args.out / 'network', protocol['image'])
     records = []
@@ -413,6 +423,13 @@ def preflight(args):
             stop_network(network)
         save(args.out / 'preflight.json', {'records': records, 'model_calls': 0})
     print(json.dumps({'preflight': str(args.out), 'passed': True, 'model_calls': 0}))
+
+
+def require_inventory(protocol, task):
+    if protocol['candidate_profile'] == 'replacement':
+        image = task.get('runtime_image', protocol['image'])
+        if image not in protocol.get('inventory_readiness_by_image', {}):
+            raise RuntimeError('task image inventory proof is deferred; no paid execution admitted')
 
 
 def run(args):
@@ -442,6 +459,7 @@ def run(args):
                 continue  # Immutable terminal attempt, including failures; never rerun.
             if folder.exists():
                 raise ValueError('incomplete attempt requires audit, never silently retry')
+            require_inventory(protocol, tasks[attempt['task_id']])
             resources = resource_snapshot()
             if resources['MemAvailable'] < 768 * 1024**2 or resources['free_disk_bytes'] < 5 * 1024**3:
                 raise RuntimeError('resource admission failed before new model session')
@@ -504,6 +522,7 @@ def main():
     freeze_parser.add_argument('--tasks', nargs='+')
     freeze_parser.add_argument('--setup-evidence', nargs='*')
     freeze_parser.add_argument('--candidate-profile', choices=['additive', 'replacement'], default='additive')
+    freeze_parser.add_argument('--rust-profile', choices=['compatibility', 'context'], default='compatibility')
     freeze_parser.add_argument('--inventory-proof', type=Path)
     freeze_parser.add_argument('--image-inventory-proof', type=Path, action='append')
     freeze_parser.add_argument('--real-manifest', type=Path)
@@ -515,6 +534,7 @@ def main():
     check_parser.add_argument('--opencode-binary', type=Path, default=Path('/root/.opencode/bin/opencode'))
     check_parser.add_argument('--out', type=Path, required=True)
     check_parser.add_argument('--candidate-profile', choices=['additive', 'replacement'], default='additive')
+    check_parser.add_argument('--rust-profile', choices=['compatibility', 'context'], default='compatibility')
     for name in ('run', 'analyze'):
         command = sub.add_parser(name)
         command.add_argument('--protocol', type=Path, required=True)

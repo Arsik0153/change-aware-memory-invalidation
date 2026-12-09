@@ -181,3 +181,28 @@ existing results retain that sleep and all recorded costs. Completion polling
 remains 250 ms. This is a readiness condition, not an asserted speedup.
 `prove_task_env.py --readiness-only --rust-binary PATH` checks both installed
 profiles followed immediately by actual session-shell execution, without models.
+
+## Rust server interface profile
+
+`--rust-profile context` selects the v6 server CLI `--profile context`: only
+`code_context`, ordinary `code_read` and `code_apply` are exposed through MCP.
+`--rust-profile compatibility` preserves `code_find`/`code_read`/`code_apply` and
+omits the server flag, matching the binary's compatibility default. This is
+independent of the additive/replacement native-tool setting. Native configuration,
+public tasks, graders and budgets stay identical.
+
+Pass the same explicit `--rust-profile context` to `prove_inventory.py` and
+`run.py freeze` for v6. The actual serialized exposure proof requires the exact
+profile tool names and rejects a compatibility proof for a context freeze. In
+replacement mode, the expected seven names are `code_tools_code_context`,
+`code_tools_code_read`, `code_tools_code_apply`, `execute`, `patch`, `shell`,
+and `skill`; native still exposes its original seven tools. The protocol pins
+this server profile separately from additive/replacement. A profile change alone
+does not authorize any model calls.
+
+A staged freeze may retain unrun images with inventory admission explicitly
+deferred. The first task's image must already have the matching actual proof;
+every paid attempt checks its own image before launch and refuses a deferred
+image. Full task selection, grading, budgets and source/image pins stay frozen.
+Readiness of unrun images is not claimed. Admitting another deferred image needs
+a new reviewed freeze with its proof; the sealed protocol is not edited in place.

@@ -117,6 +117,7 @@ def main():
     parser.add_argument('--out', type=Path)
     parser.add_argument('--readiness-only', action='store_true')
     parser.add_argument('--rust-binary', type=Path)
+    parser.add_argument('--rust-profile', choices=['compatibility', 'context'], default='compatibility')
     args = parser.parse_args()
     if args.inside:
         inside()
@@ -129,7 +130,7 @@ def main():
     shutil.copytree(args.project, project, symlinks=True)
     run.lifecycle.chown_owned(project)
     output.chmod(0o777)
-    configurations = {arm: run.configuration(arm, 'replacement') for arm in ('native', 'rust')}
+    configurations = {arm: run.configuration(arm, 'replacement', rust_profile=args.rust_profile) for arm in ('native', 'rust')}
     run.save(output / 'specification.json', {'configurations': configurations, 'image': args.image,
                                             'readiness_only': args.readiness_only})
     argv = ['docker', 'run', '--rm', '--pull=never', '--network=none', '--user=65534:65534', '--cap-drop=ALL',

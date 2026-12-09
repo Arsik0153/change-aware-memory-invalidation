@@ -149,11 +149,19 @@ Execution: `runs/rust-tools-real-20261209-pilot-v2`; `STOPPED.json` блокир
 58 232 наблюдаемых токена / 10 assistant requests. Независимый read-only аудит пары
 завершён: расхождений не выявлено, отдельный большой отчёт не создавался.
 
-Цель остаётся активной. Следующий PM шаг — read-only анализ интерфейса и adoption
-по trace у product engineer. **Код не менять до утверждения плана. Платные
-запуски остановлены**; четырнадцать оставшихся попыток не запускать ради масштаба.
-После решения интерфейса допускается отдельно разрешённая integration pair,
-а не полный suite ради изменения небольшой схемы. Новых архивов и графиков нет.
+Цель остаётся активной; live v5 остановлен на 2/16. Реализация v6 `code_context`
+готова: 41 focused check и source review без блокеров; release 0.6.0 SHA-256
+`b595776be91508f2a21f471f7f1dc9ce6331e1065f197a3483460272afb8dea6`.
+[Один Click exposure proof и публичный RPC](../reports/rust-tools-development-20261209/context-profile-v6-readiness.json)
+прошли без provider calls: основной профиль показывает context/read/apply без
+find/view, `names=["click.echo"]` разрешается к неизменённому исходнику utils.py.
+Новый основной
+profile подключается явно через `--profile context`; compatibility сохраняет
+прежний `code_find`. Baseline, public tasks, grade и лимиты не меняются.
+PM разрешил только первую Click navigation integration pair после стабильных
+commits/freeze/resource admission; полный прежний план 4+4 сохраняется, но прочие
+images остаются deferred и не допускаются к paid run без своего inventory proof.
+Остальные 14 v5 попыток не продолжать.
 
 ### Предыдущий real diagnostic v4
 

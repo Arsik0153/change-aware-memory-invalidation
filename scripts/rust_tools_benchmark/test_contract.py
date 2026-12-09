@@ -151,6 +151,26 @@ class ContractTest(unittest.TestCase):
         self.assertNotIn('-opencode.tool.shell', replacement['plugins'])
         self.assertNotIn('-opencode.tool.patch', replacement['plugins'])
 
+    def test_context_profile_is_explicit_and_native_configuration_stays_identical(self):
+        native = run.configuration('native', 'replacement', 64)
+        self.assertEqual(native, run.configuration('native', 'replacement', 64, 'context'))
+        compatibility = run.configuration('rust', 'replacement', 64)
+        context = run.configuration('rust', 'replacement', 64, 'context')
+        command = context['mcp']['servers']['code_tools']['command']
+        self.assertEqual(command[-2:], ['--profile', 'context'])
+        self.assertNotIn('--profile', compatibility['mcp']['servers']['code_tools']['command'])
+        context['mcp']['servers']['code_tools']['command'] = compatibility['mcp']['servers']['code_tools']['command']
+        self.assertEqual(context, compatibility)
+
+    def test_deferred_image_cannot_enter_paid_execution(self):
+        protocol = {'candidate_profile': 'replacement', 'image': 'control',
+                    'inventory_readiness_by_image': {'click': {'path': 'proof'}}}
+        run.require_inventory(protocol, {'runtime_image': 'click'})
+        with self.assertRaisesRegex(RuntimeError, 'deferred'):
+            run.require_inventory(protocol, {'runtime_image': 'requests'})
+        with self.assertRaisesRegex(RuntimeError, 'deferred'):
+            run.require_inventory(protocol, {})
+
     def test_real_matrix_cannot_silently_drop_retained_controls(self):
         args = SimpleNamespace(out=self.workspace / 'protocol', image='sha256:fixture', repetitions=1,
                                real_manifest=self.workspace / 'manifest.json', real_preparation=self.workspace,

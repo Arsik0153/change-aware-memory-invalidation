@@ -1,0 +1,169 @@
+{
+  "schema": "cami-v6-context-readiness/1",
+  "passed": true,
+  "scope": "One Click image actual serialized exposure and one public static-binding RPC, no performance claim or full-corpus admission.",
+  "rust_profile": "context",
+  "exposure": {
+    "passed": true,
+    "scope": "Actual serialized tools in the pinned binary through synthetic local Responses; no real inference",
+    "profiles": {
+      "native": {
+        "tool_names": [
+          "execute",
+          "glob",
+          "grep",
+          "patch",
+          "read",
+          "shell",
+          "skill"
+        ],
+        "base_configuration_sha256": "134ec2d870ce10e42e7c6ab47765a6e7e9f164fa77e50779b5701c071991c876",
+        "input_properties": {
+          "glob": [
+            "hidden",
+            "limit",
+            "path",
+            "pattern"
+          ],
+          "grep": [
+            "caseSensitive",
+            "include",
+            "limit",
+            "literal",
+            "path",
+            "pattern"
+          ],
+          "patch": [
+            "patchText"
+          ],
+          "read": [
+            "limit",
+            "offset",
+            "path"
+          ],
+          "shell": [
+            "background",
+            "command",
+            "timeout",
+            "workdir"
+          ],
+          "skill": [
+            "id"
+          ],
+          "execute": [
+            "code"
+          ]
+        },
+        "synthetic_requests": 1,
+        "native_normalized_synthetic_tokens": {
+          "input": 7,
+          "output": 3,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      },
+      "rust": {
+        "tool_names": [
+          "code_tools_code_apply",
+          "code_tools_code_context",
+          "code_tools_code_read",
+          "execute",
+          "patch",
+          "shell",
+          "skill"
+        ],
+        "base_configuration_sha256": "2baa846d06ae0ef8fadbded183b5b59edd3bcd033b304b17c84e0e9b2816b8c8",
+        "input_properties": {
+          "code_tools_code_apply": [
+            "files",
+            "preview_bytes"
+          ],
+          "code_tools_code_context": [
+            "cursor",
+            "max_bytes",
+            "names",
+            "paths"
+          ],
+          "code_tools_code_read": [
+            "cursor",
+            "files",
+            "max_bytes"
+          ],
+          "patch": [
+            "patchText"
+          ],
+          "shell": [
+            "background",
+            "command",
+            "timeout",
+            "workdir"
+          ],
+          "skill": [
+            "id"
+          ],
+          "execute": [
+            "code"
+          ]
+        },
+        "synthetic_requests": 1,
+        "native_normalized_synthetic_tokens": {
+          "input": 7,
+          "output": 3,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        }
+      }
+    },
+    "candidate_profile": "replacement",
+    "rust_profile": "context",
+    "rust_sha256": "b595776be91508f2a21f471f7f1dc9ce6331e1065f197a3483460272afb8dea6",
+    "opencode_sha256": "8d060e1d2fbb9bb44cf09ae6ed1f3f6a7cff070b5227e2f90970132b23a92050",
+    "image": "sha256:22454a891ade46a156f315eb56f9f051e30e0f4d61f2ba76a13e49d687267864",
+    "real_model_calls": 0,
+    "real_credentials_read": false,
+    "network": "none"
+  },
+  "public_rpc": {
+    "passed": true,
+    "real_model_calls": 0,
+    "profile": "context",
+    "binary_sha256": "b595776be91508f2a21f471f7f1dc9ce6331e1065f197a3483460272afb8dea6",
+    "workspace": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/click/project",
+    "tool_names": [
+      "code_apply",
+      "code_context",
+      "code_read"
+    ],
+    "query": {
+      "names": [
+        "click.echo"
+      ],
+      "max_bytes": 16000
+    },
+    "response_text_bytes": 4287,
+    "response_sha256": "870e93f18ea7d60765dc777a7b87442397e89036e61edebc8686820ce2166ebe",
+    "public_source_unchanged": true,
+    "process_exit": 0
+  },
+  "actual_provider_calls": 0,
+  "actual_credentials_read": false,
+  "raw_hashes": {
+    "runs/rust-tools-real-20261209-click-inventory-v6-context-64/readiness.json": "3e4f58628b6052fe2993ac0f23c56f8afcf580043b6f42f8d5580896c44f5c62",
+    "runs/rust-tools-real-20261209-click-inventory-v6-context-64/process.json": "5d2d52fe978503062e24af5b9ab0089149c998c7ffb6bee807a0fcc36dd794ac",
+    "runs/rust-tools-real-20261209-click-inventory-v6-context-64/specification.json": "b460e592e97927f3d9a976f266e5a5d507f02ced914aa4c2ec5fb284867e3d3b",
+    "runs/rust-tools-real-20261209-click-inventory-v6-context-64/wire-native.json": "3971895df51ea20cc33616d9e7fbe9ed2fecacbb9194914c5d268d79d3399c51",
+    "runs/rust-tools-real-20261209-click-inventory-v6-context-64/wire-rust.json": "6601877882c5b4f30ea20f31e1eeabfdf7f9008cd82a377e931e15103146f00f",
+    "runs/rust-tools-real-20261209-v6-context-rpc/result.json": "7bf3b4638ef2e260cb929be6d874b5b644dd78b5afd2ea23e8586e5294b8bd41",
+    "runs/rust-tools-real-20261209-v6-context-rpc/rpc.json": "15aef5951c83022c2995882abe3c7f8f4d59b76c695153520a6d553c3b739f54",
+    "runs/rust-tools-real-20261209-v6-context-rpc/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/rust-tools-real-20261209-v6-context-rpc/probe.py": "d73af47427b4e6f2432047e3fd185cc7fed7de5f5a7706dddd89255b307d51df"
+  },
+  "recorder_sha256": "29b5db8d7be38802cd5f8563911725ec6cac6eb6691c37d9d9d5a09a776c3f1f",
+  "unchanged_subject": "Public tasks, native config, graders and limits unchanged. Requests/control inventory admission remains deferred and paid execution is rejected for those images."
+}

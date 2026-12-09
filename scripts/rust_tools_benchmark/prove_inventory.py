@@ -108,19 +108,27 @@ await api.session.hook('http.request',event=>{event.request=new Request(ADDRESS,
             names = sorted(t['name'] for t in bodies[0]['tools'] if t.get('type') == 'function')
             Path(f'/proof/wire-{arm}.json').write_text(json.dumps(bodies, indent=2) + '\n')
             observed[arm] = {'tool_names': names, 'base_configuration_sha256': canonical_sha(base),
+                             'input_properties': {tool['name']: sorted(tool.get('parameters', {}).get('properties', {}))
+                                                  for tool in bodies[0]['tools'] if tool.get('type') == 'function'},
                              'synthetic_requests': len(bodies), 'native_normalized_synthetic_tokens': final['tokens']}
         finally:
             server.stop()
             stub.shutdown()
-    assert {'read', 'grep', 'glob', 'shell', 'patch'} <= set(observed['native']['tool_names'])
+    native = {'execute', 'glob', 'grep', 'patch', 'read', 'shell', 'skill'}
+    assert set(observed['native']['tool_names']) == native
     candidate = set(observed['rust']['tool_names'])
-    assert {'code_tools_code_find', 'code_tools_code_read', 'code_tools_code_apply', 'shell', 'patch'} <= candidate
-    if specification['candidate_profile'] == 'replacement':
-        assert not ({'read', 'grep', 'glob'} & candidate)
-    else:
-        assert {'read', 'grep', 'glob'} <= candidate
+    primary = 'context' if specification['rust_profile'] == 'context' else 'find'
+    expected = {'execute', 'patch', 'shell', 'skill', 'code_tools_code_read', 'code_tools_code_apply', 'code_tools_code_' + primary}
+    if specification['candidate_profile'] == 'additive':
+        expected |= {'read', 'grep', 'glob'}
+    assert candidate == expected, {'actual': sorted(candidate), 'expected': sorted(expected)}
+    if specification['rust_profile'] == 'context':
+        properties = observed['rust']['input_properties']
+        assert set(properties['code_tools_code_context']) == {'names', 'paths', 'max_bytes', 'cursor'}
+        assert set(properties['code_tools_code_read']) == {'files', 'max_bytes', 'cursor'}
     result = {'passed': True, 'scope': 'Actual serialized tools in the pinned binary through synthetic local Responses; no real inference',
               'profiles': observed, 'candidate_profile': specification['candidate_profile'],
+              'rust_profile': specification['rust_profile'],
               'rust_sha256': sha(Path('/opt/code-tools')), 'opencode_sha256': sha(Path('/opt/opencode')), 'image': specification['image'],
               'real_model_calls': 0, 'real_credentials_read': False, 'network': 'none'}
     Path('/proof/readiness.json').write_text(json.dumps(result, indent=2) + '\n')
@@ -132,6 +140,7 @@ def main():
     parser.add_argument('--image')
     parser.add_argument('--rust-binary', type=Path)
     parser.add_argument('--candidate-profile', choices=['additive', 'replacement'], default='replacement')
+    parser.add_argument('--rust-profile', choices=['compatibility', 'context'], default='compatibility')
     parser.add_argument('--agent-steps', type=int, default=16)
     parser.add_argument('--out', type=Path)
     args = parser.parse_args()
@@ -145,9 +154,9 @@ def main():
     args.out.chmod(0o777)
     work = args.out / 'workspace'
     work.mkdir(mode=0o777)
-    specification = {'image': args.image, 'candidate_profile': args.candidate_profile,
+    specification = {'image': args.image, 'candidate_profile': args.candidate_profile, 'rust_profile': args.rust_profile,
         'model': {'providerID': 'openai', 'id': 'gpt-6.1-sol', 'variant': 'high'},
-        'configurations': {arm: run.configuration(arm, args.candidate_profile, args.agent_steps) for arm in ('native', 'rust')}}
+        'configurations': {arm: run.configuration(arm, args.candidate_profile, args.agent_steps, args.rust_profile) for arm in ('native', 'rust')}}
     run.save(args.out / 'specification.json', specification)
     argv = ['docker', 'run', '--rm', '--pull=never', '--network=none', '--user=65534:65534', '--cap-drop=ALL',
             '--security-opt=no-new-privileges', '--read-only', '--memory=1200m', '--cpus=1', '--pids-limit=128',
