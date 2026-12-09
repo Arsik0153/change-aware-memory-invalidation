@@ -123,10 +123,26 @@ Remote root checkout при проверке: `origin`,
 
 ## Текущее продолжение Rust/OpenCode
 
+[Опыт v3](../reports/rust-tools-development-20261209/benchmark-pilot-v3.md)
+завершён: восемь из восьми workflow прошли узкие внешние проверки и учёт usage.
+Медиана Rust/native: время 1,03490685; все наблюдаемые токены 0,93359520.
+Цель 2× не подтверждена; это четыре раскрытых tiny controls, один повтор.
+Продукт измерения `54f91ef`, controller `3c5378d`, binary SHA256
+`71d87afe7efc66b5fd94ddba425b897d74fcf69b31c04f4973c2022430006655`.
+Frozen protocol: `runs/rust-tools-dev-20261209-protocol-v3/protocol.json`, SHA256
+`9c2bae5601801abac4551e2d1943efc71a9dc6d849b2a854fbdbf62289d1a7b2`.
+Execution: `runs/rust-tools-dev-20261209-pilot-v3`;
+[компактный архив](../reports/rust-tools-development-20261209/benchmark-pilot-v3-evidence.tar.gz)
+сохраняет final sources и frozen controller.
+
 [Опыт v2](../reports/rust-tools-development-20261209/benchmark-pilot-v2.md)
-остановлен после шести из восьми попыток из-за inherited PYTHONSAFEPATH.
-Dirty-followup не запускался. Runtime исправлен и проверен offline на всех
-четырёх fixtures; shell exit теперь учитывается отдельно от completed tool.
-Продукт v3 — `54f91ef`; replacement-профиль прошёл
-[проверку фактически сериализованных инструментов](../reports/rust-tools-development-20261209/inventory-v3.json).
-Новые модельные попытки требуют нового frozen протокола; старый v2 не продолжать.
+остаётся остановленным после шести из восьми попыток; не возобновлять.
+PYTHONSAFEPATH для native child исправлен, shell exit учитывается отдельно.
+Replacement прошёл
+[фактическую проверку сериализованных инструментов](../reports/rust-tools-development-20261209/inventory-v3.json).
+Дальнейшие цели активны: v4 компактных receipts/listing готовится отдельно без
+новых paid tiny-циклов; затем четыре заранее отобранные реальные dev-задачи из
+двух репозиториев и новая заморозка. Текущие четыре controls сохранить, не выбирать
+только выигравшие строки. [Metadata-only варианты](../reports/rust-tools-development-20261209/real-repository-options.json)
+не являются выбранными заданиями или heldout. Новых моделей этой фазы не запускать
+без отдельного решения и нового протокола; 2× и итоговая независимая приёмка впереди.

@@ -1,0 +1,68 @@
+{
+  "scope": "Metadata-only existing local corpus options. No file bodies, gold, heldout assets, prompts, outcomes or model calls read/created. Not a selected task set.",
+  "repositories": [
+    {
+      "name": "click",
+      "path": "/root/apps/change-aware-memory-invalidation/data/corpora/click",
+      "bare": true,
+      "head": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "tracked_paths": 147,
+      "source_counts": {
+        ".py": 70
+      },
+      "test_paths": 35,
+      "manifest_names": [
+        "pyproject.toml"
+      ]
+    },
+    {
+      "name": "packaging-development-v1",
+      "path": "/root/apps/change-aware-memory-invalidation/data/corpora/packaging-development-v1",
+      "bare": false,
+      "head": "f58537628042c7f29780b9d33f31597e7fc9d664",
+      "tracked_paths": 90,
+      "source_counts": {
+        ".py": 35
+      },
+      "test_paths": 33,
+      "manifest_names": [
+        "pyproject.toml"
+      ]
+    },
+    {
+      "name": "pytest",
+      "path": "/root/apps/change-aware-memory-invalidation/data/corpora/pytest",
+      "bare": true,
+      "head": "b55ab2aabb68c0ce94c3903139b062d0c2790152",
+      "tracked_paths": 601,
+      "source_counts": {
+        ".py": 256
+      },
+      "test_paths": 197,
+      "manifest_names": [
+        "pyproject.toml"
+      ]
+    },
+    {
+      "name": "requests",
+      "path": "/root/apps/change-aware-memory-invalidation/data/corpora/requests",
+      "bare": true,
+      "head": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "tracked_paths": 131,
+      "source_counts": {
+        ".py": 36
+      },
+      "test_paths": 42,
+      "manifest_names": [
+        "pyproject.toml",
+        "setup.py"
+      ]
+    }
+  ],
+  "shortlist": [
+    "click",
+    "requests"
+  ],
+  "shortlist_reason": "Both already local, moderate source trees with tests; no new clones. Packaging is smaller and pytest is substantially larger. All were used before, so this is new task development, not an unseen-project claim.",
+  "selection_proposal": "Next four real-code development cases across click and requests, one navigation/cross-file-analysis and one behavior change per repository. Fix repo/base/task family and independent admission before any Rust timings; retain current four authored fixtures as declared controls. Existing historical benchmark task IDs must be excluded by metadata before selection."
+}

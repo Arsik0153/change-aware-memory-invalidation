@@ -1,8 +1,8 @@
 # Independent v0.3.0 readiness review
 
 No practical blocker remained in the inspected source or direct MCP probe for
-the proposed bounded context rule. Installed OpenCode exposure of the replacement
-profile is a separate required runtime check. This review establishes no speed,
+the proposed bounded context rule. The installed OpenCode exposure check below
+also confirms the replacement inventory. This review establishes no speed,
 token, or quality improvement and authorizes no model calls.
 
 The reviewer inspected the v0.3.0 changes and launched the final release binary
@@ -51,6 +51,23 @@ nonmatching file. Search used `context=0`, `max_bytes=1024`, and `max_results=1`
 The reviewer did not repeat the engineer's 19 focused checks. No new hostile-race,
 publication-failure, or provider behavior claim follows from these probes.
 The prior workspace confinement and quiescent-writer limits still apply.
+
+## Installed OpenCode inventory
+
+The reviewer inspected the saved actual serialized request from each profile in
+`runs/rust-tools-dev-20261209-inventory-v3b`. The
+[inventory receipt](inventory-v3.json) binds the image, both binaries, and base
+configuration hashes. Its small evidence archive SHA-256 also matches.
+
+Native exposes seven tool schemas: `execute`, `glob`, `grep`, `patch`, `read`,
+`shell`, and `skill`. Replacement exposes seven: the three `code_tools_code_*`
+schemas plus `execute`, `patch`, `shell`, and `skill`. The native read/grep/glob
+schemas are absent. This checks actual wire exposure, not permission denial.
+
+The proof uses a local synthetic Responses provider with network disabled and
+no real model or credentials. Its synthetic usage is not performance evidence.
+The first probe completed the schema assertions but failed while writing final
+metadata. That failure and the corrected fresh probe remain in the archive.
 
 The fixed rule can add useful source and can also add model-visible bytes.
 Schemas, full hashes, completeness markers, footer, continuation, and native

@@ -1,0 +1,498 @@
+{
+  "scope": "Read-only decomposition after all timed trials; no reruns/profiling/subtraction",
+  "arms": {
+    "native": {
+      "full_seconds": 35.76759438961744,
+      "phases": {
+        "source_copy_and_git_seconds": 0.02430046536028385,
+        "container_launch_seconds": 0.21971800923347473,
+        "credential_transfer_seconds": 1.7910700077190995,
+        "worker_inclusive_seconds": 33.206137377768755,
+        "container_cleanup_seconds": 0.1428412813693285,
+        "startup_seconds": 2.3671834617853165,
+        "agent_interval_seconds": 30.34969979058951,
+        "server_cleanup_seconds": 0.12919788155704737,
+        "offline_grading_seconds": 0.31957593373954296
+      },
+      "assistant_intervals": [
+        {
+          "index": 1,
+          "assistant_id": "msg_25c367112001NFSzqJi9No3Vsy",
+          "assistant_message_elapsed_seconds": 2.121,
+          "time": {
+            "created": 1796843401496,
+            "streamed": 1796843403606,
+            "completed": 1796843403617
+          },
+          "usage": {
+            "input": 128,
+            "output": 18,
+            "reasoning": 0,
+            "cache": {
+              "read": 2944,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": [
+            {
+              "name": "read",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.02
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "assistant_id": "msg_25c3679730011dt6T1SyxnyivY",
+          "assistant_message_elapsed_seconds": 3.102,
+          "time": {
+            "created": 1796843403643,
+            "streamed": 1796843406715,
+            "completed": 1796843406745
+          },
+          "usage": {
+            "input": 177,
+            "output": 40,
+            "reasoning": 0,
+            "cache": {
+              "read": 2944,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": [
+            {
+              "name": "grep",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.034
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "assistant_id": "msg_25c3685a8001UxVqbwFUzGhVmw",
+          "assistant_message_elapsed_seconds": 4.203,
+          "time": {
+            "created": 1796843406764,
+            "streamed": 1796843410929,
+            "completed": 1796843410967
+          },
+          "usage": {
+            "input": 168,
+            "output": 132,
+            "reasoning": 0,
+            "cache": {
+              "read": 3072,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": [
+            {
+              "name": "read",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.08
+            },
+            {
+              "name": "read",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.063
+            },
+            {
+              "name": "read",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.063
+            },
+            {
+              "name": "read",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.057
+            },
+            {
+              "name": "read",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.061
+            },
+            {
+              "name": "shell",
+              "state": "completed",
+              "exit": 0,
+              "ran_to_completed_seconds": 0.066
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "assistant_id": "msg_25c369620001O4In2DiClhc1tP",
+          "assistant_message_elapsed_seconds": 3.316,
+          "time": {
+            "created": 1796843410981,
+            "streamed": 1796843414288,
+            "completed": 1796843414297
+          },
+          "usage": {
+            "input": 3703,
+            "output": 75,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": [
+            {
+              "name": "read",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.025
+            },
+            {
+              "name": "read",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.016
+            },
+            {
+              "name": "read",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.011
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "assistant_id": "msg_25c36a320001LNgy4zMR2euZ85",
+          "assistant_message_elapsed_seconds": 12.028,
+          "time": {
+            "created": 1796843414308,
+            "streamed": 1796843426318,
+            "completed": 1796843426336
+          },
+          "usage": {
+            "input": 800,
+            "output": 469,
+            "reasoning": 45,
+            "cache": {
+              "read": 3200,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": [
+            {
+              "name": "patch",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.021
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "assistant_id": "msg_25c36d2340019cD3Yvb9tST9UJ",
+          "assistant_message_elapsed_seconds": 2.813,
+          "time": {
+            "created": 1796843426361,
+            "streamed": 1796843428921,
+            "completed": 1796843429174
+          },
+          "usage": {
+            "input": 4542,
+            "output": 45,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": [
+            {
+              "name": "shell",
+              "state": "completed",
+              "exit": 0,
+              "ran_to_completed_seconds": 0.262
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "assistant_id": "msg_25c36dd3e001Ng31ILcqAjfSSu",
+          "assistant_message_elapsed_seconds": 2.527,
+          "time": {
+            "created": 1796843429188,
+            "streamed": 1796843431712,
+            "completed": 1796843431715
+          },
+          "usage": {
+            "input": 4637,
+            "output": 53,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": []
+        }
+      ],
+      "longest_assistant_interval": {
+        "index": 5,
+        "assistant_id": "msg_25c36a320001LNgy4zMR2euZ85",
+        "assistant_message_elapsed_seconds": 12.028,
+        "time": {
+          "created": 1796843414308,
+          "streamed": 1796843426318,
+          "completed": 1796843426336
+        },
+        "usage": {
+          "input": 800,
+          "output": 469,
+          "reasoning": 45,
+          "cache": {
+            "read": 3200,
+            "write": 0
+          }
+        },
+        "provider_tier": "default",
+        "tools": [
+          {
+            "name": "patch",
+            "state": "completed",
+            "exit": null,
+            "ran_to_completed_seconds": 0.021
+          }
+        ]
+      },
+      "timeout_seconds": 180,
+      "host_process_timed_out": false,
+      "worker_status": "passed",
+      "session_outcome": "succeeded",
+      "provider_request_wall_seconds": null
+    },
+    "rust": {
+      "full_seconds": 59.01226390339434,
+      "phases": {
+        "source_copy_and_git_seconds": 0.03007736522704363,
+        "container_launch_seconds": 0.19782384485006332,
+        "credential_transfer_seconds": 1.513439353555441,
+        "worker_inclusive_seconds": 56.743730812333524,
+        "container_cleanup_seconds": 0.13176571298390627,
+        "startup_seconds": 2.797748909331858,
+        "agent_interval_seconds": 53.42934137489647,
+        "server_cleanup_seconds": 0.16707148123532534,
+        "offline_grading_seconds": 0.338235872797668
+      },
+      "assistant_intervals": [
+        {
+          "index": 1,
+          "assistant_id": "msg_25c36fd6f001754yFuoht7ePl3",
+          "assistant_message_elapsed_seconds": 2.401,
+          "time": {
+            "created": 1796843437449,
+            "streamed": 1796843439842,
+            "completed": 1796843439850
+          },
+          "usage": {
+            "input": 3214,
+            "output": 39,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": [
+            {
+              "name": "code_tools_code_find",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.02
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "assistant_id": "msg_25c3706f7001cdTlrZmhx21Vjl",
+          "assistant_message_elapsed_seconds": 2.283,
+          "time": {
+            "created": 1796843439868,
+            "streamed": 1796843442145,
+            "completed": 1796843442151
+          },
+          "usage": {
+            "input": 327,
+            "output": 36,
+            "reasoning": 0,
+            "cache": {
+              "read": 3072,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": [
+            {
+              "name": "code_tools_code_find",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.012
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "assistant_id": "msg_25c370ff5001fWxEx13b1TOrUx",
+          "assistant_message_elapsed_seconds": 2.683,
+          "time": {
+            "created": 1796843442168,
+            "streamed": 1796843444844,
+            "completed": 1796843444851
+          },
+          "usage": {
+            "input": 4051,
+            "output": 66,
+            "reasoning": 0,
+            "cache": {
+              "read": 0,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": [
+            {
+              "name": "code_tools_code_read",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.017
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "assistant_id": "msg_25c371a85001vYPlnFaLEQgzbB",
+          "assistant_message_elapsed_seconds": 13.491,
+          "time": {
+            "created": 1796843444878,
+            "streamed": 1796843458367,
+            "completed": 1796843458369
+          },
+          "usage": {
+            "input": 1317,
+            "output": 497,
+            "reasoning": 97,
+            "cache": {
+              "read": 3328,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": [
+            {
+              "name": "patch",
+              "state": "completed",
+              "exit": null,
+              "ran_to_completed_seconds": 0.011
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "assistant_id": "msg_25c374f48001Zi4IxIwFljivii",
+          "assistant_message_elapsed_seconds": 29.899,
+          "time": {
+            "created": 1796843458380,
+            "streamed": 1796843488048,
+            "completed": 1796843488279
+          },
+          "usage": {
+            "input": 1299,
+            "output": 45,
+            "reasoning": 0,
+            "cache": {
+              "read": 3968,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": [
+            {
+              "name": "shell",
+              "state": "completed",
+              "exit": 0,
+              "ran_to_completed_seconds": 0.233
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "assistant_id": "msg_25c37c41d001G2fNmLonwLgH1i",
+          "assistant_message_elapsed_seconds": 2.489,
+          "time": {
+            "created": 1796843488288,
+            "streamed": 1796843490775,
+            "completed": 1796843490777
+          },
+          "usage": {
+            "input": 242,
+            "output": 50,
+            "reasoning": 0,
+            "cache": {
+              "read": 5120,
+              "write": 0
+            }
+          },
+          "provider_tier": "default",
+          "tools": []
+        }
+      ],
+      "longest_assistant_interval": {
+        "index": 5,
+        "assistant_id": "msg_25c374f48001Zi4IxIwFljivii",
+        "assistant_message_elapsed_seconds": 29.899,
+        "time": {
+          "created": 1796843458380,
+          "streamed": 1796843488048,
+          "completed": 1796843488279
+        },
+        "usage": {
+          "input": 1299,
+          "output": 45,
+          "reasoning": 0,
+          "cache": {
+            "read": 3968,
+            "write": 0
+          }
+        },
+        "provider_tier": "default",
+        "tools": [
+          {
+            "name": "shell",
+            "state": "completed",
+            "exit": 0,
+            "ran_to_completed_seconds": 0.233
+          }
+        ]
+      },
+      "timeout_seconds": 180,
+      "host_process_timed_out": false,
+      "worker_status": "passed",
+      "session_outcome": "succeeded",
+      "provider_request_wall_seconds": null
+    }
+  },
+  "known": "Recorded assistant spans, native tool ran-to-completed intervals, normalized reasoning/cache components, default tier, phase timers and no timeout.",
+  "unknown": "Live provider request/queue/retry/model/server breakdown. Assistant API span is not pure provider-request wall time. Parallel/nested tool intervals cannot be added again to full elapsed or subtracted as a causal adjustment.",
+  "verdict": "Retain the entire Rust59.01226390339434s row. Longest span does not establish a Rust-tool bottleneck or a provider cause."
+}
