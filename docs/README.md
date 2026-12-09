@@ -5,6 +5,9 @@ research engine and product memory CLI. The proposal was prepared for advisor
 review on 1 October 2026. Submission and advisor approval are external steps;
 the historical submission checks do not establish their current status.
 
+For ongoing Rust/OpenCode work, read the [working manifest](working_manifest_ru.md)
+and [9 December continuation guide](continuation_2026-12-09_ru.md) first.
+
 ## Implementation and research evidence, 29 October 2026
 
 - [Project README](../README.md) documents installation and executable commands.

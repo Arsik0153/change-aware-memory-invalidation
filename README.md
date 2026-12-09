@@ -2,6 +2,10 @@
 
 CAMI finds Python, JavaScript, and TypeScript definitions in working trees and Git revisions without importing target code. Its research engine maintains a fixed cohort of repository claims and measures how Git-aware selection changes validation cost and memory availability. Synthetic demonstrations are separate from real datasets.
 
+Ongoing Rust/OpenCode development follows the [working manifest](docs/working_manifest_ru.md)
+and [continuation guide](docs/continuation_2026-12-09_ru.md), including the twofold
+speed/token goal, honest comparisons, agent roles, and server resource limits.
+
 ## Find definitions in the worktree or a Git revision
 
 ```bash
