@@ -124,6 +124,39 @@ Remote root checkout при проверке: `origin`,
 
 ## Текущее продолжение Rust/OpenCode
 
+[V5 diagnostic](../reports/rust-tools-development-20261209/diagnostic-real-v5-first-pair.md)
+остановлен после **2 из 16** попыток: первая Click navigation pair завершена,
+остальные 14 не запускались. Оба варианта прошли 17 acceptance checks и 2 canonical
+tests, source guard и полный usage, без ошибок. Rust — 29,083191 с / 32 741 токен /
+5 assistant requests; native — 29,552568 с / 25 491 / 5. Rust/native: время
+0,984117 / токены 1,284414. Отрицательный token diagnostic, один запуск на вариант;
+цель 2× не достигнута, различие времени не считать доказанным ускорением.
+Candidate использовал code_read и code_find с явным `view="lines"`; syntax-aware
+definition expansion в этой live паре не использовался.
+
+Продукт/controller `937e1108167d1cf252993bb07f47754c78634b38`, Rust 0.5.0 SHA-256
+`bdc2c681c5dbe5ddec4df6fbcd9bba603ec5d6011f04411ba118f3140a6d6315`.
+Boundary fix `0b7881b`, readiness fence `017f438` входят в этот общий runtime.
+Полный протокол сохранён в
+[protocol-real-v5-v2.json](../reports/rust-tools-development-20261209/protocol-real-v5-v2.json),
+raw `runs/rust-tools-real-20261209-protocol-v2/protocol.json`, SHA-256
+`13b597def78bcafb12b3b1d41f51887e615a3f958580cedf02b31cb2970c752d`.
+Execution: `runs/rust-tools-real-20261209-pilot-v2`; `STOPPED.json` блокирует
+возобновление. Точная v5-сборка сохранена и проверена в
+`runs/rust-tools-real-20261209-protocol-v2/runtime/cami-code-tools-v5`.
+[Hash manifest](../reports/rust-tools-development-20261209/diagnostic-real-v5-hashes.json)
+и короткий receipt сохраняют обе попытки и все их затраты: 58,635758 с /
+58 232 наблюдаемых токена / 10 assistant requests. Независимый read-only аудит пары
+завершён: расхождений не выявлено, отдельный большой отчёт не создавался.
+
+Цель остаётся активной. Следующий PM шаг — read-only анализ интерфейса и adoption
+по trace у product engineer. **Код не менять до утверждения плана. Платные
+запуски остановлены**; четырнадцать оставшихся попыток не запускать ради масштаба.
+После решения интерфейса допускается отдельно разрешённая integration pair,
+а не полный suite ради изменения небольшой схемы. Новых архивов и графиков нет.
+
+### Предыдущий real diagnostic v4
+
 [Реальный dev diagnostic v4](../reports/rust-tools-development-20261209/benchmark-real-partial-v1.md)
 остановлен: **6 из 16** попыток завершены, десять не запускались. Все шесть
 прошли узкие внешние проверки и usage. Rust/native по трём завершённым парам:
@@ -150,7 +183,7 @@ protected tests — прошёл в обеих. Все ошибки, токен�
 Шесть real workflows суммарно стоили 414 744 наблюдаемых токена и 42 assistant
 requests; это не весь расход проекта и не billing.
 
-Следующий пакет отделяет provider transport от task environment через
+Для новых протоколов реализовано отделение provider transport от task environment через
 поддерживаемый `api.shell.hook('create.before')`: восстанавливаются восемь proxy
 ключей из task overlay до transport injection, включая defaults immutable image.
 Явные назначения внутри команды сохраняются, provider process и confinement не
@@ -159,10 +192,9 @@ requests; это не весь расход проекта и не billing.
 затронутые upstream Requests проверки: 227 passed / 13 skipped и 82 passed /
 12 skipped / 451 deselected. Это воспроизведение runtime-сбоя, а не сертификат
 всего Requests. Первый сбой настройки самого proof также сохранён.
-Независимый review и syntax-aware Rust пакет требуют новых identities и freeze;
-платные перезапуски пока остановлены. Цель остаётся активной.
+Boundary прошёл независимый review; syntax-aware v5 и новый freeze описаны выше.
 
-Следующий общий runtime заменяет только безусловную startup-паузу 1 секунда
+Новый общий runtime заменяет только безусловную startup-паузу 1 секунда
 поддерживаемой проверкой `/api/plugin`: required plugins должны быть active,
 а исключённые read/grep/glob отсутствовать у replacement; MCP connected проверяется
 отдельно. Deadline 30 секунд, polling/elapsed/states сохраняются. [Zero-model lifecycle proof](../reports/rust-tools-development-20261209/startup-readiness-v1.json)

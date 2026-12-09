@@ -1,0 +1,237 @@
+{
+  "schema": "cami-v5-first-real-pair-stopped/1",
+  "verdict": "Negative observed-token diagnostic; n=1, no 2x efficacy claim. Syntax capability not exercised by this live pair.",
+  "scheduled": 16,
+  "terminal": 2,
+  "unrun": [
+    "realdev-click-context-unwind-v1-1-rust",
+    "realdev-click-context-unwind-v1-1-native",
+    "realdev-requests-proxy-isolation-v1-1-rust",
+    "realdev-requests-proxy-isolation-v1-1-native",
+    "realdev-requests-redirect-route-v1-1-rust",
+    "realdev-requests-redirect-route-v1-1-native",
+    "navigate-1-rust",
+    "navigate-1-native",
+    "bounded-retry-1-native",
+    "bounded-retry-1-rust",
+    "header-redaction-1-native",
+    "header-redaction-1-rust",
+    "dirty-followup-1-rust",
+    "dirty-followup-1-native"
+  ],
+  "protocol_raw": "runs/rust-tools-real-20261209-protocol-v2/protocol.json",
+  "protocol_sha256": "13b597def78bcafb12b3b1d41f51887e615a3f958580cedf02b31cb2970c752d",
+  "persisted_protocol": "protocol-real-v5-v2.json",
+  "execution": "runs/rust-tools-real-20261209-pilot-v2",
+  "stop": {
+    "time_ns": 1796848280316968975,
+    "protocol_sha256": "13b597def78bcafb12b3b1d41f51887e615a3f958580cedf02b31cb2970c752d",
+    "status": "stopped",
+    "terminal": [
+      "realdev-click-color-route-v1-1-rust",
+      "realdev-click-color-route-v1-1-native"
+    ],
+    "unrun": [
+      "realdev-click-context-unwind-v1-1-rust",
+      "realdev-click-context-unwind-v1-1-native",
+      "realdev-requests-proxy-isolation-v1-1-rust",
+      "realdev-requests-proxy-isolation-v1-1-native",
+      "realdev-requests-redirect-route-v1-1-rust",
+      "realdev-requests-redirect-route-v1-1-native",
+      "navigate-1-rust",
+      "navigate-1-native",
+      "bounded-retry-1-native",
+      "bounded-retry-1-rust",
+      "header-redaction-1-native",
+      "header-redaction-1-rust",
+      "dirty-followup-1-rust",
+      "dirty-followup-1-native"
+    ],
+    "reason": "Parent paid STOP after first v5 Click navigation pair: both quality/usage pass, tokens regress. Candidate code_find explicitly selected view=lines, so this live pair did not exercise syntax-aware definition expansion. Retain all costs; do not run the remaining 14 attempts for scale. Next step is read-only interface/adoption analysis; no product changes until the plan is approved, then at most a separately authorized integration pair.",
+    "implementation_commit": "937e1108167d1cf252993bb07f47754c78634b38",
+    "paid_attempts_after_stop_authorized": false
+  },
+  "implementation_commit": "937e1108167d1cf252993bb07f47754c78634b38",
+  "boundary_commit": "0b7881baf1be7c760b07ab55c82d75679f83711a",
+  "readiness_commit": "017f438",
+  "rust_sha256": "bdc2c681c5dbe5ddec4df6fbcd9bba603ec5d6011f04411ba118f3140a6d6315",
+  "model": {
+    "providerID": "openai",
+    "id": "gpt-6.1-sol",
+    "variant": "high"
+  },
+  "rows": [
+    {
+      "id": "realdev-click-color-route-v1-1-rust",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1,
+      "arm": "rust",
+      "full_seconds": 29.08319064322859,
+      "quality": true,
+      "operational": true,
+      "usage_complete": true,
+      "observed_tokens": 32741,
+      "assistant_requests": 5,
+      "failed_commands": 0,
+      "failed_tool_calls": 0,
+      "source_policy_pass": true,
+      "acceptance_checks_executed": 17,
+      "regression_counts": {
+        "collected": 2,
+        "error": 0,
+        "executed": 2,
+        "failed": 0,
+        "passed": 2,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "session_tokens": {
+        "input": 16135,
+        "output": 705,
+        "reasoning": 29,
+        "cache": {
+          "read": 15872,
+          "write": 0
+        }
+      },
+      "phases": {
+        "source_copy_and_git_seconds": 0.09026082698255777,
+        "container_launch_seconds": 0.20170824229717255,
+        "credential_transfer_seconds": 2.0119172111153603,
+        "worker_inclusive_seconds": 24.98328708484769,
+        "container_cleanup_seconds": 0.15982771199196577,
+        "startup_seconds": 1.857170833274722,
+        "agent_interval_seconds": 22.50926125328988,
+        "server_cleanup_seconds": 0.11846867389976978,
+        "offline_grading_seconds": 1.522227419540286
+      },
+      "mcp_calls": [
+        {
+          "name": "code_tools_code_read",
+          "status": "completed",
+          "input": {
+            "files": [
+              {
+                "path": "src/click/utils.py",
+                "start_line": 1,
+                "end_line": 35
+              },
+              {
+                "path": "src/click/utils.py",
+                "start_line": 219,
+                "end_line": 335
+              },
+              {
+                "path": "src/click/globals.py"
+              },
+              {
+                "path": "src/click/_compat.py",
+                "start_line": 475,
+                "end_line": 520
+              },
+              {
+                "path": "src/click/termui.py",
+                "start_line": 462,
+                "end_line": 570
+              }
+            ],
+            "max_bytes": 23000
+          }
+        },
+        {
+          "name": "code_tools_code_find",
+          "status": "completed",
+          "input": {
+            "paths": [
+              "src/click/core.py",
+              "src/click/_compat.py",
+              "src/click/__init__.py"
+            ],
+            "queries": [
+              "def __enter__",
+              "def __exit__",
+              "self.color =",
+              "def isatty",
+              "from .utils import echo"
+            ],
+            "view": "lines",
+            "context": 5,
+            "max_bytes": 9000
+          }
+        }
+      ]
+    },
+    {
+      "id": "realdev-click-color-route-v1-1-native",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1,
+      "arm": "native",
+      "full_seconds": 29.55256779305637,
+      "quality": true,
+      "operational": true,
+      "usage_complete": true,
+      "observed_tokens": 25491,
+      "assistant_requests": 5,
+      "failed_commands": 0,
+      "failed_tool_calls": 0,
+      "source_policy_pass": true,
+      "acceptance_checks_executed": 17,
+      "regression_counts": {
+        "collected": 2,
+        "error": 0,
+        "executed": 2,
+        "failed": 0,
+        "passed": 2,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "session_tokens": {
+        "input": 14871,
+        "output": 722,
+        "reasoning": 42,
+        "cache": {
+          "read": 9856,
+          "write": 0
+        }
+      },
+      "phases": {
+        "source_copy_and_git_seconds": 0.09101827628910542,
+        "container_launch_seconds": 0.2324511520564556,
+        "credential_transfer_seconds": 0.8521262602880597,
+        "worker_inclusive_seconds": 26.659059445373714,
+        "container_cleanup_seconds": 0.14819809421896935,
+        "startup_seconds": 1.929510161280632,
+        "agent_interval_seconds": 24.179202783852816,
+        "server_cleanup_seconds": 0.13817636016756296,
+        "offline_grading_seconds": 1.4276013122871518
+      },
+      "mcp_calls": []
+    }
+  ],
+  "ratios_rust_over_native": {
+    "full_seconds": 0.9841172126525648,
+    "observed_tokens": 1.2844141069397041
+  },
+  "observed_expenditure": {
+    "workflows": 2,
+    "assistant_requests": 10,
+    "observed_tokens": 58232,
+    "full_seconds": 58.63575843628496,
+    "scope": "All two workflow costs including source/Git, auth/startup/MCP, agent/tools, cleanup and external grade. Setup builds/offline validation are separate, not billing."
+  },
+  "tool_attributable_provider_tokens": null,
+  "limitations": [
+    "Incomplete development matrix; no aggregate for four real cases or all eight tasks.",
+    "Input/output/reasoning/cache-read/cache-write normalized totals reconcile; hidden provider retries/billing and exact tool token attribution unknown.",
+    "Both arms use five assistant requests; fewer candidate tools do not establish fewer model rounds.",
+    "Independent final v5 stdio probe was not performed; manager accepted source review,31focusedchecks,two actual MCP process tests,AST replay and installed inventory for this diagnostic."
+  ],
+  "independent_review": {
+    "reviewer": "manifest_resources",
+    "mode": "read-only completed raw/pin/usage/quality audit",
+    "verdict": "No discrepancies found",
+    "separate_report_created": false
+  }
+}
