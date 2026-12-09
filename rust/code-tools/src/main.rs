@@ -14,7 +14,7 @@ fn catalog() -> Value {
     let page = json!({"type":"integer","minimum":512,"maximum":131072,"default":16000});
     let cursor = json!({"type":"string","description":"Exact continuation returned by prior call; repeat other arguments unchanged. Stale source requires restart."});
     json!({"tools":[
-        tool_schema("code_find","Search several literal/regex queries together and return merged exact source windows. Empty queries lists files. Gitignore/.ignore honored; hidden and symlinks excluded. Expand with code_read. Follow continuation for remaining results.",json!({
+        tool_schema("code_find","Search literal/regex queries together. Returns bounded exact windows; complete_file=true means the full file is already present, so rereading it is unnecessary unless changed. Matching files <=2048 bytes expand when they fit, with <=min(4096,max_bytes/2) extra source per call. Empty queries lists files only. Gitignore/.ignore honored; hidden/symlinks excluded. Expand partial files with code_read; follow continuation.",json!({
             "queries":{"type":"array","maxItems":8,"items":{"type":"string"}},
             "paths":{"type":"array","items":{"type":"string"},"description":"File/directory prefixes, relative to workspace or absolute inside it; workspace root itself searches all files"},
             "regex":{"type":"boolean","default":false},"ignore_case":{"type":"boolean","default":false},

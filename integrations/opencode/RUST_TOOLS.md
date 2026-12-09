@@ -1,6 +1,6 @@
 # Rust code tools for OpenCode
 
-This opt-in v0.2.0 path provides a long-lived Rust stdio MCP server with three tools:
+This opt-in v0.3.0 path provides a long-lived Rust stdio MCP server with three tools:
 `code_find`, `code_read`, and `code_apply`. It reads the live worktree, including
 uncommitted and untracked files. It does not inject source into every model
 request, store solutions, require an AST/index, or launch a model itself.
@@ -42,6 +42,18 @@ Use an isolated workspace with no grader, answers, sibling attempts, or unrelate
 credentials available when measuring model performance. Workspace confinement of
 this server does not confine OpenCode's other tools.
 
+The original template is the **add-on** profile: native read/grep/glob remain
+available alongside Rust tools. For an opt-in **code replacement** profile, use
+[rust-tools.replacement.config.template.json](rust-tools.replacement.config.template.json)
+instead. It removes the native `opencode.tool.read`, `opencode.tool.grep`, and
+`opencode.tool.glob` plugins from the tool inventory, retaining native shell,
+patch, edit, and other existing tools. Both templates expose the same Rust API.
+This profile targets UTF-8 code, not native read's image/PDF/binary capabilities;
+unsupported operations remain explicit errors and require an appropriate
+fallback. Plugin exclusion must be checked against the installed OpenCode tool
+registry before measuring this profile. Merely denying permissions would retain
+the unused schemas in model requests.
+
 The process entry point is:
 
 ```sh
@@ -72,8 +84,15 @@ Search several literal terms and return merged windows:
 `code_find` performs line-based UTF-8 search. Queries are literal by default;
 `regex: true` enables Rust regex syntax and `ignore_case: true` ignores case.
 Query numbers in window headers refer to the one-based query list. Overlapping
-or adjacent context windows in one file are merged. Large merged windows are
-split at complete lines for pagination. `paths` contains file/directory prefixes,
+or adjacent context windows in one file are merged. A matching file of at most
+2048 UTF-8 bytes expands to its full source when that file plus headers fits
+`max_bytes` and the extra source fits a per-call allowance of
+`min(4096, max_bytes / 2)` bytes. This allowance covers the entire sorted result
+set across continuation pages. Files that do not qualify retain their exact
+matching context windows; no additional files are pulled in. This fixed rule is
+independent of task names, query meaning, and programming language. Broad queries
+retain the same page/result limits. Large merged windows are split at complete
+lines for pagination. `paths` contains file/directory prefixes,
 not globs. Prefixes and all read/apply paths may be workspace-relative
 or absolute inside the pinned canonical workspace. An explicit workspace root,
 `.` or an empty search prefix means the whole tree. Returned paths are always
@@ -99,7 +118,12 @@ Read several inclusive one-based ranges:
 ```
 
 `code_read` defaults to the whole file and can explicitly read ignored/hidden
-paths. Every window has a current full-file SHA-256. Set `expected_sha256` on a
+paths. Every source window has a current full-file SHA-256 and compact
+`complete_file`, `eof`, and `file_lines` header fields. `complete_file=true` means
+the entire file is present in that window, so rereading it is unnecessary unless
+it has changed. `eof=true` means the window reaches the last physical source byte;
+a tail window can reach EOF without being a complete file. Empty source has zero
+physical lines. Raw chunks use the same markers. Set `expected_sha256` on a
 read when expanding a previous observation; stale content produces an error.
 For very long lines or exact byte reconstruction, use `raw: true` without line
 bounds. Raw chunks have half-open UTF-8 byte offsets and never split a code point.
@@ -114,7 +138,10 @@ the source-window body, including its window headers, before the metadata footer
 and MCP transport encoding; it is not a bound on provider tokens, footer size, or
 the complete MCP envelope. Search also accepts `max_results` (1–200; default 20). A non-null `continuation` means more
 results remain. Repeat the same arguments with `cursor` set to that string;
-changing other arguments requires a fresh call. Continuations re-read inputs and
+changing other arguments requires a fresh call. Cursor identity also includes the
+server version, context rule version/thresholds, and rendering reservations, so a
+cursor cannot silently acquire new completeness semantics after an upgrade.
+Continuations re-read inputs and
 reject a changed source snapshot instead of skipping or duplicating results.
 No prior successful delivery permits source omission. A line larger than the
 budget explicitly requests raw mode or a larger budget. Multi-file reads are
@@ -168,7 +195,9 @@ and symlink replacement, stale all-file validation, exact batched edits,
 ambiguous/overlapping old text, complete continuation and stale cursors, Unicode
 raw chunks, partial per-file publication and temporary cleanup, MCP lifecycle,
 in-root absolute paths, normalized duplicate edit paths, plain source rendering,
-and real process framing/oversize recovery. These checks do not establish
+complete small-file expansion, the global expansion allowance across pages,
+large-file fallback, exact EOF markers, upgrade-invalidated cursors, and real
+process framing/oversize recovery. These checks do not establish
 performance, model repair quality, or a provider billing result.
 
 The separate paired OpenCode harness measures fresh baseline and Rust sessions,

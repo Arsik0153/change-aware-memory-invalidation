@@ -5,6 +5,12 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{collections::BTreeSet, path::Path};
 
+const SMALL_FILE_BYTES: usize = 2048;
+const MAX_EXPANSION_BYTES: usize = 4096;
+// Header reservations include digest, exact range/bytes and complete/eof markers.
+const READ_HEADER_BYTES: usize = 224;
+const FIND_HEADER_BYTES: usize = 256;
+
 fn budget() -> usize {
     16000
 }
@@ -112,11 +118,14 @@ fn window(
         ""
     };
     format!(
-        "{path}:{}-{} sha256={hash} bytes={} final_newline={}\n{bytes}{}",
+        "{path}:{}-{} sha256={hash} bytes={} final_newline={} complete_file={} eof={} file_lines={}\n{bytes}{}",
         start + 1,
         end,
         bytes.len(),
         bytes.ends_with('\n'),
+        start==0 && end==ranges.len(),
+        end==ranges.len(),
+        ranges.len(),
         if bytes.ends_with('\n') { "" } else { "\n" }
     )
 }
@@ -166,7 +175,7 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
         .as_object_mut()
         .ok_or("arguments must be object")?
         .remove("cursor");
-    let key = digest(key_args.to_string().as_bytes());
+    let key = digest(format!("{}:small-file/1:{SMALL_FILE_BYTES}:{MAX_EXPANSION_BYTES}:{READ_HEADER_BYTES}:{FIND_HEADER_BYTES}:{key_args}", env!("CARGO_PKG_VERSION")).as_bytes());
     let mut a: Find = parse(args)?;
     limit(a.max_bytes)?;
     workspace.check_root()?;
@@ -235,6 +244,7 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
     let mut revision = String::new();
     let mut skipped = Vec::new();
     let mut scanned = 0usize;
+    let mut expansion_left = MAX_EXPANSION_BYTES.min(a.max_bytes / 2);
     for path in paths {
         let source = match workspace.read(&path) {
             Ok(s) => s,
@@ -284,11 +294,32 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
             }
             spans.push((start, end, queries));
         }
+        // Expand only matching small files. The extra source allowance applies
+        // to the entire deterministic result set, not independently to each page.
+        if !spans.is_empty()
+            && source.text.len() <= SMALL_FILE_BYTES
+            && source.text.len() + path.len() + FIND_HEADER_BYTES <= a.max_bytes
+        {
+            let covered: usize = spans
+                .iter()
+                .map(|(start, end, _)| ranges[end - 1].1 - ranges[*start].0)
+                .sum();
+            let extra = source.text.len() - covered;
+            if extra <= expansion_left {
+                let queries = spans
+                    .iter()
+                    .flat_map(|(_, _, queries)| queries.iter().copied())
+                    .collect();
+                spans = vec![(0, ranges.len(), queries)];
+                expansion_left -= extra;
+            }
+        }
         for (start, end, queries) in spans {
             let mut at = start;
             while at < end {
                 let mut next = at;
-                while next < end && ranges[next].1 - ranges[at].0 + path.len() + 200 <= a.max_bytes
+                while next < end
+                    && ranges[next].1 - ranges[at].0 + path.len() + FIND_HEADER_BYTES <= a.max_bytes
                 {
                     next += 1;
                 }
@@ -331,7 +362,7 @@ pub fn read(workspace: &Workspace, args: Value) -> Result<Value> {
         .as_object_mut()
         .ok_or("arguments must be object")?
         .remove("cursor");
-    let key = digest(key_args.to_string().as_bytes());
+    let key = digest(format!("{}:small-file/1:{SMALL_FILE_BYTES}:{MAX_EXPANSION_BYTES}:{READ_HEADER_BYTES}:{FIND_HEADER_BYTES}:{key_args}", env!("CARGO_PKG_VERSION")).as_bytes());
     let a: Read = parse(args)?;
     limit(a.max_bytes)?;
     if a.files.is_empty() || a.files.len() > 32 {
@@ -359,10 +390,13 @@ pub fn read(workspace: &Workspace, args: Value) -> Result<Value> {
                 return Err("raw cannot combine with line bounds".into());
             }
             // Independent UTF-8 byte chunks; exact bytes stay in text, ranges are half-open.
-            let chunk_size = a.max_bytes.saturating_sub(spec.path.len() + 160);
+            let chunk_size = a
+                .max_bytes
+                .saturating_sub(spec.path.len() + READ_HEADER_BYTES);
             if chunk_size < 4 {
                 return Err("path header exceeds raw chunk budget; increase max_bytes".into());
             }
+            let total_lines = source.text.split_inclusive('\n').count();
             let mut start = 0;
             while start < source.text.len() {
                 let mut end = (start + chunk_size).min(source.text.len());
@@ -370,15 +404,21 @@ pub fn read(workspace: &Workspace, args: Value) -> Result<Value> {
                     end -= 1;
                 }
                 units.push(format!(
-                    "{} bytes={start}..{end} sha256={}\n{}",
+                    "{} bytes={start}..{end} sha256={} complete_file={} eof={} file_lines={}\n{}",
                     spec.path,
                     source.hash,
+                    start == 0 && end == source.text.len(),
+                    end == source.text.len(),
+                    total_lines,
                     &source.text[start..end]
                 ));
                 start = end;
             }
             if source.text.is_empty() {
-                units.push(format!("{} bytes=0..0 sha256={}\n", spec.path, source.hash));
+                units.push(format!(
+                    "{} bytes=0..0 sha256={} complete_file=true eof=true file_lines=0\n",
+                    spec.path, source.hash
+                ));
             }
         } else {
             let ranges = line_ranges(&source.text);
@@ -399,7 +439,8 @@ pub fn read(workspace: &Workspace, args: Value) -> Result<Value> {
             while at < end {
                 let mut next = at;
                 while next < end
-                    && ranges[next].1 - ranges[at].0 + spec.path.len() + 160 <= a.max_bytes
+                    && ranges[next].1 - ranges[at].0 + spec.path.len() + READ_HEADER_BYTES
+                        <= a.max_bytes
                 {
                     next += 1;
                 }

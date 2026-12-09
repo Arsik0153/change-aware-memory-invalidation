@@ -373,3 +373,109 @@ fn plain_display_keeps_literal_source_and_explicit_dynamic_metadata() {
     assert_eq!(metadata["skipped_count"], 2);
     assert_eq!(metadata["returned"], 1);
 }
+
+#[test]
+fn matching_small_file_expands_to_complete_source_without_reread() {
+    let d = tempdir().unwrap();
+    let source="from module import needle\n\nclass Test:\n    def test_behavior(self):\n        assert needle() == 1\n";
+    fs::write(d.path().join("test.py"), source).unwrap();
+    fs::write(d.path().join("unmatched.py"), "not selected\n").unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    let r = call(&w, "find", json!({"queries":["needle"],"context":0})).unwrap();
+    let text = r["text"].as_str().unwrap();
+    assert_eq!(r["total"], 1);
+    assert!(text.contains(source));
+    assert!(text.contains("complete_file=true eof=true file_lines=5"));
+    assert!(!text.contains("unmatched.py"));
+    let list = call(&w, "find", json!({"queries":[]})).unwrap();
+    assert!(!list["text"].as_str().unwrap().contains("class Test"));
+}
+#[test]
+fn broad_search_expansion_is_global_bounded_and_pages_are_complete() {
+    let d = tempdir().unwrap();
+    let body = format!(
+        "needle\n{}\n",
+        (0..20)
+            .map(|i| format!("extra context line {i}\n"))
+            .collect::<String>()
+    );
+    for i in 0..10 {
+        fs::write(d.path().join(format!("f{i}")), &body).unwrap();
+    }
+    let w = Workspace::new(d.path()).unwrap();
+    let args = json!({"queries":["needle"],"context":0,"max_bytes":1024,"max_results":1});
+    let mut request = args.clone();
+    let mut expanded = 0;
+    let mut pages = 0;
+    let mut complete_files = 0;
+    loop {
+        let page = call(&w, "find", request).unwrap();
+        pages += 1;
+        let text = page["text"].as_str().unwrap();
+        assert!(text.len() <= 1024);
+        if text.contains("complete_file=true") {
+            complete_files += 1;
+            expanded += body.len() - "needle\n".len();
+        }
+        assert_eq!(text.matches("needle\n").count(), 1);
+        if page["continuation"].is_null() {
+            break;
+        }
+        request = args.clone();
+        request["cursor"] = page["continuation"].clone();
+    }
+    assert_eq!(pages, 10);
+    assert!(complete_files > 0 && complete_files < 10);
+    assert!(expanded <= 512, "{expanded}");
+}
+#[test]
+fn large_files_remain_partial_and_eof_markers_are_exact() {
+    let d = tempdir().unwrap();
+    let source = format!("needle\n{}\nlast\n", "x".repeat(2050));
+    fs::write(d.path().join("large"), source).unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    let r = call(&w, "find", json!({"queries":["needle"],"context":0})).unwrap();
+    let text = r["text"].as_str().unwrap();
+    assert!(text.contains("complete_file=false eof=false file_lines=3"));
+    assert!(!text.contains("last\n"));
+    let tail = call(
+        &w,
+        "read",
+        json!({"files":[{"path":"large","start_line":3}]}),
+    )
+    .unwrap();
+    assert!(tail["text"]
+        .as_str()
+        .unwrap()
+        .contains("complete_file=false eof=true file_lines=3"));
+    let full = call(&w, "read", json!({"files":[{"path":"large"}]})).unwrap();
+    assert!(full["text"]
+        .as_str()
+        .unwrap()
+        .contains("complete_file=true eof=true file_lines=3"));
+}
+#[test]
+fn small_file_upgrade_respects_page_fit_and_versioned_cursors() {
+    let d = tempdir().unwrap();
+    let source = format!("needle\n{}\n", "tail\n".repeat(80));
+    fs::write(d.path().join("a"), source).unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    let r = call(
+        &w,
+        "find",
+        json!({"queries":["needle"],"context":0,"max_bytes":512}),
+    )
+    .unwrap();
+    assert!(r["text"].as_str().unwrap().contains("complete_file=false"));
+    let args = json!({"files":[{"path":"a"}],"max_bytes":512});
+    let first = call(&w, "read", args.clone()).unwrap();
+    assert!(!first["continuation"].is_null());
+    let mut old_args = args.clone();
+    let old_key = workspace::digest(args.to_string().as_bytes());
+    let old_cursor = first["continuation"].as_str().unwrap();
+    let (_, rest) = old_cursor.split_once(':').unwrap();
+    old_args["cursor"] = json!(format!("{old_key}:{rest}"));
+    assert!(call(&w, "read", old_args)
+        .unwrap_err()
+        .contains("mismatched"));
+}
