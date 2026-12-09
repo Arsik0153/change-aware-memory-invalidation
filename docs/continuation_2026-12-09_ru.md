@@ -162,6 +162,14 @@ requests; это не весь расход проекта и не billing.
 Независимый review и syntax-aware Rust пакет требуют новых identities и freeze;
 платные перезапуски пока остановлены. Цель остаётся активной.
 
+Следующий общий runtime заменяет только безусловную startup-паузу 1 секунда
+поддерживаемой проверкой `/api/plugin`: required plugins должны быть active,
+а исключённые read/grep/glob отсутствовать у replacement; MCP connected проверяется
+отдельно. Deadline 30 секунд, polling/elapsed/states сохраняются. [Zero-model lifecycle proof](../reports/rust-tools-development-20261209/startup-readiness-v1.json)
+прошёл для обоих профилей с немедленным выполнением shell после fence.
+Это не вывод о выигрыше времени; старые секунды не вычитать, completion polling
+250 мс остаётся прежним.
+
 ### Предыдущие tiny controls
 
 [Опыт v3](../reports/rust-tools-development-20261209/benchmark-pilot-v3.md)

@@ -336,7 +336,8 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True):
             assert transfer['status'] == 'passed', 'credential import failed'
         private_values = collect_private_values(state, expect_credential=run_model)
         task_timeout = task.get('timeout_seconds', protocol['timeout_seconds'])
-        specification = {'arm': attempt['arm'], 'model': protocol['model'], 'turns': task['turns'] if run_model else [],
+        specification = {'arm': attempt['arm'], 'candidate_profile': protocol['candidate_profile'],
+                         'model': protocol['model'], 'turns': task['turns'] if run_model else [],
                          'timeout_seconds': task_timeout, 'token_budget': task.get('observed_token_budget', protocol['observed_token_budget'])}
         if task.get('kind') == 'repository':
             specification['runtime_subject'] = {'module': task['subject_module'], 'source_prefix': task['source_prefix']}

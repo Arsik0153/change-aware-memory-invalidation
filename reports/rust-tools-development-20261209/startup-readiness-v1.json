@@ -1,0 +1,420 @@
+{
+  "schema": "cami-startup-readiness-proof/1",
+  "scope": "Prospective lifecycle regression control, no latency efficacy claim. This run checks native/rust profiles, default task environment and explicit assignments; genuine project-overlay preservation was checked separately in task-environment-boundary-v1.json.",
+  "old_results": "Unchanged; do not subtract the former one-second sleep. Completion polling remains250ms.",
+  "rust_sha256": "bdc2c681c5dbe5ddec4df6fbcd9bba603ec5d6011f04411ba118f3140a6d6315",
+  "proof_result": {
+    "passed": true,
+    "real_provider_calls": 0,
+    "real_credentials_read": false,
+    "network": "none",
+    "opencode_sha256": "8d060e1d2fbb9bb44cf09ae6ed1f3f6a7cff070b5227e2f90970132b23a92050",
+    "image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+    "records": [
+      {
+        "mode": "native",
+        "shells": [
+          {
+            "exit": 0,
+            "status": "exited",
+            "output": {
+              "output": "TASK_DEFAULTS_PASS\n",
+              "cursor": 19,
+              "size": 19,
+              "truncated": false
+            }
+          },
+          {
+            "exit": 0,
+            "status": "exited",
+            "output": {
+              "output": "EXPLICIT_ASSIGNMENTS_PASS\n",
+              "cursor": 26,
+              "size": 26,
+              "truncated": false
+            }
+          }
+        ],
+        "normalization": [
+          {
+            "boundary": "shell.create.before",
+            "restored_keys": [],
+            "removed_keys": [
+              "HTTP_PROXY",
+              "HTTPS_PROXY",
+              "ALL_PROXY",
+              "NO_PROXY",
+              "http_proxy",
+              "https_proxy",
+              "all_proxy",
+              "no_proxy"
+            ],
+            "provider_environment_unchanged": true
+          },
+          {
+            "boundary": "shell.create.before",
+            "restored_keys": [],
+            "removed_keys": [
+              "HTTP_PROXY",
+              "HTTPS_PROXY",
+              "ALL_PROXY",
+              "NO_PROXY",
+              "http_proxy",
+              "https_proxy",
+              "all_proxy",
+              "no_proxy"
+            ],
+            "provider_environment_unchanged": true
+          }
+        ],
+        "plugin_readiness": {
+          "source": "GET /api/plugin Plugin.Info state=active after setup/registration",
+          "seconds": 1.0201632045209408,
+          "polls": 4,
+          "required": [
+            "cami.task_proxy_environment",
+            "opencode.tool.glob",
+            "opencode.tool.grep",
+            "opencode.tool.patch",
+            "opencode.tool.read",
+            "opencode.tool.shell",
+            "opencode.tool.skill"
+          ],
+          "excluded": [],
+          "observed_states": {
+            "opencode.tool.input.repair": "active",
+            "opencode.config.worktree": "active",
+            "opencode.config.mcp": "active",
+            "opencode.mcp.codemode.defaults": "active",
+            "opencode.wellknown": "active",
+            "opencode.vcs.git": "active",
+            "opencode.agent": "active",
+            "opencode.plan": "active",
+            "opencode.command": "active",
+            "opencode.goal": "active",
+            "opencode.skill": "active",
+            "opencode.vcs.hg": "active",
+            "opencode.models.dev": "active",
+            "opencode.provider.amazon.bedrock": "active",
+            "opencode.provider.azure": "active",
+            "opencode.provider.cerebras": "active",
+            "opencode.provider.chatgpt": "active",
+            "opencode.provider.cloudflare.ai.gateway": "active",
+            "opencode.provider.cloudflare.workers.ai": "active",
+            "opencode.provider.databricks": "active",
+            "opencode.provider.digitalocean": "active",
+            "opencode.provider.github.copilot": "active",
+            "opencode.provider.gitlab": "active",
+            "opencode.provider.google.vertex": "active",
+            "opencode.provider.kilo": "active",
+            "opencode.provider.llmgateway": "active",
+            "opencode.provider.lmstudio": "active",
+            "opencode.provider.modal": "active",
+            "opencode.provider.neon": "active",
+            "opencode.provider.nvidia": "active",
+            "opencode.provider.ollama": "active",
+            "opencode.provider.opencode": "active",
+            "opencode.provider.snowflake.cortex": "active",
+            "opencode.provider.openai": "active",
+            "opencode.provider.openai-context-caps": "active",
+            "opencode.provider.openrouter": "active",
+            "opencode.provider.poe": "active",
+            "opencode.provider.prompt-cache-key": "active",
+            "opencode.provider.sap.ai.core": "active",
+            "opencode.provider.vllm": "active",
+            "opencode.provider.xai": "active",
+            "opencode.provider.zenmux": "active",
+            "opencode.provider.claude-agent": "active",
+            "opencode.websearch.exa": "active",
+            "opencode.websearch.firecrawl": "active",
+            "opencode.websearch.parallel": "active",
+            "opencode.websearch.tavily": "active",
+            "opencode.websearch.tinyfish": "active",
+            "opencode.tool.patch": "active",
+            "opencode.prompt.openai": "active",
+            "opencode.prompt.anthropic": "active",
+            "opencode.prompt.kimi": "active",
+            "opencode.prompt.arcee": "active",
+            "opencode.prompt.meta": "active",
+            "opencode.prompt.verbosity": "active",
+            "opencode.prompt.identity": "active",
+            "opencode.tool.edit": "active",
+            "opencode.tool.glob": "active",
+            "opencode.tool.grep": "active",
+            "opencode.tools": "active",
+            "opencode.tools.mcp-resources": "active",
+            "opencode.tool.read": "active",
+            "opencode.tool.shell": "active",
+            "opencode.tool.skill": "active",
+            "opencode.tool.todo": "active",
+            "opencode.tool.write": "active",
+            "opencode.warming": "active",
+            "cami.task_proxy_environment": "active",
+            "opencode.config.instruction": "active",
+            "opencode.config.reference": "active",
+            "opencode.config.agent": "active",
+            "opencode.browser": "active",
+            "opencode.config.command": "active",
+            "opencode.config.compaction": "active",
+            "opencode.config.formatter": "active",
+            "opencode.config.image": "active",
+            "opencode.config.location-watcher": "active",
+            "opencode.config.shell": "active",
+            "opencode.config.snapshot": "active",
+            "opencode.config.tool-output": "active",
+            "opencode.config.compatibility": "active",
+            "opencode.config.skill": "active",
+            "opencode.config.provider": "active",
+            "opencode.provider.dynamic": "active",
+            "opencode.config.websearch": "active",
+            "opencode.config.policy": "active"
+          }
+        },
+        "mcp": [],
+        "session_tokens": {
+          "input": 0,
+          "output": 0,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "assistant_requests": 0
+      },
+      {
+        "mode": "rust",
+        "shells": [
+          {
+            "exit": 0,
+            "status": "exited",
+            "output": {
+              "output": "TASK_DEFAULTS_PASS\n",
+              "cursor": 19,
+              "size": 19,
+              "truncated": false
+            }
+          },
+          {
+            "exit": 0,
+            "status": "exited",
+            "output": {
+              "output": "EXPLICIT_ASSIGNMENTS_PASS\n",
+              "cursor": 26,
+              "size": 26,
+              "truncated": false
+            }
+          }
+        ],
+        "normalization": [
+          {
+            "boundary": "shell.create.before",
+            "restored_keys": [],
+            "removed_keys": [
+              "HTTP_PROXY",
+              "HTTPS_PROXY",
+              "ALL_PROXY",
+              "NO_PROXY",
+              "http_proxy",
+              "https_proxy",
+              "all_proxy",
+              "no_proxy"
+            ],
+            "provider_environment_unchanged": true
+          },
+          {
+            "boundary": "shell.create.before",
+            "restored_keys": [],
+            "removed_keys": [
+              "HTTP_PROXY",
+              "HTTPS_PROXY",
+              "ALL_PROXY",
+              "NO_PROXY",
+              "http_proxy",
+              "https_proxy",
+              "all_proxy",
+              "no_proxy"
+            ],
+            "provider_environment_unchanged": true
+          }
+        ],
+        "plugin_readiness": {
+          "source": "GET /api/plugin Plugin.Info state=active after setup/registration",
+          "seconds": 0.003950117155909538,
+          "polls": 1,
+          "required": [
+            "cami.task_proxy_environment",
+            "opencode.tool.patch",
+            "opencode.tool.shell",
+            "opencode.tool.skill"
+          ],
+          "excluded": [
+            "opencode.tool.glob",
+            "opencode.tool.grep",
+            "opencode.tool.read"
+          ],
+          "observed_states": {
+            "opencode.tool.input.repair": "active",
+            "opencode.config.worktree": "active",
+            "opencode.config.mcp": "active",
+            "opencode.mcp.codemode.defaults": "active",
+            "opencode.wellknown": "active",
+            "opencode.vcs.git": "active",
+            "opencode.agent": "active",
+            "opencode.plan": "active",
+            "opencode.command": "active",
+            "opencode.goal": "active",
+            "opencode.skill": "active",
+            "opencode.vcs.hg": "active",
+            "opencode.models.dev": "active",
+            "opencode.provider.amazon.bedrock": "active",
+            "opencode.provider.azure": "active",
+            "opencode.provider.cerebras": "active",
+            "opencode.provider.chatgpt": "active",
+            "opencode.provider.cloudflare.ai.gateway": "active",
+            "opencode.provider.cloudflare.workers.ai": "active",
+            "opencode.provider.databricks": "active",
+            "opencode.provider.digitalocean": "active",
+            "opencode.provider.github.copilot": "active",
+            "opencode.provider.gitlab": "active",
+            "opencode.provider.google.vertex": "active",
+            "opencode.provider.kilo": "active",
+            "opencode.provider.llmgateway": "active",
+            "opencode.provider.lmstudio": "active",
+            "opencode.provider.modal": "active",
+            "opencode.provider.neon": "active",
+            "opencode.provider.nvidia": "active",
+            "opencode.provider.ollama": "active",
+            "opencode.provider.opencode": "active",
+            "opencode.provider.snowflake.cortex": "active",
+            "opencode.provider.openai": "active",
+            "opencode.provider.openai-context-caps": "active",
+            "opencode.provider.openrouter": "active",
+            "opencode.provider.poe": "active",
+            "opencode.provider.prompt-cache-key": "active",
+            "opencode.provider.sap.ai.core": "active",
+            "opencode.provider.vllm": "active",
+            "opencode.provider.xai": "active",
+            "opencode.provider.zenmux": "active",
+            "opencode.provider.claude-agent": "active",
+            "opencode.websearch.exa": "active",
+            "opencode.websearch.firecrawl": "active",
+            "opencode.websearch.parallel": "active",
+            "opencode.websearch.tavily": "active",
+            "opencode.websearch.tinyfish": "active",
+            "opencode.tool.patch": "active",
+            "opencode.prompt.openai": "active",
+            "opencode.prompt.anthropic": "active",
+            "opencode.prompt.kimi": "active",
+            "opencode.prompt.arcee": "active",
+            "opencode.prompt.meta": "active",
+            "opencode.prompt.verbosity": "active",
+            "opencode.prompt.identity": "active",
+            "opencode.tool.edit": "active",
+            "opencode.tools": "active",
+            "opencode.tools.mcp-resources": "active",
+            "opencode.tool.shell": "active",
+            "opencode.tool.skill": "active",
+            "opencode.tool.todo": "active",
+            "opencode.tool.write": "active",
+            "opencode.warming": "active",
+            "cami.task_proxy_environment": "active",
+            "opencode.config.instruction": "active",
+            "opencode.config.reference": "active",
+            "opencode.config.agent": "active",
+            "opencode.browser": "active",
+            "opencode.config.command": "active",
+            "opencode.config.compaction": "active",
+            "opencode.config.formatter": "active",
+            "opencode.config.image": "active",
+            "opencode.config.location-watcher": "active",
+            "opencode.config.shell": "active",
+            "opencode.config.snapshot": "active",
+            "opencode.config.tool-output": "active",
+            "opencode.config.compatibility": "active",
+            "opencode.config.skill": "active",
+            "opencode.config.provider": "active",
+            "opencode.provider.dynamic": "active",
+            "opencode.config.websearch": "active",
+            "opencode.config.policy": "active"
+          }
+        },
+        "mcp": [
+          {
+            "name": "code_tools",
+            "status": {
+              "status": "connected"
+            }
+          }
+        ],
+        "session_tokens": {
+          "input": 0,
+          "output": 0,
+          "reasoning": 0,
+          "cache": {
+            "read": 0,
+            "write": 0
+          }
+        },
+        "assistant_requests": 0
+      }
+    ],
+    "scope": "Actual supported session-shell boundary, project overlay and command overrides; no model latency/token claim."
+  },
+  "process": {
+    "argv": [
+      "docker",
+      "run",
+      "--rm",
+      "--pull=never",
+      "--network=none",
+      "--user=65534:65534",
+      "--cap-drop=ALL",
+      "--security-opt=no-new-privileges",
+      "--read-only",
+      "--memory=1200m",
+      "--cpus=1",
+      "--pids-limit=128",
+      "--tmpfs",
+      "/tmp:rw,nosuid,nodev,size=256m",
+      "--workdir",
+      "/workspace",
+      "--mount",
+      "type=bind,src=/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-readiness-proof-v1,dst=/proof",
+      "--mount",
+      "type=bind,src=/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-readiness-proof-v1/workspace,dst=/workspace",
+      "--mount",
+      "type=bind,src=/root/apps/change-aware-memory-invalidation/scripts/rust_tools_benchmark/prove_task_env.py,dst=/probe.py,readonly",
+      "--mount",
+      "type=bind,src=/root/apps/change-aware-memory-invalidation/scripts/opencode_benchmark/harness,dst=/opt/harness,readonly",
+      "--mount",
+      "type=bind,src=/root/.opencode/bin/opencode,dst=/opt/opencode,readonly",
+      "--mount",
+      "type=bind,src=/root/apps/change-aware-memory-invalidation/scripts/rust_tools_benchmark/worker.py,dst=/opt/worker.py,readonly",
+      "--mount",
+      "type=bind,src=/root/apps/change-aware-memory-invalidation/scripts/rust_tools_benchmark/task_env_plugin,dst=/opt/task-env-plugin,readonly",
+      "--mount",
+      "type=bind,src=/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-readiness-proof-v1/specification.json,dst=/spec.json,readonly",
+      "--mount",
+      "type=bind,src=/root/apps/change-aware-memory-invalidation/rust/code-tools/target/release/cami-code-tools,dst=/opt/code-tools,readonly",
+      "--entrypoint",
+      "python",
+      "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "/probe.py",
+      "--inside"
+    ],
+    "returncode": 0,
+    "wall_seconds": 5.232871980406344,
+    "stdout": "",
+    "stderr": ""
+  },
+  "source_sha256": {
+    "scripts/rust_tools_benchmark/worker.py": "d611d60663f9522703c5cd8079994800d30ec68ea56d1bf8e946dcf29d9a5381",
+    "scripts/rust_tools_benchmark/prove_task_env.py": "4e9072930ebd9917a0d4182e68fe7da225fd05040ea9c1ab566009378ee4babd"
+  },
+  "raw_sha256": {
+    "runs/rust-tools-real-20261209-readiness-proof-v1/result.json": "ebe61bce18665ed0e131e7b6c8d99c714a96bc3cc04e9c03f858193ac9f61666",
+    "runs/rust-tools-real-20261209-readiness-proof-v1/process.json": "cc839694daa58141b81447e155bb739abc9b209c8971a15f3c3f611ed29f4476",
+    "runs/rust-tools-real-20261209-readiness-proof-v1/specification.json": "b26f2a57a3160ab0acfe31172c33ac6c15b325f455e40bc54a07d3cbb3da8b4e"
+  }
+}

@@ -114,6 +114,25 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(actual, {'PYTHONPATH': '/opt/harness', 'OTHER': 'unchanged'})
         self.assertIn('PYTHONSAFEPATH', original)
 
+    def test_installed_plugin_fence_waits_for_active_registration(self):
+        names = ['opencode.tool.shell', 'opencode.tool.patch', 'opencode.tool.skill',
+                 'cami.task_proxy_environment', 'opencode.tool.read', 'opencode.tool.grep', 'opencode.tool.glob']
+        active = [{'id': name, 'state': {'status': 'active'}} for name in names]
+        replies = iter([{'data': []}, {'data': active}])
+        server = SimpleNamespace(request=lambda *args, **kwargs: next(replies))
+        with patch.object(worker.time, 'sleep'):
+            self.assertEqual(worker.wait_plugins(server, 'native', 'replacement')['polls'], 2)
+
+    def test_installed_plugin_fence_rejects_failed_and_excluded_plugins(self):
+        failed = SimpleNamespace(request=lambda *args, **kwargs: {'data': [
+            {'id': 'cami.task_proxy_environment', 'state': {'status': 'failed'}}]})
+        with self.assertRaisesRegex(ValueError, 'failed activation'):
+            worker.wait_plugins(failed, 'native', 'replacement')
+        excluded = SimpleNamespace(request=lambda *args, **kwargs: {'data': [
+            {'id': 'opencode.tool.read', 'state': {'status': 'active'}}]})
+        with self.assertRaisesRegex(ValueError, 'excluded native'):
+            worker.wait_plugins(excluded, 'rust', 'replacement')
+
     def test_native_baseline_keeps_production_tools_and_batching(self):
         native, rust = run.configuration('native'), run.configuration('rust')
         self.assertNotIn('mcp', native)

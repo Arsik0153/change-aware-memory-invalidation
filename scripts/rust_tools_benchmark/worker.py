@@ -26,6 +26,34 @@ def write(name, value):
     common.write(OUT / name, value)
 
 
+def wait_plugins(server, arm, profile, timeout=30):
+    """Plugin.Info active means setup and registrations completed in this binary."""
+    required = {'opencode.tool.shell', 'opencode.tool.patch', 'opencode.tool.skill',
+                'cami.task_proxy_environment'}
+    reads = {'opencode.tool.read', 'opencode.tool.grep', 'opencode.tool.glob'}
+    excluded = reads if arm == 'rust' and profile == 'replacement' else set()
+    required |= reads - excluded
+    started = time.monotonic()
+    polls = 0
+    while True:
+        remaining = timeout - (time.monotonic() - started)
+        if remaining <= 0:
+            raise TimeoutError('installed plugin readiness deadline')
+        rows = server.request('GET', '/api/plugin?location%5Bdirectory%5D=%2Fworkspace', timeout=remaining)['data']
+        polls += 1
+        states = {row.get('id'): row.get('state', {}).get('status') for row in rows}
+        if excluded & states.keys():
+            raise ValueError('excluded native plugin is installed')
+        if any(states.get(key) == 'failed' for key in required):
+            raise ValueError('required plugin failed activation')
+        if all(states.get(key) == 'active' for key in required):
+            return {'source': 'GET /api/plugin Plugin.Info state=active after setup/registration',
+                    'seconds': time.monotonic() - started, 'polls': polls,
+                    'required': sorted(required), 'excluded': sorted(excluded),
+                    'observed_states': states}
+        time.sleep(min(.1, max(0, timeout - (time.monotonic() - started))))
+
+
 def messages(server, sid):
     entries, pages, seen = [], [], set()
     cursor = None
@@ -155,7 +183,8 @@ print(json.dumps({'module':module.__name__,'file':str(origin),'python':sys.execu
                 raise TimeoutError('MCP readiness')
             time.sleep(.1)
         write('mcp.json', existing.public(catalog))
-        time.sleep(1)  # Same installed registry settling interval in both arms.
+        write('plugin-readiness.json', wait_plugins(server, specification['arm'],
+                                                   specification.get('candidate_profile', 'additive')))
         created = server.request('POST', '/api/session', {'location': {'directory': '/workspace'},
                                  'title': 'Rust tools development comparison', 'agent': 'research', 'model': specification['model']})['data']
         sid = created['id']

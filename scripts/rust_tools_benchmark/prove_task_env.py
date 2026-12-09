@@ -14,12 +14,18 @@ KEYS = ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY',
 
 def inside():
     sys.path.insert(0, '/opt/harness')
+    sys.path.insert(0, '/opt')
     from container_common import PrivateServer, sha
+    from worker import wait_plugins
 
     specification = json.loads(Path('/spec.json').read_text())
     records = []
-    for mode, overlay in [('ordinary', {}), ('project', {'HTTP_PROXY': 'http://authored-project.invalid:9123',
-                                                       'no_proxy': 'authored-project.invalid'})]:
+    modes = [('ordinary', {}), ('project', {'HTTP_PROXY': 'http://authored-project.invalid:9123',
+                                          'no_proxy': 'authored-project.invalid'})]
+    if specification.get('readiness_only'):
+        modes = [('native', {}), ('rust', {})]
+    for mode, overlay in modes:
+        arm = mode if specification.get('readiness_only') else 'native'
         local = Path('/tmp') / mode
         local.mkdir()
         overlay_path = local / 'task-proxy.json'
@@ -27,7 +33,7 @@ def inside():
         audit_path = local / 'audit.jsonl'
         config_path = local / 'config/opencode/opencode.json'
         config_path.parent.mkdir(parents=True)
-        config_path.write_text(json.dumps(specification['configuration']))
+        config_path.write_text(json.dumps(specification['configurations'][arm]))
         environment = {key: value for key, value in os.environ.items()
                        if not key.startswith(('OPENCODE_', 'OPENAI_', 'CODEX_', 'ANTHROPIC_'))}
         environment.pop('PYTHONSAFEPATH', None)
@@ -48,6 +54,15 @@ def inside():
         rows = []
         try:
             server.wait_ready()
+            deadline = time.monotonic() + 30
+            while True:
+                catalog = server.request('GET', '/api/mcp?location%5Bdirectory%5D=%2Fworkspace')['data']
+                if (arm == 'native' and not catalog) or (arm == 'rust' and len(catalog) == 1 and catalog[0]['status']['status'] == 'connected'):
+                    break
+                if time.monotonic() >= deadline:
+                    raise TimeoutError('offline MCP readiness')
+                time.sleep(.1)
+            readiness = wait_plugins(server, arm, 'replacement')
             session = server.request('POST', '/api/session', {'location': {'directory': '/workspace'},
                 'title': 'Authored offline shell environment control', 'agent': 'research',
                 'model': {'providerID': 'openai', 'id': 'gpt-6.1-sol', 'variant': 'high'}})['data']
@@ -84,6 +99,7 @@ def inside():
             assert all(row['provider_environment_unchanged'] and row['restored_keys'] == [key for key in KEYS if key in overlay]
                        and row['removed_keys'] == [key for key in KEYS if key not in overlay] for row in audits)
             records.append({'mode': mode, 'shells': rows, 'normalization': audits,
+                            'plugin_readiness': readiness, 'mcp': catalog,
                             'session_tokens': final['tokens'], 'assistant_requests': 0})
         finally:
             server.stop()
@@ -99,6 +115,8 @@ def main():
     parser.add_argument('--image')
     parser.add_argument('--project', type=Path)
     parser.add_argument('--out', type=Path)
+    parser.add_argument('--readiness-only', action='store_true')
+    parser.add_argument('--rust-binary', type=Path)
     args = parser.parse_args()
     if args.inside:
         inside()
@@ -111,15 +129,20 @@ def main():
     shutil.copytree(args.project, project, symlinks=True)
     run.lifecycle.chown_owned(project)
     output.chmod(0o777)
-    run.save(output / 'specification.json', {'configuration': run.configuration('native'), 'image': args.image})
+    configurations = {arm: run.configuration(arm, 'replacement') for arm in ('native', 'rust')}
+    run.save(output / 'specification.json', {'configurations': configurations, 'image': args.image,
+                                            'readiness_only': args.readiness_only})
     argv = ['docker', 'run', '--rm', '--pull=never', '--network=none', '--user=65534:65534', '--cap-drop=ALL',
             '--security-opt=no-new-privileges', '--read-only', '--memory=1200m', '--cpus=1', '--pids-limit=128',
             '--tmpfs', '/tmp:rw,nosuid,nodev,size=256m', '--workdir', '/workspace']
     for host, guest, readonly in [(output, '/proof', False), (project, '/workspace', False),
         (Path(__file__).resolve(), '/probe.py', True), (run.HARNESS, '/opt/harness', True),
         (Path('/root/.opencode/bin/opencode'), '/opt/opencode', True),
+        (run.HERE / 'worker.py', '/opt/worker.py', True),
         (run.HERE / 'task_env_plugin', '/opt/task-env-plugin', True), (output / 'specification.json', '/spec.json', True)]:
         argv += ['--mount', f'type=bind,src={host},dst={guest}' + (',readonly' if readonly else '')]
+    if args.rust_binary:
+        argv += ['--mount', f'type=bind,src={args.rust_binary.resolve()},dst=/opt/code-tools,readonly']
     argv += ['--entrypoint', 'python', args.image, '/probe.py', '--inside']
     receipt = run.call(argv, timeout=160)
     run.save(output / 'process.json', receipt)

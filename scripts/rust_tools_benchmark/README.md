@@ -171,3 +171,13 @@ checks affected by this specific inherited-environment problem. Their skips
 remain explicit; this is a runtime regression proof, not whole-project quality
 or performance evidence. A new inventory proof and freeze are required before
 any later paid comparison.
+
+Startup now waits for the supported `/api/plugin` active states of the required
+installed tools and boundary plugin, alongside the existing MCP connected check.
+Replacement additionally requires native read/grep/glob plugins to be absent.
+The fence has a 30-second deadline and records polls, elapsed time and observed
+states. It replaces the unconditional one-second startup sleep prospectively;
+existing results retain that sleep and all recorded costs. Completion polling
+remains 250 ms. This is a readiness condition, not an asserted speedup.
+`prove_task_env.py --readiness-only --rust-binary PATH` checks both installed
+profiles followed immediately by actual session-shell execution, without models.
