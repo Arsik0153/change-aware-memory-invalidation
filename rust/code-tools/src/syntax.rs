@@ -1,5 +1,10 @@
 //! On-demand syntax only. No imports, execution, or whole-repository AST state.
-use tree_sitter::{Node, Parser};
+use tree_sitter::{Node, Parser, Tree};
+
+pub struct Analysis {
+    pub definitions: Vec<Definition>,
+    pub bindings: crate::bindings::Table,
+}
 
 pub const RULE: &str = "python-ts0.20.4/1";
 const MAX_PARSE_BYTES: usize = 1024 * 1024;
@@ -39,29 +44,30 @@ pub struct Resolver {
     parser: Option<Parser>,
 }
 impl Resolver {
-    pub fn resolve(&mut self, path: &str, text: &str) -> Resolution {
+    fn tree(&mut self, path: &str, text: &str) -> Result<Tree, &'static str> {
         if !path.ends_with(".py") {
-            return Resolution::Fallback("unsupported_language");
+            return Err("unsupported_language");
         }
         if text.len() > MAX_PARSE_BYTES {
-            return Resolution::Fallback("parser_size_limit");
+            return Err("parser_size_limit");
         }
         if self.parser.is_none() {
             let mut parser = Parser::new();
-            if parser.set_language(tree_sitter_python::language()).is_err() {
-                return Resolution::Fallback("parser_unavailable");
-            }
+            parser
+                .set_language(tree_sitter_python::language())
+                .map_err(|_| "parser_unavailable")?;
             parser.set_timeout_micros(250_000);
             self.parser = Some(parser);
         }
         let parser = self.parser.as_mut().unwrap();
         parser.reset();
-        let Some(tree) = parser.parse(text, None) else {
-            return Resolution::Fallback("parser_time_limit");
-        };
+        let tree = parser.parse(text, None).ok_or("parser_time_limit")?;
         if tree.root_node().has_error() {
-            return Resolution::Fallback("parse_error");
+            return Err("parse_error");
         }
+        Ok(tree)
+    }
+    fn definitions(tree: &Tree, text: &str) -> Result<Vec<Definition>, &'static str> {
         let mut lines = vec![0];
         for (i, b) in text.bytes().enumerate() {
             if b == b'\n' {
@@ -70,7 +76,7 @@ impl Resolver {
         }
         let mut result = Vec::new();
         let mut visited = 0;
-        if let Err(reason) = collect(
+        collect(
             tree.root_node(),
             None,
             text,
@@ -79,11 +85,26 @@ impl Resolver {
             0,
             &mut visited,
             &mut result,
-        ) {
-            return Resolution::Fallback(reason);
+        )?;
+        Ok(result)
+    }
+    pub fn resolve(&mut self, path: &str, text: &str) -> Resolution {
+        match self
+            .tree(path, text)
+            .and_then(|tree| Self::definitions(&tree, text))
+        {
+            Ok(definitions) => Resolution::Parsed(definitions),
+            Err(reason) => Resolution::Fallback(reason),
         }
-        // Tree is dropped here, before the next file is parsed.
-        Resolution::Parsed(result)
+    }
+    pub fn analyze(&mut self, path: &str, text: &str) -> Result<Analysis, &'static str> {
+        let tree = self.tree(path, text)?;
+        let definitions = Self::definitions(&tree, text)?;
+        let bindings = crate::bindings::analyze(tree.root_node(), text, &definitions)?;
+        Ok(Analysis {
+            definitions,
+            bindings,
+        })
     }
 }
 fn collect(
@@ -136,6 +157,14 @@ fn collect(
         }
         end_line = end_line.max(start_line + 1).min(physical_lines);
         let body = node.child_by_field_name("body").ok_or("unresolved_body")?;
+        // The pinned grammar can accept an empty/comment-only suite without has_error.
+        let mut body_cursor = body.walk();
+        if !body
+            .named_children(&mut body_cursor)
+            .any(|n| n.kind() != "comment")
+        {
+            return Err("unresolved_body");
+        }
         let header_end = body.start_position().row.max(node.start_position().row + 1);
         let is_class = node.kind() == "class_definition";
         let asynchronous = node

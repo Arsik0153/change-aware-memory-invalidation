@@ -1,9 +1,11 @@
 # Rust code tools for OpenCode
 
-This opt-in v0.5.0 path provides a long-lived Rust stdio MCP server with three tools:
-`code_find`, `code_read`, and `code_apply`. It reads the live worktree, including
-uncommitted and untracked files. It does not inject source into every model
-request, store solutions, require an AST/index, or launch a model itself.
+This opt-in v0.6.0 path provides a long-lived Rust stdio MCP server. The named
+Python context profile exposes `code_context`, `code_read`, and `code_apply`.
+The compatibility profile exposes `code_find`, `code_read`, and `code_apply`.
+It reads the live worktree, including uncommitted and untracked files. It does not
+inject source into every model request, store solutions, require a persistent
+index, or launch a model itself.
 No speed or token reduction is established by implementation tests.
 
 ## Build and connect
@@ -24,9 +26,13 @@ export PATH=/tmp/cami-rust-tools/usr/bin:$PATH
 export LD_LIBRARY_PATH=/tmp/cami-rust-tools/usr/lib/x86_64-linux-gnu
 ```
 
-Copy [rust-tools.config.template.json](rust-tools.config.template.json) to a local
-configuration outside the target repository. Replace both `/ABS/TARGET_REPO`
-occurrences and the absolute binary path. Start a private OpenCode instance so a
+For named Python development, copy
+[rust-tools.context.config.template.json](rust-tools.context.config.template.json)
+to a local configuration outside the target repository. This template selects
+`--profile context` and removes duplicate native read/grep/glob schemas while
+retaining shell/patch/edit fallback. For the existing grouped lexical search API,
+use [rust-tools.config.template.json](rust-tools.config.template.json) instead.
+Replace both `/ABS/TARGET_REPO` occurrences and the absolute binary path. Start a private OpenCode instance so a
 shared background service does not retain an earlier configuration:
 
 ```sh
@@ -34,10 +40,10 @@ cd /absolute/target/repository
 OPENCODE_CONFIG=/absolute/private/rust-tools.json opencode run --standalone --agent rust_tools 'Your coding task'
 ```
 
-The template adds MCP server `cami_code`. OpenCode exposes its tools as
-`cami_code_code_find`, `cami_code_code_read`, and `cami_code_code_apply`.
-Native shell, read, and edit remain available for unsupported operations. This is
-a custom MCP tool set inside OpenCode; it does not replace native tool code.
+The templates add MCP server `cami_code`. OpenCode prefixes its tool names with
+`cami_code_`, for example `cami_code_code_context`. Native shell and edit remain
+available for unsupported operations. This is a custom MCP tool set inside
+OpenCode; it does not replace native tool code.
 Use an isolated workspace with no grader, answers, sibling attempts, or unrelated
 credentials available when measuring model performance. Workspace confinement of
 this server does not confine OpenCode's other tools.
@@ -47,8 +53,10 @@ available alongside Rust tools. For an opt-in **code replacement** profile, use
 [rust-tools.replacement.config.template.json](rust-tools.replacement.config.template.json)
 instead. It removes the native `opencode.tool.read`, `opencode.tool.grep`, and
 `opencode.tool.glob` plugins from the tool inventory, retaining native shell,
-patch, edit, and other existing tools. Both templates expose the same Rust API.
-This profile targets UTF-8 code, not native read's image/PDF/binary capabilities;
+patch, edit, and other existing tools. These two older templates select the
+compatibility API. The new context template selects a different Rust API; it
+leaves literal usage search to shell and retains ordinary line/raw `code_read`.
+These profiles target UTF-8 code, not native read's image/PDF/binary capabilities;
 unsupported operations remain explicit errors and require an appropriate
 fallback. Plugin exclusion must be checked against the installed OpenCode tool
 registry before measuring this profile. Merely denying permissions would retain
@@ -57,8 +65,14 @@ the unused schemas in model requests.
 The process entry point is:
 
 ```sh
-/absolute/cami-code-tools --root /absolute/workspace
+/absolute/cami-code-tools --root /absolute/workspace --profile context
 ```
+
+Omitting `--profile` selects `compatibility`; `--profile compatibility` is also
+accepted. Only the selected profile's three tools are listed and callable.
+The context profile does not expose a `view` selector: `code_read` preserves known
+file ranges, and `code_context` retrieves named definitions. The compatibility
+profile retains all existing explicit `view: "lines"` semantics unchanged.
 
 Stdout is newline-delimited MCP JSON-RPC only. MCP initialization accepts
 2024-11-05, 2025-03-26, and 2025-06-18; a newer requested version negotiates
@@ -75,6 +89,75 @@ names and publication limits. Full file SHA-256 values remain in source headers
 and successful edit receipts; filename-only listings omit them.
 All schemas, wrappers, metadata, and continuation calls are model-visible and must
 be charged in measurements.
+
+### Named Python context profile
+
+Request source names without knowing the implementation file:
+
+```json
+{"names":["package.public_name","Client.send","parse_config"],"max_bytes":16000}
+```
+
+`code_context` takes 1–8 names, optional discovery `paths`, `max_bytes`, and
+`cursor`. There is no view/regex/context selector. It returns exact complete
+Python definitions, including decorators and async/method bodies, when they fit.
+Each target has its lexical qualname, physical byte/line span, path, current
+full-file SHA-256, and `definition_complete` marker. Known file/range reads use
+`code_read`; literal usage search, file listing, other languages, and unsupported
+bindings use native shell or the compatibility profile.
+
+Bare names and `Class.method` search source declarations; they do not guess an
+arbitrary package prefix or globally discover assignment aliases. Package-qualified
+names follow ordered static local source bindings. Supported links are ordinary
+module imports and unconditional `from ... import ... [as ...]` re-exports,
+including relative imports. The response includes the exact binding statements
+and each statement file's current hash. It never imports or executes target code.
+`resolved_static` means a source route was found, **not** that runtime imports,
+decorators, monkey patches, or arbitrary call side effects were verified.
+
+Source roots are inferred only from the workspace root and an existing `src`
+directory. File/package conflicts or multiple matching roots are reported as
+`ambiguous`, without inventing `sys.path` order. Namespace directories can provide
+local module paths. `paths` narrows discovery; imports outside that scope remain
+unresolved. Custom build-system roots and installed/external packages are not
+inferred. A dotted name beginning with a discovered module uses that exact module
+route; otherwise only an exact lexical class/member name is considered. Suffix
+matching never establishes a package binding.
+
+Name-local rebinding is processed in source order. A later unconditional definition
+or import supersedes an earlier uncertain binding. Unrelated conditional names or
+module `__getattr__` do not invalidate an explicit export. Conditional writes,
+star imports after a binding, and recognized namespace mutations are marked
+ambiguous. Assignments, deletion, object attribute mutation, inherited methods,
+cycles, parse errors and unsupported constructs remain explicitly unresolved;
+this is a bounded source mapper rather than a Python interpreter or alias analysis.
+A package getter alone cannot manufacture a missing static definition.
+
+All names share call limits: 16 loaded modules, 16 unique binding links, 4 route
+hops, 16 MiB of retained source and 64 MiB scanned for bare declarations. Discovery
+is capped at 20,000 files. One parser is reused, each tree released after analysis,
+and the module cache exists only during this call. The same Python parser limits
+listed below apply. No whole-repository AST refresh or persistent graph is built.
+Limits produce `deferred` or `candidate` outcomes, not a falsely unique answer.
+`unresolved` and `ambiguous` include explicit reasons. Context is Python only.
+
+Each requested name is one paginated result. `total` counts every requested name,
+including unresolved ones; the footer reports status counts for the entire call.
+A continuation contains remaining requested names, with the same discovery and
+resolution limits recomputed deterministically. Oversized definition source is
+marked `definition_complete=false`, `reason=context_budget`, and
+`definition_source_omitted=true`; omitted binding display windows are counted.
+This is a display limit rather than evidence of an incomplete edit. Use ordinary
+`code_read` with the reported path/span/hash to expand it; no incompatible read
+cursor is invented. If even metadata exceeds the byte budget, the call errors.
+
+Source-link hashes, the discovery file set and the exact ordered rendered plan
+participate in cursor freshness. A changed binding file, renamed source, changed
+parse/fallback plan, changed arguments or server rule invalidates the cursor.
+Observed files are revalidated before returning; this remains a bounded
+observation, not an atomic filesystem snapshot.
+
+### Compatibility search and syntax views
 
 Search several literal terms and return merged windows:
 
@@ -151,8 +234,10 @@ Continuation identity includes the **actual ordered render plan** (spans,
 priorities, fallback status and source text), so a timeout followed by a successful
 parse on unchanged bytes rejects an old offset instead of silently skipping
 results. Use `view: "lines"` for deterministic fallback pagination on a busy host.
-There is no automatic source injection, target-code execution, or one-hop import
-following in this version. Later language adapters can supply the same span model.
+The compatibility search performs no import following. The separate context
+profile follows bounded source bindings as described above. Neither profile
+injects source automatically or executes target code. Later language adapters can
+supply the same span model.
 
 Discovery follows repository `.gitignore`, `.git/info/exclude`, and `.ignore`
 files with hidden files excluded. It disables parent-directory and global Git
@@ -274,7 +359,10 @@ receipts, final-byte ranges after multiline/Unicode/deletion changes, no-op
 counts, optional merged/omitted previews, hash-free listing freshness, Python
 decorator/async/nested/method spans, large-file definition expansion, ranked
 continuation, syntax/size fallbacks, render-plan cursor invalidation, and real
-process framing/oversize recovery. These checks do not establish
+process framing/oversize recovery. Context checks also cover package re-exports,
+module aliases, class scopes, ordered uncertainty, root ambiguity, global budgets,
+source-link freshness, partial source, replaced-root discovery and the actual
+context MCP catalog/read fallback. These checks do not establish
 performance, model repair quality, or a provider billing result.
 
 The separate paired OpenCode harness measures fresh baseline and Rust sessions,

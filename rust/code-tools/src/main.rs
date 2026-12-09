@@ -1,4 +1,6 @@
+mod bindings;
 mod context;
+mod named_context;
 mod syntax;
 mod tools;
 mod workspace;
@@ -12,10 +14,15 @@ const MAX_FRAME: usize = 1024 * 1024;
 fn tool_schema(name: &str, description: &str, properties: Value, required: Value) -> Value {
     json!({"name":name,"description":description,"inputSchema":{"type":"object","properties":properties,"required":required,"additionalProperties":false}})
 }
-fn catalog() -> Value {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Profile {
+    Compatibility,
+    Context,
+}
+fn catalog(profile: Profile) -> Value {
     let page = json!({"type":"integer","minimum":512,"maximum":131072,"default":16000});
     let cursor = json!({"type":"string","description":"Exact continuation returned by prior call; repeat other arguments unchanged. Stale source requires restart."});
-    json!({"tools":[
+    let mut catalog = json!({"tools":[
         tool_schema("code_find","Search literal/regex queries. Python declaration hits return complete syntax definitions by default, including decorators and method bodies; exact declaration-name hits rank first. Full definitions avoid a follow-up body read. Other hits remain behind explicit continuation. Every result is exact current source with SHA and completeness metadata; errors/oversize/unsupported syntax fall back to marked partial line context. Empty queries lists filenames only. Gitignore/.ignore honored; hidden/symlinks excluded.",json!({
             "view":{"type":"string","enum":["auto","lines","definition"],"default":"auto","description":"auto: Python declaration/decorator hits return complete syntax definitions when they fit. lines preserves literal windows. definition expands enclosing Python definitions for body hits too. Lower-priority matches remain in continuation."},
             "queries":{"type":"array","maxItems":8,"items":{"type":"string"}},
@@ -35,7 +42,20 @@ fn catalog() -> Value {
                 "path":{"type":"string","description":"Workspace-relative or absolute inside workspace; symlinks and parent traversal rejected"},"expected_sha256":{"type":"string"},"replacements":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","properties":{"old":{"type":"string","minLength":1},"new":{"type":"string"}},"required":["old","new"],"additionalProperties":false}}
             },"required":["path","expected_sha256","replacements"],"additionalProperties":false}}
         }),json!(["files"]))
-    ]})
+    ]});
+    if profile == Profile::Context {
+        catalog["tools"][0]=tool_schema("code_context","Get complete current Python definitions by bare source name, Class.method, or package-qualified name. Follows bounded unconditional local imports/re-exports and shows their exact source links. Ambiguous, unsupported, dynamic, inherited and oversized cases are explicit. This is static source mapping, not runtime import verification. Use code_read for known file ranges and shell for literal usage search.",json!({
+            "names":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"string"},"description":"Python source names, for example parse_config, Client.send, or package.public_name. Package exports are resolved through local source bindings; no guessed suffix matches."},
+            "paths":{"type":"array","items":{"type":"string"},"description":"Optional workspace-relative or in-root absolute source discovery scopes; narrowing to src can disambiguate source roots."},
+            "max_bytes":page,"cursor":cursor
+        }),json!(["names"]));
+        catalog["tools"][1]["description"]=json!("Read known current UTF-8 files or inclusive line ranges, with raw byte-chunk fallback and explicit continuation. For discovering named Python definitions and exports use code_context. expected_sha256 rejects stale observations; ignored/hidden files require explicit paths.");
+        catalog["tools"][1]["inputSchema"]["properties"]
+            .as_object_mut()
+            .unwrap()
+            .remove("view");
+    }
+    catalog
 }
 /// Keep literal source readable. Only small dynamic metadata is JSON, in one footer.
 fn display_result(value: &Value) -> String {
@@ -49,6 +69,7 @@ fn display_result(value: &Value) -> String {
         "files",
         "counts",
         "preview",
+        "context",
     ] {
         if let Some(value) = value.get(key) {
             metadata.insert(key.into(), value.clone());
@@ -81,7 +102,16 @@ fn display_result(value: &Value) -> String {
     text.push_str("]\n");
     text
 }
+#[cfg(test)]
 fn dispatch(workspace: &Workspace, phase: &mut u8, message: &Value) -> Result<Value> {
+    dispatch_profile(workspace, phase, message, Profile::Compatibility)
+}
+fn dispatch_profile(
+    workspace: &Workspace,
+    phase: &mut u8,
+    message: &Value,
+    profile: Profile,
+) -> Result<Value> {
     let method = message
         .get("method")
         .and_then(Value::as_str)
@@ -109,13 +139,27 @@ fn dispatch(workspace: &Workspace, phase: &mut u8, message: &Value) -> Result<Va
             )
         }
         "ping" => Ok(json!({})),
-        "tools/list" if *phase == 2 => Ok(catalog()),
+        "tools/list" if *phase == 2 => Ok(catalog(profile)),
         "tools/call" if *phase == 2 => {
             let name = params["name"].as_str().ok_or("tool name required")?;
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
             let result = match name {
-                "code_find" => tools::find(workspace, args),
-                "code_read" => tools::read(workspace, args),
+                "code_find" if profile == Profile::Compatibility => tools::find(workspace, args),
+                "code_context" if profile == Profile::Context => {
+                    named_context::run(workspace, args)
+                }
+                "code_read" => {
+                    if profile == Profile::Context
+                        && args
+                            .get("view")
+                            .map(|v| v.as_str() != Some("lines"))
+                            .unwrap_or(false)
+                    {
+                        Err("context profile code_read reads literal files/ranges; use code_context for definitions, or compatibility profile for legacy views".into())
+                    } else {
+                        tools::read(workspace, args)
+                    }
+                }
                 "code_apply" => tools::apply(workspace, args),
                 _ => Err("unknown tool".into()),
             };
@@ -131,12 +175,19 @@ fn dispatch(workspace: &Workspace, phase: &mut u8, message: &Value) -> Result<Va
 }
 fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args_os().skip(1);
-    if args.next().as_deref() != Some(std::ffi::OsStr::new("--root")) {
-        return Err("usage: cami-code-tools --root ABSOLUTE_WORKSPACE".into());
+    let mut root = None;
+    let mut profile = Profile::Compatibility;
+    let mut profile_seen = false;
+    while let Some(flag) = args.next() {
+        match flag.to_str() {
+            Some("--root") if root.is_none()=>root=Some(PathBuf::from(args.next().ok_or("missing --root value")?)),
+            Some("--profile") if !profile_seen=>{profile_seen=true;profile=match args.next().and_then(|v|v.to_str().map(str::to_owned)).as_deref(){Some("context")=>Profile::Context,Some("compatibility")=>Profile::Compatibility,_=>return Err("--profile must be context or compatibility".into())};},
+            _=>return Err("usage: cami-code-tools --root ABSOLUTE_WORKSPACE [--profile context|compatibility]".into()),
+        }
     }
-    let root = PathBuf::from(args.next().ok_or("missing --root")?);
-    if !root.is_absolute() || args.next().is_some() {
-        return Err("usage: cami-code-tools --root ABSOLUTE_WORKSPACE".into());
+    let root = root.ok_or("--root is required")?;
+    if !root.is_absolute() {
+        return Err("--root must be absolute".into());
     }
     let workspace = Workspace::new(&root).map_err(io::Error::other)?;
     let input = io::stdin();
@@ -196,7 +247,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
                     }
                     continue;
                 } else {
-                    match dispatch(&workspace, &mut phase, &message) {
+                    match dispatch_profile(&workspace, &mut phase, &message, profile) {
                         Ok(result) => json!({"jsonrpc":"2.0","id":id,"result":result}),
                         Err(e) => {
                             json!({"jsonrpc":"2.0","id":id,"error":{"code":-32602,"message":e}})
@@ -217,3 +268,6 @@ mod tests;
 
 #[cfg(test)]
 mod syntax_tests;
+
+#[cfg(test)]
+mod named_context_tests;

@@ -141,3 +141,84 @@ fn stdio_python_definition_view_returns_body_and_defers_usage_matches() {
     drop(stdin);
     assert!(child.wait().unwrap().success());
 }
+
+#[test]
+fn stdio_context_profile_resolves_export_and_keeps_known_file_raw_fallback() {
+    use std::io::{BufRead, BufReader};
+    let d = tempfile::tempdir().unwrap();
+    fs::create_dir(d.path().join("package")).unwrap();
+    fs::write(
+        d.path().join("package/__init__.py"),
+        "from .api import Handler as Public\n",
+    )
+    .unwrap();
+    let definition = "    @classmethod\n    async def send(cls, value):\n        return value\n";
+    fs::write(
+        d.path().join("package/api.py"),
+        format!("class Handler:\n{definition}"),
+    )
+    .unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_cami-code-tools"))
+        .args(["--profile", "context", "--root"])
+        .arg(d.path())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    let mut request = |message: Value| -> Value {
+        writeln!(stdin, "{message}").unwrap();
+        stdin.flush().unwrap();
+        if message.get("id").is_none() {
+            return Value::Null;
+        }
+        let mut line = String::new();
+        stdout.read_line(&mut line).unwrap();
+        serde_json::from_str(&line).unwrap()
+    };
+    request(
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"context-process","version":"1"}}}),
+    );
+    request(json!({"jsonrpc":"2.0","method":"notifications/initialized"}));
+    let catalog = request(json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}));
+    let tools = catalog["result"]["tools"].as_array().unwrap();
+    assert_eq!(
+        tools
+            .iter()
+            .map(|t| t["name"].as_str().unwrap())
+            .collect::<Vec<_>>(),
+        ["code_context", "code_read", "code_apply"]
+    );
+    assert!(tools[0]["inputSchema"]["properties"].get("view").is_none());
+    assert!(tools[1]["inputSchema"]["properties"].get("view").is_none());
+    let found = request(
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code_context","arguments":{"names":["package.Public.send"]}}}),
+    );
+    assert_eq!(found["result"]["isError"], false, "{found}");
+    let text = found["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(text.contains("status=resolved_static"));
+    assert!(text.contains("from .api import Handler as Public"));
+    assert!(text.contains(definition));
+    assert!(text.contains("definition=Handler.send"));
+    assert!(text.contains("sha256="));
+    let read = request(
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code_read","arguments":{"files":[{"path":"package/api.py","raw":true}]}}}),
+    );
+    assert_eq!(read["result"]["isError"], false);
+    assert!(read["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap()
+        .contains(definition));
+    let hidden = request(
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"code_find","arguments":{"queries":["send"]}}}),
+    );
+    assert_eq!(hidden["result"]["isError"], true);
+    let invalid = request(
+        json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"code_read","arguments":{"view":"definition","files":[{"path":"package/api.py"}]}}}),
+    );
+    assert_eq!(invalid["result"]["isError"], true);
+    drop(request);
+    drop(stdin);
+    assert!(child.wait().unwrap().success());
+}

@@ -1,0 +1,38 @@
+{
+  "model": "openai/gpt-6.1-sol#high",
+  "warming": false,
+  "update": "disable",
+  "share": "disabled",
+  "agents": {
+    "rust_tools": {
+      "mode": "primary",
+      "system": "Keep the final answer concise. Named Python definitions and static local exports are available through code_context; code_read reads known files/ranges, including raw source. Native shell/patch/edit remain available for other languages, literal searches, unsupported bindings, new files, and tests. Follow explicit continuation when more source is needed."
+    }
+  },
+  "mcp": {
+    "servers": {
+      "cami_code": {
+        "type": "local",
+        "command": [
+          "/ABS/CAMI/rust/code-tools/target/release/cami-code-tools",
+          "--root",
+          "/ABS/TARGET_REPO",
+          "--profile",
+          "context"
+        ],
+        "cwd": "/ABS/TARGET_REPO",
+        "codemode": false,
+        "timeout": {
+          "startup": 10000,
+          "catalog": 10000,
+          "execution": 30000
+        }
+      }
+    }
+  },
+  "plugins": [
+    "-opencode.tool.read",
+    "-opencode.tool.grep",
+    "-opencode.tool.glob"
+  ]
+}

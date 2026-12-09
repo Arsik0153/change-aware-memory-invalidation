@@ -1,0 +1,915 @@
+//! Bounded, call-local source-name resolution. Never imports or executes Python.
+use crate::{
+    bindings::{Binding, Kind, Selection},
+    syntax::{Analysis, Resolver},
+    tools::{line_ranges, window},
+    workspace::{digest, Result, Source, Workspace},
+};
+use ignore::WalkBuilder;
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+
+const MAX_MODULES: usize = 16;
+const MAX_LINKS: usize = 16;
+const MAX_HOPS: usize = 4;
+const MAX_READ_BYTES: usize = 16 * 1024 * 1024;
+const MAX_SCAN_BYTES: usize = 64 * 1024 * 1024;
+const RULE: &str = "named-python/1";
+fn budget() -> usize {
+    16000
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Args {
+    names: Vec<String>,
+    #[serde(default)]
+    paths: Vec<String>,
+    #[serde(default = "budget")]
+    max_bytes: usize,
+    cursor: Option<String>,
+}
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Location {
+    root: String,
+    parts: Vec<String>,
+    path: Option<String>,
+    package: bool,
+}
+impl Location {
+    fn key(&self) -> String {
+        self.path
+            .clone()
+            .unwrap_or_else(|| format!("namespace:{}:{}", self.root, self.parts.join(".")))
+    }
+    fn label(&self) -> String {
+        self.parts.join(".")
+    }
+}
+struct Module {
+    source: Option<Source>,
+    analysis: std::result::Result<Analysis, String>,
+}
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Target {
+    location: Location,
+    index: usize,
+}
+#[derive(Clone)]
+struct Link {
+    path: String,
+    start: usize,
+    end: usize,
+    kind: &'static str,
+}
+#[derive(Default)]
+struct Outcome {
+    status: &'static str,
+    reason: String,
+    targets: Vec<Target>,
+    links: Vec<Link>,
+    locations: Vec<Location>,
+}
+impl Outcome {
+    fn unresolved(reason: impl Into<String>) -> Self {
+        Self {
+            status: "unresolved",
+            reason: reason.into(),
+            ..Self::default()
+        }
+    }
+    fn deferred(reason: impl Into<String>) -> Self {
+        Self {
+            status: "deferred",
+            reason: reason.into(),
+            ..Self::default()
+        }
+    }
+}
+struct Session<'a> {
+    workspace: &'a Workspace,
+    files: BTreeSet<String>,
+    roots: Vec<String>,
+    modules: BTreeMap<String, Module>,
+    parser: Resolver,
+    edges: BTreeSet<String>,
+    observed: BTreeMap<String, String>,
+    read_bytes: usize,
+    scan_bytes: usize,
+}
+fn identifier(s: &str) -> bool {
+    let mut chars = s.chars();
+    chars
+        .next()
+        .map(|c| c == '_' || unicode_ident::is_xid_start(c))
+        .unwrap_or(false)
+        && chars.all(|c| c == '_' || unicode_ident::is_xid_continue(c))
+}
+fn join_path(root: &str, parts: &[String]) -> String {
+    let body = parts.join("/");
+    if root.is_empty() {
+        body
+    } else {
+        format!("{root}/{body}")
+    }
+}
+fn declaration_candidate(text: &str, name: &str) -> bool {
+    if (text.contains("\\\n") || text.contains("\\\r\n")) && text.contains(name) {
+        return true;
+    }
+    text.lines().any(|line| {
+        let mut line = line.trim_start();
+        if let Some(rest) = line
+            .strip_prefix("async")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
+            line = rest.trim_start();
+        }
+        ["def", "class"].iter().any(|keyword| {
+            line.strip_prefix(keyword)
+                .filter(|r| r.starts_with(char::is_whitespace))
+                .map(|r| r.trim_start().starts_with(name))
+                .unwrap_or(false)
+        })
+    })
+}
+impl<'a> Session<'a> {
+    fn new(workspace: &'a Workspace, paths: &[String]) -> Result<Self> {
+        let mut files = BTreeSet::new();
+        let mut visited = 0;
+        for entry in WalkBuilder::new(&workspace.root)
+            .hidden(true)
+            .parents(false)
+            .git_global(false)
+            .require_git(false)
+            .follow_links(false)
+            .filter_entry(|e| e.file_name() != ".git")
+            .build()
+        {
+            let entry = entry.map_err(|e| e.to_string())?;
+            if !entry.file_type().map(|f| f.is_file()).unwrap_or(false) {
+                continue;
+            }
+            let path = entry
+                .path()
+                .strip_prefix(&workspace.root)
+                .map_err(|e| e.to_string())?
+                .to_str()
+                .ok_or("non UTF-8 filename")?
+                .to_owned();
+            if !paths.is_empty()
+                && !paths.iter().any(|p| {
+                    p.is_empty() || path == *p || std::path::Path::new(&path).starts_with(p)
+                })
+            {
+                continue;
+            }
+            visited += 1;
+            if visited > 20000 {
+                return Err("context discovery exceeds 20000 files; restrict paths".into());
+            }
+            if path.ends_with(".py") {
+                files.insert(path);
+            }
+        }
+        let mut roots = vec![String::new()];
+        if files.iter().any(|p| p.starts_with("src/")) {
+            roots.push("src".into());
+        }
+        Ok(Self {
+            workspace,
+            files,
+            roots,
+            modules: BTreeMap::new(),
+            parser: Resolver::default(),
+            edges: BTreeSet::new(),
+            observed: BTreeMap::new(),
+            read_bytes: 0,
+            scan_bytes: 0,
+        })
+    }
+    fn candidates(&self, root: &str, parts: &[String]) -> Vec<Location> {
+        let base = join_path(root, parts);
+        let file = format!("{base}.py");
+        let init = format!("{base}/__init__.py");
+        let mut found = Vec::new();
+        if self.files.contains(&file) {
+            found.push(Location {
+                root: root.into(),
+                parts: parts.to_vec(),
+                path: Some(file),
+                package: false,
+            });
+        }
+        if self.files.contains(&init) {
+            found.push(Location {
+                root: root.into(),
+                parts: parts.to_vec(),
+                path: Some(init),
+                package: true,
+            });
+        }
+        if found.is_empty()
+            && self
+                .files
+                .iter()
+                .any(|p| p.starts_with(&format!("{base}/")))
+        {
+            found.push(Location {
+                root: root.into(),
+                parts: parts.to_vec(),
+                path: None,
+                package: true,
+            });
+        }
+        found
+    }
+    fn top_modules(&self, name: &str) -> Vec<Location> {
+        self.roots
+            .iter()
+            .flat_map(|r| self.candidates(r, &[name.into()]))
+            .collect()
+    }
+    fn insert(&mut self, location: &Location, source: Source) -> std::result::Result<(), String> {
+        if self.modules.contains_key(&location.key()) {
+            return Ok(());
+        }
+        if self.modules.len() >= MAX_MODULES {
+            return Err("module_budget".into());
+        }
+        if self.read_bytes + source.text.len() > MAX_READ_BYTES {
+            return Err("source_byte_budget".into());
+        }
+        self.read_bytes += source.text.len();
+        let path = location.path.as_ref().unwrap();
+        self.observed.insert(path.clone(), source.hash.clone());
+        let analysis = self
+            .parser
+            .analyze(path, &source.text)
+            .map_err(str::to_owned);
+        self.modules.insert(
+            location.key(),
+            Module {
+                source: Some(source),
+                analysis,
+            },
+        );
+        Ok(())
+    }
+    fn load(&mut self, location: &Location) -> std::result::Result<(), String> {
+        if !self.modules.contains_key(&location.key()) {
+            if self.modules.len() >= MAX_MODULES {
+                return Err("module_budget".into());
+            }
+            if let Some(path) = &location.path {
+                let source = self.workspace.read(path)?;
+                self.insert(location, source)?;
+            } else {
+                self.modules.insert(
+                    location.key(),
+                    Module {
+                        source: None,
+                        analysis: Ok(Analysis {
+                            definitions: Vec::new(),
+                            bindings: Default::default(),
+                        }),
+                    },
+                );
+            }
+        }
+        self.modules[&location.key()]
+            .analysis
+            .as_ref()
+            .map(|_| ())
+            .map_err(Clone::clone)
+    }
+    fn link(
+        &mut self,
+        location: &Location,
+        binding: &Binding,
+        kind: &'static str,
+        links: &mut Vec<Link>,
+    ) -> std::result::Result<(), String> {
+        if let Some(path) = &location.path {
+            let key = format!(
+                "{path}:{}:{}:{:?}",
+                binding.start_line, binding.end_line, binding.name
+            );
+            if !self.edges.contains(&key) && self.edges.len() >= MAX_LINKS {
+                return Err("binding_budget".into());
+            }
+            self.edges.insert(key);
+            links.push(Link {
+                path: path.clone(),
+                start: binding.start_line,
+                end: binding.end_line,
+                kind,
+            });
+        }
+        Ok(())
+    }
+    fn relative(
+        &self,
+        location: &Location,
+        module: &str,
+    ) -> std::result::Result<Vec<String>, String> {
+        let dots = module.bytes().take_while(|b| *b == b'.').count();
+        if dots == 0 {
+            return Ok(module.split('.').map(str::to_owned).collect());
+        }
+        let mut base = location.parts.clone();
+        if !location.package {
+            base.pop();
+        }
+        if dots > base.len() {
+            return Err("relative_import_outside_source_root".into());
+        }
+        for _ in 1..dots {
+            base.pop();
+        }
+        base.extend(
+            module[dots..]
+                .split('.')
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned),
+        );
+        Ok(base)
+    }
+    fn by_qualified(
+        &mut self,
+        parts: &[String],
+        links: Vec<Link>,
+        visited: BTreeSet<String>,
+        depth: usize,
+    ) -> Outcome {
+        if parts.is_empty() {
+            return Outcome::unresolved("empty_module_reference");
+        }
+        let candidates = self.top_modules(&parts[0]);
+        if candidates.len() != 1 {
+            return Outcome {
+                status: if candidates.is_empty() {
+                    "unresolved"
+                } else {
+                    "ambiguous"
+                },
+                reason: if candidates.is_empty() {
+                    "module_not_found_in_source_roots"
+                } else {
+                    "source_root_ambiguity"
+                }
+                .into(),
+                locations: candidates,
+                links,
+                ..Default::default()
+            };
+        }
+        self.resolve(
+            candidates[0].clone(),
+            None,
+            &parts[1..],
+            links,
+            visited,
+            depth,
+        )
+    }
+    fn resolve(
+        &mut self,
+        location: Location,
+        scope: Option<usize>,
+        tail: &[String],
+        mut links: Vec<Link>,
+        mut visited: BTreeSet<String>,
+        depth: usize,
+    ) -> Outcome {
+        if depth > MAX_HOPS {
+            return Outcome {
+                links,
+                ..Outcome::deferred("resolution_hop_budget")
+            };
+        }
+        if tail.is_empty() {
+            return Outcome {
+                links,
+                locations: vec![location],
+                ..Outcome::unresolved("name_is_a_module_not_a_definition")
+            };
+        }
+        let cycle = format!("{}:{scope:?}:{}", location.key(), tail.join("."));
+        if !visited.insert(cycle) {
+            return Outcome {
+                links,
+                ..Outcome::unresolved("binding_cycle")
+            };
+        }
+        if let Err(reason) = self.load(&location) {
+            return Outcome {
+                links,
+                locations: vec![location],
+                ..if reason.ends_with("budget") {
+                    Outcome::deferred(reason)
+                } else {
+                    Outcome::unresolved(reason)
+                }
+            };
+        }
+        let selected = {
+            let module = self.modules[&location.key()].analysis.as_ref().unwrap();
+            match module.bindings.select(scope, &tail[0]) {
+                Selection::Known(b) => Ok(Some(b.clone())),
+                Selection::Missing => Ok(None),
+                Selection::Uncertain(v) => Err(v.into_iter().cloned().collect::<Vec<_>>()),
+            }
+        };
+        let binding = match selected {
+            Err(candidates) => {
+                let mut targets = Vec::new();
+                for binding in &candidates {
+                    if let Kind::Definition(index) = binding.kind {
+                        targets.push(Target {
+                            location: location.clone(),
+                            index,
+                        });
+                    }
+                    if let Err(reason) =
+                        self.link(&location, binding, "uncertain_binding", &mut links)
+                    {
+                        return Outcome {
+                            links,
+                            targets,
+                            ..Outcome::deferred(reason)
+                        };
+                    }
+                }
+                return Outcome {
+                    status: "ambiguous",
+                    reason: "conditional_or_namespace_write_after_binding".into(),
+                    targets,
+                    links,
+                    ..Default::default()
+                };
+            }
+            Ok(None) => {
+                let analysis = self.modules[&location.key()].analysis.as_ref().unwrap();
+                if scope.is_some() {
+                    return Outcome {
+                        links,
+                        locations: vec![location.clone()],
+                        ..Outcome::unresolved(
+                            if analysis.bindings.inherited.contains(&scope.unwrap()) {
+                                "inherited_member_not_resolved"
+                            } else {
+                                "member_not_declared"
+                            },
+                        )
+                    };
+                }
+                if location.package {
+                    let mut parts = location.parts.clone();
+                    parts.push(tail[0].clone());
+                    let candidates = self.candidates(&location.root, &parts);
+                    if candidates.len() == 1 {
+                        return self.resolve(
+                            candidates[0].clone(),
+                            None,
+                            &tail[1..],
+                            links,
+                            visited,
+                            depth + 1,
+                        );
+                    }
+                    if candidates.len() > 1 {
+                        return Outcome {
+                            status: "ambiguous",
+                            reason: "module_file_package_ambiguity".into(),
+                            locations: candidates,
+                            links,
+                            ..Default::default()
+                        };
+                    }
+                }
+                if !matches!(
+                    self.modules[&location.key()]
+                        .analysis
+                        .as_ref()
+                        .unwrap()
+                        .bindings
+                        .select(None, "__getattr__"),
+                    Selection::Missing
+                ) {
+                    return Outcome {
+                        links,
+                        locations: vec![location],
+                        ..Outcome::unresolved("dynamic_export_not_resolved")
+                    };
+                }
+                return Outcome {
+                    links,
+                    locations: vec![location],
+                    ..Outcome::unresolved("name_not_declared")
+                };
+            }
+            Ok(Some(binding)) => binding,
+        };
+        match &binding.kind {
+            Kind::Definition(index) => {
+                let definition = &self.modules[&location.key()]
+                    .analysis
+                    .as_ref()
+                    .unwrap()
+                    .definitions[*index];
+                if tail.len() == 1 {
+                    return Outcome {
+                        status: "resolved_static",
+                        targets: vec![Target {
+                            location,
+                            index: *index,
+                        }],
+                        links,
+                        ..Default::default()
+                    };
+                }
+                if definition.kind != "class" {
+                    return Outcome {
+                        links,
+                        targets: vec![Target {
+                            location,
+                            index: *index,
+                        }],
+                        ..Outcome::unresolved("member_of_non_class_not_resolved")
+                    };
+                }
+                if let Err(reason) = self.link(&location, &binding, "class_namespace", &mut links) {
+                    return Outcome {
+                        links,
+                        ..Outcome::deferred(reason)
+                    };
+                }
+                self.resolve(
+                    location,
+                    Some(*index),
+                    &tail[1..],
+                    links,
+                    visited,
+                    depth + 1,
+                )
+            }
+            Kind::Unsupported(reason) => {
+                if let Err(reason) =
+                    self.link(&location, &binding, "unsupported_binding", &mut links)
+                {
+                    return Outcome {
+                        links,
+                        ..Outcome::deferred(reason)
+                    };
+                }
+                Outcome {
+                    links,
+                    locations: vec![location],
+                    ..Outcome::unresolved(*reason)
+                }
+            }
+            Kind::Module(module) => {
+                if let Err(reason) = self.link(&location, &binding, "module_import", &mut links) {
+                    return Outcome {
+                        links,
+                        ..Outcome::deferred(reason)
+                    };
+                }
+                let mut parts: Vec<String> = module.split('.').map(str::to_owned).collect();
+                parts.extend_from_slice(&tail[1..]);
+                self.by_qualified(&parts, links, visited, depth + 1)
+            }
+            Kind::From { module, name } => {
+                if let Err(reason) = self.link(&location, &binding, "from_import", &mut links) {
+                    return Outcome {
+                        links,
+                        ..Outcome::deferred(reason)
+                    };
+                }
+                let base = match self.relative(&location, module) {
+                    Ok(b) => b,
+                    Err(reason) => {
+                        return Outcome {
+                            links,
+                            ..Outcome::unresolved(reason)
+                        }
+                    }
+                };
+                if base.is_empty() {
+                    return Outcome {
+                        links,
+                        ..Outcome::unresolved("import_outside_source_root")
+                    };
+                }
+                let modules = if module.starts_with('.') {
+                    self.candidates(&location.root, &base)
+                } else {
+                    // Resolve an absolute first-party module path without importing it.
+                    let mut current = self.top_modules(&base[0]);
+                    for component in &base[1..] {
+                        current = current
+                            .into_iter()
+                            .filter(|l| l.package)
+                            .flat_map(|l| {
+                                let mut p = l.parts.clone();
+                                p.push(component.clone());
+                                self.candidates(&l.root, &p)
+                            })
+                            .collect();
+                    }
+                    current
+                };
+                if modules.len() != 1 {
+                    return Outcome {
+                        status: if modules.is_empty() {
+                            "unresolved"
+                        } else {
+                            "ambiguous"
+                        },
+                        reason: "import_module_missing_or_ambiguous".into(),
+                        locations: modules,
+                        links,
+                        ..Default::default()
+                    };
+                }
+                let target = modules[0].clone();
+                // from . import submodule: the exact child module avoids a self-alias cycle.
+                if module.chars().all(|c| c == '.') && target.key() == location.key() {
+                    let mut p = target.parts.clone();
+                    p.extend(name.split('.').map(str::to_owned));
+                    let children = self.candidates(&target.root, &p);
+                    if children.len() == 1 {
+                        return self.resolve(
+                            children[0].clone(),
+                            None,
+                            &tail[1..],
+                            links,
+                            visited,
+                            depth + 1,
+                        );
+                    }
+                }
+                let mut next: Vec<_> = name.split('.').map(str::to_owned).collect();
+                next.extend_from_slice(&tail[1..]);
+                self.resolve(target, None, &next, links, visited, depth + 1)
+            }
+        }
+    }
+    fn location_for_file(&self, path: &str) -> Location {
+        let root = if path.starts_with("src/") && self.roots.iter().any(|r| r == "src") {
+            "src"
+        } else {
+            ""
+        };
+        let relative = if root.is_empty() { path } else { &path[4..] };
+        let mut parts: Vec<String> = relative
+            .trim_end_matches(".py")
+            .split('/')
+            .map(str::to_owned)
+            .collect();
+        let package = parts.last().map(|p| p == "__init__").unwrap_or(false);
+        if package {
+            parts.pop();
+        }
+        Location {
+            root: root.into(),
+            parts,
+            path: Some(path.into()),
+            package,
+        }
+    }
+    fn bare(&mut self, parts: &[String]) -> Outcome {
+        let mut outcomes = Vec::new();
+        let mut incomplete = false;
+        let files: Vec<_> = self.files.iter().cloned().collect();
+        for path in files {
+            let location = self.location_for_file(&path);
+            if !self.modules.contains_key(&location.key()) {
+                let source = match self.workspace.read(&path) {
+                    Ok(s) => s,
+                    Err(_) => {
+                        incomplete = true;
+                        continue;
+                    }
+                };
+                self.scan_bytes += source.text.len();
+                self.observed.insert(path.clone(), source.hash.clone());
+                if self.scan_bytes > MAX_SCAN_BYTES {
+                    incomplete = true;
+                    break;
+                }
+                if !declaration_candidate(&source.text, &parts[0]) {
+                    continue;
+                }
+                if self.insert(&location, source).is_err() {
+                    incomplete = true;
+                    break;
+                }
+            }
+            let relevant = self.modules[&location.key()]
+                .analysis
+                .as_ref()
+                .map(|a| {
+                    a.definitions.iter().any(|d| {
+                        d.qualname == parts.join(".") || (parts.len() == 1 && d.name == parts[0])
+                    })
+                })
+                .unwrap_or(true);
+            if !relevant {
+                continue;
+            }
+            let outcome = self.resolve(location, None, parts, Vec::new(), BTreeSet::new(), 0);
+            outcomes.push(outcome);
+        }
+        let mut targets: BTreeSet<_> = outcomes
+            .iter()
+            .flat_map(|o| o.targets.iter().cloned())
+            .collect();
+        let links = outcomes
+            .iter()
+            .flat_map(|o| o.links.iter().cloned())
+            .collect();
+        if incomplete {
+            return Outcome {
+                status: if targets.is_empty() {
+                    "deferred"
+                } else {
+                    "candidate"
+                },
+                reason: "bare_search_budget_or_unreadable_source".into(),
+                targets: targets.into_iter().collect(),
+                links,
+                ..Default::default()
+            };
+        }
+        if outcomes.len() == 1 {
+            return outcomes.pop().unwrap();
+        }
+        if !targets.is_empty() {
+            return Outcome {
+                status: "ambiguous",
+                reason: "multiple_source_definitions".into(),
+                targets: std::mem::take(&mut targets).into_iter().collect(),
+                links,
+                ..Default::default()
+            };
+        }
+        Outcome::unresolved("bare_definition_not_found")
+    }
+    fn lookup(&mut self, name: &str) -> Outcome {
+        let parts: Vec<_> = name.split('.').map(str::to_owned).collect();
+        if parts.len() > 1 && !self.top_modules(&parts[0]).is_empty() {
+            self.by_qualified(&parts, Vec::new(), BTreeSet::new(), 0)
+        } else {
+            self.bare(&parts)
+        }
+    }
+    fn render(&self, name: &str, outcome: &Outcome, max_bytes: usize) -> Result<String> {
+        let mut text = format!(
+            "requested={name} status={}{}\n",
+            outcome.status,
+            if outcome.reason.is_empty() {
+                String::new()
+            } else {
+                format!(" reason={}", outcome.reason)
+            }
+        );
+        for location in &outcome.locations {
+            text.push_str(&format!(
+                "module={} path={} source_root={}\n",
+                location.label(),
+                location.path.as_deref().unwrap_or("<namespace>"),
+                if location.root.is_empty() {
+                    "."
+                } else {
+                    &location.root
+                }
+            ));
+        }
+        let mut shown = BTreeSet::new();
+        let mut omitted = 0;
+        for link in &outcome.links {
+            if !shown.insert((link.path.clone(), link.start, link.end)) {
+                continue;
+            }
+            let module = self.modules.get(&link.path);
+            let Some(source) = module.and_then(|m| m.source.as_ref()) else {
+                continue;
+            };
+            let lines = line_ranges(&source.text);
+            let block = format!(
+                "binding={} {}",
+                link.kind,
+                window(
+                    &link.path,
+                    &source.hash,
+                    &source.text,
+                    &lines,
+                    link.start.min(lines.len()),
+                    link.end.min(lines.len())
+                )
+            );
+            // Reserve room for target metadata even when source proof is large.
+            if text.len() + block.len() + 512 <= max_bytes {
+                text.push_str(&block);
+            } else {
+                omitted += 1;
+            }
+        }
+        if omitted > 0 {
+            text.push_str(&format!(
+                "binding_source_omitted={omitted} reason=context_budget\n"
+            ));
+        }
+        for target in &outcome.targets {
+            let module = &self.modules[&target.location.key()];
+            let source = module.source.as_ref().unwrap();
+            let definition = &module.analysis.as_ref().unwrap().definitions[target.index];
+            let complete = format!(
+                "{}{}",
+                definition.metadata(true, None),
+                window(
+                    target.location.path.as_ref().unwrap(),
+                    &source.hash,
+                    &source.text,
+                    &line_ranges(&source.text),
+                    definition.start_line,
+                    definition.end_line
+                )
+            );
+            if text.len() + complete.len() <= max_bytes {
+                text.push_str(&complete);
+            } else {
+                text.push_str(&format!(
+                    "{}origin={} sha256={} definition_source_omitted=true\n",
+                    definition.metadata(false, Some("context_budget")),
+                    target.location.path.as_ref().unwrap(),
+                    source.hash
+                ));
+            }
+        }
+        if text.len() > max_bytes {
+            return Err(
+                "context metadata exceeds max_bytes; increase budget or narrow names/paths".into(),
+            );
+        }
+        Ok(text)
+    }
+}
+pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
+    let mut key_args = args.clone();
+    key_args
+        .as_object_mut()
+        .ok_or("arguments must be object")?
+        .remove("cursor");
+    let a: Args = serde_json::from_value(args).map_err(|e| e.to_string())?;
+    if a.names.is_empty() || a.names.len() > 8 {
+        return Err("names must contain 1..8 Python source names".into());
+    }
+    for name in &a.names {
+        if name.len() > 256 || name.split('.').count() > 16 || !name.split('.').all(identifier) {
+            return Err(format!("invalid Python source name: {name}"));
+        }
+    }
+    if !(512..=131072).contains(&a.max_bytes) {
+        return Err("max_bytes must be 512..131072".into());
+    }
+    let paths = a
+        .paths
+        .iter()
+        .map(|p| workspace.normalize(p, true))
+        .collect::<Result<Vec<_>>>()?;
+    for path in &paths {
+        workspace.check_search_path(path)?;
+    }
+    workspace.check_root()?;
+    let mut session = Session::new(workspace, &paths)?;
+    let mut units = Vec::new();
+    let mut statuses = BTreeMap::new();
+    for name in &a.names {
+        let outcome = session.lookup(name);
+        *statuses.entry(outcome.status).or_insert(0usize) += 1;
+        units.push(session.render(name, &outcome, a.max_bytes)?);
+    }
+    // Static routes depend on several files. Revalidate the observed readset.
+    for (path, hash) in &session.observed {
+        if workspace.read(path)?.hash != *hash {
+            return Err("source changed while resolving context; retry".into());
+        }
+    }
+    let source_identity = digest(format!("{:?}:{:?}", session.files, session.observed).as_bytes());
+    let key=digest(format!("{}:{RULE}:{MAX_MODULES}:{MAX_LINKS}:{MAX_HOPS}:{MAX_READ_BYTES}:{MAX_SCAN_BYTES}:{key_args}",env!("CARGO_PKG_VERSION")).as_bytes());
+    let mut result = crate::tools::page(
+        &units,
+        &[],
+        a.cursor.as_deref(),
+        usize::MAX,
+        a.max_bytes,
+        &key,
+        &source_identity,
+        json!({}),
+    )?;
+    result["context"] = json!({"requested_names":a.names.len(),"statuses":statuses,"source_roots":session.roots.iter().map(|r|if r.is_empty(){"."}else{r}).collect::<Vec<_>>(),"loaded_modules":session.modules.len(),"followed_bindings":session.edges.len(),"runtime_verified":false});
+    Ok(result)
+}
