@@ -1,6 +1,6 @@
 # Rust code tools for OpenCode
 
-This opt-in v0.4.0 path provides a long-lived Rust stdio MCP server with three tools:
+This opt-in v0.5.0 path provides a long-lived Rust stdio MCP server with three tools:
 `code_find`, `code_read`, and `code_apply`. It reads the live worktree, including
 uncommitted and untracked files. It does not inject source into every model
 request, store solutions, require an AST/index, or launch a model itself.
@@ -103,6 +103,56 @@ byte lengths, without source or full hashes. Internal source hashing and cursor
 freshness are unchanged, including same-size source edits. Read source when a
 hash is needed for an edit precondition. The output is lexical evidence, not a
 symbol/dependency analysis.
+
+`code_find` defaults to `view: "auto"`. For Python files, matches in declaration
+headers or decorators return the complete enclosing function, method, or class
+when that exact physical source fits `max_bytes`. This works inside large files:
+it is not limited to whole-small-file expansion. A `definition_complete=true`
+result already includes the indicated body, decorators, and multiline signature.
+Metadata gives its lexical `qualname` (for example `Container.method.inner`),
+kind including async methods/functions, physical byte/line span, repository path,
+and current full-file SHA-256. These are syntax facts, not runtime behavior or
+resolved import/export identities.
+
+Exact declaration-name query tokens rank first, other declaration matches second,
+and uses or unsupported-language line matches last. A page stops at a priority
+boundary even if byte budget remains, so incidental documentation/example uses
+are not mixed into a declaration page. They are **still results**: `total` counts
+all rendered results, `matched_lines` counts all physical matching lines, and
+`deferred_results` counts results in lower priority groups. A continuation can
+also contain more results at the same priority when byte/result limits apply.
+Follow it when additional matches are needed. Ranking uses query identifiers and
+syntax only; it has no task IDs or repository-specific symbol lists.
+
+Set `view: "lines"` to retain the previous literal-window selection and disable
+parsing/ranking. Set `view: "definition"` to expand enclosing Python definitions
+for body matches as well. `code_read` defaults to `view: "lines"`; its explicit
+`view: "definition"` selects the definition enclosing the requested range. In
+this mode an omitted `end_line` selects the `start_line` point, rather than the
+rest of the file. Ranges crossing definitions retain their requested literal
+source with an explicit fallback reason. Raw reads require `view: "lines"`.
+
+The first syntax adapter is **Python only**, using pinned tree-sitter Python
+0.20.4 and runtime 0.20.10. Other languages retain literal source with
+`reason=unsupported_language`. Invalid syntax, parse timeout/size/structure limits,
+unknown enclosing definitions, and definitions larger than the requested budget
+also return explicitly marked line context, without claiming a complete body.
+The full definition span remains available when known; use normal line/raw reads
+to inspect more source. New Python grammar features unsupported by this pinned
+grammar can trigger the same honest parse-error fallback.
+
+Parsing is lazy and only visits matched files or explicit syntax reads. One parser
+is reused during the call, each tree is released before the next file, and no
+whole-repository AST cache or graph is built. Parsing has a 1 MiB file limit,
+250 ms parser timeout, 100,000 visited-node and 4096-definition limits, and bounded
+nesting/name lengths. Search retains its 4 MiB raw-file limit and adds explicit
+100,000 matching-line-per-file and 64 MiB rendered-plan limits to bound memory.
+Continuation identity includes the **actual ordered render plan** (spans,
+priorities, fallback status and source text), so a timeout followed by a successful
+parse on unchanged bytes rejects an old offset instead of silently skipping
+results. Use `view: "lines"` for deterministic fallback pagination on a busy host.
+There is no automatic source injection, target-code execution, or one-hop import
+following in this version. Later language adapters can supply the same span model.
 
 Discovery follows repository `.gitignore`, `.git/info/exclude`, and `.ignore`
 files with hidden files excluded. It disables parent-directory and global Git
@@ -221,7 +271,9 @@ in-root absolute paths, normalized duplicate edit paths, plain source rendering,
 complete small-file expansion, the global expansion allowance across pages,
 large-file fallback, exact EOF markers, upgrade-invalidated cursors, compact edit
 receipts, final-byte ranges after multiline/Unicode/deletion changes, no-op
-counts, optional merged/omitted previews, hash-free listing freshness, and real
+counts, optional merged/omitted previews, hash-free listing freshness, Python
+decorator/async/nested/method spans, large-file definition expansion, ranked
+continuation, syntax/size fallbacks, render-plan cursor invalidation, and real
 process framing/oversize recovery. These checks do not establish
 performance, model repair quality, or a provider billing result.
 

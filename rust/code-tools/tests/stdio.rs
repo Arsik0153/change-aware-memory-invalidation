@@ -71,3 +71,73 @@ fn stdio_mcp_recovers_from_oversize_and_reads_edits_real_dirty_files() {
     assert_eq!(rows[5]["error"]["code"], -32700);
     assert_eq!(rows[6]["id"], 6);
 }
+
+#[test]
+fn stdio_python_definition_view_returns_body_and_defers_usage_matches() {
+    use std::io::{BufRead, BufReader};
+    let d = tempfile::tempdir().unwrap();
+    let definition = "@trace\nasync def calculate(\n    value,\n):\n    return value + 1\n";
+    fs::write(
+        d.path().join("large.py"),
+        format!(
+            "{}{}\ndef test_calculate():\n    return calculate(1)\n",
+            "# padding\n".repeat(1000),
+            definition
+        ),
+    )
+    .unwrap();
+    fs::write(d.path().join("guide.rst"), "Example: calculate(1)\n").unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_cami-code-tools"))
+        .arg("--root")
+        .arg(d.path())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    let mut request = |message: Value| -> Option<Value> {
+        writeln!(stdin, "{message}").unwrap();
+        stdin.flush().unwrap();
+        if message.get("id").is_none() {
+            return None;
+        }
+        let mut line = String::new();
+        stdout.read_line(&mut line).unwrap();
+        Some(serde_json::from_str(&line).unwrap())
+    };
+    request(
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"syntax-process","version":"1"}}}),
+    );
+    request(json!({"jsonrpc":"2.0","method":"notifications/initialized"}));
+    let found=request(json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"code_find","arguments":{"queries":["calculate"],"max_bytes":2048}}})).unwrap();
+    assert_eq!(found["result"]["isError"], false);
+    let text = found["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(text.contains(definition));
+    assert!(text.contains("kind=async_function"));
+    assert!(text.contains("definition_complete=true"));
+    assert!(!text.contains("def test_calculate"));
+    assert!(!text.contains("guide.rst"));
+    let metadata: Value = serde_json::from_str(
+        text.lines()
+            .last()
+            .unwrap()
+            .strip_prefix("[cami ")
+            .unwrap()
+            .strip_suffix(']')
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(metadata["total"], 3);
+    assert_eq!(metadata["deferred_results"], 2);
+    assert!(!metadata["continuation"].is_null());
+    let read=request(json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code_read","arguments":{"view":"definition","files":[{"path":"large.py","start_line":1002}],"max_bytes":2048}}})).unwrap();
+    assert_eq!(read["result"]["isError"], false);
+    assert!(read["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap()
+        .contains(definition));
+    drop(request);
+    drop(stdin);
+    assert!(child.wait().unwrap().success());
+}

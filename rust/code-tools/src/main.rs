@@ -1,3 +1,5 @@
+mod context;
+mod syntax;
 mod tools;
 mod workspace;
 use serde_json::{json, Value};
@@ -14,13 +16,15 @@ fn catalog() -> Value {
     let page = json!({"type":"integer","minimum":512,"maximum":131072,"default":16000});
     let cursor = json!({"type":"string","description":"Exact continuation returned by prior call; repeat other arguments unchanged. Stale source requires restart."});
     json!({"tools":[
-        tool_schema("code_find","Search literal/regex queries together. Returns bounded exact windows; complete_file=true means the full file is already present, so rereading it is unnecessary unless changed. Matching files <=2048 bytes expand when they fit, with <=min(4096,max_bytes/2) extra source per call. Empty queries lists files only. Gitignore/.ignore honored; hidden/symlinks excluded. Expand partial files with code_read; follow continuation.",json!({
+        tool_schema("code_find","Search literal/regex queries. Python declaration hits return complete syntax definitions by default, including decorators and method bodies; exact declaration-name hits rank first. Full definitions avoid a follow-up body read. Other hits remain behind explicit continuation. Every result is exact current source with SHA and completeness metadata; errors/oversize/unsupported syntax fall back to marked partial line context. Empty queries lists filenames only. Gitignore/.ignore honored; hidden/symlinks excluded.",json!({
+            "view":{"type":"string","enum":["auto","lines","definition"],"default":"auto","description":"auto: Python declaration/decorator hits return complete syntax definitions when they fit. lines preserves literal windows. definition expands enclosing Python definitions for body hits too. Lower-priority matches remain in continuation."},
             "queries":{"type":"array","maxItems":8,"items":{"type":"string"}},
             "paths":{"type":"array","items":{"type":"string"},"description":"File/directory prefixes, relative to workspace or absolute inside it; workspace root itself searches all files"},
             "regex":{"type":"boolean","default":false},"ignore_case":{"type":"boolean","default":false},
             "context":{"type":"integer","minimum":0,"maximum":30,"default":3},"max_results":{"type":"integer","minimum":1,"maximum":200,"default":20},"max_bytes":page,"cursor":cursor
         }),json!([])),
         tool_schema("code_read","Read exact current UTF-8 files in one call. Line ranges are inclusive, default whole file; raw returns exact UTF-8 chunks with byte offsets. Repeat unchanged arguments with continuation. expected_sha256 rejects stale observations. Explicit paths can read ignored/hidden files.",json!({
+            "view":{"type":"string","enum":["lines","auto","definition"],"default":"lines","description":"lines preserves requested ranges. definition expands the enclosing Python definition; omitted end_line selects start_line only. Unsupported/error/oversize results remain explicitly partial source."},
             "files":{"type":"array","minItems":1,"maxItems":32,"items":{"type":"object","properties":{
                 "path":{"type":"string","description":"Workspace-relative or absolute inside workspace; symlinks and parent traversal rejected"},"start_line":{"type":"integer","minimum":1},"end_line":{"type":"integer","minimum":1},"raw":{"type":"boolean","default":false},"expected_sha256":{"type":"string"}
             },"required":["path"],"additionalProperties":false}},"max_bytes":page,"cursor":cursor
@@ -51,7 +55,13 @@ fn display_result(value: &Value) -> String {
         }
     }
     if let Some(details) = value.get("details") {
-        for key in ["scanned_bytes", "skipped_count", "skipped_first_10"] {
+        for key in [
+            "scanned_bytes",
+            "matched_lines",
+            "deferred_results",
+            "skipped_count",
+            "skipped_first_10",
+        ] {
             if let Some(value) = details.get(key) {
                 metadata.insert(key.into(), value.clone());
             }
@@ -204,3 +214,6 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod syntax_tests;

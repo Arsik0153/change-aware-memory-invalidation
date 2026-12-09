@@ -6,17 +6,25 @@
   "agents": {
     "rust_tools": {
       "mode": "primary",
-      "system": "Use cami_code_code_find for grouped source search and cami_code_code_read for current source; combine independent queries or reads. Use cami_code_code_apply for exact edits with the observed sha256. Follow continuation when needed. Native shell/edit/read remain available for unsupported operations. Keep the final answer concise."
+      "system": "Use cami_code_code_find for grouped source search and cami_code_code_read for current source; combine independent queries or reads. Use cami_code_code_apply for exact edits with the observed sha256. Follow continuation when needed. Native shell/edit/read remain available for unsupported operations. Keep the final answer concise. Python definition_complete=true results already contain the complete indicated definition; expand partial source when needed, or request view=lines for literal usage windows."
     }
   },
   "mcp": {
     "servers": {
       "cami_code": {
         "type": "local",
-        "command": ["/ABS/CAMI/rust/code-tools/target/release/cami-code-tools", "--root", "/ABS/TARGET_REPO"],
+        "command": [
+          "/ABS/CAMI/rust/code-tools/target/release/cami-code-tools",
+          "--root",
+          "/ABS/TARGET_REPO"
+        ],
         "cwd": "/ABS/TARGET_REPO",
         "codemode": false,
-        "timeout": {"startup": 10000, "catalog": 10000, "execution": 30000}
+        "timeout": {
+          "startup": 10000,
+          "catalog": 10000,
+          "execution": 30000
+        }
       }
     }
   }

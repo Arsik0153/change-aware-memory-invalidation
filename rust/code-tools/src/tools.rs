@@ -1,15 +1,20 @@
-use crate::workspace::{digest, Result, Workspace};
+use crate::{
+    context::{Rendered, View},
+    syntax::Resolver,
+    workspace::{digest, Result, Workspace},
+};
 use ignore::WalkBuilder;
 use regex::RegexBuilder;
 use serde::Deserialize;
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use std::{collections::BTreeSet, path::Path};
 
-const SMALL_FILE_BYTES: usize = 2048;
+pub(crate) const SMALL_FILE_BYTES: usize = 2048;
 const MAX_EXPANSION_BYTES: usize = 4096;
 // Header reservations include digest, exact range/bytes and complete/eof markers.
 const READ_HEADER_BYTES: usize = 224;
-const FIND_HEADER_BYTES: usize = 256;
+pub(crate) const FIND_HEADER_BYTES: usize = 256;
 
 fn budget() -> usize {
     16000
@@ -37,6 +42,8 @@ fn parse<T: serde::de::DeserializeOwned>(v: Value) -> Result<T> {
 #[serde(deny_unknown_fields)]
 struct Find {
     #[serde(default)]
+    view: View,
+    #[serde(default)]
     queries: Vec<String>,
     #[serde(default)]
     paths: Vec<String>,
@@ -55,6 +62,8 @@ struct Find {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Read {
+    #[serde(default = "crate::context::lines_view")]
+    view: View,
     files: Vec<ReadFile>,
     #[serde(default = "budget")]
     max_bytes: usize,
@@ -96,7 +105,7 @@ struct Replacement {
     new: String,
 }
 
-fn line_ranges(text: &str) -> Vec<(usize, usize)> {
+pub(crate) fn line_ranges(text: &str) -> Vec<(usize, usize)> {
     let mut start = 0;
     text.split_inclusive('\n')
         .map(|s| {
@@ -106,7 +115,7 @@ fn line_ranges(text: &str) -> Vec<(usize, usize)> {
         })
         .collect()
 }
-fn window(
+pub(crate) fn window(
     path: &str,
     hash: &str,
     text: &str,
@@ -143,21 +152,38 @@ fn offset(cursor: Option<&str>, key: &str, revision: &str) -> Result<usize> {
         }
     }
 }
-fn page(
+pub(crate) fn page(
     units: &[String],
-    offset: usize,
+    priorities: &[u8],
+    cursor: Option<&str>,
     take: usize,
     max_bytes: usize,
     key: &str,
-    revision: &str,
-    extra: Value,
+    source_revision: &str,
+    mut extra: Value,
 ) -> Result<Value> {
+    // Parser limits may produce a different fallback plan on identical bytes.
+    // Bind offsets to the actual ordered results, not just the input snapshot.
+    let mut hasher = Sha256::new();
+    hasher.update(source_revision.as_bytes());
+    for (i, unit) in units.iter().enumerate() {
+        hasher.update([priorities.get(i).copied().unwrap_or(0)]);
+        hasher.update((unit.len() as u64).to_le_bytes());
+        hasher.update(unit.as_bytes());
+    }
+    let revision = format!("{:x}", hasher.finalize());
+    let offset = offset(cursor, key, &revision)?;
     if offset > units.len() {
         return Err("cursor outside results".into());
     }
+    let priority = priorities.get(offset).copied().unwrap_or(0);
+    let group_end = (offset..units.len())
+        .find(|i| priorities.get(*i).copied().unwrap_or(0) != priority)
+        .unwrap_or(units.len());
+    extra["deferred_results"] = json!(units.len() - group_end);
     let mut end = offset;
     let mut text = String::new();
-    while end < units.len() && end - offset < take {
+    while end < group_end && end - offset < take {
         if text.len() + units[end].len() > max_bytes {
             break;
         }
@@ -177,7 +203,7 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
         .as_object_mut()
         .ok_or("arguments must be object")?
         .remove("cursor");
-    let key = digest(format!("{}:small-file/1:{SMALL_FILE_BYTES}:{MAX_EXPANSION_BYTES}:{READ_HEADER_BYTES}:{FIND_HEADER_BYTES}:{key_args}", env!("CARGO_PKG_VERSION")).as_bytes());
+    let key = digest(format!("{}:syntax:{}:small-file/1:{SMALL_FILE_BYTES}:{MAX_EXPANSION_BYTES}:{READ_HEADER_BYTES}:{FIND_HEADER_BYTES}:{key_args}", env!("CARGO_PKG_VERSION"),crate::syntax::RULE).as_bytes());
     let mut a: Find = parse(args)?;
     limit(a.max_bytes)?;
     workspace.check_root()?;
@@ -242,7 +268,10 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
         }
     }
     paths.sort();
-    let mut units = Vec::new();
+    let mut ranked: Vec<Rendered> = Vec::new();
+    let mut matched_lines = 0usize;
+    let mut rendered_bytes = 0usize;
+    let mut resolver = Resolver::default();
     let mut revision = String::new();
     let mut skipped = Vec::new();
     let mut scanned = 0usize;
@@ -266,76 +295,33 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
         }
         revision.push_str(&format!("{}:{}:{}\n", path.len(), path, source.hash));
         if patterns.is_empty() {
-            units.push(format!("{path} bytes={}\n", source.text.len()));
+            ranked.push(Rendered {
+                priority: 0,
+                text: format!("{path} bytes={}\n", source.text.len()),
+            });
             continue;
         }
-        let ranges = line_ranges(&source.text);
-        let mut spans: Vec<(usize, usize, BTreeSet<usize>)> = Vec::new();
-        for (i, (start, end)) in ranges.iter().enumerate() {
-            let queries: BTreeSet<_> = patterns
-                .iter()
-                .enumerate()
-                .filter(|(_, r)| r.is_match(&source.text[*start..*end]))
-                .map(|(i, _)| i + 1)
-                .collect();
-            if queries.is_empty() {
-                continue;
-            }
-            let start = i.saturating_sub(a.context);
-            let end = (i + 1 + a.context).min(ranges.len());
-            if let Some(last) = spans.last_mut() {
-                if start <= last.1 {
-                    last.1 = last.1.max(end);
-                    last.2.extend(queries);
-                    continue;
-                }
-            }
-            spans.push((start, end, queries));
+        let (rendered, count) = crate::context::find_file(
+            &mut resolver,
+            &path,
+            &source.hash,
+            &source.text,
+            &patterns,
+            &a.queries,
+            a.ignore_case,
+            a.view,
+            a.context,
+            a.max_bytes,
+            &mut expansion_left,
+        )?;
+        matched_lines += count;
+        rendered_bytes += rendered.iter().map(|r| r.text.len()).sum::<usize>();
+        ranked.extend(rendered);
+        if rendered_bytes > 64 * 1024 * 1024 {
+            return Err("rendered context exceeds 64MiB; restrict paths/queries".into());
         }
-        // Expand only matching small files. The extra source allowance applies
-        // to the entire deterministic result set, not independently to each page.
-        if !spans.is_empty()
-            && source.text.len() <= SMALL_FILE_BYTES
-            && source.text.len() + path.len() + FIND_HEADER_BYTES <= a.max_bytes
-        {
-            let covered: usize = spans
-                .iter()
-                .map(|(start, end, _)| ranges[end - 1].1 - ranges[*start].0)
-                .sum();
-            let extra = source.text.len() - covered;
-            if extra <= expansion_left {
-                let queries = spans
-                    .iter()
-                    .flat_map(|(_, _, queries)| queries.iter().copied())
-                    .collect();
-                spans = vec![(0, ranges.len(), queries)];
-                expansion_left -= extra;
-            }
-        }
-        for (start, end, queries) in spans {
-            let mut at = start;
-            while at < end {
-                let mut next = at;
-                while next < end
-                    && ranges[next].1 - ranges[at].0 + path.len() + FIND_HEADER_BYTES <= a.max_bytes
-                {
-                    next += 1;
-                }
-                if next == at {
-                    return Err(format!("{path}:{} exceeds search line budget; use code_read raw=true or increase max_bytes",at+1));
-                }
-                units.push(format!(
-                    "queries={queries:?}\n{}",
-                    window(&path, &source.hash, &source.text, &ranges, at, next)
-                ));
-                at = next;
-                if units.len() > 20000 {
-                    return Err(
-                        "search exceeds 20000 windows; restrict paths/queries or increase context"
-                            .into(),
-                    );
-                }
-            }
+        if ranked.len() > 20000 {
+            return Err("search exceeds 20000 windows; restrict paths/queries".into());
         }
     }
     // Skipped inputs are part of the cursor version, too.
@@ -343,29 +329,35 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
     let skipped_count = skipped.len();
     skipped.truncate(10);
     let revision = digest(revision.as_bytes());
-    let start = offset(a.cursor.as_deref(), &key, &revision)?;
+    ranked.sort_by_key(|r| r.priority);
+    let priorities: Vec<_> = ranked.iter().map(|r| r.priority).collect();
+    let units: Vec<_> = ranked.into_iter().map(|r| r.text).collect();
     page(
         &units,
-        start,
+        &priorities,
+        a.cursor.as_deref(),
         a.max_results,
         a.max_bytes,
         &key,
         &revision,
-        json!({"scanned_bytes":scanned,"skipped_count":skipped_count,"skipped_first_10":skipped,"ignore":"gitignore + .ignore, hidden excluded; explicit code_read can read ignored paths","queries":a.queries}),
+        json!({"scanned_bytes":scanned,"matched_lines":matched_lines,"skipped_count":skipped_count,"skipped_first_10":skipped,
+            "ignore":"gitignore + .ignore, hidden excluded; explicit code_read can read ignored paths","queries":a.queries}),
     )
 }
+
 pub fn read(workspace: &Workspace, args: Value) -> Result<Value> {
     let mut key_args = args.clone();
     key_args
         .as_object_mut()
         .ok_or("arguments must be object")?
         .remove("cursor");
-    let key = digest(format!("{}:small-file/1:{SMALL_FILE_BYTES}:{MAX_EXPANSION_BYTES}:{READ_HEADER_BYTES}:{FIND_HEADER_BYTES}:{key_args}", env!("CARGO_PKG_VERSION")).as_bytes());
+    let key = digest(format!("{}:syntax:{}:small-file/1:{SMALL_FILE_BYTES}:{MAX_EXPANSION_BYTES}:{READ_HEADER_BYTES}:{FIND_HEADER_BYTES}:{key_args}", env!("CARGO_PKG_VERSION"),crate::syntax::RULE).as_bytes());
     let a: Read = parse(args)?;
     limit(a.max_bytes)?;
     if a.files.is_empty() || a.files.len() > 32 {
         return Err("files must contain 1..32 entries".into());
     }
+    let mut resolver = Resolver::default();
     let mut units = Vec::new();
     let mut revision = String::new();
     for mut spec in a.files {
@@ -384,6 +376,9 @@ pub fn read(workspace: &Workspace, args: Value) -> Result<Value> {
         }
         revision.push_str(&source.hash);
         if spec.raw {
+            if a.view != View::Lines {
+                return Err("raw requires view=lines".into());
+            }
             if spec.start_line != 1 || spec.end_line != usize::MAX {
                 return Err("raw cannot combine with line bounds".into());
             }
@@ -431,13 +426,39 @@ pub fn read(workspace: &Workspace, args: Value) -> Result<Value> {
                 ));
             }
             let start = (spec.start_line - 1).min(ranges.len());
-            let end = spec.end_line.min(ranges.len());
+            let end = if a.view != View::Lines && spec.end_line == usize::MAX {
+                (start + 1).min(ranges.len())
+            } else {
+                spec.end_line.min(ranges.len())
+            };
+            let mut prefix = String::new();
+            if a.view != View::Lines {
+                match crate::context::read_definition(
+                    &mut resolver,
+                    &spec.path,
+                    &source.hash,
+                    &source.text,
+                    start,
+                    end,
+                    a.view,
+                    a.max_bytes,
+                ) {
+                    Ok(unit) => {
+                        units.push(unit);
+                        continue;
+                    }
+                    Err(metadata) => prefix = metadata,
+                }
+            }
             // Page exact complete lines in bounded windows, instead of silently cutting a file.
             let mut at = start;
             while at < end {
                 let mut next = at;
                 while next < end
-                    && ranges[next].1 - ranges[at].0 + spec.path.len() + READ_HEADER_BYTES
+                    && ranges[next].1 - ranges[at].0
+                        + spec.path.len()
+                        + READ_HEADER_BYTES
+                        + prefix.len()
                         <= a.max_bytes
                 {
                     next += 1;
@@ -449,33 +470,25 @@ pub fn read(workspace: &Workspace, args: Value) -> Result<Value> {
                         at + 1
                     ));
                 }
-                units.push(window(
-                    &spec.path,
-                    &source.hash,
-                    &source.text,
-                    &ranges,
-                    at,
-                    next,
+                units.push(format!(
+                    "{prefix}{}",
+                    window(&spec.path, &source.hash, &source.text, &ranges, at, next,)
                 ));
                 at = next;
             }
             if start == end {
-                units.push(window(
-                    &spec.path,
-                    &source.hash,
-                    &source.text,
-                    &ranges,
-                    start,
-                    end,
+                units.push(format!(
+                    "{prefix}{}",
+                    window(&spec.path, &source.hash, &source.text, &ranges, start, end,)
                 ));
             }
         }
     }
     let revision = digest(revision.as_bytes());
-    let start = offset(a.cursor.as_deref(), &key, &revision)?;
     page(
         &units,
-        start,
+        &[],
+        a.cursor.as_deref(),
         usize::MAX,
         a.max_bytes,
         &key,
@@ -483,6 +496,7 @@ pub fn read(workspace: &Workspace, args: Value) -> Result<Value> {
         json!({"mode":"exact UTF-8 source; raw byte ranges exclude headers"}),
     )
 }
+
 pub fn apply(workspace: &Workspace, args: Value) -> Result<Value> {
     let a: Apply = parse(args)?;
     if a.files.is_empty() || a.files.len() > 16 {
