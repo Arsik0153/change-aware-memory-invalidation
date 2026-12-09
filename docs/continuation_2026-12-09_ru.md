@@ -124,6 +124,36 @@ Remote root checkout при проверке: `origin`,
 
 ## Текущее продолжение Rust/OpenCode
 
+[V6 real diagnostic](../reports/rust-tools-development-20261209/diagnostic-real-v6.md)
+остановлен после **8/16** исходных попыток: четыре real dev cases завершены,
+восемь tiny controls не запускались. Все quality/source/usage проверки пройдены;
+это раскрытая разработка, не heldout и не успешная независимая приёмка. Полное
+время Rust/native по cases: 1,107675 / 1,012231 / 1,096200 / 0,881520;
+наблюдаемые токены: 1,048860 / 1,204809 / 0,896174 / 0,704592. 2× не достигнуто.
+Суммарные затраты Rust: 220,554839 с full / 196,216807 с agent interval /
+208 896 токенов / 26 requests; native: 211,530857 с / 188,776210 с /
+214 591 токен / 26 requests. Вложенные интервалы не суммировать повторно.
+Два red regression checks и ошибки discovery сохранены; bytes не являются tokens.
+
+Product `9b28db99b17e326299b64bacbf617a5effc5d4dc`, harness `e300b8a`,
+Rust 0.6.0/context SHA `b595776be91508f2a21f471f7f1dc9ce6331e1065f197a3483460272afb8dea6`.
+Сборка сохранена под `runs/rust-tools-real-20261209-protocol-v3/runtime/cami-code-tools-v6`.
+Parent protocol SHA `2a5b6b721fcff7b1bbda5da9aef1c9e99802598a52012e15a8f0ebe5ea21695f`,
+supplement SHA `d7473af1166b0aca4415fa7abde1b4653796fd21257269a76f96d38aec70843f`.
+Execution: `runs/rust-tools-real-20261209-pilot-v3` и
+`runs/rust-tools-real-20261209-requests-pilot-v6`; оба имеют `STOPPED.json`.
+Supplement сохраняет первые четыре Click outcomes и исходный порядок без reruns.
+Независимые read-only аудиты расхождений не нашли. Receipt хранит оба seal/STOP,
+raw hashes и setup errors; новых архивов source нет.
+
+Цель активна. V7 bundle/compact renderer утверждён, engineer начал реализацию
+после окончания timing. Больше v6 не запускать после смены продукта; новые модели
+требуют отдельного допуска и нового preregistered protocol. Следующий дизайн
+сохраняет dev corpus и отдельно рассматривает persistent nav→edit; главный clock
+выбрать заранее, без пересчёта исторических результатов.
+
+### Предыдущая v5 остановка и v6 подготовка
+
 [V5 diagnostic](../reports/rust-tools-development-20261209/diagnostic-real-v5-first-pair.md)
 остановлен после **2 из 16** попыток: первая Click navigation pair завершена,
 остальные 14 не запускались. Оба варианта прошли 17 acceptance checks и 2 canonical
@@ -162,6 +192,14 @@ PM разрешил только первую Click navigation integration pair 
 commits/freeze/resource admission; полный прежний план 4+4 сохраняется, но прочие
 images остаются deferred и не допускаются к paid run без своего inventory proof.
 Остальные 14 v5 попыток не продолжать.
+
+Открытый дизайн следующего протокола: заранее разделить пользовательскую задержку
+OpenCode (prompt accepted → final answer при одинаковой готовности) и полный
+экспериментальный workflow с containers/auth/canonical grade/artifacts; главный
+критерий выбрать до измерений. Текущие full результаты и выводы не пересчитывать:
+2× сейчас нет и по agent interval. Отдельно рассмотреть обычную persistent session
+nav→edit как самостоятельный stratum, сохранив инициализацию, все предыдущие шаги
+и токены. Это пока дизайн, без изменения текущего run или вычитания затрат.
 
 ### Предыдущий real diagnostic v4
 

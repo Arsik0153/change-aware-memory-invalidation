@@ -1,0 +1,3191 @@
+{
+  "schema": "cami-v6-real-development-stopped/1",
+  "verdict": "Stopped after8/16 original attempts. All8real development quality/usage pass; no2x, notheldout, notcompleted16 or independent acceptance.",
+  "global_original16_plan": [
+    {
+      "id": "realdev-click-color-route-v1-1-rust",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "realdev-click-color-route-v1-1-native",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "realdev-click-context-unwind-v1-1-rust",
+      "task_id": "realdev-click-context-unwind-v1",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "realdev-click-context-unwind-v1-1-native",
+      "task_id": "realdev-click-context-unwind-v1",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "realdev-requests-proxy-isolation-v1-1-rust",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "realdev-requests-proxy-isolation-v1-1-native",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "realdev-requests-redirect-route-v1-1-rust",
+      "task_id": "realdev-requests-redirect-route-v1",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "realdev-requests-redirect-route-v1-1-native",
+      "task_id": "realdev-requests-redirect-route-v1",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "navigate-1-rust",
+      "task_id": "navigate",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "navigate-1-native",
+      "task_id": "navigate",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "bounded-retry-1-native",
+      "task_id": "bounded-retry",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "bounded-retry-1-rust",
+      "task_id": "bounded-retry",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "header-redaction-1-native",
+      "task_id": "header-redaction",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "header-redaction-1-rust",
+      "task_id": "header-redaction",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "dirty-followup-1-rust",
+      "task_id": "dirty-followup",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "dirty-followup-1-native",
+      "task_id": "dirty-followup",
+      "repetition": 1,
+      "arm": "native"
+    }
+  ],
+  "terminal_attempts": 8,
+  "unrun_original_controls": [
+    {
+      "id": "navigate-1-rust",
+      "task_id": "navigate",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "navigate-1-native",
+      "task_id": "navigate",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "bounded-retry-1-native",
+      "task_id": "bounded-retry",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "bounded-retry-1-rust",
+      "task_id": "bounded-retry",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "header-redaction-1-native",
+      "task_id": "header-redaction",
+      "repetition": 1,
+      "arm": "native"
+    },
+    {
+      "id": "header-redaction-1-rust",
+      "task_id": "header-redaction",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "dirty-followup-1-rust",
+      "task_id": "dirty-followup",
+      "repetition": 1,
+      "arm": "rust"
+    },
+    {
+      "id": "dirty-followup-1-native",
+      "task_id": "dirty-followup",
+      "repetition": 1,
+      "arm": "native"
+    }
+  ],
+  "product_commit": "9b28db99b17e326299b64bacbf617a5effc5d4dc",
+  "harness_commit": "e300b8accc4c3aa9f1baba5dfce3d359bc9d28c1",
+  "profile": "context",
+  "binary_backup": {
+    "path": "runs/rust-tools-real-20261209-protocol-v3/runtime/cami-code-tools-v6",
+    "sha256": "b595776be91508f2a21f471f7f1dc9ce6331e1065f197a3483460272afb8dea6"
+  },
+  "immutable_protocols": [
+    {
+      "path": "runs/rust-tools-real-20261209-protocol-v3/protocol.json",
+      "sha256": "2a5b6b721fcff7b1bbda5da9aef1c9e99802598a52012e15a8f0ebe5ea21695f",
+      "seal": {
+        "sha256": "2a5b6b721fcff7b1bbda5da9aef1c9e99802598a52012e15a8f0ebe5ea21695f",
+        "time_ns": 1796850056284684125
+      }
+    },
+    {
+      "path": "runs/rust-tools-real-20261209-requests-supplement-v6/protocol.json",
+      "sha256": "d7473af1166b0aca4415fa7abde1b4653796fd21257269a76f96d38aec70843f",
+      "seal": {
+        "sha256": "d7473af1166b0aca4415fa7abde1b4653796fd21257269a76f96d38aec70843f",
+        "time_ns": 1796850583512161482
+      }
+    }
+  ],
+  "stops": [
+    {
+      "time_ns": 1796851147681678824,
+      "status": "stopped",
+      "terminal_local": [
+        "realdev-click-color-route-v1-1-rust",
+        "realdev-click-color-route-v1-1-native",
+        "realdev-click-context-unwind-v1-1-rust",
+        "realdev-click-context-unwind-v1-1-native"
+      ],
+      "terminal_linked": [
+        "realdev-requests-proxy-isolation-v1-1-rust",
+        "realdev-requests-proxy-isolation-v1-1-native",
+        "realdev-requests-redirect-route-v1-1-rust",
+        "realdev-requests-redirect-route-v1-1-native"
+      ],
+      "linked_protocol": "runs/rust-tools-real-20261209-requests-supplement-v6/protocol.json",
+      "global_original_plan": [
+        {
+          "id": "realdev-click-color-route-v1-1-rust",
+          "task_id": "realdev-click-color-route-v1",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "realdev-click-color-route-v1-1-native",
+          "task_id": "realdev-click-color-route-v1",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "realdev-click-context-unwind-v1-1-rust",
+          "task_id": "realdev-click-context-unwind-v1",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "realdev-click-context-unwind-v1-1-native",
+          "task_id": "realdev-click-context-unwind-v1",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "realdev-requests-proxy-isolation-v1-1-rust",
+          "task_id": "realdev-requests-proxy-isolation-v1",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "realdev-requests-proxy-isolation-v1-1-native",
+          "task_id": "realdev-requests-proxy-isolation-v1",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "realdev-requests-redirect-route-v1-1-rust",
+          "task_id": "realdev-requests-redirect-route-v1",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "realdev-requests-redirect-route-v1-1-native",
+          "task_id": "realdev-requests-redirect-route-v1",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "navigate-1-rust",
+          "task_id": "navigate",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "navigate-1-native",
+          "task_id": "navigate",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "bounded-retry-1-native",
+          "task_id": "bounded-retry",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "bounded-retry-1-rust",
+          "task_id": "bounded-retry",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "header-redaction-1-native",
+          "task_id": "header-redaction",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "header-redaction-1-rust",
+          "task_id": "header-redaction",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "dirty-followup-1-rust",
+          "task_id": "dirty-followup",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "dirty-followup-1-native",
+          "task_id": "dirty-followup",
+          "repetition": 1,
+          "arm": "native"
+        }
+      ],
+      "global_terminal": 8,
+      "global_scheduled": 16,
+      "unrun_original_controls": [
+        "navigate-1-rust",
+        "navigate-1-native",
+        "bounded-retry-1-native",
+        "bounded-retry-1-rust",
+        "header-redaction-1-native",
+        "header-redaction-1-rust",
+        "dirty-followup-1-rust",
+        "dirty-followup-1-native"
+      ],
+      "reason": "PM stopped v6 after eight real development attempts. Eight original tiny controls remain unrun; this is not a completed16 matrix or successful independent acceptance. V7 implementation begins; no remaining v6 runs after product change. All outcomes/errors/costs retained.",
+      "paid_attempts_after_stop_authorized": false
+    },
+    {
+      "time_ns": 1796851147681915005,
+      "status": "stopped",
+      "terminal_local": [
+        "realdev-requests-proxy-isolation-v1-1-rust",
+        "realdev-requests-proxy-isolation-v1-1-native",
+        "realdev-requests-redirect-route-v1-1-rust",
+        "realdev-requests-redirect-route-v1-1-native"
+      ],
+      "terminal_linked": [
+        "realdev-click-color-route-v1-1-rust",
+        "realdev-click-color-route-v1-1-native",
+        "realdev-click-context-unwind-v1-1-rust",
+        "realdev-click-context-unwind-v1-1-native"
+      ],
+      "linked_protocol": "runs/rust-tools-real-20261209-protocol-v3/protocol.json",
+      "global_original_plan": [
+        {
+          "id": "realdev-click-color-route-v1-1-rust",
+          "task_id": "realdev-click-color-route-v1",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "realdev-click-color-route-v1-1-native",
+          "task_id": "realdev-click-color-route-v1",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "realdev-click-context-unwind-v1-1-rust",
+          "task_id": "realdev-click-context-unwind-v1",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "realdev-click-context-unwind-v1-1-native",
+          "task_id": "realdev-click-context-unwind-v1",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "realdev-requests-proxy-isolation-v1-1-rust",
+          "task_id": "realdev-requests-proxy-isolation-v1",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "realdev-requests-proxy-isolation-v1-1-native",
+          "task_id": "realdev-requests-proxy-isolation-v1",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "realdev-requests-redirect-route-v1-1-rust",
+          "task_id": "realdev-requests-redirect-route-v1",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "realdev-requests-redirect-route-v1-1-native",
+          "task_id": "realdev-requests-redirect-route-v1",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "navigate-1-rust",
+          "task_id": "navigate",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "navigate-1-native",
+          "task_id": "navigate",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "bounded-retry-1-native",
+          "task_id": "bounded-retry",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "bounded-retry-1-rust",
+          "task_id": "bounded-retry",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "header-redaction-1-native",
+          "task_id": "header-redaction",
+          "repetition": 1,
+          "arm": "native"
+        },
+        {
+          "id": "header-redaction-1-rust",
+          "task_id": "header-redaction",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "dirty-followup-1-rust",
+          "task_id": "dirty-followup",
+          "repetition": 1,
+          "arm": "rust"
+        },
+        {
+          "id": "dirty-followup-1-native",
+          "task_id": "dirty-followup",
+          "repetition": 1,
+          "arm": "native"
+        }
+      ],
+      "global_terminal": 8,
+      "global_scheduled": 16,
+      "unrun_original_controls": [
+        "navigate-1-rust",
+        "navigate-1-native",
+        "bounded-retry-1-native",
+        "bounded-retry-1-rust",
+        "header-redaction-1-native",
+        "header-redaction-1-rust",
+        "dirty-followup-1-rust",
+        "dirty-followup-1-native"
+      ],
+      "reason": "PM stopped v6 after eight real development attempts. Eight original tiny controls remain unrun; this is not a completed16 matrix or successful independent acceptance. V7 implementation begins; no remaining v6 runs after product change. All outcomes/errors/costs retained.",
+      "paid_attempts_after_stop_authorized": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "realdev-click-color-route-v1",
+      "label": "Click navigation",
+      "arms": {
+        "native": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 25911,
+          "assistant_requests": 5,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 17,
+          "regression_counts": {
+            "collected": 2,
+            "error": 0,
+            "executed": 2,
+            "failed": 0,
+            "passed": 2,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 11962,
+            "output": 704,
+            "reasoning": 61,
+            "cache": {
+              "read": 13184,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.08195973746478558,
+            "container_launch_seconds": 0.19733891263604164,
+            "credential_transfer_seconds": 0.7214115336537361,
+            "worker_inclusive_seconds": 26.30807546991855,
+            "container_cleanup_seconds": 0.16079481970518827,
+            "startup_seconds": 1.7409252068027854,
+            "agent_interval_seconds": 24.08444066159427,
+            "server_cleanup_seconds": 0.11865989118814468,
+            "offline_grading_seconds": 1.2696566805243492
+          },
+          "candidate_test_changes": [],
+          "outside_source_changes": [],
+          "id": "realdev-click-color-route-v1-1-native",
+          "task_id": "realdev-click-color-route-v1",
+          "arm": "native",
+          "execution": "runs/rust-tools-real-20261209-pilot-v3",
+          "full_seconds": 28.88767636846751,
+          "requests": [
+            {
+              "id": "msg_25c9cc9d50015rFYz5wvg3GrHv",
+              "usage": {
+                "input": 379,
+                "output": 22,
+                "reasoning": 0,
+                "cache": {
+                  "read": 2944,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3345,
+              "assistant_span_seconds": 2.25,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_3e88e3f61ae24bc2a1566374d4324d0f",
+                  "status": "completed",
+                  "elapsed_seconds": 0.024,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 310,
+                  "input": {
+                    "path": "/workspace",
+                    "limit": 100
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9cd2b100162v2wsoeqqx34E",
+              "usage": {
+                "input": 229,
+                "output": 45,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3200,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3474,
+              "assistant_span_seconds": 2.772,
+              "calls": [
+                {
+                  "name": "grep",
+                  "id": "call_b0f9e727e04446919d605681b87b00d5",
+                  "status": "completed",
+                  "elapsed_seconds": 0.035,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 662,
+                  "input": {
+                    "pattern": "def (echo|resolve_color_default|get_current_context|should_strip_ansi)\\b",
+                    "path": "/workspace/src",
+                    "limit": 40
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9cdd9b001NjuGLLtb7ScjDm",
+              "usage": {
+                "input": 326,
+                "output": 144,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3328,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3798,
+              "assistant_span_seconds": 4.303,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_9c38a3338cce4a3ebaedb8cfe092eccb",
+                  "status": "completed",
+                  "elapsed_seconds": 0.078,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 5247,
+                  "input": {
+                    "path": "/workspace/src/click/utils.py",
+                    "offset": 219,
+                    "limit": 125
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_af8462233c464d08a8f57a85d793cfc5",
+                  "status": "completed",
+                  "elapsed_seconds": 0.062,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 2403,
+                  "input": {
+                    "path": "/workspace/src/click/globals.py",
+                    "limit": 100
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_7247d20f623947e4b98ec8faffbf2655",
+                  "status": "completed",
+                  "elapsed_seconds": 0.058,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 2918,
+                  "input": {
+                    "path": "/workspace/src/click/_compat.py",
+                    "offset": 460,
+                    "limit": 80
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "grep",
+                  "id": "call_1396b465b84a4f109b0f79852d3b73a2",
+                  "status": "completed",
+                  "elapsed_seconds": 0.047,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 338,
+                  "input": {
+                    "path": "/workspace/src/click/core.py",
+                    "pattern": "def (__enter__|__exit__)|self.color =|push_context|pop_context",
+                    "limit": 30
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9cee76001qGAR0fCA9eRyRh",
+              "usage": {
+                "input": 2911,
+                "output": 312,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3712,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 6935,
+              "assistant_span_seconds": 7.914,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_7a17788cd25b4c8bb97cade57889427a",
+                  "status": "completed",
+                  "elapsed_seconds": 0.055,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 3442,
+                  "input": {
+                    "path": "/workspace/src/click/core.py",
+                    "offset": 400,
+                    "limit": 80
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "grep",
+                  "id": "call_994b4c47ddc8444fbfed3000fbba261f",
+                  "status": "completed",
+                  "elapsed_seconds": 0.038,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 1135,
+                  "input": {
+                    "path": "/workspace/src/click",
+                    "pattern": "self.color|def isatty|def style|utils import echo",
+                    "limit": 40
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "shell",
+                  "id": "call_d9282c9c7cfd4692ba02dc5a830f9a1f",
+                  "status": "completed",
+                  "elapsed_seconds": 0.248,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 180,
+                  "input": {
+                    "workdir": "/workspace",
+                    "command": "PYTHONPATH=/workspace/src python - <<'PY'\nimport io\nimport json\nimport click\n\nclass Sink(io.StringIO):\n    def isatty(self):\n        return False\n\nansi = {}\ndef record(label, color=None):\n    sink = Sink()\n    click.echo(click.style('RED', fg='red'), file=sink, nl=False, color=color)\n    ansi[label] = '\\x1b[' in sink.getvalue()\n\nassert click.__file__.startswith('/workspace/src/')\nrecord('outside_auto')\nwith click.Context(click.Command('outer'), color=True) as outer:\n    record('outer_auto')\n    with click.Context(click.Command('inner'), parent=outer, color=False):\n        record('inner_auto')\n        record('inner_force', color=True)\n    record('outer_again')\nrecord('outside_force_false', color=False)\nprint(json.dumps(ansi))\nPY"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9d0d6a001svjU6nN4folpLV",
+              "usage": {
+                "input": 8117,
+                "output": 181,
+                "reasoning": 61,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 8359,
+              "assistant_span_seconds": 6.538,
+              "calls": []
+            }
+          ],
+          "tool_call_rounds": 4,
+          "tool_output_json_bytes": 16635
+        },
+        "rust": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 27177,
+          "assistant_requests": 5,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 17,
+          "regression_counts": {
+            "collected": 2,
+            "error": 0,
+            "executed": 2,
+            "failed": 0,
+            "passed": 2,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 7101,
+            "output": 597,
+            "reasoning": 23,
+            "cache": {
+              "read": 19456,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.08874198514968157,
+            "container_launch_seconds": 0.23940065316855907,
+            "credential_transfer_seconds": 2.3110762322321534,
+            "worker_inclusive_seconds": 27.489349120296538,
+            "container_cleanup_seconds": 0.18357328698039055,
+            "startup_seconds": 1.8919135760515928,
+            "agent_interval_seconds": 25.065305715426803,
+            "server_cleanup_seconds": 0.14044141676276922,
+            "offline_grading_seconds": 1.562409196048975
+          },
+          "candidate_test_changes": [],
+          "outside_source_changes": [],
+          "id": "realdev-click-color-route-v1-1-rust",
+          "task_id": "realdev-click-color-route-v1",
+          "arm": "rust",
+          "execution": "runs/rust-tools-real-20261209-pilot-v3",
+          "full_seconds": 31.99816093966365,
+          "requests": [
+            {
+              "id": "msg_25c9c53c40018fUVHB7UKGyxEB",
+              "usage": {
+                "input": 3509,
+                "output": 50,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3559,
+              "assistant_span_seconds": 3.579,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_7fa5a4fe78214532b2f4ea7bdd95fcaf",
+                  "status": "completed",
+                  "elapsed_seconds": 0.078,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 784,
+                  "input": {
+                    "command": "rg -n 'def echo\\(|def resolve_color_default\\(|def get_current_context\\(|def should_strip_ansi\\(' .",
+                    "workdir": "/workspace"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9c61d2001IjGstB0TPAiqzq",
+              "usage": {
+                "input": 323,
+                "output": 63,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3456,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3842,
+              "assistant_span_seconds": 2.776,
+              "calls": [
+                {
+                  "name": "code_tools_code_context",
+                  "id": "call_36dcdbe69def4f0ebc3d77d98b2cdc1f",
+                  "status": "completed",
+                  "elapsed_seconds": 0.04,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 7013,
+                  "input": {
+                    "names": [
+                      "echo",
+                      "resolve_color_default",
+                      "get_current_context",
+                      "should_strip_ansi"
+                    ],
+                    "paths": [
+                      "src/click/utils.py",
+                      "src/click/globals.py",
+                      "src/click/_compat.py"
+                    ],
+                    "max_bytes": 18000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": [],
+                  "context_footer": {
+                    "context": {
+                      "followed_bindings": 0,
+                      "loaded_modules": 3,
+                      "requested_names": 4,
+                      "runtime_verified": false,
+                      "source_roots": [
+                        ".",
+                        "src"
+                      ],
+                      "statuses": {
+                        "resolved_static": 4
+                      }
+                    },
+                    "continuation": null,
+                    "deferred_results": 0,
+                    "returned": 4,
+                    "total": 4
+                  }
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9c6cbb001Hnyxhi7IhOtSwQ",
+              "usage": {
+                "input": 1813,
+                "output": 76,
+                "reasoning": 23,
+                "cache": {
+                  "read": 3712,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 5624,
+              "assistant_span_seconds": 6.911,
+              "calls": [
+                {
+                  "name": "code_tools_code_context",
+                  "id": "call_7a1e9b0598774ab495b1893e8dc54e55",
+                  "status": "completed",
+                  "elapsed_seconds": 0.053,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 3853,
+                  "input": {
+                    "names": [
+                      "Context.__enter__",
+                      "Context.__exit__",
+                      "push_context",
+                      "pop_context",
+                      "isatty",
+                      "_is_jupyter_kernel_output"
+                    ],
+                    "paths": [
+                      "src/click/core.py",
+                      "src/click/globals.py",
+                      "src/click/_compat.py"
+                    ],
+                    "max_bytes": 9000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": [],
+                  "context_footer": {
+                    "context": {
+                      "followed_bindings": 1,
+                      "loaded_modules": 3,
+                      "requested_names": 6,
+                      "runtime_verified": false,
+                      "source_roots": [
+                        ".",
+                        "src"
+                      ],
+                      "statuses": {
+                        "resolved_static": 6
+                      }
+                    },
+                    "continuation": null,
+                    "deferred_results": 0,
+                    "returned": 6,
+                    "total": 6
+                  }
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9c87ce001w6MJ8hAKWMoJtb",
+              "usage": {
+                "input": 1230,
+                "output": 229,
+                "reasoning": 0,
+                "cache": {
+                  "read": 5504,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 6963,
+              "assistant_span_seconds": 6.266,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_e24851a1537d4e74ae7c921e4f5bf952",
+                  "status": "completed",
+                  "elapsed_seconds": 0.195,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 180,
+                  "input": {
+                    "command": "PYTHONPATH=src python - <<'PY'\nimport io\nimport json\nimport click\n\nclass Sink(io.StringIO):\n    def isatty(self):\n        return False\n\nansi = {}\ndef record(label, color=None):\n    sink = Sink()\n    click.echo(click.style('RED', fg='red'), file=sink, nl=False, color=color)\n    ansi[label] = '\\x1b[' in sink.getvalue()\n\nassert click.get_current_context(silent=True) is None\nrecord('outside_auto')\nwith click.Context(click.Command('outer'), color=True) as outer:\n    record('outer_auto')\n    with click.Context(click.Command('inner'), parent=outer, color=False):\n        record('inner_auto')\n        record('inner_force', color=True)\n    record('outer_again')\nrecord('outside_force_false', color=False)\nprint(json.dumps(ansi))\nPY",
+                    "workdir": "/workspace"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9ca05e001LrHMzgwjBF1rza",
+              "usage": {
+                "input": 226,
+                "output": 179,
+                "reasoning": 0,
+                "cache": {
+                  "read": 6784,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 7189,
+              "assistant_span_seconds": 5.222,
+              "calls": []
+            }
+          ],
+          "tool_call_rounds": 4,
+          "tool_output_json_bytes": 11830
+        }
+      },
+      "ratios_rust_over_native": {
+        "full_seconds": 1.1076751390981174,
+        "observed_tokens": 1.0488595577167998,
+        "assistant_requests": 1.0
+      },
+      "agent_ratio_rust_over_native": 1.0407260881668157
+    },
+    {
+      "id": "realdev-click-context-unwind-v1",
+      "label": "Click context cleanup",
+      "arms": {
+        "native": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 58601,
+          "assistant_requests": 7,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 11,
+          "regression_counts": {
+            "collected": 3,
+            "error": 0,
+            "executed": 3,
+            "failed": 0,
+            "passed": 3,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 22993,
+            "output": 1209,
+            "reasoning": 95,
+            "cache": {
+              "read": 34304,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.12247586529701948,
+            "container_launch_seconds": 0.25559372175484896,
+            "credential_transfer_seconds": 0.8423851253464818,
+            "worker_inclusive_seconds": 51.496054836548865,
+            "container_cleanup_seconds": 0.3989328807219863,
+            "startup_seconds": 1.9734438695013523,
+            "agent_interval_seconds": 48.98724198527634,
+            "server_cleanup_seconds": 0.13128580432385206,
+            "offline_grading_seconds": 1.2427028184756637
+          },
+          "candidate_test_changes": [
+            "tests/test_context.py"
+          ],
+          "outside_source_changes": [],
+          "id": "realdev-click-context-unwind-v1-1-native",
+          "task_id": "realdev-click-context-unwind-v1",
+          "arm": "native",
+          "execution": "runs/rust-tools-real-20261209-pilot-v3",
+          "full_seconds": 54.5216374900192,
+          "requests": [
+            {
+              "id": "msg_25c9f78a10017jCoPH8ohI6lR6",
+              "usage": {
+                "input": 3263,
+                "output": 18,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3281,
+              "assistant_span_seconds": 1.983,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_58eedfbf92b14ff692375eecca353ad9",
+                  "status": "completed",
+                  "elapsed_seconds": 0.023,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 310,
+                  "input": {
+                    "path": "/workspace"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f8098001uQdA7D6MWNf10a",
+              "usage": {
+                "input": 3365,
+                "output": 146,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3511,
+              "assistant_span_seconds": 4.835,
+              "calls": [
+                {
+                  "name": "grep",
+                  "id": "call_308980f60a304d349c3c09dd8ba3a398",
+                  "status": "completed",
+                  "elapsed_seconds": 0.065,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 1148,
+                  "input": {
+                    "path": "/workspace/src/click/core.py",
+                    "pattern": "def (__enter__|__exit__|scope|close|call_on_close|with_resource)|_depth|_exit_stack"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "grep",
+                  "id": "call_ac68c5784fb741ad8aa5c5e5909bee14",
+                  "status": "completed",
+                  "elapsed_seconds": 0.049,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 1069,
+                  "input": {
+                    "path": "/workspace/tests",
+                    "pattern": "call_on_close|with_resource|scope\\(|get_current_context",
+                    "limit": 120
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_4a1d711eae164fa2bf670044b15772b1",
+                  "status": "completed",
+                  "elapsed_seconds": 0.035,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 2805,
+                  "input": {
+                    "path": "/workspace/pyproject.toml"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "shell",
+                  "id": "call_06b5f4e35aa54bc58ada9576bace1704",
+                  "status": "completed",
+                  "elapsed_seconds": 0.036,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 41,
+                  "input": {
+                    "command": "git status --short",
+                    "workdir": "/workspace"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f938b0016sz3JvGeJrv89X",
+              "usage": {
+                "input": 1636,
+                "output": 104,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3328,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 5068,
+              "assistant_span_seconds": 3.956,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_5cda45c557c544bb9c03ed9424cbae80",
+                  "status": "completed",
+                  "elapsed_seconds": 0.037,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 8673,
+                  "input": {
+                    "path": "/workspace/src/click/core.py",
+                    "offset": 420,
+                    "limit": 200
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_a53aa40f8ead4f228f37809dbd782152",
+                  "status": "completed",
+                  "elapsed_seconds": 0.042,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 11110,
+                  "input": {
+                    "path": "/workspace/tests/test_context.py"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_a64c66d94f574b04bb00d79b3d3cf296",
+                  "status": "completed",
+                  "elapsed_seconds": 0.031,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 2403,
+                  "input": {
+                    "path": "/workspace/src/click/globals.py"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_484afca35864458aae7be1f9efa6b62e",
+                  "status": "completed",
+                  "elapsed_seconds": 0.031,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 244,
+                  "input": {
+                    "path": "/workspace/tests/conftest.py"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9fa30d001TfPsbUy0LK3hv8",
+              "usage": {
+                "input": 5834,
+                "output": 767,
+                "reasoning": 54,
+                "cache": {
+                  "read": 4864,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11519,
+              "assistant_span_seconds": 19.789,
+              "calls": [
+                {
+                  "name": "patch",
+                  "id": "call_53fa4d12ea0d49f091144f3b3e5fd5d4",
+                  "status": "completed",
+                  "elapsed_seconds": 0.037,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 113,
+                  "patch_paths": [
+                    "/workspace/src/click/core.py",
+                    "/workspace/tests/test_context.py"
+                  ],
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9ff070001WuNn1npew283Ny",
+              "usage": {
+                "input": 156,
+                "output": 56,
+                "reasoning": 23,
+                "cache": {
+                  "read": 11392,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11627,
+              "assistant_span_seconds": 8.985,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_d0457e42255d490fa13c0202cabddc1a",
+                  "status": "completed",
+                  "elapsed_seconds": 1.669,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 305,
+                  "input": {
+                    "command": "PYTHONPATH=src python -m pytest -q tests/test_context.py tests/test_chain.py tests/test_commands.py tests/test_basic.py",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [
+                    "162 passed, 1 xfailed in 0.47s"
+                  ],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca0139e001uYlwArK0RsFh63",
+              "usage": {
+                "input": 156,
+                "output": 38,
+                "reasoning": 18,
+                "cache": {
+                  "read": 11520,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11732,
+              "assistant_span_seconds": 5.181,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_a163ef3449fc4fcab2bf2006ddb3bc4f",
+                  "status": "completed",
+                  "elapsed_seconds": 0.039,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 200,
+                  "input": {
+                    "command": "git diff --check && git diff --stat",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca027ee0014hZKnUpDYi6DJM",
+              "usage": {
+                "input": 8583,
+                "output": 80,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3200,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11863,
+              "assistant_span_seconds": 3.868,
+              "calls": []
+            }
+          ],
+          "tool_call_rounds": 6,
+          "tool_output_json_bytes": 28421
+        },
+        "rust": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 70603,
+          "assistant_requests": 8,
+          "failed_commands": 1,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 11,
+          "regression_counts": {
+            "collected": 3,
+            "error": 0,
+            "executed": 3,
+            "failed": 0,
+            "passed": 3,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 30127,
+            "output": 1204,
+            "reasoning": 360,
+            "cache": {
+              "read": 38912,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.07857232354581356,
+            "container_launch_seconds": 0.23316651489585638,
+            "credential_transfer_seconds": 0.7142355730757117,
+            "worker_inclusive_seconds": 52.66720318235457,
+            "container_cleanup_seconds": 0.15274885948747396,
+            "startup_seconds": 2.0310894502326846,
+            "agent_interval_seconds": 50.1591492081061,
+            "server_cleanup_seconds": 0.11668786779046059,
+            "offline_grading_seconds": 1.230573583394289
+          },
+          "candidate_test_changes": [
+            "tests/test_context.py"
+          ],
+          "outside_source_changes": [],
+          "id": "realdev-click-context-unwind-v1-1-rust",
+          "task_id": "realdev-click-context-unwind-v1",
+          "arm": "rust",
+          "execution": "runs/rust-tools-real-20261209-pilot-v3",
+          "full_seconds": 55.188496040180326,
+          "requests": [
+            {
+              "id": "msg_25c9ea03b001Rds7u5vKL4YD6I",
+              "usage": {
+                "input": 3449,
+                "output": 94,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3543,
+              "assistant_span_seconds": 3.326,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_3b55febfbbe34d13ab95b53eec273ad0",
+                  "status": "completed",
+                  "elapsed_seconds": 0.065,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 1593,
+                  "input": {
+                    "command": "git status --short; rg -n 'def (__enter__|__exit__|scope|close|call_on_close|with_resource)|_depth|pop_context' src/click/core.py; rg -n 'call_on_close|with_resource|scope\\(|get_current_context|cleanup' tests/test_context.py; ls",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9ead65001QQ5IikBpa1gNGH",
+              "usage": {
+                "input": 3968,
+                "output": 59,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 4027,
+              "assistant_span_seconds": 4.289,
+              "calls": [
+                {
+                  "name": "code_tools_code_context",
+                  "id": "call_4a1726208c1b4bbeabcb0382f9298d69",
+                  "status": "completed",
+                  "elapsed_seconds": 0.068,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 7611,
+                  "input": {
+                    "names": [
+                      "Context.__enter__",
+                      "Context.__exit__",
+                      "Context.scope",
+                      "Context.with_resource",
+                      "Context.call_on_close",
+                      "Context.close"
+                    ],
+                    "paths": [
+                      "src/click/core.py"
+                    ],
+                    "max_bytes": 18000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": [],
+                  "context_footer": {
+                    "context": {
+                      "followed_bindings": 1,
+                      "loaded_modules": 1,
+                      "requested_names": 6,
+                      "runtime_verified": false,
+                      "source_roots": [
+                        ".",
+                        "src"
+                      ],
+                      "statuses": {
+                        "resolved_static": 6
+                      }
+                    },
+                    "continuation": null,
+                    "deferred_results": 0,
+                    "returned": 6,
+                    "total": 6
+                  }
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9ebe3c0014G0M0DdtsQLYg5",
+              "usage": {
+                "input": 5981,
+                "output": 74,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 6055,
+              "assistant_span_seconds": 3.505,
+              "calls": [
+                {
+                  "name": "code_tools_code_read",
+                  "id": "call_63da18f578b94f2f9f36e90fbbdd45f3",
+                  "status": "completed",
+                  "elapsed_seconds": 0.006,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 15942,
+                  "input": {
+                    "files": [
+                      {
+                        "path": "tests/test_context.py"
+                      },
+                      {
+                        "path": "src/click/globals.py"
+                      },
+                      {
+                        "path": "pyproject.toml",
+                        "start_line": 1,
+                        "end_line": 200
+                      },
+                      {
+                        "path": "tox.ini",
+                        "start_line": 1,
+                        "end_line": 160
+                      }
+                    ],
+                    "max_bytes": 26000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9ecc04001Tv76tfo1mE5gEv",
+              "usage": {
+                "input": 3994,
+                "output": 684,
+                "reasoning": 336,
+                "cache": {
+                  "read": 5888,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 10902,
+              "assistant_span_seconds": 22.049,
+              "calls": [
+                {
+                  "name": "patch",
+                  "id": "call_e2ea0de1375d470e82e2bbc99d2566ca",
+                  "status": "completed",
+                  "elapsed_seconds": 0.02,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 92,
+                  "patch_paths": [
+                    "/workspace/tests/test_context.py"
+                  ],
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f2240001L8scQ3Ke0nIhzk",
+              "usage": {
+                "input": 172,
+                "output": 51,
+                "reasoning": 0,
+                "cache": {
+                  "read": 10752,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 10975,
+              "assistant_span_seconds": 4.011,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_aeddc33141b240d7948a1530b49ce79a",
+                  "status": "completed",
+                  "elapsed_seconds": 1.1,
+                  "command_exit_code": 1,
+                  "success": false,
+                  "output_field": "content",
+                  "output_json_bytes": 2629,
+                  "input": {
+                    "command": "PYTHONPATH=src python -m pytest -q tests/test_context.py -k cleanup_error --maxfail=1",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [
+                    "1 failed, 23 deselected in 0.11s"
+                  ],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f3202001liqZ10u5Xo4rjO",
+              "usage": {
+                "input": 599,
+                "output": 109,
+                "reasoning": 0,
+                "cache": {
+                  "read": 10880,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11588,
+              "assistant_span_seconds": 3.638,
+              "calls": [
+                {
+                  "name": "patch",
+                  "id": "call_7645f6904fe34c8c864efb9806cca9ce",
+                  "status": "completed",
+                  "elapsed_seconds": 0.03,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 88,
+                  "patch_paths": [
+                    "/workspace/src/click/core.py"
+                  ],
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f4050001YMS73E2uKYOu93",
+              "usage": {
+                "input": 219,
+                "output": 60,
+                "reasoning": 0,
+                "cache": {
+                  "read": 11392,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11671,
+              "assistant_span_seconds": 4.473,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_2cf654516a7142af9c5f447724824855",
+                  "status": "completed",
+                  "elapsed_seconds": 1.241,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 383,
+                  "input": {
+                    "command": "PYTHONPATH=src python -m pytest -q tests/test_context.py tests/test_commands.py tests/test_basic.py; git diff --check; git diff --stat",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [
+                    "143 passed in 0.34s"
+                  ],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f51d9001aYqhkngh3oQUHM",
+              "usage": {
+                "input": 11745,
+                "output": 73,
+                "reasoning": 24,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11842,
+              "assistant_span_seconds": 4.57,
+              "calls": []
+            }
+          ],
+          "tool_call_rounds": 7,
+          "tool_output_json_bytes": 28338
+        }
+      },
+      "ratios_rust_over_native": {
+        "full_seconds": 1.0122310807389672,
+        "observed_tokens": 1.2048087916588455,
+        "assistant_requests": 1.1428571428571428
+      },
+      "agent_ratio_rust_over_native": 1.0239227026331057
+    },
+    {
+      "id": "realdev-requests-proxy-isolation-v1",
+      "label": "Requests proxy isolation",
+      "arms": {
+        "native": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 101593,
+          "assistant_requests": 9,
+          "failed_commands": 1,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 9,
+          "regression_counts": {
+            "collected": 4,
+            "error": 0,
+            "executed": 4,
+            "failed": 0,
+            "passed": 4,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 31753,
+            "output": 2080,
+            "reasoning": 816,
+            "cache": {
+              "read": 66944,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.17440412566065788,
+            "container_launch_seconds": 0.20574849285185337,
+            "credential_transfer_seconds": 1.4552905466407537,
+            "worker_inclusive_seconds": 91.09075784403831,
+            "container_cleanup_seconds": 0.16409036424010992,
+            "startup_seconds": 2.1125788735225797,
+            "agent_interval_seconds": 88.43356046732515,
+            "server_cleanup_seconds": 0.11585144698619843,
+            "offline_grading_seconds": 1.9070455599576235
+          },
+          "candidate_test_changes": [
+            "tests/test_requests.py"
+          ],
+          "outside_source_changes": [],
+          "id": "realdev-requests-proxy-isolation-v1-1-native",
+          "task_id": "realdev-requests-proxy-isolation-v1",
+          "arm": "native",
+          "execution": "runs/rust-tools-real-20261209-requests-pilot-v6",
+          "full_seconds": 95.1484156018123,
+          "requests": [
+            {
+              "id": "msg_25ca6afaa001WTzB1SiOrjuFi1",
+              "usage": {
+                "input": 3318,
+                "output": 22,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3340,
+              "assistant_span_seconds": 1.899,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_dcb18fbbbef24a948ea189a5e28e9434",
+                  "status": "completed",
+                  "elapsed_seconds": 0.015,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 350,
+                  "input": {
+                    "path": "/workspace",
+                    "limit": 100
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca6b726001gAXovrJ7GI42Wo",
+              "usage": {
+                "input": 3439,
+                "output": 139,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3578,
+              "assistant_span_seconds": 4.753,
+              "calls": [
+                {
+                  "name": "grep",
+                  "id": "call_fc0e36cfefa64f568ca9a8808c105bc1",
+                  "status": "completed",
+                  "elapsed_seconds": 0.059,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 267,
+                  "input": {
+                    "path": "/workspace/src/requests/sessions.py",
+                    "pattern": "def merge_environment_settings|def merge_setting",
+                    "limit": 20
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "grep",
+                  "id": "call_74e70000320a4c758771864c9890bbd7",
+                  "status": "completed",
+                  "elapsed_seconds": 0.049,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 825,
+                  "input": {
+                    "path": "/workspace/tests",
+                    "pattern": "merge_environment_settings|REQUESTS_CA_BUNDLE|CURL_CA_BUNDLE",
+                    "limit": 100
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_d3631b077dba4b0f905ab98bf186a43c",
+                  "status": "completed",
+                  "elapsed_seconds": 0.088,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 370,
+                  "input": {
+                    "path": "/workspace/pyproject.toml",
+                    "limit": 160
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "shell",
+                  "id": "call_7a21a50553fc4c6684e6cebadac6cc6d",
+                  "status": "completed",
+                  "elapsed_seconds": 0.089,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 41,
+                  "input": {
+                    "command": "git status --short",
+                    "workdir": "/workspace"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca6c9c2001Cl5j4702EYoPUg",
+              "usage": {
+                "input": 1037,
+                "output": 162,
+                "reasoning": 0,
+                "cache": {
+                  "read": 2944,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 4143,
+              "assistant_span_seconds": 5.345,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_fc06127ab08a4544bc63b668da5ef688",
+                  "status": "completed",
+                  "elapsed_seconds": 0.073,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 3990,
+                  "input": {
+                    "path": "/workspace/src/requests/sessions.py",
+                    "offset": 1,
+                    "limit": 110
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_b8e41fb648664dc9b03af5332e591165",
+                  "status": "completed",
+                  "elapsed_seconds": 0.063,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 4158,
+                  "input": {
+                    "path": "/workspace/src/requests/sessions.py",
+                    "offset": 730,
+                    "limit": 100
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_bf678dd331b643248dfcd1692fddd32f",
+                  "status": "completed",
+                  "elapsed_seconds": 0.047,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 10716,
+                  "input": {
+                    "path": "/workspace/tests/test_requests.py",
+                    "offset": 780,
+                    "limit": 250
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_cf3adfa566894af49d12d77183b08886",
+                  "status": "completed",
+                  "elapsed_seconds": 0.04,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 1958,
+                  "input": {
+                    "path": "/workspace/tests/conftest.py",
+                    "limit": 240
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "grep",
+                  "id": "call_699fe32df12348baa853bf4c59becd25",
+                  "status": "completed",
+                  "elapsed_seconds": 0.039,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 6220,
+                  "input": {
+                    "path": "/workspace/tests",
+                    "pattern": "proxies|trust_env|no_proxy",
+                    "include": "test*.py",
+                    "limit": 110
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca6ded2001QdohmC67XfP6uI",
+              "usage": {
+                "input": 6854,
+                "output": 188,
+                "reasoning": 345,
+                "cache": {
+                  "read": 3968,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11355,
+              "assistant_span_seconds": 15.808,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_7fae6368fc9747cf9b626dfddec4a0f2",
+                  "status": "completed",
+                  "elapsed_seconds": 0.047,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 3180,
+                  "input": {
+                    "path": "/workspace/tests/test_requests.py",
+                    "offset": 1,
+                    "limit": 100
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "glob",
+                  "id": "call_87644e7ddaa6415ab67b7a719105ec2d",
+                  "status": "completed",
+                  "elapsed_seconds": 0.031,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 44,
+                  "input": {
+                    "path": "/workspace/tests",
+                    "pattern": "*session*"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_4d92210c0086459f81270d9528f3b337",
+                  "status": "completed",
+                  "elapsed_seconds": 0.046,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 4695,
+                  "input": {
+                    "path": "/workspace/tests/test_requests.py",
+                    "offset": 2500,
+                    "limit": 120
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "grep",
+                  "id": "call_fd8392a26eb443d1b3be327572fd28ac",
+                  "status": "completed",
+                  "elapsed_seconds": 0.037,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 46,
+                  "input": {
+                    "path": "/workspace/tests",
+                    "pattern": "merge_setting|merge_hooks",
+                    "limit": 50
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_9dc6ee529ad84f4db18302086d86cade",
+                  "status": "completed",
+                  "elapsed_seconds": 0.033,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 498,
+                  "input": {
+                    "path": "/workspace/setup.cfg",
+                    "limit": 130
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca71ca0001qfWvs57NYKPKWl",
+              "usage": {
+                "input": 10465,
+                "output": 962,
+                "reasoning": 133,
+                "cache": {
+                  "read": 3200,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 14760,
+              "assistant_span_seconds": 24.188,
+              "calls": [
+                {
+                  "name": "patch",
+                  "id": "call_e46a0db9fbc040b0ac791429be93f548",
+                  "status": "completed",
+                  "elapsed_seconds": 0.037,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 93,
+                  "patch_paths": [
+                    "/workspace/tests/test_requests.py"
+                  ],
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca77b2e001n9kQw02Io5bxTr",
+              "usage": {
+                "input": 190,
+                "output": 55,
+                "reasoning": 0,
+                "cache": {
+                  "read": 14592,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 14837,
+              "assistant_span_seconds": 4.134,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_54ee7061a3244641b87449eeec0c11ee",
+                  "status": "completed",
+                  "elapsed_seconds": 1.537,
+                  "command_exit_code": 1,
+                  "success": false,
+                  "output_field": "content",
+                  "output_json_bytes": 3970,
+                  "input": {
+                    "command": "PYTHONPATH=src python -m pytest -q tests/test_requests.py -k 'merge_environment_settings or env_cert_bundles'",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [
+                    "2 failed, 19 passed, 321 deselected in 0.56s"
+                  ],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca78b6f0015QAcnWr0PlC9QR",
+              "usage": {
+                "input": 955,
+                "output": 334,
+                "reasoning": 257,
+                "cache": {
+                  "read": 14720,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 16266,
+              "assistant_span_seconds": 13.943,
+              "calls": [
+                {
+                  "name": "patch",
+                  "id": "call_81919658594e4cf2af56c2ddac15fcab",
+                  "status": "completed",
+                  "elapsed_seconds": 0.034,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 121,
+                  "patch_paths": [
+                    "/workspace/src/requests/sessions.py",
+                    "/workspace/tests/test_requests.py"
+                  ],
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca7c1f9001hvNHdHpJdq44i1",
+              "usage": {
+                "input": 5032,
+                "output": 165,
+                "reasoning": 0,
+                "cache": {
+                  "read": 11264,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 16461,
+              "assistant_span_seconds": 8.561,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_0bec2b9c6e3d4a79981ab570f204a68f",
+                  "status": "completed",
+                  "elapsed_seconds": 2.688,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 147,
+                  "input": {
+                    "command": "PYTHONPATH=src python -m pytest -q tests/test_requests.py -k 'merge_environment_settings or env_cert_bundles or proxy_env_vars_override_default'",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [
+                    "49 passed, 317 deselected in 0.83s"
+                  ],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "shell",
+                  "id": "call_67b7595d1009477e94b05c93cbf6dc8d",
+                  "status": "completed",
+                  "elapsed_seconds": 2.567,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 240,
+                  "input": {
+                    "command": "PYTHONPATH=src python -m pytest -q tests/test_utils.py -k 'proxi or proxy'",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [
+                    "75 passed, 12 skipped, 129 deselected in 0.52s"
+                  ],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "shell",
+                  "id": "call_685ba0829db543918330d92ae9ec72c3",
+                  "status": "completed",
+                  "elapsed_seconds": 0.058,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 755,
+                  "input": {
+                    "command": "git diff --check && git diff --stat && git diff -- src/requests/sessions.py",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca7e380001KNOZW424hdLnFu",
+              "usage": {
+                "input": 463,
+                "output": 53,
+                "reasoning": 81,
+                "cache": {
+                  "read": 16256,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 16853,
+              "assistant_span_seconds": 9.296,
+              "calls": []
+            }
+          ],
+          "tool_call_rounds": 8,
+          "tool_output_json_bytes": 42684
+        },
+        "rust": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 91045,
+          "assistant_requests": 9,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 9,
+          "regression_counts": {
+            "collected": 4,
+            "error": 0,
+            "executed": 4,
+            "failed": 0,
+            "passed": 4,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 38701,
+            "output": 2185,
+            "reasoning": 751,
+            "cache": {
+              "read": 49408,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.16862709913402796,
+            "container_launch_seconds": 0.23074960242956877,
+            "credential_transfer_seconds": 0.7505820859223604,
+            "worker_inclusive_seconds": 101.29421904031187,
+            "container_cleanup_seconds": 0.15389996208250523,
+            "startup_seconds": 2.345106196589768,
+            "agent_interval_seconds": 98.45838208403438,
+            "server_cleanup_seconds": 0.11511070653796196,
+            "offline_grading_seconds": 1.5810191361233592
+          },
+          "candidate_test_changes": [
+            "tests/test_session_environment.py"
+          ],
+          "outside_source_changes": [],
+          "id": "realdev-requests-proxy-isolation-v1-1-rust",
+          "task_id": "realdev-requests-proxy-isolation-v1",
+          "arm": "rust",
+          "execution": "runs/rust-tools-real-20261209-requests-pilot-v6",
+          "full_seconds": 104.30171072855592,
+          "requests": [
+            {
+              "id": "msg_25ca515fe001XmjSOueMoT9bkT",
+              "usage": {
+                "input": 2865,
+                "output": 61,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 2926,
+              "assistant_span_seconds": 2.702,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_e84ddfefaffa40389881e5ded56e741c",
+                  "status": "completed",
+                  "elapsed_seconds": 0.094,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 2555,
+                  "input": {
+                    "command": "git status --short; rg -n \"def merge_environment_settings|merge_environment_settings|no_proxy\" src/requests/sessions.py tests/test_requests.py tests/test_utils.py | head -100",
+                    "workdir": "/workspace"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca520a40016HG1k34rjNWm9Y",
+              "usage": {
+                "input": 4237,
+                "output": 114,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 4351,
+              "assistant_span_seconds": 3.742,
+              "calls": [
+                {
+                  "name": "code_tools_code_read",
+                  "id": "call_1f1f8eb727b240d48c3e18de7aac08e3",
+                  "status": "completed",
+                  "elapsed_seconds": 0.032,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 18719,
+                  "input": {
+                    "files": [
+                      {
+                        "path": "src/requests/sessions.py",
+                        "start_line": 1,
+                        "end_line": 100
+                      },
+                      {
+                        "path": "src/requests/sessions.py",
+                        "start_line": 740,
+                        "end_line": 790
+                      },
+                      {
+                        "path": "tests/test_requests.py",
+                        "start_line": 1,
+                        "end_line": 120
+                      },
+                      {
+                        "path": "tests/test_requests.py",
+                        "start_line": 830,
+                        "end_line": 1030
+                      },
+                      {
+                        "path": "tests/conftest.py"
+                      },
+                      {
+                        "path": "pyproject.toml"
+                      }
+                    ],
+                    "max_bytes": 23000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca52f570013vUIh8XFjcPAG0",
+              "usage": {
+                "input": 4273,
+                "output": 110,
+                "reasoning": 133,
+                "cache": {
+                  "read": 4224,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 8740,
+              "assistant_span_seconds": 10.363,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_fc8b0804570a40e39c87168b648d2845",
+                  "status": "completed",
+                  "elapsed_seconds": 0.041,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 3711,
+                  "input": {
+                    "command": "rg -n 'def test_.*(prox|merge|trust_env|session.*(stream|verify|cert))|class Test' tests/test_requests.py tests/test_utils.py tests/test_sessions.py; ls tests; cat setup.cfg",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": [
+                    "tests/test_sessions.py: IO error for operation on tests/test_sessions.py: No such file or directory (os error 2)"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca557e0001rGPReBLw4rhfSV",
+              "usage": {
+                "input": 1108,
+                "output": 1294,
+                "reasoning": 264,
+                "cache": {
+                  "read": 8576,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11242,
+              "assistant_span_seconds": 33.244,
+              "calls": [
+                {
+                  "name": "patch",
+                  "id": "call_3b494a9c2e424cfb93a9dead12a9e10b",
+                  "status": "completed",
+                  "elapsed_seconds": 0.038,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 132,
+                  "patch_paths": [
+                    "/workspace/src/requests/sessions.py",
+                    "/workspace/tests/test_session_environment.py"
+                  ],
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca5d9dc001SoL7Uv800cjiiE",
+              "usage": {
+                "input": 137,
+                "output": 83,
+                "reasoning": 20,
+                "cache": {
+                  "read": 11136,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11376,
+              "assistant_span_seconds": 10.581,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_92aece49eae04a089c1abe41d8bce7cd",
+                  "status": "completed",
+                  "elapsed_seconds": 1.586,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 3195,
+                  "input": {
+                    "command": "git diff -- src/requests/sessions.py; sed -n '2540,2610p' tests/test_requests.py; PYTHONPATH=src python -m pytest -q tests/test_session_environment.py tests/test_utils.py -k 'session_environment or prox'",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [
+                    "110 passed, 12 skipped, 129 deselected in 0.39s"
+                  ],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca6033f001m0MoWinzLB3OT3",
+              "usage": {
+                "input": 12110,
+                "output": 100,
+                "reasoning": 58,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 12268,
+              "assistant_span_seconds": 11.685,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_ce22422dc8124f48a0b7455cb83f0f65",
+                  "status": "completed",
+                  "elapsed_seconds": 1.965,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 2056,
+                  "input": {
+                    "command": "rg -n 'def test_.*(session|merge|setting|cert|stream)|merge_setting|trust_env' tests/test_requests.py | tail -65; git diff --check; PYTHONPATH=src python -m pytest -q tests/test_requests.py -k 'proxy_env_vars_override_default or session_close_proxy_clear or proxy_auth'",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [
+                    "10 passed, 319 deselected in 0.93s"
+                  ],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca630f5001Nh2TCpIUx9dMUs",
+              "usage": {
+                "input": 12741,
+                "output": 250,
+                "reasoning": 195,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 13186,
+              "assistant_span_seconds": 10.626,
+              "calls": [
+                {
+                  "name": "patch",
+                  "id": "call_9aee312c2de14ee2a3f820500f1ef6e3",
+                  "status": "completed",
+                  "elapsed_seconds": 0.011,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 104,
+                  "patch_paths": [
+                    "/workspace/tests/test_session_environment.py"
+                  ],
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca65a9c0015aGpqiSxu1VCF1",
+              "usage": {
+                "input": 1049,
+                "output": 126,
+                "reasoning": 81,
+                "cache": {
+                  "read": 12160,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 13416,
+              "assistant_span_seconds": 11.482,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_90f55aae896f4bb98cbe7e38a8c26cf5",
+                  "status": "completed",
+                  "elapsed_seconds": 2.702,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 408,
+                  "input": {
+                    "command": "PYTHONPATH=src python -m pytest -q tests/test_session_environment.py tests/test_utils.py -k 'session_environment or prox'; PYTHONPATH=src python -m pytest -q tests/test_requests.py::test_proxy_env_vars_override_default tests/test_requests.py::TestRequests::test_session_close_proxy_clear tests/test_requests.py::TestRequests::test_proxy_auth tests/test_requests.py::TestRequests::test_proxy_auth_empty_pass; git diff --check; git status --short",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [
+                    "111 passed, 12 skipped, 129 deselected in 0.31s",
+                    "7 passed in 0.42s"
+                  ],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca68783001g59hzI2UtpEc72",
+              "usage": {
+                "input": 181,
+                "output": 47,
+                "reasoning": 0,
+                "cache": {
+                  "read": 13312,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 13540,
+              "assistant_span_seconds": 3.732,
+              "calls": []
+            }
+          ],
+          "tool_call_rounds": 8,
+          "tool_output_json_bytes": 30880
+        }
+      },
+      "ratios_rust_over_native": {
+        "full_seconds": 1.0962001844050597,
+        "observed_tokens": 0.8961739489925487,
+        "assistant_requests": 1.0
+      },
+      "agent_ratio_rust_over_native": 1.113359923130238
+    },
+    {
+      "id": "realdev-requests-redirect-route-v1",
+      "label": "Requests redirect navigation",
+      "arms": {
+        "native": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 28486,
+          "assistant_requests": 5,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 14,
+          "regression_counts": {
+            "collected": 2,
+            "error": 0,
+            "executed": 2,
+            "failed": 0,
+            "passed": 2,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 9932,
+            "output": 890,
+            "reasoning": 0,
+            "cache": {
+              "read": 17664,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.19401711877435446,
+            "container_launch_seconds": 0.21759636607021093,
+            "credential_transfer_seconds": 0.7977426322177052,
+            "worker_inclusive_seconds": 29.809051524847746,
+            "container_cleanup_seconds": 0.19128767494112253,
+            "startup_seconds": 2.050342319533229,
+            "agent_interval_seconds": 27.270966390147805,
+            "server_cleanup_seconds": 0.11683473829180002,
+            "offline_grading_seconds": 1.6266969684511423
+          },
+          "candidate_test_changes": [],
+          "outside_source_changes": [],
+          "id": "realdev-requests-redirect-route-v1-1-native",
+          "task_id": "realdev-requests-redirect-route-v1",
+          "arm": "native",
+          "execution": "runs/rust-tools-real-20261209-requests-pilot-v6",
+          "full_seconds": 32.9731278270483,
+          "requests": [
+            {
+              "id": "msg_25ca97402001sDCuJBAAuFpbeZ",
+              "usage": {
+                "input": 388,
+                "output": 22,
+                "reasoning": 0,
+                "cache": {
+                  "read": 2944,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3354,
+              "assistant_span_seconds": 1.827,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_e6721fb08efc4001bb9fe965294ce4c3",
+                  "status": "completed",
+                  "elapsed_seconds": 0.025,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 350,
+                  "input": {
+                    "path": "/workspace",
+                    "limit": 100
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca97b380019cKMDzMIGP4cXx",
+              "usage": {
+                "input": 3453,
+                "output": 40,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3493,
+              "assistant_span_seconds": 2.396,
+              "calls": [
+                {
+                  "name": "grep",
+                  "id": "call_5a61d9c0c30544b2ba974b43a1fa04e0",
+                  "status": "completed",
+                  "elapsed_seconds": 0.027,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 421,
+                  "input": {
+                    "pattern": "def (resolve_redirects|rebuild_method|copy)\\(",
+                    "path": "/workspace/src",
+                    "limit": 40
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca984a0001i5G65M7sHu53eM",
+              "usage": {
+                "input": 404,
+                "output": 103,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3200,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3707,
+              "assistant_span_seconds": 3.784,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_1fc9438ecd8d48adb06d3dc2cdc912b6",
+                  "status": "completed",
+                  "elapsed_seconds": 0.038,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 12783,
+                  "input": {
+                    "path": "/workspace/src/requests/sessions.py",
+                    "offset": 100,
+                    "limit": 275
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_48250839df4449f58d012b9290a68cf5",
+                  "status": "completed",
+                  "elapsed_seconds": 0.032,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 3795,
+                  "input": {
+                    "path": "/workspace/src/requests/models.py",
+                    "offset": 310,
+                    "limit": 100
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                },
+                {
+                  "name": "read",
+                  "id": "call_200c030a31484c42ad575b82bb7a44b3",
+                  "status": "completed",
+                  "elapsed_seconds": 0.024,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 3643,
+                  "input": {
+                    "path": "/workspace/src/requests/sessions.py",
+                    "offset": 670,
+                    "limit": 85
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca993720015wF4LZwmldywgV",
+              "usage": {
+                "input": 5294,
+                "output": 492,
+                "reasoning": 0,
+                "cache": {
+                  "read": 2944,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 8730,
+              "assistant_span_seconds": 12.421,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_45df578d9618424d98c7ff384a03a419",
+                  "status": "completed",
+                  "elapsed_seconds": 0.476,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 968,
+                  "input": {
+                    "command": "PYTHONPATH=/workspace/src python - <<'PY'\nimport json\nfrom pathlib import Path\nimport requests\nfrom requests.adapters import BaseAdapter\nfrom requests.models import Response\n\nassert Path(requests.__file__).resolve().is_relative_to(Path('/workspace/src'))\n\nclass MemoryAdapter(BaseAdapter):\n    def __init__(self):\n        self.records = []\n        self.responses = iter([(302, '/middle'), (307, '../final#done'), (200, None)])\n\n    def send(self, request, **kwargs):\n        self.records.append({\n            'method': request.method,\n            'url': request.url,\n            'has_body': bool(request.body),\n            'has_content_type': 'Content-Type' in request.headers,\n        })\n        status, location = next(self.responses)\n        response = Response()\n        response.status_code = status\n        response.url = request.url\n        response.request = request\n        response._content = b''\n        response._content_consumed = True\n        if location is not None:\n            response.headers['Location'] = location\n        return response\n\n    def close(self):\n        pass\n\nadapter = MemoryAdapter()\nwith requests.Session() as session:\n    session.trust_env = False\n    session.mount('https://', adapter)\n    response = session.post(\n        'https://example.test/one/start#frag',\n        data=b'payload',\n        headers={'Content-Type': 'application/octet-stream'},\n        allow_redirects=True,\n    )\n    assert response.status_code == 200\n    assert len(adapter.records) == 3\nprint(json.dumps({'requests': adapter.records, 'sources': {\n    'redirect_loop': {'path': 'src/requests/sessions.py', 'symbol': 'SessionRedirectMixin.resolve_redirects'},\n    'method_policy': {'path': 'src/requests/sessions.py', 'symbol': 'SessionRedirectMixin.rebuild_method'},\n    'request_copy': {'path': 'src/requests/models.py', 'symbol': 'PreparedRequest.copy'},\n}}, indent=2))\nPY",
+                    "workdir": "/workspace"
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca9c402001CZBVuOeN6Sr6U4",
+              "usage": {
+                "input": 393,
+                "output": 233,
+                "reasoning": 0,
+                "cache": {
+                  "read": 8576,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 9202,
+              "assistant_span_seconds": 6.569,
+              "calls": []
+            }
+          ],
+          "tool_call_rounds": 4,
+          "tool_output_json_bytes": 21960
+        },
+        "rust": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 20071,
+          "assistant_requests": 4,
+          "failed_commands": 1,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 14,
+          "regression_counts": {
+            "collected": 2,
+            "error": 0,
+            "executed": 2,
+            "failed": 0,
+            "passed": 2,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 9984,
+            "output": 743,
+            "reasoning": 0,
+            "cache": {
+              "read": 9344,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.1810631537809968,
+            "container_launch_seconds": 0.21589200478047132,
+            "credential_transfer_seconds": 0.8365539675578475,
+            "worker_inclusive_seconds": 25.230503081344068,
+            "container_cleanup_seconds": 0.16150560043752193,
+            "startup_seconds": 2.1841643266379833,
+            "agent_interval_seconds": 22.533969949930906,
+            "server_cleanup_seconds": 0.11584104597568512,
+            "offline_grading_seconds": 2.3222548495978117
+          },
+          "candidate_test_changes": [],
+          "outside_source_changes": [],
+          "id": "realdev-requests-redirect-route-v1-1-rust",
+          "task_id": "realdev-requests-redirect-route-v1",
+          "arm": "rust",
+          "execution": "runs/rust-tools-real-20261209-requests-pilot-v6",
+          "full_seconds": 29.06647095736116,
+          "requests": [
+            {
+              "id": "msg_25ca90336001GEtygw7VAFLkOj",
+              "usage": {
+                "input": 3518,
+                "output": 65,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3583,
+              "assistant_span_seconds": 2.667,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_34d78c702a9749b0b7be595f7d7c28c4",
+                  "status": "completed",
+                  "elapsed_seconds": 0.038,
+                  "command_exit_code": 2,
+                  "success": false,
+                  "output_field": "content",
+                  "output_json_bytes": 803,
+                  "input": {
+                    "command": "ls -a; rg -n 'def (resolve_redirects|rebuild_method|copy)|class (SessionRedirectMixin|PreparedRequest)' requests src/requests 2>/dev/null",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca90db7001g54h9y3BWd8R2K",
+              "usage": {
+                "input": 332,
+                "output": 50,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3456,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3838,
+              "assistant_span_seconds": 2.457,
+              "calls": [
+                {
+                  "name": "code_tools_code_context",
+                  "id": "call_11fe47b730c64b38a75b6d3e3f26f067",
+                  "status": "completed",
+                  "elapsed_seconds": 0.048,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 8384,
+                  "input": {
+                    "names": [
+                      "SessionRedirectMixin.resolve_redirects",
+                      "SessionRedirectMixin.rebuild_method",
+                      "PreparedRequest.copy"
+                    ],
+                    "paths": [
+                      "src/requests"
+                    ],
+                    "max_bytes": 18000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": [],
+                  "context_footer": {
+                    "context": {
+                      "followed_bindings": 2,
+                      "loaded_modules": 2,
+                      "requested_names": 3,
+                      "runtime_verified": false,
+                      "source_roots": [
+                        ".",
+                        "src"
+                      ],
+                      "statuses": {
+                        "resolved_static": 3
+                      }
+                    },
+                    "continuation": null,
+                    "deferred_results": 0,
+                    "returned": 3,
+                    "total": 3
+                  }
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca9177b001SXjXEMIoefjbJy",
+              "usage": {
+                "input": 5694,
+                "output": 395,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 6089,
+              "assistant_span_seconds": 10.209,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_89f671e9a5914176b12a1f12f2f26d5b",
+                  "status": "completed",
+                  "elapsed_seconds": 0.481,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 968,
+                  "input": {
+                    "command": "PYTHONPATH=/workspace/src python - <<'PY'\nimport json\nfrom requests import Session, Response\nfrom requests.adapters import BaseAdapter\n\nrecords = []\nclass MemoryAdapter(BaseAdapter):\n    def send(self, request, **kwargs):\n        records.append(dict(method=request.method, url=request.url,\n                            has_body=bool(request.body),\n                            has_content_type='Content-Type' in request.headers))\n        status, location = [(302, '/middle'), (307, '../final#done'), (200, None)][len(records)-1]\n        response = Response()\n        response.status_code = status\n        response.url = request.url\n        response.request = request\n        response._content = b''\n        response._content_consumed = True\n        if location is not None:\n            response.headers['Location'] = location\n        return response\n    def close(self):\n        pass\n\nwith Session() as session:\n    session.trust_env = False\n    session.mount('https://', MemoryAdapter())\n    session.post('https://example.test/one/start#frag', data=b'payload',\n                 headers={'Content-Type': 'application/octet-stream'}, allow_redirects=True)\nprint(json.dumps({'requests': records, 'sources': {\n    'redirect_loop': {'path': 'src/requests/sessions.py', 'symbol': 'SessionRedirectMixin.resolve_redirects'},\n    'method_policy': {'path': 'src/requests/sessions.py', 'symbol': 'SessionRedirectMixin.rebuild_method'},\n    'request_copy': {'path': 'src/requests/models.py', 'symbol': 'PreparedRequest.copy'}\n}}, indent=2))\nPY",
+                    "workdir": "/workspace",
+                    "timeout": 120000
+                  },
+                  "test_summaries": [],
+                  "printed_discovery_errors": []
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca93f6c001hcrEBpjPphrluc",
+              "usage": {
+                "input": 440,
+                "output": 233,
+                "reasoning": 0,
+                "cache": {
+                  "read": 5888,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 6561,
+              "assistant_span_seconds": 6.867,
+              "calls": []
+            }
+          ],
+          "tool_call_rounds": 3,
+          "tool_output_json_bytes": 10155
+        }
+      },
+      "ratios_rust_over_native": {
+        "full_seconds": 0.8815199792334394,
+        "observed_tokens": 0.7045917292705188,
+        "assistant_requests": 0.8
+      },
+      "agent_ratio_rust_over_native": 0.8262989153942034
+    }
+  ],
+  "observed_expenditure_by_arm": {
+    "native": {
+      "full_seconds": 211.53085728734732,
+      "agent_interval_seconds": 188.77620950434357,
+      "observed_tokens": 214591,
+      "assistant_requests": 26
+    },
+    "rust": {
+      "full_seconds": 220.55483866576105,
+      "agent_interval_seconds": 196.2168069574982,
+      "observed_tokens": 208896,
+      "assistant_requests": 26
+    }
+  },
+  "real_stratum_descriptive_median_ratios": {
+    "full_seconds": 1.0542156325720136,
+    "observed_tokens": 0.9725167533546742,
+    "assistant_requests": 1.0
+  },
+  "combined16_estimate": null,
+  "tool_attributable_provider_tokens": null,
+  "independent_review": "Both Click and both Requests pairs checked read-only with no discrepancies; supplemental linkage/unchanged pins also checked.",
+  "setup": {
+    "zero_provider_inventory_controls": [
+      {
+        "path": "runs/rust-tools-real-20261209-click-inventory-v6-context-64/process.json",
+        "sha256": "5d2d52fe978503062e24af5b9ab0089149c998c7ffb6bee807a0fcc36dd794ac",
+        "seconds": 7.353953569196165,
+        "provider_calls": 0,
+        "status": 0
+      },
+      {
+        "path": "runs/rust-tools-real-20261209-requests-inventory-v6-context-64/process.json",
+        "sha256": "dd72af9fe315eb6c34a431c07c5c673a1917fdfcf272774482f931895dc0ac54",
+        "seconds": 7.14043165743351,
+        "provider_calls": 0,
+        "status": 0
+      }
+    ],
+    "public_rpc": {
+      "passed": true,
+      "real_model_calls": 0,
+      "profile": "context",
+      "binary_sha256": "b595776be91508f2a21f471f7f1dc9ce6331e1065f197a3483460272afb8dea6",
+      "workspace": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/click/project",
+      "tool_names": [
+        "code_apply",
+        "code_context",
+        "code_read"
+      ],
+      "query": {
+        "names": [
+          "click.echo"
+        ],
+        "max_bytes": 16000
+      },
+      "response_text_bytes": 4287,
+      "response_sha256": "870e93f18ea7d60765dc777a7b87442397e89036e61edebc8686820ce2166ebe",
+      "public_source_unchanged": true,
+      "process_exit": 0
+    },
+    "shared_study_network_setup_and_cleanup": [
+      {
+        "path": "runs/rust-tools-real-20261209-pilot-v3/network-68c49bb255504302956a080c69d399d0/setup-time.json",
+        "setup": {
+          "seconds": 0.42207575775682926
+        },
+        "cleanup": {
+          "seconds": 0.2679821467027068
+        }
+      },
+      {
+        "path": "runs/rust-tools-real-20261209-pilot-v3/network-fcf42d7fce414b699d1b9fd135d44ae7/setup-time.json",
+        "setup": {
+          "seconds": 0.3354586558416486
+        },
+        "cleanup": {
+          "seconds": 0.32395097333937883
+        }
+      },
+      {
+        "path": "runs/rust-tools-real-20261209-requests-pilot-v6/network-2e1028024fa04a6aa3909190c8972e8c/setup-time.json",
+        "setup": {
+          "seconds": 0.38544981461018324
+        },
+        "cleanup": {
+          "seconds": 0.29604448936879635
+        }
+      },
+      {
+        "path": "runs/rust-tools-real-20261209-requests-pilot-v6/network-c039d367b6774e49b08d6bdb6377916e/setup-time.json",
+        "setup": {
+          "seconds": 0.3557887999340892
+        },
+        "cleanup": {
+          "seconds": 0.27315215300768614
+        }
+      }
+    ],
+    "orchestration_errors": [
+      {
+        "time_ns": 1796850905252334337,
+        "error": "FileNotFoundError before protocol verification",
+        "cause": "Controller command typo used rust_tools-real instead of rust-tools-real in protocol path.",
+        "provider_calls": 0,
+        "containers_started": 0,
+        "corrected_without_rerunning_completed_attempts": true
+      }
+    ],
+    "old_smoke_setup_history": "Historical failures/success remain in parent setup_attempts; not counted again as v6 workflows."
+  },
+  "error_interpretation": [
+    "Three nonzero top-level shell exits: Rust Click intentional red, native Requests proxy intentional red, Rust Requests nav missing optional discovery path requests. All costs retained.",
+    "Additional printed embedded error: Rust Requests proxy rg tests/test_sessions.py absent, followed by successful ls/cat, so top-level shell exit0. It is not silently claimed successful at every subcommand.",
+    "Shell metadata exit does not enumerate every embedded subcommand failure; compound commands are assessed from preserved output.",
+    "No serving-proxy environment confound observed in these v6 failures; all canonical grades pass."
+  ],
+  "retrieval_findings": [
+    "Click nav: Rust discovery\u2192context4\u2192context6\u2192runtime\u2192final; native discovery/read batching also totals5requests. No code_read or repeated full source window in Rust; context calls retrieve disjoint helper definitions across shared files.",
+    "Click edit: discovery\u2192context6coremethods\u2192batch tests/globals/config. Native uses three retrieval rounds too. No repeat full core read; Rust extra test-only red workflow adds a request. Both use native patch, notcode_apply.",
+    "Requests proxy: Rust context0, one batched ordinary read then further shell discovery/test coverage. Native source and test discovery also spans multiple rounds; both9requests. No repeat full production window; tests/discovery revisit different ranges.",
+    "Requests nav: Rust discovery\u2192context3\u2192runtime\u2192final cuts5to4requests; lower observedtokens, stillnot2x. Native sessions.py ranges100-374 and670-754 are disjoint.",
+    "Across8workflows request totals are equal; compact source bytes do not imply fewer total tokens or lower latency. Byte/token attribution stays unknown."
+  ],
+  "timing_scope": "Full workflow and nested agent interval reported separately; old full results not recomputed. User-visible prompt-accepted\u2192final latency remains future preregistered design, not an alias for current agent interval.",
+  "uncertainty": "One repeat per arm/case; descriptive real-stratum medians only. Eightcontrols missing, no fullmatrix estimate, no confidence or efficacy claim.",
+  "raw_hash_manifest": "diagnostic-real-v6-hashes.json"
+}

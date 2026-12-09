@@ -1,0 +1,1075 @@
+{
+  "schema": "cami-v6-click-development-diagnostic/1",
+  "status": "4/16 terminal; not stopped; further paid work requires authorization/admission",
+  "implementation_commit": "9b28db99b17e326299b64bacbf617a5effc5d4dc",
+  "harness_commit": "e300b8accc4c3aa9f1baba5dfce3d359bc9d28c1",
+  "rust_sha256": "b595776be91508f2a21f471f7f1dc9ce6331e1065f197a3483460272afb8dea6",
+  "profile": "context",
+  "protocol_sha256": "2a5b6b721fcff7b1bbda5da9aef1c9e99802598a52012e15a8f0ebe5ea21695f",
+  "cases": [
+    {
+      "id": "realdev-click-color-route-v1",
+      "label": "Click navigation",
+      "arms": {
+        "native": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 25911,
+          "assistant_requests": 5,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 17,
+          "regression_counts": {
+            "collected": 2,
+            "error": 0,
+            "executed": 2,
+            "failed": 0,
+            "passed": 2,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 11962,
+            "output": 704,
+            "reasoning": 61,
+            "cache": {
+              "read": 13184,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.08195973746478558,
+            "container_launch_seconds": 0.19733891263604164,
+            "credential_transfer_seconds": 0.7214115336537361,
+            "worker_inclusive_seconds": 26.30807546991855,
+            "container_cleanup_seconds": 0.16079481970518827,
+            "startup_seconds": 1.7409252068027854,
+            "agent_interval_seconds": 24.08444066159427,
+            "server_cleanup_seconds": 0.11865989118814468,
+            "offline_grading_seconds": 1.2696566805243492
+          },
+          "full_seconds": 28.88767636846751,
+          "requests": [
+            {
+              "id": "msg_25c9cc9d50015rFYz5wvg3GrHv",
+              "usage": {
+                "input": 379,
+                "output": 22,
+                "reasoning": 0,
+                "cache": {
+                  "read": 2944,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3345,
+              "assistant_span_seconds": 2.25,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_3e88e3f61ae24bc2a1566374d4324d0f",
+                  "status": "completed",
+                  "elapsed_seconds": 0.024,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 310,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9cd2b100162v2wsoeqqx34E",
+              "usage": {
+                "input": 229,
+                "output": 45,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3200,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3474,
+              "assistant_span_seconds": 2.772,
+              "calls": [
+                {
+                  "name": "grep",
+                  "id": "call_b0f9e727e04446919d605681b87b00d5",
+                  "status": "completed",
+                  "elapsed_seconds": 0.035,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 662,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9cdd9b001NjuGLLtb7ScjDm",
+              "usage": {
+                "input": 326,
+                "output": 144,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3328,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3798,
+              "assistant_span_seconds": 4.303,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_9c38a3338cce4a3ebaedb8cfe092eccb",
+                  "status": "completed",
+                  "elapsed_seconds": 0.078,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 5247,
+                  "input": null
+                },
+                {
+                  "name": "read",
+                  "id": "call_af8462233c464d08a8f57a85d793cfc5",
+                  "status": "completed",
+                  "elapsed_seconds": 0.062,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 2403,
+                  "input": null
+                },
+                {
+                  "name": "read",
+                  "id": "call_7247d20f623947e4b98ec8faffbf2655",
+                  "status": "completed",
+                  "elapsed_seconds": 0.058,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 2918,
+                  "input": null
+                },
+                {
+                  "name": "grep",
+                  "id": "call_1396b465b84a4f109b0f79852d3b73a2",
+                  "status": "completed",
+                  "elapsed_seconds": 0.047,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 338,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9cee76001qGAR0fCA9eRyRh",
+              "usage": {
+                "input": 2911,
+                "output": 312,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3712,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 6935,
+              "assistant_span_seconds": 7.914,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_7a17788cd25b4c8bb97cade57889427a",
+                  "status": "completed",
+                  "elapsed_seconds": 0.055,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 3442,
+                  "input": null
+                },
+                {
+                  "name": "grep",
+                  "id": "call_994b4c47ddc8444fbfed3000fbba261f",
+                  "status": "completed",
+                  "elapsed_seconds": 0.038,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 1135,
+                  "input": null
+                },
+                {
+                  "name": "shell",
+                  "id": "call_d9282c9c7cfd4692ba02dc5a830f9a1f",
+                  "status": "completed",
+                  "elapsed_seconds": 0.248,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 180,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9d0d6a001svjU6nN4folpLV",
+              "usage": {
+                "input": 8117,
+                "output": 181,
+                "reasoning": 61,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 8359,
+              "assistant_span_seconds": 6.538,
+              "calls": []
+            }
+          ],
+          "tool_output_json_bytes": 16635,
+          "tool_call_rounds": 4
+        },
+        "rust": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 27177,
+          "assistant_requests": 5,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 17,
+          "regression_counts": {
+            "collected": 2,
+            "error": 0,
+            "executed": 2,
+            "failed": 0,
+            "passed": 2,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 7101,
+            "output": 597,
+            "reasoning": 23,
+            "cache": {
+              "read": 19456,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.08874198514968157,
+            "container_launch_seconds": 0.23940065316855907,
+            "credential_transfer_seconds": 2.3110762322321534,
+            "worker_inclusive_seconds": 27.489349120296538,
+            "container_cleanup_seconds": 0.18357328698039055,
+            "startup_seconds": 1.8919135760515928,
+            "agent_interval_seconds": 25.065305715426803,
+            "server_cleanup_seconds": 0.14044141676276922,
+            "offline_grading_seconds": 1.562409196048975
+          },
+          "full_seconds": 31.99816093966365,
+          "requests": [
+            {
+              "id": "msg_25c9c53c40018fUVHB7UKGyxEB",
+              "usage": {
+                "input": 3509,
+                "output": 50,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3559,
+              "assistant_span_seconds": 3.579,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_7fa5a4fe78214532b2f4ea7bdd95fcaf",
+                  "status": "completed",
+                  "elapsed_seconds": 0.078,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 784,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9c61d2001IjGstB0TPAiqzq",
+              "usage": {
+                "input": 323,
+                "output": 63,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3456,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3842,
+              "assistant_span_seconds": 2.776,
+              "calls": [
+                {
+                  "name": "code_tools_code_context",
+                  "id": "call_36dcdbe69def4f0ebc3d77d98b2cdc1f",
+                  "status": "completed",
+                  "elapsed_seconds": 0.04,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 7013,
+                  "input": {
+                    "names": [
+                      "echo",
+                      "resolve_color_default",
+                      "get_current_context",
+                      "should_strip_ansi"
+                    ],
+                    "paths": [
+                      "src/click/utils.py",
+                      "src/click/globals.py",
+                      "src/click/_compat.py"
+                    ],
+                    "max_bytes": 18000
+                  }
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9c6cbb001Hnyxhi7IhOtSwQ",
+              "usage": {
+                "input": 1813,
+                "output": 76,
+                "reasoning": 23,
+                "cache": {
+                  "read": 3712,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 5624,
+              "assistant_span_seconds": 6.911,
+              "calls": [
+                {
+                  "name": "code_tools_code_context",
+                  "id": "call_7a1e9b0598774ab495b1893e8dc54e55",
+                  "status": "completed",
+                  "elapsed_seconds": 0.053,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 3853,
+                  "input": {
+                    "names": [
+                      "Context.__enter__",
+                      "Context.__exit__",
+                      "push_context",
+                      "pop_context",
+                      "isatty",
+                      "_is_jupyter_kernel_output"
+                    ],
+                    "paths": [
+                      "src/click/core.py",
+                      "src/click/globals.py",
+                      "src/click/_compat.py"
+                    ],
+                    "max_bytes": 9000
+                  }
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9c87ce001w6MJ8hAKWMoJtb",
+              "usage": {
+                "input": 1230,
+                "output": 229,
+                "reasoning": 0,
+                "cache": {
+                  "read": 5504,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 6963,
+              "assistant_span_seconds": 6.266,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_e24851a1537d4e74ae7c921e4f5bf952",
+                  "status": "completed",
+                  "elapsed_seconds": 0.195,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 180,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9ca05e001LrHMzgwjBF1rza",
+              "usage": {
+                "input": 226,
+                "output": 179,
+                "reasoning": 0,
+                "cache": {
+                  "read": 6784,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 7189,
+              "assistant_span_seconds": 5.222,
+              "calls": []
+            }
+          ],
+          "tool_output_json_bytes": 11830,
+          "tool_call_rounds": 4
+        }
+      },
+      "ratios_rust_over_native": {
+        "full_seconds": 1.1076751390981174,
+        "observed_tokens": 1.0488595577167998,
+        "assistant_requests": 1.0
+      }
+    },
+    {
+      "id": "realdev-click-context-unwind-v1",
+      "label": "Click context cleanup",
+      "arms": {
+        "native": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 58601,
+          "assistant_requests": 7,
+          "failed_commands": 0,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 11,
+          "regression_counts": {
+            "collected": 3,
+            "error": 0,
+            "executed": 3,
+            "failed": 0,
+            "passed": 3,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 22993,
+            "output": 1209,
+            "reasoning": 95,
+            "cache": {
+              "read": 34304,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.12247586529701948,
+            "container_launch_seconds": 0.25559372175484896,
+            "credential_transfer_seconds": 0.8423851253464818,
+            "worker_inclusive_seconds": 51.496054836548865,
+            "container_cleanup_seconds": 0.3989328807219863,
+            "startup_seconds": 1.9734438695013523,
+            "agent_interval_seconds": 48.98724198527634,
+            "server_cleanup_seconds": 0.13128580432385206,
+            "offline_grading_seconds": 1.2427028184756637
+          },
+          "full_seconds": 54.5216374900192,
+          "requests": [
+            {
+              "id": "msg_25c9f78a10017jCoPH8ohI6lR6",
+              "usage": {
+                "input": 3263,
+                "output": 18,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3281,
+              "assistant_span_seconds": 1.983,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_58eedfbf92b14ff692375eecca353ad9",
+                  "status": "completed",
+                  "elapsed_seconds": 0.023,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 310,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f8098001uQdA7D6MWNf10a",
+              "usage": {
+                "input": 3365,
+                "output": 146,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3511,
+              "assistant_span_seconds": 4.835,
+              "calls": [
+                {
+                  "name": "grep",
+                  "id": "call_308980f60a304d349c3c09dd8ba3a398",
+                  "status": "completed",
+                  "elapsed_seconds": 0.065,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 1148,
+                  "input": null
+                },
+                {
+                  "name": "grep",
+                  "id": "call_ac68c5784fb741ad8aa5c5e5909bee14",
+                  "status": "completed",
+                  "elapsed_seconds": 0.049,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 1069,
+                  "input": null
+                },
+                {
+                  "name": "read",
+                  "id": "call_4a1d711eae164fa2bf670044b15772b1",
+                  "status": "completed",
+                  "elapsed_seconds": 0.035,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 2805,
+                  "input": null
+                },
+                {
+                  "name": "shell",
+                  "id": "call_06b5f4e35aa54bc58ada9576bace1704",
+                  "status": "completed",
+                  "elapsed_seconds": 0.036,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 41,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f938b0016sz3JvGeJrv89X",
+              "usage": {
+                "input": 1636,
+                "output": 104,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3328,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 5068,
+              "assistant_span_seconds": 3.956,
+              "calls": [
+                {
+                  "name": "read",
+                  "id": "call_5cda45c557c544bb9c03ed9424cbae80",
+                  "status": "completed",
+                  "elapsed_seconds": 0.037,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 8673,
+                  "input": null
+                },
+                {
+                  "name": "read",
+                  "id": "call_a53aa40f8ead4f228f37809dbd782152",
+                  "status": "completed",
+                  "elapsed_seconds": 0.042,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 11110,
+                  "input": null
+                },
+                {
+                  "name": "read",
+                  "id": "call_a64c66d94f574b04bb00d79b3d3cf296",
+                  "status": "completed",
+                  "elapsed_seconds": 0.031,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 2403,
+                  "input": null
+                },
+                {
+                  "name": "read",
+                  "id": "call_484afca35864458aae7be1f9efa6b62e",
+                  "status": "completed",
+                  "elapsed_seconds": 0.031,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 244,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9fa30d001TfPsbUy0LK3hv8",
+              "usage": {
+                "input": 5834,
+                "output": 767,
+                "reasoning": 54,
+                "cache": {
+                  "read": 4864,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11519,
+              "assistant_span_seconds": 19.789,
+              "calls": [
+                {
+                  "name": "patch",
+                  "id": "call_53fa4d12ea0d49f091144f3b3e5fd5d4",
+                  "status": "completed",
+                  "elapsed_seconds": 0.037,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 113,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9ff070001WuNn1npew283Ny",
+              "usage": {
+                "input": 156,
+                "output": 56,
+                "reasoning": 23,
+                "cache": {
+                  "read": 11392,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11627,
+              "assistant_span_seconds": 8.985,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_d0457e42255d490fa13c0202cabddc1a",
+                  "status": "completed",
+                  "elapsed_seconds": 1.669,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 305,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca0139e001uYlwArK0RsFh63",
+              "usage": {
+                "input": 156,
+                "output": 38,
+                "reasoning": 18,
+                "cache": {
+                  "read": 11520,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11732,
+              "assistant_span_seconds": 5.181,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_a163ef3449fc4fcab2bf2006ddb3bc4f",
+                  "status": "completed",
+                  "elapsed_seconds": 0.039,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 200,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25ca027ee0014hZKnUpDYi6DJM",
+              "usage": {
+                "input": 8583,
+                "output": 80,
+                "reasoning": 0,
+                "cache": {
+                  "read": 3200,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11863,
+              "assistant_span_seconds": 3.868,
+              "calls": []
+            }
+          ],
+          "tool_output_json_bytes": 28421,
+          "tool_call_rounds": 6
+        },
+        "rust": {
+          "quality": true,
+          "operational": true,
+          "usage_complete": true,
+          "observed_tokens": 70603,
+          "assistant_requests": 8,
+          "failed_commands": 1,
+          "failed_tool_calls": 0,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 11,
+          "regression_counts": {
+            "collected": 3,
+            "error": 0,
+            "executed": 3,
+            "failed": 0,
+            "passed": 3,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "session_tokens": {
+            "input": 30127,
+            "output": 1204,
+            "reasoning": 360,
+            "cache": {
+              "read": 38912,
+              "write": 0
+            }
+          },
+          "phases": {
+            "source_copy_and_git_seconds": 0.07857232354581356,
+            "container_launch_seconds": 0.23316651489585638,
+            "credential_transfer_seconds": 0.7142355730757117,
+            "worker_inclusive_seconds": 52.66720318235457,
+            "container_cleanup_seconds": 0.15274885948747396,
+            "startup_seconds": 2.0310894502326846,
+            "agent_interval_seconds": 50.1591492081061,
+            "server_cleanup_seconds": 0.11668786779046059,
+            "offline_grading_seconds": 1.230573583394289
+          },
+          "full_seconds": 55.188496040180326,
+          "requests": [
+            {
+              "id": "msg_25c9ea03b001Rds7u5vKL4YD6I",
+              "usage": {
+                "input": 3449,
+                "output": 94,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 3543,
+              "assistant_span_seconds": 3.326,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_3b55febfbbe34d13ab95b53eec273ad0",
+                  "status": "completed",
+                  "elapsed_seconds": 0.065,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 1593,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9ead65001QQ5IikBpa1gNGH",
+              "usage": {
+                "input": 3968,
+                "output": 59,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 4027,
+              "assistant_span_seconds": 4.289,
+              "calls": [
+                {
+                  "name": "code_tools_code_context",
+                  "id": "call_4a1726208c1b4bbeabcb0382f9298d69",
+                  "status": "completed",
+                  "elapsed_seconds": 0.068,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 7611,
+                  "input": {
+                    "names": [
+                      "Context.__enter__",
+                      "Context.__exit__",
+                      "Context.scope",
+                      "Context.with_resource",
+                      "Context.call_on_close",
+                      "Context.close"
+                    ],
+                    "paths": [
+                      "src/click/core.py"
+                    ],
+                    "max_bytes": 18000
+                  }
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9ebe3c0014G0M0DdtsQLYg5",
+              "usage": {
+                "input": 5981,
+                "output": 74,
+                "reasoning": 0,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 6055,
+              "assistant_span_seconds": 3.505,
+              "calls": [
+                {
+                  "name": "code_tools_code_read",
+                  "id": "call_63da18f578b94f2f9f36e90fbbdd45f3",
+                  "status": "completed",
+                  "elapsed_seconds": 0.006,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 15942,
+                  "input": {
+                    "files": [
+                      {
+                        "path": "tests/test_context.py"
+                      },
+                      {
+                        "path": "src/click/globals.py"
+                      },
+                      {
+                        "path": "pyproject.toml",
+                        "start_line": 1,
+                        "end_line": 200
+                      },
+                      {
+                        "path": "tox.ini",
+                        "start_line": 1,
+                        "end_line": 160
+                      }
+                    ],
+                    "max_bytes": 26000
+                  }
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9ecc04001Tv76tfo1mE5gEv",
+              "usage": {
+                "input": 3994,
+                "output": 684,
+                "reasoning": 336,
+                "cache": {
+                  "read": 5888,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 10902,
+              "assistant_span_seconds": 22.049,
+              "calls": [
+                {
+                  "name": "patch",
+                  "id": "call_e2ea0de1375d470e82e2bbc99d2566ca",
+                  "status": "completed",
+                  "elapsed_seconds": 0.02,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 92,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f2240001L8scQ3Ke0nIhzk",
+              "usage": {
+                "input": 172,
+                "output": 51,
+                "reasoning": 0,
+                "cache": {
+                  "read": 10752,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 10975,
+              "assistant_span_seconds": 4.011,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_aeddc33141b240d7948a1530b49ce79a",
+                  "status": "completed",
+                  "elapsed_seconds": 1.1,
+                  "command_exit_code": 1,
+                  "success": false,
+                  "output_field": "content",
+                  "output_json_bytes": 2629,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f3202001liqZ10u5Xo4rjO",
+              "usage": {
+                "input": 599,
+                "output": 109,
+                "reasoning": 0,
+                "cache": {
+                  "read": 10880,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11588,
+              "assistant_span_seconds": 3.638,
+              "calls": [
+                {
+                  "name": "patch",
+                  "id": "call_7645f6904fe34c8c864efb9806cca9ce",
+                  "status": "completed",
+                  "elapsed_seconds": 0.03,
+                  "command_exit_code": null,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 88,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f4050001YMS73E2uKYOu93",
+              "usage": {
+                "input": 219,
+                "output": 60,
+                "reasoning": 0,
+                "cache": {
+                  "read": 11392,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11671,
+              "assistant_span_seconds": 4.473,
+              "calls": [
+                {
+                  "name": "shell",
+                  "id": "call_2cf654516a7142af9c5f447724824855",
+                  "status": "completed",
+                  "elapsed_seconds": 1.241,
+                  "command_exit_code": 0,
+                  "success": true,
+                  "output_field": "content",
+                  "output_json_bytes": 383,
+                  "input": null
+                }
+              ]
+            },
+            {
+              "id": "msg_25c9f51d9001aYqhkngh3oQUHM",
+              "usage": {
+                "input": 11745,
+                "output": 73,
+                "reasoning": 24,
+                "cache": {
+                  "read": 0,
+                  "write": 0
+                }
+              },
+              "observed_tokens": 11842,
+              "assistant_span_seconds": 4.57,
+              "calls": []
+            }
+          ],
+          "tool_output_json_bytes": 28338,
+          "tool_call_rounds": 7
+        }
+      },
+      "ratios_rust_over_native": {
+        "full_seconds": 1.0122310807389672,
+        "observed_tokens": 1.2048087916588455,
+        "assistant_requests": 1.1428571428571428
+      }
+    }
+  ],
+  "independent_review": "Both Click pairs independently checked read-only: usage, source policy, quality and red-test sequence; no discrepancies.",
+  "tool_attributable_provider_tokens": null,
+  "notes": [
+    "Two disclosed development cases, one repeat per arm; no 2x or general efficacy claim.",
+    "Five assistant requests in both navigation arms. Edit Rust8/native7; intentional red regression test only Rust.",
+    "All recorded auth/startup/agent/tool/cleanup/grade costs retained. Phase intervals are nested; do not sum again or subtract.",
+    "Observed total includes input/output/reasoning/cache-read/cache-write. Raw provider retries/billing unknown.",
+    "Bytes are serialized tool content measurements, not token attribution.",
+    "Rust nav used two context calls (4+6 names), no code_read. Edit used six core methods once plus one batch read of tests/globals/pyproject/tox, no repeat core read.",
+    "Native edit reads core/tests/globals once each after grep discovery. Both arms use native patch; code_apply unused.",
+    "Rust edit red check: tests/test_context.py -k cleanup_error --maxfail=1 ->1failed/23deselected before production fix; after fix context/commands/basic ->143passed.",
+    "Native edit source+tests one patch; context/chain/commands/basic ->162passed/1xfailed, then git diff check.",
+    "Candidate-authored tests are reported separately and canonical tests/config restored for trusted11+3 grade."
+  ],
+  "raw_hashes": {
+    "runs/rust-tools-real-20261209-protocol-v3/protocol.json": "2a5b6b721fcff7b1bbda5da9aef1c9e99802598a52012e15a8f0ebe5ea21695f",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-native/result.json": "d23ff10cd41efa61d60fbca09dc8929b7b20104d12b35fcfd3683f43cbb1cd5f",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-native/timing.json": "655971d2196ccd666f039d75fd99fa06f5f3280daca89c6da216f95366396dd4",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-native/submission-inventory.json": "8498fbbbda224cc814aa11f718d29b1260e6f97826f5397c793647886c010f54",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-native/grade-result.json": "c0ab4f6fdc7c8f356f047126a65142ad497fc8dcdd24ff8bbd9002a4daa085df",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-native/evidence/messages.json": "72d6a80ea819daf327f80153d3f1ebd4463a20dad6f2a94badbdb6370b645546",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-native/evidence/message-pages.json": "1969e662cbfc7f096b54dda452e88298b0691df21a1f554b356dbdfc1bfbd082",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-native/evidence/session.json": "4a457c517183c3bdf5a2aa9bd1846cf561b82107c06805965315c4903d7699a4",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-native/evidence/plugin-readiness.json": "3153a94feca339c1b0b01fce2cea93893afd4ef51e2d0f43ad7641bb1811767d",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-rust/result.json": "6d6171f9f7c0412f38064d8719f214917167b31c877528948eecba7c198169d6",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-rust/timing.json": "9d443e366c059812f3987f07108c2388e045dce9ef97981b26883faa5077f32a",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-rust/submission-inventory.json": "8498fbbbda224cc814aa11f718d29b1260e6f97826f5397c793647886c010f54",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-rust/grade-result.json": "7afec81b7bb3e53e7fe18678f025b9c4d9338b8a695ef7820e1504450a818938",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-rust/evidence/messages.json": "ab8080daf5622299146cb6736904dd156ece8b16176c3b1b89d73a0c492a8c13",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-rust/evidence/message-pages.json": "cb5781f179575b53b22905452248b5e556cc82611e4f8d0eb2c3a41c943aeb48",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-rust/evidence/session.json": "ed3f96f5e08413bfa3413e4877df3bb1d9dbb5f7495a59807d010ddb89a88a3a",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-color-route-v1-1-rust/evidence/plugin-readiness.json": "2d9b0878d5464a7aaa2e273898734d15bb2a47f044ae568e926d5cdced403247",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-native/result.json": "7214b37c071abc1cb91381d675e05c8e5b94f453d26e475d3a7ff30b635ff605",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-native/timing.json": "26685cf512c98340cb4844cb91f35f5bb4c96727ef7bf7f059de480eebbd2523",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-native/submission-inventory.json": "7b976a77587298e2dec96d96084e7b1f4134d057f0b03e6adf2e8be08f8af6a5",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-native/grade-result.json": "9bf01ea1f769d0afdc5975a1cc7cc5511b2e7fee727625d85970b65f9fa2d9e4",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-native/evidence/messages.json": "4016728cddfadb7aefa3d5c8c6b0af1e5115303932492381a708f39af21f8e7a",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-native/evidence/message-pages.json": "52a2599185dd0ca45006e80a1a2083da44a8ffa1cbd4a53aae836a54eda6400b",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-native/evidence/session.json": "89e3e8c9ea5917270e504eb65c2cd3d7c32f71190c3607b12398af4dc98cf12c",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-native/evidence/plugin-readiness.json": "5c0c9e067f93b34d0f75c987f14810bcdafb557776c5f3730a8d852f51b79705",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-rust/result.json": "3cc6650adc70b12da844e53bd7204308d3ff1add8263e46c8cdbb18fa2e31f46",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-rust/timing.json": "0bd5a0a7e6b03bddd18552e95388f142958632dbfc5cfdcdac1913a287b643e3",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-rust/submission-inventory.json": "92ab0400acee025ca7d226c831b4bc1a5073ab678da5b57d61e2bd65553be8e6",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-rust/grade-result.json": "9bf01ea1f769d0afdc5975a1cc7cc5511b2e7fee727625d85970b65f9fa2d9e4",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-rust/evidence/messages.json": "87ded79a9360e4fd3e07b6bfd600a0a3c57e81ca468895a97bbeafb6ef7942b4",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-rust/evidence/message-pages.json": "42b84c243b719acd9c8fd9d4711a4301a29258e56f6c0780f5deecb95db43bf2",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-rust/evidence/session.json": "acc3fb8d87390aaf8dd1e40cd3fb1947c870f7c73dcfc5e3e1ecfca61d062ecb",
+    "runs/rust-tools-real-20261209-pilot-v3/realdev-click-context-unwind-v1-1-rust/evidence/plugin-readiness.json": "6d10e76dd296c3a0642702bc7283634eec451400330fc11f58848adacab66738"
+  }
+}
