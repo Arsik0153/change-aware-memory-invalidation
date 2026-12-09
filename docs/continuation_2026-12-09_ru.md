@@ -124,6 +124,45 @@ Remote root checkout при проверке: `origin`,
 
 ## Текущее продолжение Rust/OpenCode
 
+[V7 diagnostic](../reports/rust-tools-development-20261209/diagnostic-real-v7.md)
+остановлен на **8/16**: все real quality/source/usage проверки пройдены, восемь
+controls не запускались. Не heldout, не независимая приёмка, n=1; цель 2× не достигнута.
+Primary был объявлен до seal: client-observed task latency по существующему
+`phases.agent_interval_seconds` с HTTP/polling/capture и total observed tokens.
+Full workflow остаётся обязательным secondary; старые scopes не переобозначены.
+Real-only описательные медианы Rust/native: client 0,871425, tokens 0,906656,
+full 0,905395; это не оценка всей незавершённой 16-матрицы.
+
+Global spend, не estimator: Rust client 180,476166 с / full 203,279788 с /
+191 705 токенов / 23 requests; native 171,785922 с / 194,427710 с /
+191 408 токенов / 24 requests. Proxy-регрессия, missing test-file discovery и
+необязательный отсутствующий Black сохранены; environment не менялся.
+Published source может email-маскироваться после execution: не заявлять все bodies
+byte-exact или exercised range-dedup без evidence. Bytes не заменяют tokens.
+
+Product `e2988dff5b23d58536b0736e760c6c7ac2f62128`, harness `a5ca6e6`,
+docs `ac4396fff4d6401f3e497bdf9f5ad6fd6446ac96`, Rust 0.7.0 SHA-256
+`d13d229b0e7875f1254ba2834772436b4bbeea2caba5e3c11ea0869b9dc48d54`.
+Backup: `runs/rust-tools-real-20261209-protocol-v4/runtime/cami-code-tools-v7`.
+Один full16 protocol SHA `51c6ffb3fa5bcbd9aa02bef1957a453e58339281b5ec817cdbd6526ff255515b`,
+execution `runs/rust-tools-real-20261209-pilot-v4`, `STOPPED.json` блокирует продолжение.
+Все три images имели proof; deferred не было. Graph interpretation и оговорка
+«53 checks до последнего простого hard-cap guard, после него release build»
+сохранены до seal. Независимые аудиты всех пар расхождений не нашли.
+Новых paid runs до нового пакета/протокола нет. Цель остаётся активной; следующий
+lifecycle пакет пока только проектируется, warm execution не реализован.
+
+Premise screening, не physical bound: 23/24 requests и normalized prompt totals
+185 851/186 073 почти не сократились; сумма Rust MCP tool-state intervals около
+0,280 с. Reviewer обнаружил 98 B exact structured-source overlap; это не весь
+semantic/context replay и не raw provider attribution. При прежних rounds/base
+prefix renderer-only compaction не подтверждает 2×, что мотивирует другой
+архитектурный уровень lifecycle/context. Более короткие prompts могут влиять на
+provider latency; нулевой эффект не утверждается. Условный 119k counterfactual
+не используется как estimator или доказанная нижняя граница.
+
+### Предыдущий v6 diagnostic
+
 [V6 real diagnostic](../reports/rust-tools-development-20261209/diagnostic-real-v6.md)
 остановлен после **8/16** исходных попыток: четыре real dev cases завершены,
 восемь tiny controls не запускались. Все quality/source/usage проверки пройдены;
