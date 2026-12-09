@@ -16,21 +16,51 @@ fn catalog() -> Value {
     json!({"tools":[
         tool_schema("code_find","Search several literal/regex queries together and return merged exact source windows. Empty queries lists files. Gitignore/.ignore honored; hidden and symlinks excluded. Expand with code_read. Follow continuation for remaining results.",json!({
             "queries":{"type":"array","maxItems":8,"items":{"type":"string"}},
-            "paths":{"type":"array","items":{"type":"string"},"description":"Optional relative file/directory prefixes"},
+            "paths":{"type":"array","items":{"type":"string"},"description":"File/directory prefixes, relative to workspace or absolute inside it; workspace root itself searches all files"},
             "regex":{"type":"boolean","default":false},"ignore_case":{"type":"boolean","default":false},
             "context":{"type":"integer","minimum":0,"maximum":30,"default":3},"max_results":{"type":"integer","minimum":1,"maximum":200,"default":20},"max_bytes":page,"cursor":cursor
         }),json!([])),
         tool_schema("code_read","Read exact current UTF-8 files in one call. Line ranges are inclusive, default whole file; raw returns exact UTF-8 chunks with byte offsets. Repeat unchanged arguments with continuation. expected_sha256 rejects stale observations. Explicit paths can read ignored/hidden files.",json!({
             "files":{"type":"array","minItems":1,"maxItems":32,"items":{"type":"object","properties":{
-                "path":{"type":"string"},"start_line":{"type":"integer","minimum":1},"end_line":{"type":"integer","minimum":1},"raw":{"type":"boolean","default":false},"expected_sha256":{"type":"string"}
+                "path":{"type":"string","description":"Workspace-relative or absolute inside workspace; symlinks and parent traversal rejected"},"start_line":{"type":"integer","minimum":1},"end_line":{"type":"integer","minimum":1},"raw":{"type":"boolean","default":false},"expected_sha256":{"type":"string"}
             },"required":["path"],"additionalProperties":false}},"max_bytes":page,"cursor":cursor
         }),json!(["files"])),
         tool_schema("code_apply","Replace unique exact old text in existing UTF-8 files using required current sha256. Replacements refer to original bytes and cannot overlap. Validates entire batch, stages, revalidates then atomically renames each file. Batch is not crash-atomic; external writers must be quiescent. Returns fresh change windows. Native editing remains available for new/delete files.",json!({
             "files":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","properties":{
-                "path":{"type":"string"},"expected_sha256":{"type":"string"},"replacements":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","properties":{"old":{"type":"string","minLength":1},"new":{"type":"string"}},"required":["old","new"],"additionalProperties":false}}
+                "path":{"type":"string","description":"Workspace-relative or absolute inside workspace; symlinks and parent traversal rejected"},"expected_sha256":{"type":"string"},"replacements":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","properties":{"old":{"type":"string","minLength":1},"new":{"type":"string"}},"required":["old","new"],"additionalProperties":false}}
             },"required":["path","expected_sha256","replacements"],"additionalProperties":false}}
         }),json!(["files"]))
     ]})
+}
+/// Keep literal source readable. Only small dynamic metadata is JSON, in one footer.
+fn display_result(value: &Value) -> String {
+    let mut text = value["text"].as_str().unwrap_or_default().to_owned();
+    let mut metadata = serde_json::Map::new();
+    for key in ["returned", "total", "continuation", "changed"] {
+        if let Some(value) = value.get(key) {
+            metadata.insert(key.into(), value.clone());
+        }
+    }
+    if let Some(details) = value.get("details") {
+        for key in ["scanned_bytes", "skipped_count", "skipped_first_10"] {
+            if let Some(value) = details.get(key) {
+                metadata.insert(key.into(), value.clone());
+            }
+        }
+    }
+    if value.get("atomicity").is_some() {
+        metadata.insert(
+            "atomicity".into(),
+            json!("per-file rename; batch not atomic"),
+        );
+    }
+    if !text.ends_with('\n') {
+        text.push('\n');
+    }
+    text.push_str("[cami ");
+    text.push_str(&Value::Object(metadata).to_string());
+    text.push_str("]\n");
+    text
 }
 fn dispatch(workspace: &Workspace, phase: &mut u8, message: &Value) -> Result<Value> {
     let method = message
@@ -72,7 +102,7 @@ fn dispatch(workspace: &Workspace, phase: &mut u8, message: &Value) -> Result<Va
             };
             Ok(match result {
                 Ok(value) => {
-                    json!({"content":[{"type":"text","text":value.to_string()}],"isError":false})
+                    json!({"content":[{"type":"text","text":display_result(&value)}],"isError":false})
                 }
                 Err(error) => json!({"content":[{"type":"text","text":error}],"isError":true}),
             })

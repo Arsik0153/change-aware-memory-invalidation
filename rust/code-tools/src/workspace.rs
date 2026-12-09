@@ -14,19 +14,6 @@ pub const MAX_FILE: u64 = 4 * 1024 * 1024;
 pub fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
-pub fn relative(path: &str) -> Result<PathBuf> {
-    if path.is_empty() || path.contains('\0') {
-        return Err("nonempty relative path required".into());
-    }
-    let p = Path::new(path);
-    if p.components().any(|c| !matches!(c, Component::Normal(_)))
-        || p.is_absolute()
-        || p.components().any(|c| c.as_os_str() == ".git")
-    {
-        return Err(format!("path rejected: {path}"));
-    }
-    Ok(p.to_owned())
-}
 fn cstr(s: &std::ffi::OsStr) -> Result<CString> {
     CString::new(s.as_bytes()).map_err(|_| "NUL in path".into())
 }
@@ -78,9 +65,61 @@ impl Workspace {
         }
         Ok(())
     }
+    /// Normalize natural caller paths before any operation, without resolving symlinks.
+    pub fn normalize(&self, path: &str, allow_root: bool) -> Result<String> {
+        if path.contains('\0') {
+            return Err("NUL in path".into());
+        }
+        let supplied = Path::new(path);
+        if supplied
+            .components()
+            .any(|c| matches!(c, Component::ParentDir))
+        {
+            return Err(format!("parent traversal rejected: {path}"));
+        }
+        let relative = if supplied.is_absolute() {
+            supplied
+                .strip_prefix(&self.root)
+                .map_err(|_| format!("path outside workspace: {path}"))?
+        } else {
+            supplied
+        };
+        let mut normalized = PathBuf::new();
+        for component in relative.components() {
+            match component {
+                Component::CurDir => (),
+                Component::Normal(name) if name != ".git" => normalized.push(name),
+                _ => return Err(format!("path rejected: {path}")),
+            }
+        }
+        if normalized.as_os_str().is_empty() && !allow_root {
+            return Err(
+                "file path required; workspace root is only valid for code_find paths".into(),
+            );
+        }
+        normalized
+            .to_str()
+            .map(str::to_owned)
+            .ok_or_else(|| "non UTF-8 path".into())
+    }
+    pub fn check_search_path(&self, path: &str) -> Result<()> {
+        if path.is_empty() {
+            return self.check_root();
+        }
+        let (dir, name) = self.parent(path)?;
+        let file = open_at(&dir, &name, libc::O_RDONLY | libc::O_NONBLOCK, 0)
+            .map_err(|e| format!("{path}: {e}"))?;
+        let kind = io(file.metadata())?;
+        if !kind.is_file() && !kind.is_dir() {
+            return Err(format!(
+                "{path}: search path requires regular file or directory"
+            ));
+        }
+        Ok(())
+    }
     pub fn parent(&self, path: &str) -> Result<(File, std::ffi::OsString)> {
         self.check_root()?;
-        let path = relative(path)?;
+        let path = PathBuf::from(self.normalize(path, false)?);
         let mut dir = io(self.root_fd.try_clone())?;
         let parts: Vec<_> = path.components().collect();
         for part in &parts[..parts.len() - 1] {

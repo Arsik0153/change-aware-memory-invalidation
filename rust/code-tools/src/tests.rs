@@ -273,3 +273,103 @@ fn overlapping_occurrences_and_hardlinks_are_not_unique_edit_targets() {
             .contains("hard-linked")
     );
 }
+
+#[test]
+fn absolute_inside_paths_work_for_find_read_apply_and_aliases_are_duplicates() {
+    let d = tempdir().unwrap();
+    fs::create_dir(d.path().join("src")).unwrap();
+    fs::write(d.path().join("src/a"), "timeout = 5\n").unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    let absolute = d.path().join("src/a").to_str().unwrap().to_owned();
+    for prefix in [
+        d.path().to_str().unwrap(),
+        ".",
+        "",
+        "src",
+        "./src",
+        d.path().join("src").to_str().unwrap(),
+    ] {
+        let result = call(&w, "find", json!({"queries":["timeout"],"paths":[prefix]})).unwrap();
+        assert_eq!(result["total"], 1, "{prefix}");
+        assert!(result["text"].as_str().unwrap().contains("src/a:"));
+    }
+    let r = call(&w, "read", json!({"files":[{"path":absolute}]})).unwrap();
+    assert!(r["text"].as_str().unwrap().starts_with("src/a:"));
+    let hash = w.read("src/a").unwrap().hash;
+    assert!(call(
+        &w,
+        "apply",
+        json!({"files":[edit("src/a",&hash,"5","6"),edit(&absolute,&hash,"5","6")]})
+    )
+    .unwrap_err()
+    .contains("duplicate"));
+    call(
+        &w,
+        "apply",
+        json!({"files":[edit(&absolute,&hash,"5","6")]}),
+    )
+    .unwrap();
+    assert_eq!(w.read("src/a").unwrap().text, "timeout = 6\n");
+}
+#[test]
+fn natural_paths_still_reject_outside_traversal_and_symlinks_for_every_operation() {
+    let d = tempdir().unwrap();
+    let outside = tempdir().unwrap();
+    fs::write(outside.path().join("a"), "secret").unwrap();
+    fs::write(d.path().join("a"), "local").unwrap();
+    symlink(outside.path(), d.path().join("alias")).unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    let hash = w.read("a").unwrap().hash;
+    let prefix_sibling = format!("{}-other/a", d.path().display());
+    for path in [
+        outside.path().join("a").display().to_string(),
+        format!("{}/../a", d.path().display()),
+        format!("{}/alias/a", d.path().display()),
+        prefix_sibling,
+        "alias/a".into(),
+        format!("{}/.git/config", d.path().display()),
+    ] {
+        assert!(
+            call(&w, "find", json!({"paths":[path]})).is_err(),
+            "find {path}"
+        );
+        assert!(
+            call(&w, "read", json!({"files":[{"path":path}]})).is_err(),
+            "read {path}"
+        );
+        assert!(
+            call(
+                &w,
+                "apply",
+                json!({"files":[edit(&path,&hash,"local","new")]})
+            )
+            .is_err(),
+            "apply {path}"
+        );
+    }
+    assert_eq!(
+        fs::read_to_string(outside.path().join("a")).unwrap(),
+        "secret"
+    );
+    assert_eq!(w.read("a").unwrap().text, "local");
+}
+#[test]
+fn plain_display_keeps_literal_source_and_explicit_dynamic_metadata() {
+    let source = "a:1-2 sha256=example bytes=22 final_newline=true\nvalue = \"quoted\"\nnext\n";
+    let value = json!({"text":source,"returned":1,"total":3,"continuation":"cursor-value","details":{"scanned_bytes":22,"skipped_count":2,"skipped_first_10":[{"path":"bin","reason":"NUL"}]}});
+    let displayed = display_result(&value);
+    assert!(displayed.starts_with(source));
+    assert!(!displayed.contains("\\\"quoted\\\""));
+    let footer = displayed
+        .lines()
+        .last()
+        .unwrap()
+        .strip_prefix("[cami ")
+        .unwrap()
+        .strip_suffix(']')
+        .unwrap();
+    let metadata: Value = serde_json::from_str(footer).unwrap();
+    assert_eq!(metadata["continuation"], "cursor-value");
+    assert_eq!(metadata["skipped_count"], 2);
+    assert_eq!(metadata["returned"], 1);
+}

@@ -1,4 +1,4 @@
-use crate::workspace::{digest, relative, Result, Workspace};
+use crate::workspace::{digest, Result, Workspace};
 use ignore::WalkBuilder;
 use regex::RegexBuilder;
 use serde::Deserialize;
@@ -167,7 +167,7 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
         .ok_or("arguments must be object")?
         .remove("cursor");
     let key = digest(key_args.to_string().as_bytes());
-    let a: Find = parse(args)?;
+    let mut a: Find = parse(args)?;
     limit(a.max_bytes)?;
     workspace.check_root()?;
     if a.queries.len() > 8 || a.context > 30 || a.max_results == 0 || a.max_results > 200 {
@@ -188,8 +188,13 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
                 .map_err(|e| e.to_string())
         })
         .collect::<Result<_>>()?;
+    a.paths = a
+        .paths
+        .iter()
+        .map(|p| workspace.normalize(p, true))
+        .collect::<Result<_>>()?;
     for path in &a.paths {
-        relative(path)?;
+        workspace.check_search_path(path)?;
     }
     let mut paths = Vec::new();
     for entry in WalkBuilder::new(&workspace.root)
@@ -216,7 +221,7 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
             && !a
                 .paths
                 .iter()
-                .any(|p| rel == *p || Path::new(&rel).starts_with(p))
+                .any(|p| p.is_empty() || rel == *p || Path::new(&rel).starts_with(p))
         {
             continue;
         }
@@ -334,7 +339,8 @@ pub fn read(workspace: &Workspace, args: Value) -> Result<Value> {
     }
     let mut units = Vec::new();
     let mut revision = String::new();
-    for spec in a.files {
+    for mut spec in a.files {
+        spec.path = workspace.normalize(&spec.path, false)?;
         let source = workspace.read(&spec.path)?;
         if spec
             .expected_sha256
@@ -447,7 +453,8 @@ pub fn apply(workspace: &Workspace, args: Value) -> Result<Value> {
     let mut identities = BTreeSet::new();
     let mut plans = Vec::new();
     let mut report = String::new();
-    for f in a.files {
+    for mut f in a.files {
+        f.path = workspace.normalize(&f.path, false)?;
         if !names.insert(f.path.clone()) {
             return Err("duplicate file path".into());
         }

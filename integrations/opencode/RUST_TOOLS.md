@@ -1,6 +1,6 @@
 # Rust code tools for OpenCode
 
-This opt-in path provides a long-lived Rust stdio MCP server with three tools:
+This opt-in v0.2.0 path provides a long-lived Rust stdio MCP server with three tools:
 `code_find`, `code_read`, and `code_apply`. It reads the live worktree, including
 uncommitted and untracked files. It does not inject source into every model
 request, store solutions, require an AST/index, or launch a model itself.
@@ -56,9 +56,12 @@ Tool errors return `isError: true`, never a successful empty search.
 ## Operations
 
 Tool arguments below are the `arguments` object of an MCP `tools/call` request.
-The tool result's text is a JSON object containing human-readable `text` plus
-pagination or edit metadata. All schemas, wrappers, metadata, and continuation
-calls are model-visible and must be charged in measurements.
+The tool result's text contains literal source windows followed by one metadata
+footer, formatted as `[cami {...}]`. Source is not nested inside a JSON-escaped `text` string.
+The footer retains counts, continuation, skipped-file diagnostics, or changed-file
+names and publication limits. Full file SHA-256 values remain in source headers.
+All schemas, wrappers, metadata, and continuation calls are model-visible and must
+be charged in measurements.
 
 Search several literal terms and return merged windows:
 
@@ -70,8 +73,12 @@ Search several literal terms and return merged windows:
 `regex: true` enables Rust regex syntax and `ignore_case: true` ignores case.
 Query numbers in window headers refer to the one-based query list. Overlapping
 or adjacent context windows in one file are merged. Large merged windows are
-split at complete lines for pagination. `paths` contains relative file/directory
-prefixes, not globs. Empty or omitted `queries` lists matching files with their
+split at complete lines for pagination. `paths` contains file/directory prefixes,
+not globs. Prefixes and all read/apply paths may be workspace-relative
+or absolute inside the pinned canonical workspace. An explicit workspace root,
+`.` or an empty search prefix means the whole tree. Returned paths are always
+workspace-relative. Parent traversal, outside-root absolute paths, and symlink
+components are rejected. Empty or omitted `queries` lists matching files with their
 hashes and byte lengths. The output is lexical evidence, not a symbol/dependency
 analysis.
 
@@ -98,13 +105,14 @@ For very long lines or exact byte reconstruction, use `raw: true` without line
 bounds. Raw chunks have half-open UTF-8 byte offsets and never split a code point.
 Source windows preserve physical bytes, CRLF, and indentation. The line window
 header gives the source byte count and `final_newline`; a missing final newline
-gets a display separator after those source bytes. Raw chunks add no separator
-to the source payload. There is no inferred outline or source summary.
+gets a display separator after those source bytes. Raw chunk byte offsets exclude
+its header and the footer separator; source bytes themselves are unchanged.
+There is no inferred outline or source summary.
 
 Both read and search accept `max_bytes` (512–131072; default 16000). This bounds
-the rendered `text` field, including its window headers, before JSON escaping;
-it is not a bound on provider tokens or the complete MCP envelope. Search also
-accepts `max_results` (1–200; default 20). A non-null `continuation` means more
+the source-window body, including its window headers, before the metadata footer
+and MCP transport encoding; it is not a bound on provider tokens, footer size, or
+the complete MCP envelope. Search also accepts `max_results` (1–200; default 20). A non-null `continuation` means more
 results remain. Repeat the same arguments with `cursor` set to that string;
 changing other arguments requires a fresh call. Continuations re-read inputs and
 reject a changed source snapshot instead of skipping or duplicating results.
@@ -129,7 +137,7 @@ or the entire batch is rejected before target publication.
 ## Filesystem and publication guarantees
 
 This server is Linux-specific. It anchors a descriptor to the canonical workspace
-root and opens each path component with `openat` and `O_NOFOLLOW`. Absolute paths,
+root and opens each path component with `openat` and `O_NOFOLLOW`. Absolute paths outside the pinned root,
 parent traversal, symlink components, `.git` paths, nonregular files, and files
 larger than 4 MiB are rejected. Path reads check descriptor metadata and reopen
 the current path to detect replacement during a read. Replacing the workspace
@@ -159,6 +167,7 @@ The focused Rust tests cover live dirty edits and rename, ignore rules, traversa
 and symlink replacement, stale all-file validation, exact batched edits,
 ambiguous/overlapping old text, complete continuation and stale cursors, Unicode
 raw chunks, partial per-file publication and temporary cleanup, MCP lifecycle,
+in-root absolute paths, normalized duplicate edit paths, plain source rendering,
 and real process framing/oversize recovery. These checks do not establish
 performance, model repair quality, or a provider billing result.
 

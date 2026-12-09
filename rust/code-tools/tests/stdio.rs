@@ -22,7 +22,8 @@ fn stdio_mcp_recovers_from_oversize_and_reads_real_dirty_files() {
         json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"wire-test","version":"1"}}}),
         json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
         json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}),
-        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code_read","arguments":{"files":[{"path":"a.txt"}]}}}),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code_read","arguments":{"files":[{"path":d.path().join("a.txt")} ]}}}),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code_find","arguments":{"queries":["source"],"paths":[d.path()]}}}),
     ] {
         wire.extend(value.to_string().as_bytes());
         wire.push(b'\n');
@@ -30,7 +31,7 @@ fn stdio_mcp_recovers_from_oversize_and_reads_real_dirty_files() {
     wire.extend(vec![b'x'; 1024 * 1024 + 1]);
     wire.push(b'\n');
     wire.extend(
-        json!({"jsonrpc":"2.0","id":4,"method":"ping"})
+        json!({"jsonrpc":"2.0","id":5,"method":"ping"})
             .to_string()
             .as_bytes(),
     );
@@ -47,13 +48,14 @@ fn stdio_mcp_recovers_from_oversize_and_reads_real_dirty_files() {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect();
-    assert_eq!(rows.len(), 5);
+    assert_eq!(rows.len(), 6);
     assert_eq!(rows[0]["result"]["protocolVersion"], "2025-06-18");
     assert_eq!(rows[1]["result"]["tools"].as_array().unwrap().len(), 3);
     assert!(rows[2]["result"]["content"][0]["text"]
         .as_str()
         .unwrap()
         .contains("dirty source"));
-    assert_eq!(rows[3]["error"]["code"], -32700);
-    assert_eq!(rows[4]["id"], 4);
+    assert_eq!(rows[3]["result"]["isError"], false);
+    assert_eq!(rows[4]["error"]["code"], -32700);
+    assert_eq!(rows[5]["id"], 5);
 }
