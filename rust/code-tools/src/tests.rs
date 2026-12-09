@@ -90,7 +90,7 @@ fn stale_batch_preconditions_never_change_valid_first_file() {
     assert_eq!(fs::read_dir(d.path()).unwrap().count(), 2);
 }
 #[test]
-fn exact_batch_edit_preserves_mode_and_returns_current_windows() {
+fn exact_batch_edit_preserves_mode_and_returns_fresh_hashes() {
     use std::os::unix::fs::PermissionsExt;
     let d = tempdir().unwrap();
     fs::write(d.path().join("a"), "alpha\nbeta\nlast").unwrap();
@@ -110,7 +110,8 @@ fn exact_batch_edit_preserves_mode_and_returns_current_windows() {
         "alpha\nnew\nline\nlast"
     );
     assert_eq!(w.read("a").unwrap().mode, 0o751);
-    assert!(r["text"].as_str().unwrap().contains("new\nline"));
+    assert_eq!(r["text"], "");
+    assert_eq!(r["files"][0]["sha256"], w.read("a").unwrap().hash);
     assert!(call(
         &w,
         "apply",
@@ -478,4 +479,95 @@ fn small_file_upgrade_respects_page_fit_and_versioned_cursors() {
     assert!(call(&w, "read", old_args)
         .unwrap_err()
         .contains("mismatched"));
+}
+
+#[test]
+fn compact_receipt_ranges_use_final_bytes_after_line_changes_and_deletion() {
+    let d = tempdir().unwrap();
+    fs::write(d.path().join("a"), "head\nα\nremove\ntail\n").unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    let hash = w.read("a").unwrap().hash;
+    let args = json!({"files":[{"path":"a","expected_sha256":hash,"replacements":[{"old":"head","new":"top\nextra"},{"old":"remove\n","new":""},{"old":"tail","new":"終"},{"old":"α","new":"α"}]}]});
+    let r = tools::apply(&w, args).unwrap();
+    let current = w.read("a").unwrap();
+    assert_eq!(current.text, "top\nextra\nα\n終\n");
+    let ranges: Vec<(usize, usize)> =
+        serde_json::from_value(r["files"][0]["current_byte_ranges"].clone()).unwrap();
+    assert_eq!(ranges.len(), 3);
+    assert_eq!(&current.text[ranges[0].0..ranges[0].1], "top\nextra");
+    assert_eq!(ranges[1].0, ranges[1].1);
+    assert_eq!(&current.text[ranges[2].0..ranges[2].1], "終");
+    assert_eq!(r["counts"]["replacements"], 4);
+    assert_eq!(r["counts"]["changed_replacements"], 3);
+    assert_eq!(r["counts"]["removed_bytes"], 15);
+    assert_eq!(r["counts"]["inserted_bytes"], 12);
+    assert_eq!(r["files"][0]["sha256"], current.hash);
+    let display = display_result(&r);
+    assert!(!display.contains("head"));
+    assert!(!display.contains("top\\nextra"));
+    assert!(display.len() < 1000);
+}
+#[test]
+fn noop_is_reported_without_republishing_and_optional_preview_is_merged_bounded() {
+    let d = tempdir().unwrap();
+    fs::write(d.path().join("a"), "one\ntwo\nthree\nfour\n").unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    let before = w.read("a").unwrap();
+    let noop = tools::apply(&w, json!({"files":[edit("a",&before.hash,"one","one")]})).unwrap();
+    assert_eq!(noop["status"], "unchanged");
+    assert_eq!(noop["counts"]["changed_files"], 0);
+    assert_eq!(noop["counts"]["inserted_bytes"], 0);
+    assert_eq!(w.read("a").unwrap().identity, before.identity);
+    fs::write(d.path().join("cancel"), "ab").unwrap();
+    let original = w.read("cancel").unwrap();
+    let cancel=tools::apply(&w,json!({"files":[{"path":"cancel","expected_sha256":original.hash,"replacements":[{"old":"a","new":""},{"old":"b","new":"ab"}]}]})).unwrap();
+    assert_eq!(cancel["counts"]["replacements"], 2);
+    assert_eq!(cancel["counts"]["changed_replacements"], 0);
+    assert_eq!(cancel["counts"]["removed_bytes"], 0);
+    assert_eq!(cancel["files"][0]["current_byte_ranges"], json!([]));
+    assert_eq!(w.read("cancel").unwrap().identity, original.identity);
+    let r=tools::apply(&w,json!({"preview_bytes":1024,"files":[{"path":"a","expected_sha256":before.hash,"replacements":[{"old":"one","new":"ONE"},{"old":"three","new":"THREE"}]}]})).unwrap();
+    assert_eq!(r["preview"]["shown_windows"], 1);
+    assert_eq!(r["preview"]["omitted_windows"], 0);
+    assert!(r["text"].as_str().unwrap().contains("ONE\ntwo\nTHREE"));
+    let next = w.read("a").unwrap();
+    let hidden = tools::apply(
+        &w,
+        json!({"preview_bytes":1,"files":[edit("a",&next.hash,"four","FOUR")]}),
+    )
+    .unwrap();
+    assert_eq!(hidden["status"], "applied");
+    assert_eq!(hidden["preview"]["complete"], false);
+    assert_eq!(hidden["preview"]["omitted_windows"], 1);
+    assert_eq!(hidden["text"], "");
+    assert!(w.read("a").unwrap().text.contains("FOUR"));
+}
+#[test]
+fn listing_omits_hashes_but_detects_same_size_source_changes() {
+    let d = tempdir().unwrap();
+    fs::write(d.path().join("a"), "one").unwrap();
+    fs::write(d.path().join("b"), "two").unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    let args = json!({"queries":[],"max_results":1});
+    let r = tools::find(&w, args.clone()).unwrap();
+    assert_eq!(r["text"], "a bytes=3\n");
+    assert!(!display_result(&r).contains("sha256"));
+    fs::write(d.path().join("a"), "new").unwrap();
+    let mut again = args;
+    again["cursor"] = r["continuation"].clone();
+    assert!(tools::find(&w, again).unwrap_err().contains("stale"));
+}
+#[test]
+fn actual_mcp_apply_returns_only_compact_evidence_by_default() {
+    let d = tempdir().unwrap();
+    fs::write(d.path().join("a"), "secret old value\n").unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    let hash = w.read("a").unwrap().hash;
+    let mut phase = 2;
+    let response=dispatch(&w,&mut phase,&json!({"method":"tools/call","params":{"name":"code_apply","arguments":{"files":[edit("a",&hash,"old","new")]}}})).unwrap();
+    assert_eq!(response["isError"], false);
+    let text = response["content"][0]["text"].as_str().unwrap();
+    assert!(!text.contains("secret"));
+    assert!(text.contains(&w.read("a").unwrap().hash));
+    assert!(text.contains("current_byte_ranges"));
 }

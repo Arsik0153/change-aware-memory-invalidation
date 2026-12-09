@@ -79,6 +79,8 @@ fn one() -> usize {
 #[serde(deny_unknown_fields)]
 struct Apply {
     files: Vec<EditFile>,
+    #[serde(default)]
+    preview_bytes: usize,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -264,11 +266,7 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
         }
         revision.push_str(&format!("{}:{}:{}\n", path.len(), path, source.hash));
         if patterns.is_empty() {
-            units.push(format!(
-                "{path} sha256={} bytes={}\n",
-                source.hash,
-                source.text.len()
-            ));
+            units.push(format!("{path} bytes={}\n", source.text.len()));
             continue;
         }
         let ranges = line_ranges(&source.text);
@@ -493,7 +491,17 @@ pub fn apply(workspace: &Workspace, args: Value) -> Result<Value> {
     let mut names = BTreeSet::new();
     let mut identities = BTreeSet::new();
     let mut plans = Vec::new();
-    let mut report = String::new();
+    if a.preview_bytes > 16384 {
+        return Err("preview_bytes must be 0..16384; no writes".into());
+    }
+    let mut preview = String::new();
+    let mut preview_shown = 0;
+    let mut preview_omitted = 0;
+    let mut receipts = Vec::new();
+    let mut replacement_count = 0;
+    let mut changed_replacement_count = 0;
+    let mut removed_bytes = 0;
+    let mut inserted_bytes = 0;
     for mut f in a.files {
         f.path = workspace.normalize(&f.path, false)?;
         if !names.insert(f.path.clone()) {
@@ -551,48 +559,99 @@ pub fn apply(workspace: &Workspace, args: Value) -> Result<Value> {
             return Err("new content exceeds file limit or contains NUL".into());
         }
         let hash = digest(output.as_bytes());
-        report.push_str(&format!("{} {} -> {}\n", f.path, source.hash, hash));
-        let ranges = line_ranges(&output);
-        // Bounded fresh change windows. Full current bytes remain available through code_read.
+        let file_changed = output != source.text;
+        let mut current_ranges = Vec::new();
         let mut displacement = 0isize;
+        let mut file_removed = 0;
+        let mut file_inserted = 0;
         for (start, end, new) in &edits {
             let at = (*start as isize + displacement) as usize;
-            let line = output[..at].bytes().filter(|b| *b == b'\n').count();
-            let from = line.saturating_sub(2);
-            let to = (line + new.bytes().filter(|b| *b == b'\n').count() + 3).min(ranges.len());
-            report.push_str(&format!(
-                "@@ original bytes {start}..{end} @@\n-{}\n+{}\n",
-                &source.text[*start..*end],
-                new
-            ));
-            report.push_str(&window(&f.path, &hash, &output, &ranges, from.min(to), to));
+            if source.text[*start..*end] != *new {
+                current_ranges.push((at, at + new.len()));
+                file_removed += end - start;
+                file_inserted += new.len();
+            }
             displacement += new.len() as isize - (*end - *start) as isize;
         }
-        plans.push((f.path, source.hash, source.identity, source.mode, output));
+        // Distinct replacements can cancel out into an identical final file.
+        if !file_changed {
+            current_ranges.clear();
+            file_removed = 0;
+            file_inserted = 0;
+        }
+        replacement_count += edits.len();
+        changed_replacement_count += current_ranges.len();
+        removed_bytes += file_removed;
+        inserted_bytes += file_inserted;
+        receipts.push(json!({"path":f.path,"sha256":hash,"bytes":output.len(),"changed":file_changed,
+            "replacements":edits.len(),"changed_replacements":current_ranges.len(),
+            "removed_bytes":file_removed,"inserted_bytes":file_inserted,"current_byte_ranges":current_ranges}));
+        if a.preview_bytes > 0 && !current_ranges.is_empty() {
+            let lines = line_ranges(&output);
+            let mut spans: Vec<(usize, usize)> = Vec::new();
+            for (start, end) in &current_ranges {
+                let line = output[..*start].bytes().filter(|b| *b == b'\n').count();
+                let last = output[..*end].bytes().filter(|b| *b == b'\n').count();
+                let from = line.saturating_sub(2).min(lines.len());
+                let to = (last + 3).min(lines.len());
+                if let Some(previous) = spans.last_mut() {
+                    if from <= previous.1 {
+                        previous.1 = previous.1.max(to);
+                        continue;
+                    }
+                }
+                spans.push((from, to));
+            }
+            for (from, to) in spans {
+                let block = window(&f.path, &hash, &output, &lines, from, to);
+                if preview.len() + block.len() <= a.preview_bytes {
+                    preview.push_str(&block);
+                    preview_shown += 1;
+                } else {
+                    preview_omitted += 1;
+                }
+            }
+        }
+        plans.push((
+            f.path,
+            source.hash,
+            source.identity,
+            source.mode,
+            output,
+            file_changed,
+        ));
     }
-    // Bound the receipt before any mutation; never hide a huge edit result.
-    if report.len() > 65536 {
+    let changed_files = plans.iter().filter(|p| p.5).count();
+    let mut receipt = json!({"text":preview,"status":if changed_files>0 {"applied"} else {"unchanged"},"files":receipts,
+        "counts":{"files":plans.len(),"changed_files":changed_files,"replacements":replacement_count,
+            "changed_replacements":changed_replacement_count,"removed_bytes":removed_bytes,"inserted_bytes":inserted_bytes},
+        "atomicity":"per-file atomic rename; batch validated before writes; external writers must be quiescent; no multi-file crash transaction"});
+    if a.preview_bytes > 0 {
+        receipt["preview"] = json!({"budget_bytes":a.preview_bytes,"shown_windows":preview_shown,"omitted_windows":preview_omitted,"complete":preview_omitted==0});
+    }
+    // Compute and bound the entire model-visible receipt before any publication.
+    if super::display_result(&receipt).len() > 65536 {
         return Err("edit receipt exceeds 64KiB; split edit batch; no writes".into());
     }
     let mut staged = Vec::new();
-    for (i, (path, _, _, mode, text)) in plans.iter().enumerate() {
-        staged.push(workspace.stage(path, text.as_bytes(), *mode, i)?);
+    for (i, (path, _, _, mode, text, changed)) in plans.iter().enumerate() {
+        if *changed {
+            staged.push((i, workspace.stage(path, text.as_bytes(), *mode, i)?));
+        }
     }
     // Revalidate ALL expectations after staging and before the first publication.
-    for (path, hash, identity, _, _) in &plans {
+    for (path, hash, identity, _, _, _) in &plans {
         let current = workspace.read(path)?;
         if &current.hash != hash || &current.identity != identity {
             return Err(format!("{path}: changed before publication; no writes"));
         }
     }
     let mut published = Vec::new();
-    for (i, stage) in staged.iter_mut().enumerate() {
+    for (i, stage) in &mut staged {
         if let Err(e) = stage.publish() {
-            return Err(format!("publication failed: {e}; files that may already be changed: {:?}; current file: {}; reread before retry. Multi-file publication is not atomic",published,plans[i].0));
+            return Err(format!("publication failed: {e}; files that may already be changed: {:?}; current file: {}; reread before retry. Multi-file publication is not atomic",published,plans[*i].0));
         }
-        published.push(plans[i].0.clone());
+        published.push(plans[*i].0.clone());
     }
-    Ok(
-        json!({"text":report,"changed":published,"atomicity":"per-file atomic rename; batch validated before writes; external writers must be quiescent; no multi-file crash transaction"}),
-    )
+    Ok(receipt)
 }

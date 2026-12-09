@@ -25,7 +25,8 @@ fn catalog() -> Value {
                 "path":{"type":"string","description":"Workspace-relative or absolute inside workspace; symlinks and parent traversal rejected"},"start_line":{"type":"integer","minimum":1},"end_line":{"type":"integer","minimum":1},"raw":{"type":"boolean","default":false},"expected_sha256":{"type":"string"}
             },"required":["path"],"additionalProperties":false}},"max_bytes":page,"cursor":cursor
         }),json!(["files"])),
-        tool_schema("code_apply","Replace unique exact old text in existing UTF-8 files using required current sha256. Replacements refer to original bytes and cannot overlap. Validates entire batch, stages, revalidates then atomically renames each file. Batch is not crash-atomic; external writers must be quiescent. Returns fresh change windows. Native editing remains available for new/delete files.",json!({
+        tool_schema("code_apply","Replace unique exact old text in existing UTF-8 files using required current sha256. Replacements refer to original bytes and cannot overlap. Validates entire batch, stages, revalidates then atomically renames each file. Batch is not crash-atomic; external writers must be quiescent. Returns a compact success receipt with fresh hashes and final-file half-open byte ranges; it does not repeat edit text. Optional preview_bytes returns bounded merged source windows, with explicit omitted preview counts. Native editing remains available for new/delete files.",json!({
+            "preview_bytes":{"type":"integer","minimum":0,"maximum":16384,"default":0,"description":"Optional total source-preview budget; 0 returns metadata only. Omitted preview is not a partial edit. Expand with code_read and fresh sha256."},
             "files":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"object","properties":{
                 "path":{"type":"string","description":"Workspace-relative or absolute inside workspace; symlinks and parent traversal rejected"},"expected_sha256":{"type":"string"},"replacements":{"type":"array","minItems":1,"maxItems":64,"items":{"type":"object","properties":{"old":{"type":"string","minLength":1},"new":{"type":"string"}},"required":["old","new"],"additionalProperties":false}}
             },"required":["path","expected_sha256","replacements"],"additionalProperties":false}}
@@ -36,7 +37,15 @@ fn catalog() -> Value {
 fn display_result(value: &Value) -> String {
     let mut text = value["text"].as_str().unwrap_or_default().to_owned();
     let mut metadata = serde_json::Map::new();
-    for key in ["returned", "total", "continuation", "changed"] {
+    for key in [
+        "returned",
+        "total",
+        "continuation",
+        "status",
+        "files",
+        "counts",
+        "preview",
+    ] {
         if let Some(value) = value.get(key) {
             metadata.insert(key.into(), value.clone());
         }

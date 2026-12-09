@@ -1,6 +1,6 @@
 # Rust code tools for OpenCode
 
-This opt-in v0.3.0 path provides a long-lived Rust stdio MCP server with three tools:
+This opt-in v0.4.0 path provides a long-lived Rust stdio MCP server with three tools:
 `code_find`, `code_read`, and `code_apply`. It reads the live worktree, including
 uncommitted and untracked files. It does not inject source into every model
 request, store solutions, require an AST/index, or launch a model itself.
@@ -71,7 +71,8 @@ Tool arguments below are the `arguments` object of an MCP `tools/call` request.
 The tool result's text contains literal source windows followed by one metadata
 footer, formatted as `[cami {...}]`. Source is not nested inside a JSON-escaped `text` string.
 The footer retains counts, continuation, skipped-file diagnostics, or changed-file
-names and publication limits. Full file SHA-256 values remain in source headers.
+names and publication limits. Full file SHA-256 values remain in source headers
+and successful edit receipts; filename-only listings omit them.
 All schemas, wrappers, metadata, and continuation calls are model-visible and must
 be charged in measurements.
 
@@ -98,8 +99,10 @@ or absolute inside the pinned canonical workspace. An explicit workspace root,
 `.` or an empty search prefix means the whole tree. Returned paths are always
 workspace-relative. Parent traversal, outside-root absolute paths, and symlink
 components are rejected. Empty or omitted `queries` lists matching files with their
-hashes and byte lengths. The output is lexical evidence, not a symbol/dependency
-analysis.
+byte lengths, without source or full hashes. Internal source hashing and cursor
+freshness are unchanged, including same-size source edits. Read source when a
+hash is needed for an edit precondition. The output is lexical evidence, not a
+symbol/dependency analysis.
 
 Discovery follows repository `.gitignore`, `.git/info/exclude`, and `.ignore`
 files with hidden files excluded. It disables parent-directory and global Git
@@ -157,9 +160,29 @@ Each `old` must be nonempty and occur exactly once in the original file.
 Overlapping replacements, duplicate file paths, hard-linked files, stale hashes,
 and unsupported/binary files are rejected. All replacements refer to the
 original bytes, so their order does not affect interpretation. Use native editing
-for new/empty files, deletion, or moves. `code_apply` returns the old/new hashes,
-exact replacement text, and fresh surrounding source; the receipt must fit 64 KiB
-or the entire batch is rejected before target publication.
+for new/empty files, deletion, or moves. `code_apply` defaults to a compact receipt: status, per-file fresh SHA-256,
+file size, exact final-file half-open byte ranges, and actual replacement/byte
+counts. It does not echo the old/new text already supplied in the arguments.
+`replacements` counts validated requests; `changed_replacements` excludes no-ops
+and files whose replacements cancel into an identical final file. Removed/inserted
+byte counts and changed ranges also exclude those unchanged final files. Identical final files are not
+republished and report `changed: false`. A wholly unchanged batch returns
+`status: "unchanged"`.
+
+Each `current_byte_ranges` pair `[start, end]` refers to UTF-8 bytes in the final
+file after **all** replacements. A deletion has an empty range `[anchor, anchor]`;
+this is an insertion-point anchor, not a nonexistent source line. Adjacent
+deletions can share an anchor. Ranges correspond to changed replacements and do
+not claim that bytes from an earlier version still occupy the same position.
+
+Set optional `preview_bytes` (0–16384, default 0) to request surrounding current
+source. Overlapping/adjacent preview windows are merged per file, with one shared
+byte budget for the batch. `preview.complete: false` and `omitted_windows` mean
+that some **display windows** did not fit; all reported edits still succeeded.
+No preview continuation is invented: expand with `code_read` and the fresh hash.
+All receipt data and optional previews are computed and checked against a 64 KiB
+model-visible receipt limit before publication. Exceeding it rejects the batch
+before changing targets.
 
 ## Filesystem and publication guarantees
 
@@ -196,7 +219,9 @@ ambiguous/overlapping old text, complete continuation and stale cursors, Unicode
 raw chunks, partial per-file publication and temporary cleanup, MCP lifecycle,
 in-root absolute paths, normalized duplicate edit paths, plain source rendering,
 complete small-file expansion, the global expansion allowance across pages,
-large-file fallback, exact EOF markers, upgrade-invalidated cursors, and real
+large-file fallback, exact EOF markers, upgrade-invalidated cursors, compact edit
+receipts, final-byte ranges after multiline/Unicode/deletion changes, no-op
+counts, optional merged/omitted previews, hash-free listing freshness, and real
 process framing/oversize recovery. These checks do not establish
 performance, model repair quality, or a provider billing result.
 
