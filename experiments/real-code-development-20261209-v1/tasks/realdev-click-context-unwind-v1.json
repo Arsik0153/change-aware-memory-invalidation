@@ -1,0 +1,19 @@
+{
+  "id": "realdev-click-context-unwind-v1",
+  "repository": "click",
+  "base_commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+  "family": "behavior-change",
+  "source_scope": [
+    "src/click/core.py",
+    "src/click/globals.py"
+  ],
+  "prompt": "Fix Context teardown so the current-context stack is restored when a registered cleanup callback or a resource's __exit__ raises. A minimal failure is: create ctx = click.Context(click.Command(\"demo\")); register a call_on_close callback inside with ctx that raises RuntimeError(\"close-failed\"); catch that RuntimeError after the with statement. At that point get_current_context(silent=True) must be None. For a failing inner Context caught inside an outer Context, the outer must become current again. Preserve the cleanup exception, LIFO cleanup behavior, and the fact that callbacks see the closing Context as current while they run. Keep normal nesting, scope(cleanup=False), and reuse of a Context working; unchanged public APIs must remain compatible. Read the current implementation, make the fix, and run focused relevant existing tests. No network is needed. Reply briefly with what changed and the checks run. Evaluation applies the submitted src/click production package to the original upstream tests and configuration. You may add or modify tests for verification; those edits are recorded separately and do not replace protected checks. Other configuration or environment changes are recorded and are not applied to the fixed grading environment.",
+  "scope": "disclosed-development",
+  "status": "public-spec-approved-reference-admission-pending",
+  "evaluation_policy": {
+    "production_prefix": "src/click",
+    "graded_submission": "candidate production package over canonical upstream tests and configuration",
+    "model_test_edits": "allowed and reported separately; do not replace protected tests",
+    "outside_package_changes": "reported; not applied to the fixed grading environment"
+  }
+}

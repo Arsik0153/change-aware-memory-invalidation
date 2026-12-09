@@ -1,0 +1,109 @@
+{
+  "label": "requests-nav-reference",
+  "task_id": "realdev-requests-redirect-route-v1",
+  "image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+  "source": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests/project",
+  "grader_sha256": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c",
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--network=none",
+    "--user=65534:65534",
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges",
+    "--read-only",
+    "--memory=512m",
+    "--cpus=1",
+    "--pids-limit=128",
+    "--tmpfs",
+    "/tmp:rw,nosuid,nodev,size=128m",
+    "--workdir",
+    "/workspace",
+    "--env",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "--mount",
+    "type=bind,src=/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests/project,dst=/workspace,readonly",
+    "--mount",
+    "type=bind,src=/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/graders,dst=/grader,readonly",
+    "--mount",
+    "type=bind,src=/root/apps/change-aware-memory-invalidation/runs/real-code-development-author-admission-v1/empty-references,dst=/references,readonly",
+    "--entrypoint",
+    "/opt/project-env/bin/python",
+    "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+    "-I",
+    "/grader/grade.py",
+    "realdev-requests-redirect-route-v1",
+    "--workspace",
+    "/workspace",
+    "--reference-dir",
+    "/references",
+    "--emit-reference"
+  ],
+  "returncode": 0,
+  "admission_seconds": 2.171977562829852,
+  "stdout": "{\"acceptance\": true, \"acceptance_checks_executed\": 1, \"quality\": true, \"reference\": {\"requests\": [{\"has_body\": true, \"has_content_type\": true, \"method\": \"POST\", \"url\": \"https://example.test/one/start#frag\"}, {\"has_body\": false, \"has_content_type\": false, \"method\": \"GET\", \"url\": \"https://example.test/middle#frag\"}, {\"has_body\": false, \"has_content_type\": false, \"method\": \"GET\", \"url\": \"https://example.test/final#done\"}], \"sources\": {\"method_policy\": {\"path\": \"src/requests/sessions.py\", \"symbol\": \"SessionRedirectMixin.rebuild_method\"}, \"redirect_loop\": {\"path\": \"src/requests/sessions.py\", \"symbol\": \"SessionRedirectMixin.resolve_redirects\"}, \"request_copy\": {\"path\": \"src/requests/models.py\", \"symbol\": \"PreparedRequest.copy\"}}}, \"regression\": {\"counts\": {\"collected\": 2, \"error\": 0, \"executed\": 2, \"failed\": 0, \"passed\": 2, \"skipped\": 0, \"xfailed\": 0, \"xpassed\": 0}, \"nodeids\": [\"tests/test_requests.py::TestRequests::test_header_and_body_removal_on_redirect\", \"tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect\"], \"output\": \"..                                                                       [100%]\\n2 passed in 0.85s\\n\", \"returncode\": 0, \"workspace\": \"/workspace\"}, \"task_id\": \"realdev-requests-redirect-route-v1\"}\n",
+  "stderr": "",
+  "grade": {
+    "acceptance": true,
+    "acceptance_checks_executed": 1,
+    "quality": true,
+    "reference": {
+      "requests": [
+        {
+          "has_body": true,
+          "has_content_type": true,
+          "method": "POST",
+          "url": "https://example.test/one/start#frag"
+        },
+        {
+          "has_body": false,
+          "has_content_type": false,
+          "method": "GET",
+          "url": "https://example.test/middle#frag"
+        },
+        {
+          "has_body": false,
+          "has_content_type": false,
+          "method": "GET",
+          "url": "https://example.test/final#done"
+        }
+      ],
+      "sources": {
+        "method_policy": {
+          "path": "src/requests/sessions.py",
+          "symbol": "SessionRedirectMixin.rebuild_method"
+        },
+        "redirect_loop": {
+          "path": "src/requests/sessions.py",
+          "symbol": "SessionRedirectMixin.resolve_redirects"
+        },
+        "request_copy": {
+          "path": "src/requests/models.py",
+          "symbol": "PreparedRequest.copy"
+        }
+      }
+    },
+    "regression": {
+      "counts": {
+        "collected": 2,
+        "error": 0,
+        "executed": 2,
+        "failed": 0,
+        "passed": 2,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "nodeids": [
+        "tests/test_requests.py::TestRequests::test_header_and_body_removal_on_redirect",
+        "tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect"
+      ],
+      "output": "..                                                                       [100%]\n2 passed in 0.85s\n",
+      "returncode": 0,
+      "workspace": "/workspace"
+    },
+    "task_id": "realdev-requests-redirect-route-v1"
+  }
+}

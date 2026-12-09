@@ -1,0 +1,11 @@
+--- a/src/requests/sessions.py
++++ b/src/requests/sessions.py
+@@ -753,6 +753,8 @@
+ 
+         :rtype: dict
+         """
++        proxies = proxies.copy() if proxies is not None else {}
++
+         # Gather clues from the surrounding environment.
+         if self.trust_env:
+             # Set environment's proxies.

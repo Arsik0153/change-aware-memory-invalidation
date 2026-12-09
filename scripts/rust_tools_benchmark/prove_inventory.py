@@ -128,6 +128,7 @@ def main():
     parser.add_argument('--image')
     parser.add_argument('--rust-binary', type=Path)
     parser.add_argument('--candidate-profile', choices=['additive', 'replacement'], default='replacement')
+    parser.add_argument('--agent-steps', type=int, default=16)
     parser.add_argument('--out', type=Path)
     args = parser.parse_args()
     if args.inside:
@@ -142,7 +143,7 @@ def main():
     work.mkdir(mode=0o777)
     specification = {'image': args.image, 'candidate_profile': args.candidate_profile,
         'model': {'providerID': 'openai', 'id': 'gpt-6.1-sol', 'variant': 'high'},
-        'configurations': {arm: run.configuration(arm, args.candidate_profile) for arm in ('native', 'rust')}}
+        'configurations': {arm: run.configuration(arm, args.candidate_profile, args.agent_steps) for arm in ('native', 'rust')}}
     run.save(args.out / 'specification.json', specification)
     argv = ['docker', 'run', '--rm', '--pull=never', '--network=none', '--user=65534:65534', '--cap-drop=ALL',
             '--security-opt=no-new-privileges', '--read-only', '--memory=1200m', '--cpus=1', '--pids-limit=128',

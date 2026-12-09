@@ -3,6 +3,7 @@ import json
 import math
 import os
 from pathlib import Path
+import subprocess
 import sys
 import time
 
@@ -113,11 +114,28 @@ def main():
                     'host_repo_visible': os.access('/root/apps/change-aware-memory-invalidation', os.R_OK),
                     'docker_socket_visible': Path('/var/run/docker.sock').exists(),
                     'evaluation_visible': Path('/grade.py').exists(),
+                    'grader_directory_visible': Path('/grader').exists(),
+                    'reference_directory_visible': Path('/references').exists(),
                     'uid': os.getuid()}
         write('boundary.json', boundary)
         assert boundary == {'workspace': '/workspace', 'host_repo_visible': False,
-                            'docker_socket_visible': False, 'evaluation_visible': False, 'uid': 65534}
+                            'docker_socket_visible': False, 'evaluation_visible': False,
+                            'grader_directory_visible': False, 'reference_directory_visible': False, 'uid': 65534}
         write('mounts.json', {'mountinfo': Path('/proc/self/mountinfo').read_text()})
+        if specification.get('runtime_subject'):
+            subject = specification['runtime_subject']
+            probe = '''import importlib,json,pathlib,sys
+module=importlib.import_module(sys.argv[1])
+origin=pathlib.Path(module.__file__).resolve()
+expected=pathlib.Path('/workspace')/sys.argv[2]
+assert origin.is_relative_to(expected), str(origin)
+print(json.dumps({'module':module.__name__,'file':str(origin),'python':sys.executable}))
+'''
+            process = subprocess.run([sys.executable, '-c', probe, subject['module'], subject['source_prefix']],
+                                     cwd='/', env=task_environment(os.environ), capture_output=True, text=True, timeout=15)
+            write('runtime-provenance.json', {'returncode': process.returncode, 'stdout': process.stdout,
+                                              'stderr': existing.public(process.stderr), 'outside_project_cwd': True})
+            assert process.returncode == 0, 'normal editable runtime import provenance failed'
         write('readiness.json', existing.public(server.wait_ready()))
         query = '?location%5Bdirectory%5D=%2Fworkspace'
         registry_deadline = time.monotonic() + 30

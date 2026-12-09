@@ -1,0 +1,82 @@
+{
+  "scope": "First Click navigation vertical admission only; no real provider calls. Other case execution remains coordinator-controlled.",
+  "real_model_calls": 0,
+  "runtime_images": {
+    "repositories": [
+      {
+        "repository": "click",
+        "image": "sha256:22454a891ade46a156f315eb56f9f051e30e0f4d61f2ba76a13e49d687267864",
+        "provenance": {
+          "module": "click",
+          "file": "/workspace/src/click/__init__.py",
+          "python": "/opt/project-env/bin/python"
+        },
+        "returncode": 0
+      },
+      {
+        "repository": "requests",
+        "image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+        "provenance": {
+          "module": "requests",
+          "file": "/workspace/src/requests/__init__.py",
+          "python": "/opt/project-env/bin/python"
+        },
+        "returncode": 0
+      }
+    ],
+    "real_model_calls": 0
+  },
+  "click_integration": {
+    "real_model_calls": 0,
+    "worker_operational": true,
+    "no_model_verified": true,
+    "boundary": {
+      "workspace": "/workspace",
+      "host_repo_visible": false,
+      "docker_socket_visible": false,
+      "evaluation_visible": false,
+      "grader_directory_visible": false,
+      "reference_directory_visible": false,
+      "uid": 65534
+    },
+    "provenance": {
+      "returncode": 0,
+      "stdout": "{\"module\": \"click\", \"file\": \"/workspace/src/click/__init__.py\", \"python\": \"/opt/project-env/bin/python\"}\n",
+      "stderr": "",
+      "outside_project_cwd": true
+    },
+    "grade": {
+      "quality": true,
+      "source_policy_pass": true,
+      "acceptance_checks_executed": 17,
+      "regression_counts": {
+        "collected": 2,
+        "error": 0,
+        "executed": 2,
+        "failed": 0,
+        "passed": 2,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "regression_nodes_match": true,
+      "candidate_test_changes": [],
+      "outside_source_changes": []
+    },
+    "private_answer_scope": "Controller/grader-only; never worker mount or prompt"
+  },
+  "inventory_proofs": {
+    "click": {
+      "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-click-inventory-v4-64/readiness.json",
+      "sha256": "0c6fd3cdf4d29b6e2ca832bf83274102c89e6daee9405bbc1b0bbc1ab49c10f8"
+    },
+    "requests": {
+      "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-requests-inventory-v4-64/readiness.json",
+      "sha256": "12f8220f02316e664c6a4e5a46c7e25a4fce65610149b6151f91f9b0c39ceb50"
+    }
+  },
+  "private_reference_policy": "Known answer was controller/grader-only, reference patches admission-only and never agent or ordinary grader mounts.",
+  "focused_checks": 19,
+  "ruff": "passed",
+  "images_prepared_once": "Normal project venv and editable metadata points to live /workspace/src; no per-trial install/PYTHONPATH override."
+}

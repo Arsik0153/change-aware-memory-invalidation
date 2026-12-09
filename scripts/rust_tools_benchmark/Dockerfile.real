@@ -1,0 +1,12 @@
+FROM cami-rust-tools-dev:20261209@sha256:1542d214d3c026401091e1f7ee3c9eeec4f44105d4a4dd13dc7a14b9dc0585ba AS dependencies
+USER root
+COPY requirements-real.lock /opt/requirements-real.lock
+RUN python -m venv /opt/project-env && /opt/project-env/bin/python -m pip install --no-cache-dir -r /opt/requirements-real.lock
+ENV PATH="/opt/project-env/bin:${PATH}"
+
+FROM dependencies AS repository
+COPY project /workspace
+WORKDIR /workspace
+RUN python -m pip install --no-deps --no-build-isolation -e . && cd / && rm -rf /workspace && mkdir /workspace && chmod 755 /workspace
+USER 65534:65534
+WORKDIR /workspace

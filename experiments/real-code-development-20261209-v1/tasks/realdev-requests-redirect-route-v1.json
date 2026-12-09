@@ -1,0 +1,24 @@
+{
+  "id": "realdev-requests-redirect-route-v1",
+  "repository": "requests",
+  "base_commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+  "family": "navigation",
+  "source_scope": [
+    "src/requests/sessions.py",
+    "src/requests/models.py",
+    "src/requests/utils.py",
+    "src/requests/cookies.py"
+  ],
+  "prompt": "Trace the prepared requests sent during this redirect sequence in the current checkout. Do not edit files. Use a Session with trust_env=False and an in-memory BaseAdapter for https://, so no socket or real HTTP request occurs. Begin with POST https://example.test/one/start#frag, data=b\"payload\", and header Content-Type: application/octet-stream; allow redirects. The adapter returns 302 with Location: /middle, then 307 with Location: ../final#done, then 200. Each Response has url equal to the PreparedRequest.url received by the adapter, an empty already-consumed body, and no cookies. At each adapter send, record the PreparedRequest method and URL, whether its body is nonempty, and whether Content-Type is present. These are PreparedRequest URLs, not a transport's fragment-stripped wire URLs. Explain where redirect iteration, method policy, and request copying are implemented. You may reproduce the sequence using an in-memory adapter; no server or network is needed. Return one JSON object with requests (the three records in send order, each containing method, url, has_body, has_content_type) and sources mapping redirect_loop, method_policy, and request_copy to objects with repository-relative path and symbol. Use symbols as defined in their file (function or Class.method). Evaluation keeps the original tracked source, tests, and configuration unchanged. Use inline or in-memory probes without adding source files. Normal generated .pytest_cache and __pycache__ caches are allowed.",
+  "scope": "disclosed-development",
+  "status": "public-spec-approved-reference-admission-pending",
+  "evaluation_policy": {
+    "production_prefix": "src/requests",
+    "tracked_inputs": "canonical hash/mode/link identity must remain unchanged",
+    "generated_caches": [
+      ".pytest_cache",
+      "__pycache__"
+    ],
+    "new_source_files": "not permitted"
+  }
+}

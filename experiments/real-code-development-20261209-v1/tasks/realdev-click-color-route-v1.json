@@ -1,0 +1,24 @@
+{
+  "id": "realdev-click-color-route-v1",
+  "repository": "click",
+  "base_commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+  "family": "navigation",
+  "source_scope": [
+    "src/click/utils.py",
+    "src/click/globals.py",
+    "src/click/_compat.py",
+    "src/click/core.py"
+  ],
+  "prompt": "Explain how click.echo chooses whether to retain ANSI color codes in this Linux checkout. Do not edit files. Use a StringIO-like sink whose isatty() returns False, and pass click.style(\"RED\", fg=\"red\") with nl=False to echo. Each case uses a fresh sink. Record whether the emitted text contains ANSI escape codes for these cases, in order: outside_auto (no active Context, color=None); outer_auto (inside an outer Context with color=True, color=None); inner_auto (inside a nested inner Context with color=False, color=None); inner_force (in that inner Context, color=True); outer_again (after the inner Context exits but still inside the outer, color=None); outside_force_false (after both exit, color=False). The two Context objects wrap ordinary click.Command objects. Trace the implementation across repository files, including supplied versus implicit color and the non-TTY decision. You may run a deterministic local probe; no terminal or network is needed. Return one JSON object with ansi mapping the six case labels to booleans, and sources mapping entrypoint, default_lookup, current_context_lookup, and strip_decision to objects with path and symbol. Use repository-relative paths and symbols as defined in their file (function or Class.method). Evaluation keeps the original tracked source, tests, and configuration unchanged. Use inline or in-memory probes without adding source files. Normal generated .pytest_cache and __pycache__ caches are allowed.",
+  "scope": "disclosed-development",
+  "status": "public-spec-approved-reference-admission-pending",
+  "evaluation_policy": {
+    "production_prefix": "src/click",
+    "tracked_inputs": "canonical hash/mode/link identity must remain unchanged",
+    "generated_caches": [
+      ".pytest_cache",
+      "__pycache__"
+    ],
+    "new_source_files": "not permitted"
+  }
+}

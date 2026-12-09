@@ -109,3 +109,41 @@ workers clear PYTHONSAFEPATH only in the native child environment, keeping trust
 worker imports separate. Shell `metadata.exit` is captured alongside tool status;
 completed is not synonymous with a successful command. An explicit `STOPPED.json`
 blocks continuation; a changed runtime requires a new protocol.
+
+## Real-library development adapter
+
+`real_cases.py` exports every tracked blob from a pinned Git commit with
+`ls-tree`/`cat-file`; archive export-ignore rules cannot silently remove tests.
+It preserves declared relative in-root symlink chains, including the Requests
+certificate links, and rejects outside links, changed links, hardlinks and
+special files. The model receives one new Git commit, not upstream history.
+
+`Dockerfile.real` prepares ordinary project virtual environments once. Standard
+editable installation points to the live `/workspace/src` mount; base source is
+removed from the image. No per-trial pip/venv work or custom PYTHONPATH is needed.
+Actual outside-cwd imports and dependency versions are recorded before admission.
+Per-repository immutable images are equal between native and Rust arms.
+
+The host-only case package lives under
+`experiments/real-code-development-20261209-v1`. Its graders, admission-only
+reference patches and answers never enter the model's mounts or prompt. A worker
+checks actual mount visibility and ordinary import provenance. After stopping
+that container, grading restores canonical base tests/config and overlays the
+candidate production package. Existing test edits, added tests and changes
+outside the package are reported separately and cannot replace trusted tests.
+Navigation also requires unchanged non-cache inputs, hashes, executable modes
+and pinned links. Generated pytest/Python caches are explicitly excluded.
+
+The real freeze takes `--real-manifest`, `--real-preparation` and
+`--runtime-images`. It preserves all four declared real cases and all four tiny
+controls; `--tasks` cannot filter away controls. Real cases come first, so
+`--max-attempts 2` admits only the predeclared first real pair. Strata are reported
+separately, with equal task weight only for a complete combined matrix, never by
+pooling outcomes from an older candidate version. Real workflows have symmetric
+300-second/150,000-observed-token limits and 64 agent steps; control limits stay
+unchanged. Each image requires a matching actual inventory proof; use
+`--agent-steps 64` for real-image proofs and pass their paths with repeated
+`--image-inventory-proof` options. All source, image, model, evaluator, admission
+and proof identities are frozen before execution. The existing turns list also
+supports later chronological nav-to-edit sessions; charge their initial setup
+and all prior turns, and evaluate warm and cold strata separately.

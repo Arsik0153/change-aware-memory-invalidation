@@ -4,7 +4,9 @@ import importlib.util
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -129,6 +131,15 @@ class ContractTest(unittest.TestCase):
         self.assertEqual(added, {'-opencode.tool.read', '-opencode.tool.grep', '-opencode.tool.glob'})
         self.assertNotIn('-opencode.tool.shell', replacement['plugins'])
         self.assertNotIn('-opencode.tool.patch', replacement['plugins'])
+
+    def test_real_matrix_cannot_silently_drop_retained_controls(self):
+        args = SimpleNamespace(out=self.workspace / 'protocol', image='sha256:fixture', repetitions=1,
+                               real_manifest=self.workspace / 'manifest.json', real_preparation=self.workspace,
+                               runtime_images=self.workspace / 'images.json', tasks=['real-case-0'])
+        cases = [{'id': f'real-case-{i}'} for i in range(4)]
+        with patch.object(run, 'call', return_value={'returncode': 0, 'stdout': args.image}), patch.object(run.real_cases, 'load_tasks', return_value=cases):
+            with self.assertRaisesRegex(ValueError, 'all four controls'):
+                run.freeze(args)
 
 
 if __name__ == '__main__':

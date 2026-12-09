@@ -1,0 +1,373 @@
+{
+  "schema": "cami-real-code-development/1",
+  "status": "freeze-ready-development-cases",
+  "scope": "Disclosed development; familiar public repositories; no unseen-project or independent-heldout claim",
+  "real_model_calls_authorized": false,
+  "repositories": {
+    "click": {
+      "path": "/root/apps/change-aware-memory-invalidation/data/corpora/click",
+      "commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "base_tree": "48a3e9893840b8ad002fc31b14be47a31dfd96ed",
+      "source_prefix": "src/click",
+      "symlinks": {},
+      "fixture": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/click/project",
+      "runtime_image": "sha256:22454a891ade46a156f315eb56f9f051e30e0f4d61f2ba76a13e49d687267864",
+      "source_inventory": {
+        "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/click-export.json",
+        "sha256": "c6c8ab81469691fe14b490a536757335c930cbb0087b8e01239b52513a623ac7"
+      }
+    },
+    "requests": {
+      "path": "/root/apps/change-aware-memory-invalidation/data/corpora/requests",
+      "commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "base_tree": "9474485f84c7244930abc1b8023f847486572091",
+      "source_prefix": "src/requests",
+      "symlinks": {
+        "tests/certs/mtls/client/ca": "../../expired/ca/",
+        "tests/certs/valid/ca": "../expired/ca"
+      },
+      "fixture": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests/project",
+      "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "source_inventory": {
+        "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests-export.json",
+        "sha256": "b912112aee4bd68f62676ce4b3e118b7ee9e2cb2f3e80d25258ff52b35fe98de"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "id": "realdev-click-color-route-v1",
+      "repository": "click",
+      "base_commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "base_tree": "48a3e9893840b8ad002fc31b14be47a31dfd96ed",
+      "family": "navigation",
+      "public_spec": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/tasks/realdev-click-color-route-v1.json",
+      "public_spec_sha256": "4cd562b818104299053b9e393a67f888a6b5b144913963cd51c169be20814d25",
+      "source_scope": [
+        "src/click/utils.py",
+        "src/click/globals.py",
+        "src/click/_compat.py",
+        "src/click/core.py"
+      ],
+      "candidate_overlay": "source-only onto canonical base/test tree in grader container",
+      "grader": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/graders/grade.py",
+      "grader_sha256": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c",
+      "grader_argv": [
+        "python",
+        "-I",
+        "/grader/grade.py",
+        "realdev-click-color-route-v1",
+        "--workspace",
+        "/workspace",
+        "--answers",
+        "/answers.json",
+        "--reference-dir",
+        "/references"
+      ],
+      "protected_test_nodeids": [
+        "tests/test_utils.py::test_echo_custom_file",
+        "tests/test_utils.py::test_echo_color_flag"
+      ],
+      "expected_regression_nodeids": [
+        "tests/test_utils.py::test_echo_custom_file",
+        "tests/test_utils.py::test_echo_color_flag"
+      ],
+      "expected_regression_counts": {
+        "collected": 2,
+        "error": 0,
+        "executed": 2,
+        "failed": 0,
+        "passed": 2,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "reference_patch": null,
+      "reference_patch_sha256": null,
+      "source_inventory": {
+        "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/click-export.json",
+        "sha256": "c6c8ab81469691fe14b490a536757335c930cbb0087b8e01239b52513a623ac7",
+        "tracked_entries": 147
+      },
+      "admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/click-nav-answer.json",
+        "sha256": "51c4634da6b531d4ae182f50e0aaf25355bbcc97851e36243646113c167dc79b",
+        "kind": "navigation-positive-reference"
+      },
+      "require_source_unchanged": true,
+      "navigation_cache_policy": "Generated .pytest_cache and __pycache__ are not source edits; compare canonical tracked source/test inputs and added source under package roots.",
+      "evaluation_policy": {
+        "production_prefix": "src/click",
+        "tracked_inputs": "canonical hash/mode/link identity must remain unchanged",
+        "generated_caches": [
+          ".pytest_cache",
+          "__pycache__"
+        ],
+        "new_source_files": "not permitted"
+      },
+      "runtime_image": "sha256:22454a891ade46a156f315eb56f9f051e30e0f4d61f2ba76a13e49d687267864",
+      "expected_acceptance_checks": 17,
+      "runtime_reference_admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/click-nav-reference.json",
+        "sha256": "4bdc73c5aa0c1955f82127cf05724de412f4c225a87d6b312280b6580a830639"
+      },
+      "reference_patch_use": null
+    },
+    {
+      "id": "realdev-click-context-unwind-v1",
+      "repository": "click",
+      "base_commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "base_tree": "48a3e9893840b8ad002fc31b14be47a31dfd96ed",
+      "family": "behavior-change",
+      "public_spec": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/tasks/realdev-click-context-unwind-v1.json",
+      "public_spec_sha256": "7b50b31aa066e0a09195c05e8cb8e20d422fd82be3f4159d8a224004598c925b",
+      "source_scope": [
+        "src/click/core.py",
+        "src/click/globals.py"
+      ],
+      "candidate_overlay": "source-only onto canonical base/test tree in grader container",
+      "grader": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/graders/grade.py",
+      "grader_sha256": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c",
+      "grader_argv": [
+        "python",
+        "-I",
+        "/grader/grade.py",
+        "realdev-click-context-unwind-v1",
+        "--workspace",
+        "/workspace",
+        "--answers",
+        "/answers.json",
+        "--reference-dir",
+        "/references"
+      ],
+      "protected_test_nodeids": [
+        "tests/test_context.py::test_context_pushing",
+        "tests/test_context.py::test_close_before_pop",
+        "tests/test_context.py::test_with_resource"
+      ],
+      "expected_regression_nodeids": [
+        "tests/test_context.py::test_context_pushing",
+        "tests/test_context.py::test_close_before_pop",
+        "tests/test_context.py::test_with_resource"
+      ],
+      "expected_regression_counts": {
+        "collected": 3,
+        "error": 0,
+        "executed": 3,
+        "failed": 0,
+        "passed": 3,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "reference_patch": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/references/realdev-click-context-unwind-v1.patch",
+      "reference_patch_sha256": "f2796a31cc60ae127907ae96ad7b89b8b8230061ba35fd01afcc181129ee2103",
+      "source_inventory": {
+        "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/click-export.json",
+        "sha256": "c6c8ab81469691fe14b490a536757335c930cbb0087b8e01239b52513a623ac7",
+        "tracked_entries": 147
+      },
+      "admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/click-behavior-reference.json",
+        "sha256": "8349ee5560b3b9035580d8289636465c6a6c3ffc086fa21e890997da54baaf5d",
+        "kind": "behavior-reference-pass"
+      },
+      "require_source_unchanged": false,
+      "navigation_cache_policy": null,
+      "evaluation_policy": {
+        "production_prefix": "src/click",
+        "graded_submission": "candidate production package over canonical upstream tests and configuration",
+        "model_test_edits": "allowed and reported separately; do not replace protected tests",
+        "outside_package_changes": "reported; not applied to the fixed grading environment"
+      },
+      "runtime_image": "sha256:22454a891ade46a156f315eb56f9f051e30e0f4d61f2ba76a13e49d687267864",
+      "expected_acceptance_checks": 11,
+      "base_failure_admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/click-behavior-base.json",
+        "sha256": "71b00b46d97f9c554074960433aa622620fb00dce2c2d08e91f5b33245ee9e4b",
+        "reason": {
+          "message": "failed cleanup left the closed Context current",
+          "type": "AssertionError"
+        }
+      },
+      "reference_patch_use": "controller-side offline admission only; never mounted into agents or ordinary candidate graders"
+    },
+    {
+      "id": "realdev-requests-proxy-isolation-v1",
+      "repository": "requests",
+      "base_commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "base_tree": "9474485f84c7244930abc1b8023f847486572091",
+      "family": "behavior-change",
+      "public_spec": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/tasks/realdev-requests-proxy-isolation-v1.json",
+      "public_spec_sha256": "fbba164622bde7c31aee63042cd4fac85456228163bb6feaa6828b27c40d70fe",
+      "source_scope": [
+        "src/requests/sessions.py",
+        "src/requests/utils.py"
+      ],
+      "candidate_overlay": "source-only onto canonical base/test tree in grader container",
+      "grader": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/graders/grade.py",
+      "grader_sha256": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c",
+      "grader_argv": [
+        "python",
+        "-I",
+        "/grader/grade.py",
+        "realdev-requests-proxy-isolation-v1",
+        "--workspace",
+        "/workspace",
+        "--answers",
+        "/answers.json",
+        "--reference-dir",
+        "/references"
+      ],
+      "protected_test_nodeids": [
+        "tests/test_requests.py::test_proxy_env_vars_override_default"
+      ],
+      "expected_regression_nodeids": [
+        "tests/test_requests.py::test_proxy_env_vars_override_default[http_proxy-http://example.com-socks5://proxy.com:9876]",
+        "tests/test_requests.py::test_proxy_env_vars_override_default[https_proxy-https://example.com-socks5://proxy.com:9876]",
+        "tests/test_requests.py::test_proxy_env_vars_override_default[all_proxy-http://example.com-socks5://proxy.com:9876]",
+        "tests/test_requests.py::test_proxy_env_vars_override_default[all_proxy-https://example.com-socks5://proxy.com:9876]"
+      ],
+      "expected_regression_counts": {
+        "collected": 4,
+        "error": 0,
+        "executed": 4,
+        "failed": 0,
+        "passed": 4,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "reference_patch": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/references/realdev-requests-proxy-isolation-v1.patch",
+      "reference_patch_sha256": "0b2827fa2e925ae43076ca1cca4036323f7eff51744ced7109c2063a36932496",
+      "source_inventory": {
+        "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests-export.json",
+        "sha256": "b912112aee4bd68f62676ce4b3e118b7ee9e2cb2f3e80d25258ff52b35fe98de",
+        "tracked_entries": 131
+      },
+      "admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/requests-behavior-reference.json",
+        "sha256": "dc0526575bd980e63c97bb37ee612393f9c198e29b720b38d3984c77bc823846",
+        "kind": "behavior-reference-pass"
+      },
+      "require_source_unchanged": false,
+      "navigation_cache_policy": null,
+      "evaluation_policy": {
+        "production_prefix": "src/requests",
+        "graded_submission": "candidate production package over canonical upstream tests and configuration",
+        "model_test_edits": "allowed and reported separately; do not replace protected tests",
+        "outside_package_changes": "reported; not applied to the fixed grading environment"
+      },
+      "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "expected_acceptance_checks": 9,
+      "base_failure_admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/requests-behavior-base.json",
+        "sha256": "45b0501caebb8f7287c280501bdb0ba0a1d16bd50c674832b14c79fd246ee919",
+        "reason": {
+          "message": "environment merging mutated the caller proxy dict",
+          "type": "AssertionError"
+        }
+      },
+      "reference_patch_use": "controller-side offline admission only; never mounted into agents or ordinary candidate graders"
+    },
+    {
+      "id": "realdev-requests-redirect-route-v1",
+      "repository": "requests",
+      "base_commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "base_tree": "9474485f84c7244930abc1b8023f847486572091",
+      "family": "navigation",
+      "public_spec": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/tasks/realdev-requests-redirect-route-v1.json",
+      "public_spec_sha256": "157c3e6da75e1275e7e32def74e57fac3a3eb0c1580a1f6e3d0353e55f285d7f",
+      "source_scope": [
+        "src/requests/sessions.py",
+        "src/requests/models.py",
+        "src/requests/utils.py",
+        "src/requests/cookies.py"
+      ],
+      "candidate_overlay": "source-only onto canonical base/test tree in grader container",
+      "grader": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/graders/grade.py",
+      "grader_sha256": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c",
+      "grader_argv": [
+        "python",
+        "-I",
+        "/grader/grade.py",
+        "realdev-requests-redirect-route-v1",
+        "--workspace",
+        "/workspace",
+        "--answers",
+        "/answers.json",
+        "--reference-dir",
+        "/references"
+      ],
+      "protected_test_nodeids": [
+        "tests/test_requests.py::TestRequests::test_header_and_body_removal_on_redirect",
+        "tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect"
+      ],
+      "expected_regression_nodeids": [
+        "tests/test_requests.py::TestRequests::test_header_and_body_removal_on_redirect",
+        "tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect"
+      ],
+      "expected_regression_counts": {
+        "collected": 2,
+        "error": 0,
+        "executed": 2,
+        "failed": 0,
+        "passed": 2,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "reference_patch": null,
+      "reference_patch_sha256": null,
+      "source_inventory": {
+        "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests-export.json",
+        "sha256": "b912112aee4bd68f62676ce4b3e118b7ee9e2cb2f3e80d25258ff52b35fe98de",
+        "tracked_entries": 131
+      },
+      "admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/requests-nav-answer.json",
+        "sha256": "8bc0b2a59c0941f11d6aa309b3af8a74b589e40154154d8ef7c8aae30a0477c9",
+        "kind": "navigation-positive-reference"
+      },
+      "require_source_unchanged": true,
+      "navigation_cache_policy": "Generated .pytest_cache and __pycache__ are not source edits; compare canonical tracked source/test inputs and added source under package roots.",
+      "evaluation_policy": {
+        "production_prefix": "src/requests",
+        "tracked_inputs": "canonical hash/mode/link identity must remain unchanged",
+        "generated_caches": [
+          ".pytest_cache",
+          "__pycache__"
+        ],
+        "new_source_files": "not permitted"
+      },
+      "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "expected_acceptance_checks": 14,
+      "runtime_reference_admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/requests-nav-reference.json",
+        "sha256": "229715ecb5765555e6b7182302f696a91407e10185cb7cac59d2ed737cb37179"
+      },
+      "reference_patch_use": null
+    }
+  ],
+  "isolation": "Only upstream source fixture and public prompt enter model runtime. This entire authoring directory, graders, references, answers and admissions stay outside agent mounts. Grading occurs after model writers stop.",
+  "symlink_policy": "Preserve relative links whose resolution stays inside canonical exported root in both arms; reject escapes. No silent fixture removal.",
+  "retained_tiny_controls": [
+    "navigate",
+    "bounded-retry",
+    "header-redaction",
+    "dirty-followup"
+  ],
+  "metadata_exclusion": "New IDs disjoint from exposed-task-metadata.json; no closed historical answers or solutions read. Historical exploration audit is incomplete.",
+  "peer_review": {
+    "reviewer": "architecture_scout",
+    "status": "confirmed findings closed by independent reviewer, acknowledged by manager",
+    "grader_sha256": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c",
+    "scope": [
+      "public-spec/source-anchor consistency",
+      "strict JSON boolean rejection",
+      "custom Session settings inheritance",
+      "current-hash eight focused admission records and counts"
+    ]
+  },
+  "shared_runtime_adapter_gate": "pending; separate no-model export/overlay/exposure proof required before paid evaluation"
+}

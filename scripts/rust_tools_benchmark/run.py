@@ -18,7 +18,8 @@ HARNESS = ROOT / 'scripts/opencode_benchmark/harness'
 sys.path.insert(0, str(HARNESS))
 import container_session as lifecycle  # noqa: E402
 from evidence_safety import collect_private_values, scrub_state_evidence  # noqa: E402
-from fixtures import CASES, FILES, case_by_id  # noqa: E402
+from fixtures import CASES, FILES  # noqa: E402
+import real_cases  # noqa: E402
 
 
 def sha(path):
@@ -44,16 +45,16 @@ def call(argv, **kwargs):
 
 
 def source_pins():
-    paths = [*HERE.glob('*.py'), HERE / 'Dockerfile',
+    paths = [*HERE.glob('*.py'), *HERE.glob('Dockerfile*'), *HERE.glob('requirements-*'),
              *[HARNESS / name for name in ('container_common.py', 'container_session.py', 'container_worker.py', 'native_read_evidence.py', 'evidence_safety.py', 'trial_guards.py')],
              *[ROOT / 'scripts/selective_context/isolation' / name for name in ('network.py', 'allowlist_proxy.py')]]
     return {str(path.relative_to(ROOT)): sha(path) for path in sorted(paths)}
 
 
-def configuration(arm, candidate_profile='additive'):
+def configuration(arm, candidate_profile='additive', agent_steps=16):
     assert candidate_profile in ('additive', 'replacement')
     config = lifecycle.configuration('plain', None)
-    config['agents']['research']['steps'] = 16
+    config['agents']['research']['steps'] = agent_steps
     config['agents']['research']['system'] = ('Complete the user task using the available tools efficiently. '
         'Batch independent searches, reads or shell work when useful. Use only /workspace. '
         'Do not inspect runtime, credentials, other directories, network services or subagents. '
@@ -74,17 +75,35 @@ def freeze(args):
     image = call(['docker', 'image', 'inspect', args.image, '--format', '{{.Id}}'])
     assert image['returncode'] == 0 and image['stdout'].strip() == args.image and args.image.startswith('sha256:')
     assert args.repetitions >= 1
-    selected = CASES if not args.tasks else [case_by_id(name) for name in args.tasks]
+    selected = list(CASES)
+    declared_ids = None
+    if args.real_manifest:
+        assert args.real_preparation and args.runtime_images
+        real = real_cases.load_tasks(args.real_manifest, args.real_preparation, args.runtime_images)
+        selected = real + selected  # Predeclared first real case, then controls.
+        declared_ids = {case['id'] for case in selected}
+        if len(real) != 4:
+            raise ValueError('this declared development matrix needs four real cases and four controls')
+    if args.tasks:
+        by_id = {case['id']: case for case in selected}
+        selected = [by_id[name] for name in args.tasks]
+    if declared_ids is not None and {case['id'] for case in selected} != declared_ids:
+        raise ValueError('real development matrix must retain all four real cases and all four controls; bound execution with --max-attempts')
     assert len({c['id'] for c in selected}) == len(selected)
     tasks = []
     for case in selected:
         folder = destination / 'fixtures' / case['id']
-        folder.mkdir(parents=True)
-        for name, content in FILES.items():
-            path = folder / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content)
-        tasks.append({**case, 'fixture': str(folder), 'fixture_sha256': {name: sha(folder / name) for name in FILES}})
+        if case.get('kind') == 'repository':
+            shutil.copytree(case['fixture'], folder, symlinks=True)
+            assert real_cases.inventory(folder, case['symlinks']) == case['fixture_inventory']
+            tasks.append({**case, 'fixture': str(folder)})
+        else:
+            folder.mkdir(parents=True)
+            for name, content in FILES.items():
+                path = folder / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content)
+            tasks.append({**case, 'stratum': 'authored-control', 'fixture': str(folder), 'fixture_sha256': {name: sha(folder / name) for name in FILES}})
     attempts = []
     generator = random.Random(args.order_seed)
     for index, case in enumerate(tasks):
@@ -120,15 +139,37 @@ def freeze(args):
                        'Private /state credentials share tool UID; external-directory permission is not OS credential separation.',
                        'Provider-only proxy restricts egress; it does not certify remote provider internals.',
                        'Installed model alias and normalized usage cannot certify weights, exact raw missingness, hidden retries or billing.']}
+    if args.real_manifest:
+        protocol['real_manifest'] = {'path': str(args.real_manifest.resolve()), 'sha256': sha(args.real_manifest)}
+        protocol['scope'] = 'Authored real-library development cases plus retained tiny controls; no heldout or production-traffic claim.'
+        protocol['real_case_limits'] = {'timeout_seconds': 300, 'observed_token_budget': 150000, 'agent_steps': 64}
+        protocol['configurations_by_image'] = {task['runtime_image']: {arm: configuration(arm, args.candidate_profile, 64)
+                                               for arm in ('native', 'rust')}
+                                               for task in tasks if task.get('kind') == 'repository'}
+        for task in tasks:
+            if task.get('kind') == 'repository':
+                task['timeout_seconds'] = 300
+                task['observed_token_budget'] = 150000
+        protocol['corpus_design'] = {'strata': ['real-development', 'authored-control'],
+            'weighting': 'Four declared real cases and four retained authored controls, equal task weight only for a complete combined matrix; report strata separately. No historical-version pooling.',
+            'stratum_weights_if_complete': {'real-development': 0.5, 'authored-control': 0.5},
+            'execution_stage': 'Only the first predeclared cold pair may run initially; other scheduled cases remain unknown until separately continued.',
+            'future_warm': 'A chronological nav-to-edit workflow can compose prompts in turns within one project/session; charge initial setup and prior turns. Cold and warm remain separate strata.'}
     if args.candidate_profile == 'replacement':
         assert args.inventory_proof, 'replacement needs actual serialized offline tool inventory proof'
-        proof = load(args.inventory_proof)
-        assert proof['passed'] and proof['real_model_calls'] == 0
-        assert proof['candidate_profile'] == args.candidate_profile and proof['image'] == protocol['image']
-        assert proof['rust_sha256'] == protocol['rust_sha256'] and proof['opencode_sha256'] == protocol['opencode_sha256']
-        for arm in ('native', 'rust'):
-            assert proof['profiles'][arm]['base_configuration_sha256'] == json_sha(protocol['configurations'][arm])
-        protocol['inventory_readiness'] = {'path': str(args.inventory_proof.resolve()), 'sha256': sha(args.inventory_proof)}
+        proofs = [args.inventory_proof, *(args.image_inventory_proof or [])]
+        readiness = {}
+        for path in proofs:
+            proof = load(path)
+            assert proof['passed'] and proof['real_model_calls'] == 0
+            assert proof['candidate_profile'] == args.candidate_profile
+            assert proof['rust_sha256'] == protocol['rust_sha256'] and proof['opencode_sha256'] == protocol['opencode_sha256']
+            expected_config = protocol.get('configurations_by_image', {}).get(proof['image'], protocol['configurations'])
+            for arm in ('native', 'rust'):
+                assert proof['profiles'][arm]['base_configuration_sha256'] == json_sha(expected_config[arm])
+            readiness[proof['image']] = {'path': str(path.resolve()), 'sha256': sha(path)}
+        assert {protocol['image'], *[t['runtime_image'] for t in tasks if t.get('runtime_image')]} <= set(readiness)
+        protocol['inventory_readiness_by_image'] = readiness
     save(destination / 'protocol.json', protocol)
     save(destination / 'seal.json', {'sha256': sha(destination / 'protocol.json'), 'time_ns': time.time_ns()})
     print(json.dumps({'protocol': str(destination / 'protocol.json'), 'attempts': len(attempts), 'model_calls': 0}))
@@ -178,13 +219,24 @@ def verify(protocol_path):
     assert sha(protocol['rust_binary']) == protocol['rust_sha256']
     if protocol.get('inventory_readiness'):
         assert sha(protocol['inventory_readiness']['path']) == protocol['inventory_readiness']['sha256']
+    for record in protocol.get('inventory_readiness_by_image', {}).values():
+        assert sha(record['path']) == record['sha256']
+    if protocol.get('real_manifest'):
+        assert sha(protocol['real_manifest']['path']) == protocol['real_manifest']['sha256']
     for task in protocol['tasks']:
+        if task.get('kind') == 'repository':
+            assert real_cases.inventory(task['fixture'], task['symlinks']) == task['fixture_inventory']
+            for path, expected in task['asset_hashes'].items():
+                assert sha(path) == expected
+            continue
         actual = {str(p.relative_to(task['fixture'])): sha(p) for p in Path(task['fixture']).rglob('*') if p.is_file()}
         assert actual == task['fixture_sha256'], 'fixture changed'
     return protocol
 
 
 def grade(protocol, task, workspace, answers, folder):
+    if task.get('kind') == 'repository':
+        return real_cases.grade(task, workspace, answers, folder, call)
     answer_path = folder / 'answers.json'
     save(answer_path, answers)
     if any(p.is_symlink() or (not p.is_file() and not p.is_dir()) for p in workspace.rglob('*')):
@@ -211,16 +263,20 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True):
     private_values = set()
     phases = {}
     try:
-        shutil.copytree(task['fixture'], workspace)
+        shutil.copytree(task['fixture'], workspace, symlinks=True)
+        if task.get('kind') == 'repository':
+            assert real_cases.inventory(workspace, task['symlinks']) == task['fixture_inventory']
         for argv in [['git', 'init', '-q', workspace], ['git', '-C', workspace, 'add', '.'],
                      ['git', '-C', workspace, '-c', 'user.name=Development', '-c', 'user.email=dev@example.invalid', 'commit', '-qm', 'Initial source']]:
             control = call(argv)
             assert control['returncode'] == 0, 'initial Git failed'
         phases['source_copy_and_git_seconds'] = time.monotonic() - started
         state.mkdir()
+        runtime_image = task.get('runtime_image', protocol['image'])
         config_path = state / 'config/opencode/opencode.json'
         config_path.parent.mkdir(parents=True)
-        save(config_path, protocol['configurations'][attempt['arm']])
+        configs = protocol.get('configurations_by_image', {}).get(runtime_image, protocol['configurations'])
+        save(config_path, configs[attempt['arm']])
         lifecycle.chown_owned(state)
         lifecycle.chown_owned(workspace)
         argv = ['docker', 'run', '--detach', '--pull=never', '--init', '--name', name, '--label', 'cami.rust.dev.owned=true',
@@ -238,11 +294,12 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True):
                'OPENCODE_DISABLE_CLAUDE_CODE': '1', 'OPENCODE_DISABLE_MODELS_FETCH': '1', 'OPENCODE_LOG_LEVEL': 'none',
                'XDG_DATA_HOME': '/state/data', 'XDG_CONFIG_HOME': '/state/config', 'XDG_CACHE_HOME': '/state/cache',
             'XDG_STATE_HOME': '/state/state', 'OPENCODE_TEST_HOME': '/state/home',
+               'HOME': '/state/home',
                'HTTP_PROXY': 'http://provider-proxy:8080', 'HTTPS_PROXY': 'http://provider-proxy:8080',
                'ALL_PROXY': 'http://provider-proxy:8080', 'NO_PROXY': 'localhost,127.0.0.1'}
         for key, value in env.items():
             argv += ['--env', key + '=' + value]
-        argv += ['--entrypoint', 'python', protocol['image'], '-c', 'import time;time.sleep(86400)']
+        argv += ['--entrypoint', 'python', runtime_image, '-c', 'import time;time.sleep(86400)']
         launch = call(argv)
         phases['container_launch_seconds'] = launch['wall_seconds']
         save(folder / 'launch.json', launch)
@@ -254,10 +311,13 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True):
             save(folder / 'credential-transfer.json', transfer)
             assert transfer['status'] == 'passed', 'credential import failed'
         private_values = collect_private_values(state, expect_credential=run_model)
+        task_timeout = task.get('timeout_seconds', protocol['timeout_seconds'])
         specification = {'arm': attempt['arm'], 'model': protocol['model'], 'turns': task['turns'] if run_model else [],
-                         'timeout_seconds': protocol['timeout_seconds'], 'token_budget': protocol['observed_token_budget']}
+                         'timeout_seconds': task_timeout, 'token_budget': task.get('observed_token_budget', protocol['observed_token_budget'])}
+        if task.get('kind') == 'repository':
+            specification['runtime_subject'] = {'module': task['subject_module'], 'source_prefix': task['source_prefix']}
         process = call(['docker', 'exec', '-i', name, 'python', '/opt/worker.py'],
-                       input_bytes=json.dumps(specification).encode(), timeout=protocol['timeout_seconds'] + 100)
+                       input_bytes=json.dumps(specification).encode(), timeout=task_timeout + 100)
         phases['worker_inclusive_seconds'] = process['wall_seconds']
         process['stdout'] = process['stderr'] = '[Private diagnostics; sanitized worker evidence is exported after stopping writers.]'
         save(folder / 'worker-process.json', process)
@@ -416,10 +476,14 @@ def main():
     freeze_parser.add_argument('--out', type=Path, required=True)
     freeze_parser.add_argument('--repetitions', type=int, default=1)
     freeze_parser.add_argument('--order-seed', type=int, default=20261209)
-    freeze_parser.add_argument('--tasks', nargs='+', choices=[case['id'] for case in CASES])
+    freeze_parser.add_argument('--tasks', nargs='+')
     freeze_parser.add_argument('--setup-evidence', nargs='*')
     freeze_parser.add_argument('--candidate-profile', choices=['additive', 'replacement'], default='additive')
     freeze_parser.add_argument('--inventory-proof', type=Path)
+    freeze_parser.add_argument('--image-inventory-proof', type=Path, action='append')
+    freeze_parser.add_argument('--real-manifest', type=Path)
+    freeze_parser.add_argument('--real-preparation', type=Path)
+    freeze_parser.add_argument('--runtime-images', type=Path)
     check_parser = sub.add_parser('preflight')
     check_parser.add_argument('--image', required=True)
     check_parser.add_argument('--rust-binary', type=Path, required=True)

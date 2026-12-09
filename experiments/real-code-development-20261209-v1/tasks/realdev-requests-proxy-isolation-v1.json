@@ -1,0 +1,19 @@
+{
+  "id": "realdev-requests-proxy-isolation-v1",
+  "repository": "requests",
+  "base_commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+  "family": "behavior-change",
+  "source_scope": [
+    "src/requests/sessions.py",
+    "src/requests/utils.py"
+  ],
+  "prompt": "Make Session.merge_environment_settings treat a supplied proxy dict as caller-owned. Reading environment proxies and combining request/session settings must not add, remove, or change entries in that original dict, including when it is empty. The returned settings must preserve current precedence: explicit request entries override environment entries, environment entries retain their current relationship to session proxies, and None-valued request entries still remove the corresponding merged proxy entry. Preserve trust_env=False behavior, no_proxy forwarding, stream/verify/cert merging, and session settings. This includes inheriting custom session stream/verify/cert values when corresponding request arguments are None, and existing REQUESTS_CA_BUNDLE/CURL_CA_BUNDLE selection when trust_env is enabled. Returned proxy results must be independently mutable without changing the caller's dict. A small reproduction sets HTTP_PROXY in a controlled environment and calls merge_environment_settings for an HTTP URL with a nonempty caller proxy dict: the returned settings may contain environment defaults while the caller dict remains identical. No live proxy or network connection is needed. Keep public call signatures compatible, read the current implementation, and run focused relevant existing tests. Reply briefly with what changed and the checks run. Evaluation applies the submitted src/requests production package to the original upstream tests and configuration. You may add or modify tests for verification; those edits are recorded separately and do not replace protected checks. Other configuration or environment changes are recorded and are not applied to the fixed grading environment.",
+  "scope": "disclosed-development",
+  "status": "public-spec-approved-reference-admission-pending",
+  "evaluation_policy": {
+    "production_prefix": "src/requests",
+    "graded_submission": "candidate production package over canonical upstream tests and configuration",
+    "model_test_edits": "allowed and reported separately; do not replace protected tests",
+    "outside_package_changes": "reported; not applied to the fixed grading environment"
+  }
+}
