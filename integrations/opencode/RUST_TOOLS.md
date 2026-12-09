@@ -1,0 +1,169 @@
+# Rust code tools for OpenCode
+
+This opt-in path provides a long-lived Rust stdio MCP server with three tools:
+`code_find`, `code_read`, and `code_apply`. It reads the live worktree, including
+uncommitted and untracked files. It does not inject source into every model
+request, store solutions, require an AST/index, or launch a model itself.
+No speed or token reduction is established by implementation tests.
+
+## Build and connect
+
+Linux and Rust/Cargo 1.75 or later are required. The committed lockfile pins the
+compatible dependency set. Run one build job on small hosts:
+
+```sh
+CARGO_BUILD_JOBS=1 cargo build --release --locked --manifest-path rust/code-tools/Cargo.toml
+CARGO_BUILD_JOBS=1 cargo test --locked --manifest-path rust/code-tools/Cargo.toml
+```
+
+On the existing VPS, the extracted compiler/Cargo can be used without installing
+system packages:
+
+```sh
+export PATH=/tmp/cami-rust-tools/usr/bin:$PATH
+export LD_LIBRARY_PATH=/tmp/cami-rust-tools/usr/lib/x86_64-linux-gnu
+```
+
+Copy [rust-tools.config.template.json](rust-tools.config.template.json) to a local
+configuration outside the target repository. Replace both `/ABS/TARGET_REPO`
+occurrences and the absolute binary path. Start a private OpenCode instance so a
+shared background service does not retain an earlier configuration:
+
+```sh
+cd /absolute/target/repository
+OPENCODE_CONFIG=/absolute/private/rust-tools.json opencode run --standalone --agent rust_tools 'Your coding task'
+```
+
+The template adds MCP server `cami_code`. OpenCode exposes its tools as
+`cami_code_code_find`, `cami_code_code_read`, and `cami_code_code_apply`.
+Native shell, read, and edit remain available for unsupported operations. This is
+a custom MCP tool set inside OpenCode; it does not replace native tool code.
+Use an isolated workspace with no grader, answers, sibling attempts, or unrelated
+credentials available when measuring model performance. Workspace confinement of
+this server does not confine OpenCode's other tools.
+
+The process entry point is:
+
+```sh
+/absolute/cami-code-tools --root /absolute/workspace
+```
+
+Stdout is newline-delimited MCP JSON-RPC only. MCP initialization accepts
+2024-11-05, 2025-03-26, and 2025-06-18; a newer requested version negotiates
+2025-06-18. Oversized frames are rejected and drained before the next request.
+Tool errors return `isError: true`, never a successful empty search.
+
+## Operations
+
+Tool arguments below are the `arguments` object of an MCP `tools/call` request.
+The tool result's text is a JSON object containing human-readable `text` plus
+pagination or edit metadata. All schemas, wrappers, metadata, and continuation
+calls are model-visible and must be charged in measurements.
+
+Search several literal terms and return merged windows:
+
+```json
+{"queries":["parse_config","ConfigError"],"paths":["src","tests"],"context":3}
+```
+
+`code_find` performs line-based UTF-8 search. Queries are literal by default;
+`regex: true` enables Rust regex syntax and `ignore_case: true` ignores case.
+Query numbers in window headers refer to the one-based query list. Overlapping
+or adjacent context windows in one file are merged. Large merged windows are
+split at complete lines for pagination. `paths` contains relative file/directory
+prefixes, not globs. Empty or omitted `queries` lists matching files with their
+hashes and byte lengths. The output is lexical evidence, not a symbol/dependency
+analysis.
+
+Discovery follows repository `.gitignore`, `.git/info/exclude`, and `.ignore`
+files with hidden files excluded. It disables parent-directory and global Git
+ignore configuration for reproducibility. It never follows symlinks or visits
+`.git`. Non-UTF-8/NUL-containing and oversized files are skipped explicitly:
+`skipped_count` counts them and `skipped_first_10` contains bounded diagnostics.
+Enumeration or file-access failures otherwise fail the call. Limits are 20,000
+files, 64 MiB of scanned UTF-8 source, and 20,000 rendered windows per call;
+exceeding a limit asks the caller to narrow the search rather than silently
+returning a partial success.
+
+Read several inclusive one-based ranges:
+
+```json
+{"files":[{"path":"src/config.py","start_line":20,"end_line":80},{"path":"tests/test_config.py"}]}
+```
+
+`code_read` defaults to the whole file and can explicitly read ignored/hidden
+paths. Every window has a current full-file SHA-256. Set `expected_sha256` on a
+read when expanding a previous observation; stale content produces an error.
+For very long lines or exact byte reconstruction, use `raw: true` without line
+bounds. Raw chunks have half-open UTF-8 byte offsets and never split a code point.
+Source windows preserve physical bytes, CRLF, and indentation. The line window
+header gives the source byte count and `final_newline`; a missing final newline
+gets a display separator after those source bytes. Raw chunks add no separator
+to the source payload. There is no inferred outline or source summary.
+
+Both read and search accept `max_bytes` (512–131072; default 16000). This bounds
+the rendered `text` field, including its window headers, before JSON escaping;
+it is not a bound on provider tokens or the complete MCP envelope. Search also
+accepts `max_results` (1–200; default 20). A non-null `continuation` means more
+results remain. Repeat the same arguments with `cursor` set to that string;
+changing other arguments requires a fresh call. Continuations re-read inputs and
+reject a changed source snapshot instead of skipping or duplicating results.
+No prior successful delivery permits source omission. A line larger than the
+budget explicitly requests raw mode or a larger budget. Multi-file reads are
+bounded observations, not an atomic filesystem snapshot.
+
+Apply exact edits to existing files:
+
+```json
+{"files":[{"path":"src/config.py","expected_sha256":"FULL_CURRENT_SHA256","replacements":[{"old":"timeout = 5","new":"timeout = 10"}]}]}
+```
+
+Each `old` must be nonempty and occur exactly once in the original file.
+Overlapping replacements, duplicate file paths, hard-linked files, stale hashes,
+and unsupported/binary files are rejected. All replacements refer to the
+original bytes, so their order does not affect interpretation. Use native editing
+for new/empty files, deletion, or moves. `code_apply` returns the old/new hashes,
+exact replacement text, and fresh surrounding source; the receipt must fit 64 KiB
+or the entire batch is rejected before target publication.
+
+## Filesystem and publication guarantees
+
+This server is Linux-specific. It anchors a descriptor to the canonical workspace
+root and opens each path component with `openat` and `O_NOFOLLOW`. Absolute paths,
+parent traversal, symlink components, `.git` paths, nonregular files, and files
+larger than 4 MiB are rejected. Path reads check descriptor metadata and reopen
+the current path to detect replacement during a read. Replacing the workspace
+root requires restarting the server. There is no persistent source cache: edits,
+renames, and deletion through native shell/editor tools are observed on the next
+call. Read hashes certify the returned bytes, not program behavior.
+
+Editing validates **all** originals and replacements, writes/fsyncs temporary
+files in their respective parent directories, revalidates every original, then
+publishes each file by atomic rename and fsyncs its directory. Ordinary rwx mode
+bits are retained. The replacing inode belongs to the service user; ownership,
+ACLs, extended attributes, and special mode bits are not preserved. Hard-linked
+files are rejected to avoid silently breaking aliases.
+
+Use a single writer and quiescent external editors during an edit. Revalidation
+is optimistic; there is a race between the last check and rename. This is **not a
+multi-file atomic or crash-recoverable transaction**. A publication/fsync failure
+returns an error listing previously published files and the current file that
+may also have changed. Reread these paths before deciding what to retry. The
+server does not roll back over possible external edits. Unpublished temporary
+files are removed on normal error/drop; a killed process can leave
+`.cami-code-tools-PID-N` files. Inspect them before manual cleanup.
+
+## Verification and measurement
+
+The focused Rust tests cover live dirty edits and rename, ignore rules, traversal
+and symlink replacement, stale all-file validation, exact batched edits,
+ambiguous/overlapping old text, complete continuation and stale cursors, Unicode
+raw chunks, partial per-file publication and temporary cleanup, MCP lifecycle,
+and real process framing/oversize recovery. These checks do not establish
+performance, model repair quality, or a provider billing result.
+
+The separate paired OpenCode harness measures fresh baseline and Rust sessions,
+retains failures, checks the resulting files independently, and charges setup,
+model requests, all observed usage components, native fallback, and tool output.
+A microbenchmark or a reduction in source bytes alone cannot establish the 2×
+workflow target.

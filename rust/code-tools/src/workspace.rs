@@ -1,0 +1,211 @@
+//! Linux descriptor-relative access: symlink components are never followed.
+use sha2::{Digest, Sha256};
+use std::{
+    ffi::CString,
+    fs::File,
+    io::Read,
+    os::fd::{AsRawFd, FromRawFd},
+    os::unix::{ffi::OsStrExt, fs::MetadataExt},
+    path::{Component, Path, PathBuf},
+};
+
+pub type Result<T> = std::result::Result<T, String>;
+pub const MAX_FILE: u64 = 4 * 1024 * 1024;
+pub fn digest(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+pub fn relative(path: &str) -> Result<PathBuf> {
+    if path.is_empty() || path.contains('\0') {
+        return Err("nonempty relative path required".into());
+    }
+    let p = Path::new(path);
+    if p.components().any(|c| !matches!(c, Component::Normal(_)))
+        || p.is_absolute()
+        || p.components().any(|c| c.as_os_str() == ".git")
+    {
+        return Err(format!("path rejected: {path}"));
+    }
+    Ok(p.to_owned())
+}
+fn cstr(s: &std::ffi::OsStr) -> Result<CString> {
+    CString::new(s.as_bytes()).map_err(|_| "NUL in path".into())
+}
+fn open_at(parent: &File, name: &std::ffi::OsStr, flags: i32, mode: u32) -> Result<File> {
+    let name = cstr(name)?;
+    // SAFETY: parent and name remain valid for openat; a successful fd is owned exactly once.
+    let fd = unsafe {
+        libc::openat(
+            parent.as_raw_fd(),
+            name.as_ptr(),
+            flags | libc::O_NOFOLLOW | libc::O_CLOEXEC,
+            mode as libc::mode_t,
+        )
+    };
+    if fd < 0 {
+        Err(std::io::Error::last_os_error().to_string())
+    } else {
+        Ok(unsafe { File::from_raw_fd(fd) })
+    }
+}
+fn io<T>(r: std::io::Result<T>) -> Result<T> {
+    r.map_err(|e| e.to_string())
+}
+pub struct Workspace {
+    pub root: PathBuf,
+    root_fd: File,
+}
+pub struct Source {
+    pub text: String,
+    pub hash: String,
+    pub mode: u32,
+    pub links: u64,
+    pub identity: (u64, u64),
+}
+impl Workspace {
+    pub fn new(root: &Path) -> Result<Self> {
+        let root = io(root.canonicalize())?;
+        let root_fd = io(File::open(&root))?;
+        if !io(root_fd.metadata())?.is_dir() {
+            return Err("workspace must be a directory".into());
+        }
+        Ok(Self { root, root_fd })
+    }
+    pub fn check_root(&self) -> Result<()> {
+        let actual = io(std::fs::metadata(&self.root))?;
+        let opened = io(self.root_fd.metadata())?;
+        if actual.dev() != opened.dev() || actual.ino() != opened.ino() {
+            return Err("workspace root was replaced; restart server".into());
+        }
+        Ok(())
+    }
+    pub fn parent(&self, path: &str) -> Result<(File, std::ffi::OsString)> {
+        self.check_root()?;
+        let path = relative(path)?;
+        let mut dir = io(self.root_fd.try_clone())?;
+        let parts: Vec<_> = path.components().collect();
+        for part in &parts[..parts.len() - 1] {
+            dir = open_at(
+                &dir,
+                part.as_os_str(),
+                libc::O_RDONLY | libc::O_DIRECTORY,
+                0,
+            )?;
+        }
+        Ok((dir, parts.last().unwrap().as_os_str().to_owned()))
+    }
+    pub fn read(&self, path: &str) -> Result<Source> {
+        let (dir, name) = self.parent(path)?;
+        let mut file = open_at(&dir, &name, libc::O_RDONLY | libc::O_NONBLOCK, 0)
+            .map_err(|e| format!("{path}: {e}"))?;
+        let before = io(file.metadata())?;
+        if !before.is_file() || before.len() > MAX_FILE {
+            return Err(format!("{path}: requires regular file <= {MAX_FILE} bytes"));
+        }
+        let mut bytes = Vec::new();
+        io((&mut file).take(MAX_FILE + 1).read_to_end(&mut bytes))?;
+        let after = io(file.metadata())?;
+        if bytes.len() as u64 > MAX_FILE
+            || before.len() != after.len()
+            || before.mtime() != after.mtime()
+            || before.mtime_nsec() != after.mtime_nsec()
+            || before.ctime() != after.ctime()
+            || before.ctime_nsec() != after.ctime_nsec()
+        {
+            return Err(format!("{path}: changed during read; retry"));
+        }
+        let (current_dir, current_name) = self.parent(path)?;
+        let current = io(open_at(
+            &current_dir,
+            &current_name,
+            libc::O_RDONLY | libc::O_NONBLOCK,
+            0,
+        )?
+        .metadata())?;
+        if current.dev() != after.dev()
+            || current.ino() != after.ino()
+            || current.ctime() != after.ctime()
+            || current.ctime_nsec() != after.ctime_nsec()
+        {
+            return Err(format!("{path}: replaced during read; retry"));
+        }
+        let hash = digest(&bytes);
+        let text = String::from_utf8(bytes).map_err(|_| format!("{path}: not UTF-8"))?;
+        if text.contains('\0') {
+            return Err(format!("{path}: binary NUL content"));
+        }
+        Ok(Source {
+            text,
+            hash,
+            mode: before.mode() & 0o777,
+            links: before.nlink(),
+            identity: (before.dev(), before.ino()),
+        })
+    }
+    pub fn stage(&self, path: &str, content: &[u8], mode: u32, serial: usize) -> Result<Staged> {
+        let (dir, target) = self.parent(path)?;
+        let temp =
+            std::ffi::OsString::from(format!(".cami-code-tools-{}-{serial}", std::process::id()));
+        let file = open_at(
+            &dir,
+            &temp,
+            libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL,
+            0o600,
+        )?;
+        let mut staged = Staged {
+            dir,
+            target,
+            temp,
+            published: false,
+        };
+        use std::{io::Write, os::unix::fs::PermissionsExt};
+        let mut file = file;
+        if let Err(e) = (|| {
+            file.write_all(content)?;
+            file.set_permissions(std::fs::Permissions::from_mode(mode))?;
+            file.sync_all()
+        })() {
+            staged.cleanup();
+            return Err(e.to_string());
+        }
+        Ok(staged)
+    }
+}
+pub struct Staged {
+    dir: File,
+    target: std::ffi::OsString,
+    temp: std::ffi::OsString,
+    published: bool,
+}
+impl Staged {
+    pub fn publish(&mut self) -> Result<()> {
+        let temp = cstr(&self.temp)?;
+        let target = cstr(&self.target)?;
+        let status = unsafe {
+            libc::renameat(
+                self.dir.as_raw_fd(),
+                temp.as_ptr(),
+                self.dir.as_raw_fd(),
+                target.as_ptr(),
+            )
+        };
+        if status != 0 {
+            return Err(std::io::Error::last_os_error().to_string());
+        }
+        self.published = true;
+        io(self.dir.sync_all())
+    }
+    fn cleanup(&mut self) {
+        if !self.published {
+            if let Ok(temp) = cstr(&self.temp) {
+                unsafe {
+                    libc::unlinkat(self.dir.as_raw_fd(), temp.as_ptr(), 0);
+                }
+            }
+        }
+    }
+}
+impl Drop for Staged {
+    fn drop(&mut self) {
+        self.cleanup();
+    }
+}
