@@ -1,6 +1,7 @@
 """Cheap controls for behavior grading and observed usage accounting."""
 import copy
 import importlib.util
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -170,6 +171,17 @@ class ContractTest(unittest.TestCase):
             run.require_inventory(protocol, {'runtime_image': 'requests'})
         with self.assertRaisesRegex(RuntimeError, 'deferred'):
             run.require_inventory(protocol, {})
+
+    def test_primary_clock_contract_serializes_both_scopes_and_keeps_full(self):
+        full = json.loads(json.dumps(run.time_contract()))
+        client = json.loads(json.dumps(run.time_contract('client-observed')))
+        self.assertEqual(full['scope'], 'full-workflow')
+        self.assertEqual(full['field'], 'timing.seconds')
+        self.assertEqual(client['scope'], 'client-observed')
+        self.assertEqual(client['field'], 'phases.agent_interval_seconds')
+        self.assertEqual(full['mandatory_full_workflow'], client['mandatory_full_workflow'])
+        self.assertEqual(client['mandatory_full_workflow']['field'], 'timing.seconds')
+        self.assertIn('HTTP polling', client['description'])
 
     def test_real_matrix_cannot_silently_drop_retained_controls(self):
         args = SimpleNamespace(out=self.workspace / 'protocol', image='sha256:fixture', repetitions=1,

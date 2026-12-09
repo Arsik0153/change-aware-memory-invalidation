@@ -206,3 +206,12 @@ every paid attempt checks its own image before launch and refuses a deferred
 image. Full task selection, grading, budgets and source/image pins stay frozen.
 Readiness of unrun images is not claimed. Admitting another deferred image needs
 a new reviewed freeze with its proof; the sealed protocol is not edited in place.
+
+New freezes may explicitly select `--primary-latency client-observed`. This pins
+the existing `phases.agent_interval_seconds` as client-observed task latency,
+including prompt preparation, HTTP/polling and terminal answer capture after
+readiness. Timer and worker behavior do not change. Full experimental workflow
+time remains mandatory under `secondary.full_workflow_time`; the default stays
+`full-workflow`. Historical frozen labels and results are unchanged. The legacy
+`analyze` helper's `seconds` remains full workflow; a report must use the declared
+primary field explicitly, alongside the full value.

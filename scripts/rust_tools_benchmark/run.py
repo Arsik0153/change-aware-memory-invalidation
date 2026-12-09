@@ -75,6 +75,19 @@ def configuration(arm, candidate_profile='additive', agent_steps=16, rust_profil
     return config
 
 
+def time_contract(scope='full-workflow'):
+    full = ('Before copying source/Git setup through container/auth/MCP/model/tools/cleanup/offline grading/durable result. '
+            'Timing-receipt write excluded. Image and binary build and shared study-network setup reported separately.')
+    client = ('Client-observed task latency: existing monotonic interval after readiness/session creation, before '
+              'prompt preparation and prior-idle GET, through POST/HTTP polling, confirmed terminal, message pagination, '
+              'answer extraction and partial-result capture. Excludes startup/auth, final export/cleanup and external grade. '
+              'Not accepted-only or pure model time; multi-turn spans all turns and trusted replacements.')
+    assert scope in ('full-workflow', 'client-observed')
+    return {'scope': scope, 'field': 'timing.seconds' if scope == 'full-workflow' else 'phases.agent_interval_seconds',
+            'description': full if scope == 'full-workflow' else client,
+            'mandatory_full_workflow': {'field': 'timing.seconds', 'description': full}}
+
+
 def freeze(args):
     destination = args.out.resolve()
     destination.mkdir(parents=True, exist_ok=False)
@@ -117,6 +130,7 @@ def freeze(args):
         for repetition in range(args.repetitions):
             arms = ['native', 'rust'] if (initial + repetition) % 2 == 0 else ['rust', 'native']
             attempts.extend({'id': f'{case["id"]}-{repetition+1}-{arm}', 'task_id': case['id'], 'repetition': repetition+1, 'arm': arm} for arm in arms)
+    clock = time_contract(args.primary_latency)
     protocol = {'schema': 'cami-rust-tools-development/1', 'scope': 'Authored development fixtures, not heldout, production or generalization evidence',
         'model': {'providerID': 'openai', 'id': 'gpt-6.1-sol', 'variant': 'high'},
         'model_pin_limit': 'This is the installed provider model id, not a provider-attested immutable weights snapshot.',
@@ -129,7 +143,7 @@ def freeze(args):
         'candidate_profile': args.candidate_profile,
         'rust_profile': args.rust_profile,
         'configurations': {arm: configuration(arm, args.candidate_profile, rust_profile=args.rust_profile) for arm in ('native', 'rust')},
-        'primary': {'time': 'Before copying source/Git setup through container/auth/MCP/model/tools/cleanup/offline grading/durable result. Timing-receipt write excluded. Image and binary build and shared study-network setup reported separately.',
+        'primary': {'time': clock['description'], 'time_scope': clock['scope'], 'time_field': clock['field'],
                     'tokens': 'Observed disjoint OpenCode input+output+reasoning+cache.read+cache.write over the complete session. Unknown remains null; hidden provider retries/billing not certified.',
                     'estimator': 'Mean per task across repetitions, then median task ratios; retain failures. One-repeat pilot is diagnostic only.',
                     'milestone_gate': 'At least five repeats per task; both ratios and task-cluster 95% upper bounds <=0.5; complete operational and usage records and no observed task/repository quality regression. New independent task set needed for confirmatory claims.'},
@@ -138,7 +152,8 @@ def freeze(args):
                      'Rust adds demand-driven MCP schemas. Additive retains native tools; replacement omits native read/grep/glob and retains shell/editing fallback. These inventory and schema costs are part of the combined candidate.',
                      'Cold state per workflow; dirty followup is two dependent turns in one session and includes both turns.',
                      'No grade, expected answer, host repo, other attempt, future source history or Docker socket mounted in agent runtime.'],
-        'secondary': {'tools': 'Actual tool state.status, output presence, byte volume and tool ran-to-completed intervals; executed flag is not an execution predicate.',
+        'secondary': {'full_workflow_time': clock['mandatory_full_workflow'],
+                      'tools': 'Actual tool state.status, output presence, byte volume and tool ran-to-completed intervals; executed flag is not an execution predicate.',
                       'tool_provider_tokens': None, 'why_unknown': 'No complete actual serialized provider request spans; byte counts are not token attribution.'},
         'setup_attempts': [{'path': str(Path(path).resolve()), 'summary': load(Path(path)/'summary.json'),
                             'summary_sha256': sha(Path(path)/'summary.json')} for path in (args.setup_evidence or [])],
@@ -523,6 +538,7 @@ def main():
     freeze_parser.add_argument('--setup-evidence', nargs='*')
     freeze_parser.add_argument('--candidate-profile', choices=['additive', 'replacement'], default='additive')
     freeze_parser.add_argument('--rust-profile', choices=['compatibility', 'context'], default='compatibility')
+    freeze_parser.add_argument('--primary-latency', choices=['full-workflow', 'client-observed'], default='full-workflow')
     freeze_parser.add_argument('--inventory-proof', type=Path)
     freeze_parser.add_argument('--image-inventory-proof', type=Path, action='append')
     freeze_parser.add_argument('--real-manifest', type=Path)
