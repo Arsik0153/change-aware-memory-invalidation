@@ -171,7 +171,10 @@ statements do not become shared-data hubs; data names with more than eight peer
 owners are clipped. Found related units never promise complete semantic closure.
 
 One call shares the existing module/import/scan limits plus 8192 reference visits,
-256 found-candidate and 32 rendered-relation caps, with at most two relation hops.
+256 found-candidate and 32 rendered-relation caps. Forward-call and shared-binding
+discovery follows at most two hops from seeds. Reverse discovery then scans callers
+and tests of selected targets and can add one further edge, forming a three-edge
+path from a seed. All shared budgets still apply; this is not exhaustive closure.
 Related evidence receives a global conservative allowance of
 `min(4096, max_bytes / 3)` bytes across all pages. The charge includes standalone
 file tables, metadata and source, plus an ID-size reserve; it can exceed the actual
