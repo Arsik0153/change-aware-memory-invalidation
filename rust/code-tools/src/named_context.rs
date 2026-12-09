@@ -2,7 +2,7 @@
 use crate::{
     bindings::{Binding, Kind, Selection},
     syntax::{Analysis, Resolver},
-    tools::{line_ranges, window},
+    tools::line_ranges,
     workspace::{digest, Result, Source, Workspace},
 };
 use ignore::WalkBuilder;
@@ -15,7 +15,9 @@ const MAX_LINKS: usize = 16;
 const MAX_HOPS: usize = 4;
 const MAX_READ_BYTES: usize = 16 * 1024 * 1024;
 const MAX_SCAN_BYTES: usize = 64 * 1024 * 1024;
-const RULE: &str = "named-python/1";
+const RULE: &str = "named-python/2-bundle";
+#[path = "bundle.rs"]
+mod bundle;
 fn budget() -> usize {
     16000
 }
@@ -96,6 +98,7 @@ struct Session<'a> {
     observed: BTreeMap<String, String>,
     read_bytes: usize,
     scan_bytes: usize,
+    drifted: bool,
 }
 fn identifier(s: &str) -> bool {
     let mut chars = s.chars();
@@ -186,7 +189,30 @@ impl<'a> Session<'a> {
             observed: BTreeMap::new(),
             read_bytes: 0,
             scan_bytes: 0,
+            drifted: false,
         })
+    }
+    fn observe(&mut self, path: &str, hash: &str) -> Result<()> {
+        if let Some(first) = self.observed.get(path) {
+            if first != hash {
+                self.drifted = true;
+                return Err("source changed between context observations; retry".into());
+            }
+        } else {
+            self.observed.insert(path.into(), hash.into());
+        }
+        Ok(())
+    }
+    fn validate(&self) -> Result<()> {
+        if self.drifted {
+            return Err("source changed between context observations; retry".into());
+        }
+        for (path, hash) in &self.observed {
+            if self.workspace.read(path)?.hash != *hash {
+                return Err("source changed while resolving context; retry".into());
+            }
+        }
+        Ok(())
     }
     fn candidates(&self, root: &str, parts: &[String]) -> Vec<Location> {
         let base = join_path(root, parts);
@@ -231,6 +257,7 @@ impl<'a> Session<'a> {
             .collect()
     }
     fn insert(&mut self, location: &Location, source: Source) -> std::result::Result<(), String> {
+        self.observe(location.path.as_ref().unwrap(), &source.hash)?;
         if self.modules.contains_key(&location.key()) {
             return Ok(());
         }
@@ -242,7 +269,6 @@ impl<'a> Session<'a> {
         }
         self.read_bytes += source.text.len();
         let path = location.path.as_ref().unwrap();
-        self.observed.insert(path.clone(), source.hash.clone());
         let analysis = self
             .parser
             .analyze(path, &source.text)
@@ -272,6 +298,7 @@ impl<'a> Session<'a> {
                         analysis: Ok(Analysis {
                             definitions: Vec::new(),
                             bindings: Default::default(),
+                            references: Default::default(),
                         }),
                     },
                 );
@@ -694,7 +721,10 @@ impl<'a> Session<'a> {
                     }
                 };
                 self.scan_bytes += source.text.len();
-                self.observed.insert(path.clone(), source.hash.clone());
+                if self.observe(&path, &source.hash).is_err() {
+                    incomplete = true;
+                    break;
+                }
                 if self.scan_bytes > MAX_SCAN_BYTES {
                     incomplete = true;
                     break;
@@ -765,96 +795,86 @@ impl<'a> Session<'a> {
             self.bare(&parts)
         }
     }
-    fn render(&self, name: &str, outcome: &Outcome, max_bytes: usize) -> Result<String> {
-        let mut text = format!(
-            "requested={name} status={}{}\n",
-            outcome.status,
-            if outcome.reason.is_empty() {
-                String::new()
-            } else {
-                format!(" reason={}", outcome.reason)
-            }
-        );
+    fn unit(&self, name: &str, outcome: &Outcome) -> crate::evidence::Unit {
+        let mut unit = crate::evidence::Unit {
+            label: format!(
+                "requested={name} status={}{}\n",
+                outcome.status,
+                if outcome.reason.is_empty() {
+                    String::new()
+                } else {
+                    format!(" reason={}", outcome.reason)
+                }
+            ),
+            blocks: Vec::new(),
+        };
         for location in &outcome.locations {
-            text.push_str(&format!(
+            unit.label.push_str(&format!(
                 "module={} path={} source_root={}\n",
                 location.label(),
-                location.path.as_deref().unwrap_or("<namespace>"),
-                if location.root.is_empty() {
-                    "."
-                } else {
-                    &location.root
-                }
-            ));
-        }
-        let mut shown = BTreeSet::new();
-        let mut omitted = 0;
-        for link in &outcome.links {
-            if !shown.insert((link.path.clone(), link.start, link.end)) {
-                continue;
-            }
-            let module = self.modules.get(&link.path);
-            let Some(source) = module.and_then(|m| m.source.as_ref()) else {
-                continue;
-            };
-            let lines = line_ranges(&source.text);
-            let block = format!(
-                "binding={} {}",
-                link.kind,
-                window(
-                    &link.path,
-                    &source.hash,
-                    &source.text,
-                    &lines,
-                    link.start.min(lines.len()),
-                    link.end.min(lines.len())
-                )
-            );
-            // Reserve room for target metadata even when source proof is large.
-            if text.len() + block.len() + 512 <= max_bytes {
-                text.push_str(&block);
-            } else {
-                omitted += 1;
-            }
-        }
-        if omitted > 0 {
-            text.push_str(&format!(
-                "binding_source_omitted={omitted} reason=context_budget\n"
+                json!(location.path),
+                json!(location.root)
             ));
         }
         for target in &outcome.targets {
             let module = &self.modules[&target.location.key()];
             let source = module.source.as_ref().unwrap();
             let definition = &module.analysis.as_ref().unwrap().definitions[target.index];
-            let complete = format!(
-                "{}{}",
-                definition.metadata(true, None),
-                window(
-                    target.location.path.as_ref().unwrap(),
-                    &source.hash,
-                    &source.text,
-                    &line_ranges(&source.text),
-                    definition.start_line,
-                    definition.end_line
-                )
-            );
-            if text.len() + complete.len() <= max_bytes {
-                text.push_str(&complete);
-            } else {
-                text.push_str(&format!(
-                    "{}origin={} sha256={} definition_source_omitted=true\n",
-                    definition.metadata(false, Some("context_budget")),
-                    target.location.path.as_ref().unwrap(),
-                    source.hash
+            unit.blocks.push(self.block(
+                target.location.path.as_ref().unwrap(),
+                source,
+                definition.start_line,
+                definition.end_line,
+                format!(
+                    "definition={} kind={} language=python",
+                    definition.qualname, definition.kind
+                ),
+                true,
+            ));
+        }
+        for link in &outcome.links {
+            if let Some(source) = self.modules.get(&link.path).and_then(|m| m.source.as_ref()) {
+                unit.blocks.push(self.block(
+                    &link.path,
+                    source,
+                    link.start,
+                    link.end,
+                    format!("binding={}", link.kind),
+                    false,
                 ));
             }
         }
-        if text.len() > max_bytes {
-            return Err(
-                "context metadata exceeds max_bytes; increase budget or narrow names/paths".into(),
-            );
+        unit
+    }
+    fn block(
+        &self,
+        path: &str,
+        source: &Source,
+        start: usize,
+        end: usize,
+        label: String,
+        definition: bool,
+    ) -> crate::evidence::Block {
+        let lines = line_ranges(&source.text);
+        let start = start.min(lines.len());
+        let end = end.min(lines.len()).max(start);
+        let first = lines.get(start).map(|p| p.0).unwrap_or(source.text.len());
+        let last = if end > start { lines[end - 1].1 } else { first };
+        crate::evidence::Block {
+            path: path.into(),
+            hash: source.hash.clone(),
+            start: first,
+            end: last,
+            first_line: if lines.is_empty() { 0 } else { start + 1 },
+            last_line: end,
+            file_lines: lines.len(),
+            whole_file: first == 0 && last == source.text.len(),
+            eof: last == source.text.len(),
+            label,
+            definition,
+            source: source.text[first..last].into(),
+            omitted: false,
         }
-        Ok(text)
     }
 }
 pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
@@ -885,31 +905,55 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
     }
     workspace.check_root()?;
     let mut session = Session::new(workspace, &paths)?;
-    let mut units = Vec::new();
+    let mut outcomes = Vec::new();
     let mut statuses = BTreeMap::new();
+    // Secondary discovery must not consume resources before any requested seed.
     for name in &a.names {
         let outcome = session.lookup(name);
         *statuses.entry(outcome.status).or_insert(0usize) += 1;
-        units.push(session.render(name, &outcome, a.max_bytes)?);
+        outcomes.push(outcome);
     }
+    let mut units: Vec<_> = a
+        .names
+        .iter()
+        .zip(&outcomes)
+        .map(|(name, outcome)| session.unit(name, outcome))
+        .collect();
+    let related = bundle::expand(&mut session, &outcomes, &a.names, a.max_bytes);
+    units.extend(related.units);
     // Static routes depend on several files. Revalidate the observed readset.
-    for (path, hash) in &session.observed {
-        if workspace.read(path)?.hash != *hash {
-            return Err("source changed while resolving context; retry".into());
-        }
-    }
+    session.validate()?;
     let source_identity = digest(format!("{:?}:{:?}", session.files, session.observed).as_bytes());
     let key=digest(format!("{}:{RULE}:{MAX_MODULES}:{MAX_LINKS}:{MAX_HOPS}:{MAX_READ_BYTES}:{MAX_SCAN_BYTES}:{key_args}",env!("CARGO_PKG_VERSION")).as_bytes());
-    let mut result = crate::tools::page(
+    let mut result = crate::evidence::page(
         &units,
-        &[],
         a.cursor.as_deref(),
-        usize::MAX,
         a.max_bytes,
         &key,
         &source_identity,
-        json!({}),
     )?;
-    result["context"] = json!({"requested_names":a.names.len(),"statuses":statuses,"source_roots":session.roots.iter().map(|r|if r.is_empty(){"."}else{r}).collect::<Vec<_>>(),"loaded_modules":session.modules.len(),"followed_bindings":session.edges.len(),"runtime_verified":false});
+    result["context"] = json!({"requested_names":a.names.len(),"statuses":statuses,"source_roots":session.roots.iter().map(|r|if r.is_empty(){"."}else{r}).collect::<Vec<_>>(),"loaded_modules":session.modules.len(),"followed_bindings":session.edges.len(),"runtime_verified":false,"relations":related.audit});
     Ok(result)
+}
+
+#[cfg(test)]
+mod readset_tests {
+    use super::*;
+    #[test]
+    fn negative_scan_then_changed_secondary_read_cannot_replace_first_hash() {
+        let d = tempfile::tempdir().unwrap();
+        let path = d.path().join("api.py");
+        let original = "def before(): return 1\n";
+        std::fs::write(&path, original).unwrap();
+        let workspace = Workspace::new(d.path()).unwrap();
+        let mut session = Session::new(&workspace, &[]).unwrap();
+        assert_eq!(session.lookup("afterx").status, "unresolved");
+        let first = session.observed["api.py"].clone();
+        std::fs::write(&path, "def afterx(): return 1\n").unwrap();
+        session.lookup("afterx");
+        assert_eq!(session.observed["api.py"], first);
+        assert!(session.validate().is_err());
+        std::fs::write(&path, original).unwrap();
+        assert!(session.validate().is_err());
+    }
 }

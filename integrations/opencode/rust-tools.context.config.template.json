@@ -6,7 +6,7 @@
   "agents": {
     "rust_tools": {
       "mode": "primary",
-      "system": "Keep the final answer concise. Named Python definitions and static local exports are available through code_context; code_read reads known files/ranges, including raw source. Native shell/patch/edit remain available for other languages, literal searches, unsupported bindings, new files, and tests. Follow explicit continuation when more source is needed."
+      "system": "Keep the final answer concise. Named Python definitions, static local exports and bounded supporting source/test evidence are available through code_context; code_read reads known files/ranges, including raw source. Native shell/patch/edit remain available for other languages, literal searches, unsupported bindings, new files, and tests. Follow explicit continuation when more source is needed."
     }
   },
   "mcp": {

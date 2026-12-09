@@ -31,8 +31,14 @@ pub enum Selection<'a> {
 }
 impl Table {
     pub fn select(&self, scope: Option<usize>, name: &str) -> Selection<'_> {
+        self.select_before(scope, name, usize::MAX)
+    }
+    pub fn select_before(&self, scope: Option<usize>, name: &str, before: usize) -> Selection<'_> {
         let mut selected = Selection::Missing;
         for binding in self.scopes.get(&scope).into_iter().flatten() {
+            if binding.start_line >= before {
+                continue;
+            }
             if binding.name.as_deref().map(|n| n != name).unwrap_or(false) {
                 continue;
             }

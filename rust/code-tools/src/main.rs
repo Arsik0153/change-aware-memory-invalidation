@@ -1,6 +1,8 @@
 mod bindings;
 mod context;
+mod evidence;
 mod named_context;
+mod relations;
 mod syntax;
 mod tools;
 mod workspace;
@@ -44,7 +46,7 @@ fn catalog(profile: Profile) -> Value {
         }),json!(["files"]))
     ]});
     if profile == Profile::Context {
-        catalog["tools"][0]=tool_schema("code_context","Get complete current Python definitions by bare source name, Class.method, or package-qualified name. Follows bounded unconditional local imports/re-exports and shows their exact source links. Ambiguous, unsupported, dynamic, inherited and oversized cases are explicit. This is static source mapping, not runtime import verification. Use code_read for known file ranges and shell for literal usage search.",json!({
+        catalog["tools"][0]=tool_schema("code_context","Get complete Python definitions from bare, Class.method or package-qualified names, plus bounded related local source/test evidence. Known public names need no file discovery. Static links, candidates, clipping and continuation are explicit; no runtime binding or complete semantic closure is claimed. Use code_read for known ranges and shell for literal usages.",json!({
             "names":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"string"},"description":"Python source names, for example parse_config, Client.send, or package.public_name. Package exports are resolved through local source bindings; no guessed suffix matches."},
             "paths":{"type":"array","items":{"type":"string"},"description":"Optional workspace-relative or in-root absolute source discovery scopes; narrowing to src can disambiguate source roots."},
             "max_bytes":page,"cursor":cursor
@@ -156,6 +158,8 @@ fn dispatch_profile(
                             .unwrap_or(false)
                     {
                         Err("context profile code_read reads literal files/ranges; use code_context for definitions, or compatibility profile for legacy views".into())
+                    } else if profile == Profile::Context {
+                        tools::read_compact(workspace, args)
                     } else {
                         tools::read(workspace, args)
                     }
@@ -271,3 +275,6 @@ mod syntax_tests;
 
 #[cfg(test)]
 mod named_context_tests;
+
+#[cfg(test)]
+mod bundle_tests;

@@ -1,7 +1,7 @@
 # Rust code tools for OpenCode
 
-This opt-in v0.6.0 path provides a long-lived Rust stdio MCP server. The named
-Python context profile exposes `code_context`, `code_read`, and `code_apply`.
+This opt-in v0.7.0 path provides a long-lived Rust stdio MCP server. The named
+Python context profile builds bounded source/test evidence and exposes `code_context`, `code_read`, and `code_apply`.
 The compatibility profile exposes `code_find`, `code_read`, and `code_apply`.
 It reads the live worktree, including uncommitted and untracked files. It does not
 inject source into every model request, store solutions, require a persistent
@@ -85,8 +85,10 @@ Tool arguments below are the `arguments` object of an MCP `tools/call` request.
 The tool result's text contains literal source windows followed by one metadata
 footer, formatted as `[cami {...}]`. Source is not nested inside a JSON-escaped `text` string.
 The footer retains counts, continuation, skipped-file diagnostics, or changed-file
-names and publication limits. Full file SHA-256 values remain in source headers
-and successful edit receipts; filename-only listings omit them.
+names and publication limits. In the context profile, full file SHA-256 values
+appear once per observed file in a page-local file table. Compatibility source
+headers and successful edit receipts retain full hashes. Filename-only listings
+omit them.
 All schemas, wrappers, metadata, and continuation calls are model-visible and must
 be charged in measurements.
 
@@ -99,10 +101,11 @@ Request source names without knowing the implementation file:
 ```
 
 `code_context` takes 1–8 names, optional discovery `paths`, `max_bytes`, and
-`cursor`. There is no view/regex/context selector. It returns exact complete
-Python definitions, including decorators and async/method bodies, when they fit.
-Each target has its lexical qualname, physical byte/line span, path, current
-full-file SHA-256, and `definition_complete` marker. Known file/range reads use
+`cursor`. There is no view/regex/context selector. It returns exact complete Python seed definitions, including decorators and
+async/method bodies, when they fit, followed by bounded supporting evidence.
+Each target has its lexical qualname, physical byte/line span and
+`definition_complete` marker. Its file ID resolves to a path and current full-file
+SHA-256 in the same response. Known file/range reads use
 `code_read`; literal usage search, file listing, other languages, and unsupported
 bindings use native shell or the compatibility profile.
 
@@ -141,21 +144,80 @@ listed below apply. No whole-repository AST refresh or persistent graph is built
 Limits produce `deferred` or `candidate` outcomes, not a falsely unique answer.
 `unresolved` and `ambiguous` include explicit reasons. Context is Python only.
 
-Each requested name is one paginated result. `total` counts every requested name,
-including unresolved ones; the footer reports status counts for the entire call.
-A continuation contains remaining requested names, with the same discovery and
-resolution limits recomputed deterministically. Oversized definition source is
-marked `definition_complete=false`, `reason=context_budget`, and
-`definition_source_omitted=true`; omitted binding display windows are counted.
-This is a display limit rather than evidence of an incomplete edit. Use ordinary
-`code_read` with the reported path/span/hash to expand it; no incompatible read
-cursor is invented. If even metadata exceeds the byte budget, the call errors.
+All requested seeds are resolved before related discovery consumes any resources.
+Seed records precede related records, including across continuation pages. Related
+source never displaces a seed. Supporting evidence can contain:
+
+- `local_call` and `header_call`: a simple call whose local source binding resolves;
+  header calls use the enclosing declaration scope, not the new function's locals.
+- `local_caller` and `test_reference`: found static source references to selected
+  definitions. Test status follows the `test...` naming convention; collection by
+  any particular test runner is not asserted.
+- `shared_binding`: definitions reference the same unshadowed module data name
+  through attribute expressions. This is only `source_name_only`, not proof of
+  shared runtime state, mutation, object identity, or a dependency.
+- `test_candidate`: a matching member spelling on a dynamic/local receiver. It is
+  explicitly unresolved and must not be interpreted as a verified binding.
+
+Every included relation has exact physical source anchors. Function parameters,
+whole-function locals (including assignments after a use), enclosing closures,
+class header shadowing, and typed variadics prevent false module-name links.
+Header bindings that change later in the module, and nested runtime header scopes,
+remain conservatively unresolved.
+A class namespace affects method defaults/decorators, but is not a method closure.
+`self` receivers are not unified across instances. Explicit global/nonlocal and
+unsupported expression scopes remain unresolved. Type annotations and import
+statements do not become shared-data hubs; data names with more than eight peer
+owners are clipped. Found related units never promise complete semantic closure.
+
+One call shares the existing module/import/scan limits plus 8192 reference visits,
+256 found-candidate and 32 rendered-relation caps, with at most two relation hops.
+Related evidence receives a global conservative allowance of
+`min(4096, max_bytes / 3)` bytes across all pages. The charge includes standalone
+file tables, metadata and source, plus an ID-size reserve; it can exceed the actual
+combined page bytes after deduplication. Large secondary bodies are omitted before
+small proof anchors. Clipping is explicit. Call and shared-name discovery precede
+reverse/test discovery; a small budget can therefore leave test evidence deferred.
+Reverse scanning parses only lexical candidate files on demand. It is not a global
+alias graph: even `candidate_scan_complete=true` does **not** mean all callers or
+tests exist in the response. `reverse_exhaustive` and `semantic_closure` are false.
+The footer reports found/deferred/clipped counts and bounded reason categories.
+
+A result unit is a seed record or an included relation record; `total`/`returned`
+count those units. `context.requested_names` and `context.statuses` count every
+requested seed, including unresolved ones. Continuation contains remaining units
+in the fixed plan. Budget-deferred or unscanned potential relations are explicitly
+reported separately, and are not an invented ordinary continuation. Narrow scope,
+request another known name, or use ordinary source tools when more evidence is
+needed. Null continuation never establishes a complete semantic graph.
+
+Context-profile `code_context` and `code_read` share a compact renderer. File rows
+such as `F0 path="src/module.py" sha256=...` occur once per file on each page.
+`B0` source blocks carry half-open UTF-8 byte ranges, inclusive physical line
+ranges, `body_bytes`, and completeness markers. Exactly `body_bytes` literal bytes
+follow a block header; a display newline after a missing final newline is not
+source. `source_in=B0` points to a full containing source block earlier in the
+**same response**. IDs have no meaning in another page or request. Alias requests
+and their provenance remain present while duplicate source bytes appear once.
+Use the full path/hash from the table for ordinary read/edit arguments.
+
+Oversized definition source is marked `definition_complete=false`,
+`source_omitted=true`, and `reason=context_budget` or `related_budget`. This is a
+display limit, not a partial edit. Expand with `code_read` and the reported
+path/span/hash; no incompatible read cursor is invented. If even metadata exceeds
+the budget, the call errors. Context-profile literal reads never omit source:
+long lines require raw chunks or a larger budget. They cache observations only
+within the call, revalidate before returning, and limit unique read input to
+16 MiB per call; split larger batches. Compatibility reads retain their previous
+format and limits.
 
 Source-link hashes, the discovery file set and the exact ordered rendered plan
 participate in cursor freshness. A changed binding file, renamed source, changed
 parse/fallback plan, changed arguments or server rule invalidates the cursor.
-Observed files are revalidated before returning; this remains a bounded
-observation, not an atomic filesystem snapshot.
+The first hash observed for each file is retained. A conflicting repeated read
+fails the call even if the file later returns to its original bytes. Observed
+files are revalidated before returning; this remains a bounded observation, not
+an atomic filesystem snapshot.
 
 ### Compatibility search and syntax views
 
@@ -362,7 +424,11 @@ continuation, syntax/size fallbacks, render-plan cursor invalidation, and real
 process framing/oversize recovery. Context checks also cover package re-exports,
 module aliases, class scopes, ordered uncertainty, root ambiguity, global budgets,
 source-link freshness, partial source, replaced-root discovery and the actual
-context MCP catalog/read fallback. These checks do not establish
+context MCP catalog/read fallback. Bundle checks additionally cover lexical
+shadowing/default/class-header scopes, annotated variadics, dynamic test
+candidates, source-name peers, seeds-first clipping, grouped hashes and alias
+source deduplication, reverse budget missingness, mixed-readset rejection and
+compact CRLF/Unicode raw reconstruction. These checks do not establish
 performance, model repair quality, or a provider billing result.
 
 The separate paired OpenCode harness measures fresh baseline and Rust sessions,

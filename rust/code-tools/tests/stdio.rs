@@ -152,10 +152,11 @@ fn stdio_context_profile_resolves_export_and_keeps_known_file_raw_fallback() {
         "from .api import Handler as Public\n",
     )
     .unwrap();
-    let definition = "    @classmethod\n    async def send(cls, value):\n        return value\n";
+    let definition =
+        "    @classmethod\n    async def send(cls, value):\n        return helper(value)\n";
     fs::write(
         d.path().join("package/api.py"),
-        format!("class Handler:\n{definition}"),
+        format!("def helper(value): return value\nclass Handler:\n{definition}"),
     )
     .unwrap();
     let mut child = Command::new(env!("CARGO_BIN_EXE_cami-code-tools"))
@@ -201,7 +202,9 @@ fn stdio_context_profile_resolves_export_and_keeps_known_file_raw_fallback() {
     assert!(text.contains("from .api import Handler as Public"));
     assert!(text.contains(definition));
     assert!(text.contains("definition=Handler.send"));
-    assert!(text.contains("sha256="));
+    assert!(text.contains("relation=local_call status=static_source from=Handler.send to=helper"));
+    assert!(text.contains("def helper(value): return value"));
+    assert_eq!(text.matches("sha256=").count(), 2);
     let read = request(
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code_read","arguments":{"files":[{"path":"package/api.py","raw":true}]}}}),
     );

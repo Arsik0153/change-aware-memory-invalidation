@@ -190,13 +190,20 @@ fn partial_source_pagination_and_link_freshness_remain_explicit() {
         "sample/api.py",
         &format!("def target():\n{}", "    value = 1\n".repeat(100)),
     );
-    put(d.path(), "other.py", "def tiny(): return 2\n");
+    put(
+        d.path(),
+        "other.py",
+        &format!(
+            "def tiny():\n    value = '{}'\n    return 2\n",
+            "x".repeat(300)
+        ),
+    );
     let w = Workspace::new(d.path()).unwrap();
-    let args = json!({"names":["sample.public","other.tiny"],"max_bytes":512});
+    let args = json!({"names":["sample.public","other.tiny"],"max_bytes":1024});
     let r = named_context::run(&w, args.clone()).unwrap();
     let text = r["text"].as_str().unwrap();
     assert!(text.contains("definition_complete=false"), "{text}");
-    assert!(text.contains("definition_source_omitted=true"));
+    assert!(text.contains("source_omitted=true"));
     assert!(text.contains("sha256="));
     assert_eq!(r["returned"], 1);
     assert_eq!(r["total"], 2);

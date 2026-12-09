@@ -669,3 +669,9 @@ pub fn apply(workspace: &Workspace, args: Value) -> Result<Value> {
     }
     Ok(receipt)
 }
+
+#[path = "compact_read.rs"]
+mod compact_read;
+pub fn read_compact(workspace: &Workspace, args: Value) -> Result<Value> {
+    compact_read::run(workspace, args)
+}

@@ -4,6 +4,7 @@ use tree_sitter::{Node, Parser, Tree};
 pub struct Analysis {
     pub definitions: Vec<Definition>,
     pub bindings: crate::bindings::Table,
+    pub references: crate::relations::Facts,
 }
 
 pub const RULE: &str = "python-ts0.20.4/1";
@@ -101,9 +102,16 @@ impl Resolver {
         let tree = self.tree(path, text)?;
         let definitions = Self::definitions(&tree, text)?;
         let bindings = crate::bindings::analyze(tree.root_node(), text, &definitions)?;
+        let references = crate::relations::analyze(tree.root_node(), text, &definitions)
+            .unwrap_or_else(|reason| {
+                let mut facts = crate::relations::Facts::default();
+                facts.omitted.insert(reason, 1);
+                facts
+            });
         Ok(Analysis {
             definitions,
             bindings,
+            references,
         })
     }
 }
