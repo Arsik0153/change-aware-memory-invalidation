@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rust integration и Native OpenCode</title>
+<style>
+html,body{margin:0;padding:0;background:transparent;color:var(--foreground);font-family:var(--font-sans);line-height:1.5}
+p{margin:0 0 .75rem}
+img{display:block;width:100%;height:auto}
+small{font-size:.875rem}
+a{color:inherit;text-underline-offset:.2em}
+</style>
+<body>
+<p><strong>В завершённом сравнении Rust integration быстрее на 20,6% и использует на 28,6% меньше наблюдаемых токенов.</strong> Полное время с сетью: 680,812 → 540,812 с (1,259× Native/Rust). Токены: 698 408 → 498 977 (1,400×).</p>
+<img src="/root/apps/change-aware-memory-invalidation/reports/rust-tools-retention-completion-20261210-v2/chart.png" alt="Native и Rust: оба прошли 3 из 3 этапов; полное время 680,812 и 540,812 секунды; токены 698408 и 498977">
+<p><small>Одна новая пара на одном сценарии; оба варианта прошли 3 из 3 внешних проверок. Порог 2× не достигнут. Токены — input + output + reasoning + cache.read + cache.write в нормализации OpenCode. Прежняя незавершённая попытка сохранена отдельно. <a href="/root/apps/change-aware-memory-invalidation/reports/rust-tools-retention-completion-20261210-v2/report.html">Полный отчёт</a></small></p>
+</body>
+</html>

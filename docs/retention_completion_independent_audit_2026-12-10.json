@@ -1,0 +1,379 @@
+{
+  "schema": "cami-retention-completion-independent-audit/1",
+  "date": "2026-12-10",
+  "status": "terminal independent audit PASS; no blocking evidence discrepancy",
+  "scope": "Independent artifact audit for one fresh authored diagnostic pair; no paid calls, tests or grader reruns by auditor. No general efficacy or adoption claim.",
+  "protocol_sha256": "cc40b204a0d020d43eb7776cce3d92c7d6773c034ccabcfc26e51a4dcc71a073",
+  "run_root": "runs/rust-tools-retention-completion-20261210-v2",
+  "recovery": {
+    "exact_continuation_possible": false,
+    "reason": "Native final assistant lacks usage; T3 has no terminal immutable snapshot; worker and private state removed. Reconstructing from exports would be a fresh execution.",
+    "prior_native_unique_assistants": 30,
+    "prior_native_missing_usage_assistants": 1,
+    "prior_native_observed_token_lower_bound": 764841,
+    "prior_rust_unique_assistants": 27,
+    "prior_rust_observed_tokens": 549433,
+    "prior_terminal_artifact_hashes_verified": 12,
+    "prior_complete_pair_ratio": null
+  },
+  "prospective": {
+    "pass": true,
+    "unchanged_from_prior": [
+      "product binaries",
+      "controller/helper source pins",
+      "model and effort",
+      "runtime image",
+      "task prompts",
+      "BASE fixture and inventory",
+      "graders and reference assets",
+      "all native/Rust configurations",
+      "retention adapter and zero-model projection/recall proof"
+    ],
+    "changed_from_prior": [
+      "new episode and attempt identities",
+      "whole-episode timeout 900 to 1800 seconds",
+      "whole-episode observed-token threshold 750000 to 2000000",
+      "new episode manifest binding",
+      "measurement checkout commit",
+      "completion/recovery/reporting policy"
+    ],
+    "whole_episode_timeout_seconds": 1800,
+    "whole_episode_observed_token_threshold": 2000000,
+    "agent_steps_per_turn": 64,
+    "fixed_order": [
+      "native",
+      "rust"
+    ],
+    "fresh_state_per_arm": true,
+    "no_arm_directories_existed_at_audit": true,
+    "control_sha256": "8a69569d066fc65617dbd849dbc242381305eb7347f1ebf3fcb0efc9f184276f",
+    "guard_poll_seconds": 5,
+    "minimum_available_bytes": 805306368,
+    "minimum_free_disk_bytes": 5368709120,
+    "owned_worker_only_stop_on_breach": true,
+    "no_next_arm_after_guard_breach": true,
+    "monitor_source_inspected": true,
+    "resources_at_audit": {
+      "MemAvailable": 1741381632,
+      "SwapFree": 2730254336,
+      "free_disk_bytes": 18537398272,
+      "loadavg": [
+        0.6162109375,
+        0.38330078125,
+        0.30224609375
+      ]
+    },
+    "source_protocol_verify_passed": true,
+    "new_protocol_verify_passed": true,
+    "source_prompt_bytes_identical": true,
+    "receipt_written_time_ns": 1796912589715792587,
+    "admission_sequence": "Auditor inspected prospective frozen files with no arm directories present, then sent PASS to root/controller. Controller subsequently wrote authorized admission before launch. This receipt was written after the PASS message."
+  },
+  "limitations": [
+    "One fixed-order authored episode per arm; no repeatability or broad efficacy claim.",
+    "Observed provider normalization is not billing; hidden provider retries and tool-specific token attribution unknown.",
+    "Live serialized provider requests are not captured.",
+    "Provider model alias does not attest immutable weights.",
+    "Combined candidate includes named-context tool replacement and retention; retention-only causal effect is not isolated.",
+    "Client episode span and full workflow have different scopes; report both, with network setup/cleanup explicit.",
+    "Missing/nonfinite raw provider usage normalizes to0. Complete exported normalized ledger does not establish true raw-provider zero or complete billing telemetry."
+  ],
+  "native": {
+    "operational": true,
+    "quality": true,
+    "usage_complete": true,
+    "unique_message_ids": 33,
+    "unique_assistant_ids": 27,
+    "assistant_usage_missing": 0,
+    "observed_tokens": 698408,
+    "token_components": {
+      "input": 29272,
+      "output": 14222,
+      "reasoning": 11074,
+      "cache": {
+        "read": 643840,
+        "write": 0
+      }
+    },
+    "stages": [
+      {
+        "turn": 1,
+        "quality": true,
+        "acceptance_checks": 91,
+        "protected_tests_passed": 2,
+        "cumulative_observed_tokens": 133216,
+        "observed_token_delta": 133216,
+        "client_seconds": 168.05396680068225,
+        "source_inventory_entries": 132
+      },
+      {
+        "turn": 2,
+        "quality": true,
+        "acceptance_checks": 182,
+        "protected_tests_passed": 2,
+        "cumulative_observed_tokens": 308009,
+        "observed_token_delta": 174793,
+        "client_seconds": 134.10560233239084,
+        "source_inventory_entries": 132
+      },
+      {
+        "turn": 3,
+        "quality": true,
+        "acceptance_checks": 273,
+        "protected_tests_passed": 2,
+        "cumulative_observed_tokens": 698408,
+        "observed_token_delta": 390399,
+        "client_seconds": 363.43907539267093,
+        "source_inventory_entries": 133
+      }
+    ],
+    "snapshot_sources_and_evidence_hashes_match": true,
+    "stage_messages_exact_final_prefixes": true,
+    "assistant_fences_partition_final_ledger": true,
+    "complete_episode_primary_seconds": 666.6185012031347,
+    "full_workflow_seconds": 679.9016502257437,
+    "network_seconds": {
+      "setup": 0.5299944709986448,
+      "cleanup": 0.38053792901337147
+    },
+    "full_arm_with_network_seconds": 680.8121826257557,
+    "failed_tool_calls": 0,
+    "failed_commands": 1,
+    "tool_name_counts": {
+      "read": 16,
+      "shell": 15,
+      "grep": 5,
+      "patch": 10
+    },
+    "provider_tiers": {
+      "default": 27
+    },
+    "boundary_and_cleanup_pass": true,
+    "resource_samples": 133,
+    "minimum_available_MiB": 1377.609375,
+    "minimum_disk_GiB": 17.205001831054688,
+    "maximum_loadavg_1m": 1.6171875,
+    "guard_breaches": 0,
+    "failed_command_classification": {
+      "command": "python -m black --check src/requests/models.py tests/test_iter_lines.py tests/test_iter_lines_limits.py",
+      "reason": "Optional formatter unavailable: No module named black. Exit1 retained, not an external acceptance or upstream test failure.",
+      "recorded_tool_elapsed_seconds": 0.054,
+      "all_tokens_and_time_retained": true
+    },
+    "provider_tier_scope": "Trusted worker captures response-native serviceTier values before public evidence strips opaque native data. Worker manifest and terminal result agree on 27 default."
+  },
+  "normalization_proof": {
+    "mapping": "reports/opencode-token-semantics-20261104/mapping.json",
+    "mapping_sha256": "75404ad8611183eb10758279652bb8e301c013ddc2b04dd472736afdf8afb453",
+    "binary_sha256": "8d060e1d2fbb9bb44cf09ae6ed1f3f6a7cff070b5227e2f90970132b23a92050",
+    "all_five_excerpt_hashes_and_exact_binary_byte_ranges_match": true,
+    "components": "input=noncached,output=visible;reasoning,cache.read,cache.write disjoint. Total once per unique assistant ID; no cumulative stage double count.",
+    "limitation": "Missing/nonfinite raw provider usage normalizes to0. Complete exported normalized ledger does not establish true raw-provider zero or complete billing telemetry."
+  },
+  "terminal_audit_time_ns": 1796914489847803161,
+  "rust": {
+    "operational": true,
+    "quality": true,
+    "usage_complete": true,
+    "unique_message_ids": 31,
+    "unique_assistant_ids": 25,
+    "assistant_usage_missing": 0,
+    "observed_tokens": 498977,
+    "token_components": {
+      "input": 52011,
+      "output": 11593,
+      "reasoning": 8365,
+      "cache": {
+        "read": 427008,
+        "write": 0
+      }
+    },
+    "stages": [
+      {
+        "turn": 1,
+        "quality": true,
+        "acceptance_checks": 91,
+        "protected_tests_passed": 2,
+        "cumulative_observed_tokens": 104658,
+        "observed_token_delta": 104658,
+        "client_seconds": 138.3069036398083,
+        "source_inventory_entries": 138
+      },
+      {
+        "turn": 2,
+        "quality": true,
+        "acceptance_checks": 182,
+        "protected_tests_passed": 2,
+        "cumulative_observed_tokens": 223488,
+        "observed_token_delta": 118830,
+        "client_seconds": 112.40391544438899,
+        "source_inventory_entries": 138
+      },
+      {
+        "turn": 3,
+        "quality": true,
+        "acceptance_checks": 273,
+        "protected_tests_passed": 2,
+        "cumulative_observed_tokens": 498977,
+        "observed_token_delta": 275489,
+        "client_seconds": 278.45939899608493,
+        "source_inventory_entries": 138
+      }
+    ],
+    "snapshot_sources_and_evidence_hashes_match": true,
+    "stage_messages_exact_final_prefixes": true,
+    "assistant_fences_partition_final_ledger": true,
+    "complete_episode_primary_seconds": 530.2643103115261,
+    "full_workflow_seconds": 540.1835184544325,
+    "network_seconds": {
+      "setup": 0.3246025647968054,
+      "cleanup": 0.3040178483352065
+    },
+    "full_arm_with_network_seconds": 540.8121388675645,
+    "failed_tool_calls": 0,
+    "failed_commands": 1,
+    "tool_name_counts": {
+      "shell": 10,
+      "code_tools_code_read": 3,
+      "patch": 9
+    },
+    "provider_tiers": {
+      "default": 25
+    },
+    "boundary_and_cleanup_pass": true,
+    "resource_samples": 106,
+    "minimum_available_MiB": 1304.40625,
+    "minimum_disk_GiB": 17.183013916015625,
+    "maximum_loadavg_1m": 1.3916015625,
+    "guard_breaches": 0,
+    "retention": {
+      "audit_callbacks": 25,
+      "status_counts": {
+        "no-op": 10,
+        "projected": 15
+      },
+      "reason_counts": {
+        "no closed previous user turn": 10
+      },
+      "unique_archive_refs": [
+        "644c11afa5ef73b4b9be31eb4639368ba8d289217c54213c4dd78663f78eab72",
+        "be69966eec84ab2d61103ebb0e0ab62ff5624a5ecbf7c42fbf27efe81de90627"
+      ],
+      "repeated_archive_exchange_occurrences": 24,
+      "raw_history_modified_reported": false,
+      "all_projected_context_hashes_differ": true,
+      "history_tool_calls": 0,
+      "callback_elapsed_ms_sum": 608.8960210001719,
+      "provider_serialization_observed": false,
+      "raw_history_prefixes_preserved": true,
+      "byte_counts_are_not_tokens": true,
+      "eligible_old_history_bytes_before_range": [
+        16522,
+        27887
+      ],
+      "eligible_old_history_plus_receipts_bytes_after_range": [
+        14052,
+        16048
+      ],
+      "eligible_budget_bytes": 16384,
+      "protected_content_unbounded_reported": true,
+      "recovery_exercised_in_this_pair": false,
+      "limitation": "Actual hook callbacks and changed projection hashes observed; live serialized paid provider request bodies not captured. Raw exported history preserved. Archive exact recall was separately proved without models on identical frozen bytes, not exercised by this live model. Bytes are not tokens or total provider context."
+    },
+    "provider_tier_scope": "Trusted worker captures response-native serviceTier values before public evidence strips opaque native data. Worker manifest and terminal result agree on 25 default.",
+    "failed_command_classification": {
+      "reason": "Two candidate-authored tests failed because Mock(side_effect=chunks) passed chunk_size/decode_unicode keywords to a zero-argument generator. Agent changed mock to return_value=chunks(), then reran the same suite: 290 passed.",
+      "failed_test_count": 2,
+      "recorded_tool_elapsed_seconds": 2.107,
+      "all_tokens_and_time_retained": true,
+      "external_cumulative_grade_failures": 0
+    }
+  },
+  "shell_output_audit": {
+    "all_exported_shell_outputs_inspected_for_failed_pytest_summaries": true,
+    "additional_failures_hidden_by_composite_exit_zero": 0,
+    "hidden_provider_retry_count": null,
+    "reason": "Exported normalized history does not attest hidden provider retries. Controller invoked exactly one fresh attempt per arm."
+  },
+  "comparison": {
+    "complete_equal_quality_pair": true,
+    "fresh_pair_only": true,
+    "native_over_rust_ratios": {
+      "full_arm_with_network_seconds": 1.2588700099286692,
+      "full_workflow_seconds": 1.2586493793277351,
+      "complete_episode_client_seconds": 1.2571438209965546,
+      "observed_tokens": 1.3996797447577745
+    },
+    "rust_reduction_percent": {
+      "full_arm_with_network_seconds": 20.563680752338954,
+      "full_workflow_seconds": 20.549756236791218,
+      "complete_episode_client_seconds": 20.454606442142264,
+      "observed_tokens": 28.555085279664617
+    },
+    "twofold_complete_workflow_threshold_met": false,
+    "twofold_observed_total_token_threshold_met": false,
+    "tool_only_tokens": null,
+    "general_or_reproducible_efficacy_claim_supported": false,
+    "conclusion": "In this one fresh authored episode, Rust integration used 20.6% less full workflow time including network and 28.6% fewer observed normalized tokens. Both passed all 3 cumulative stages. Twofold goal not achieved or established; no broader superiority/adoption claim."
+  },
+  "execution_integrity": {
+    "frozen_protocol_unchanged": true,
+    "fixed_native_then_rust_order": true,
+    "native_controller_terminal_before_rust_start": true,
+    "both_controllers_returncode": 0,
+    "model_workers_serialized": true,
+    "owned_worker_containers_remaining": 0,
+    "both_private_states_removed": true,
+    "all_owned_proxy_and_network_cleanup_returncodes_zero": true,
+    "no_guard_breaches": true,
+    "all_six_source_snapshots_and_published_evidence_hashes_match": true,
+    "all_six_snapshot_raw_message_ledgers_are_final_session_prefixes": true,
+    "all_six_assistant_id_fences_partition_final_session_ledger": true,
+    "all_stage_graders_use_immutable_snapshots_after_worker_removal": true,
+    "no_oracle_reference_or_future_prompt_runtime_mounts": true,
+    "canonical_acceptance_checks_per_arm": [
+      91,
+      182,
+      273
+    ],
+    "canonical_upstream_tests_per_stage": 2
+  },
+  "final_report": {
+    "path": "reports/rust-tools-retention-completion-20261210-v2/receipt.json",
+    "sha256": "bf7ae8f438326d900ba7fc8a64b2956f6a8741dd4bcb2360040bbe46a309fcd5",
+    "matching_artifact_pins": 961,
+    "archive_members_independently_hashed": 961,
+    "all_archive_member_names_and_hashes_equal_artifact_pins": true,
+    "archive_excludes_private_state_and_live_workspace": true,
+    "raw_symlink_targets_preserved_and_hashed_without_normalization": true,
+    "evidence_archive": {
+      "path": "output/rust-tools-retention-completion-20261210-v2-evidence.tar.gz",
+      "sha256": "9106bf1fdce702bc84991eac1f7f28a88cb57c750af686bc70c0cf7908218c08",
+      "bytes": 24812219
+    },
+    "protocol_episode_and_seal_copies_match_frozen": true,
+    "generator_hash_matches": true,
+    "all_checked_tokens_times_quality_errors_tiers_and_ratios_match_raw_evidence": true,
+    "chart_visually_inspected": true,
+    "chart_uses_full_workflow_plus_network_and_discloses_one_pair": true,
+    "artifact_sha256": {
+      "REPORT.md": "6bae899296346f7152c4ae3adfbf122accaf0ec881cf528a7d5dc23546b840b9",
+      "report.html": "b88cf2cf03c001d157de49e570d7ab5f5e2b8ea3c5044d2cdc6eb2aa0a8b358e",
+      "chart.png": "cf120d79f2cf2e4d986b4cdb11f0c540bb64f4645ba9b56d5412ca8c17a5876e",
+      "summary.html": "6463bfdd0f46fbd808cfb178a3cdba22c6349aa8abcb08a3475fae8a40a74491"
+    },
+    "report_only_issue_fixed_before_pass": "Generator initially normalized symlink trailing slash before hashing; now hashes exact os.readlink bytes. Snapshot inventories/archive/measurement were always intact."
+  },
+  "prior_and_fresh_accounting": {
+    "prior_pair_stays_separate": true,
+    "prior_observed_token_lower_bound": 1314274,
+    "prior_full_token_total": null,
+    "fresh_complete_observed_tokens": 1197385,
+    "prior_plus_fresh_known_observed_token_lower_bound": 2511659,
+    "combined_full_token_total": null,
+    "fresh_full_workflow_seconds_sum": 1220.0851686801761,
+    "fresh_pair_control_wall_seconds": 1224.8798939464614,
+    "reason": "Prior native aborted assistant still has unknown usage. Prior censored pair is never substituted for either fresh arm or pooled into ratios."
+  },
+  "closure": "Requested narrow comparison completed and independently audited. No further model calls, test/grader reruns, optimization, repairs or repeated benchmark required. Controller may commit/push the exact reviewed report/audit files."
+}
