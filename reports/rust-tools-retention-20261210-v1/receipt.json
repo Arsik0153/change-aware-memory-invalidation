@@ -1,0 +1,533 @@
+{
+  "schema": "cami-retention-terminal-diagnostic/1",
+  "conclusion": "Rust completed and passed all three stages. Native reached the declared token threshold during turn 3 after two passing stages. A complete-episode efficacy ratio is unavailable.",
+  "scope": "One disclosed authored Requests three-turn diagnostic pair; no heldout, production or efficacy claim.",
+  "protocol_sha256": "6b80b43c1ebeb2c8e2d5f74fc31922d0811553ca86d10d8ebed29171bf06588a",
+  "measurement_commit": "b7a498ea4d4b896072f4d98b2ab2bfc504acc832",
+  "product_commit": "b629df5f021d97eec4f9785458872277f0625f26",
+  "author_commit": "ed2cc2fda25a6da792a39b61a493a1703d9fbc4c",
+  "model": {
+    "providerID": "openai",
+    "id": "gpt-6.1-sol",
+    "variant": "high"
+  },
+  "image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+  "limits": {
+    "scope": "whole three-turn episode",
+    "agent_steps_per_turn": 64,
+    "observed_tokens": "input+output+reasoning+cache.read+cache.write, final cumulative total once; threshold may overshoot",
+    "provider_request_limit": null
+  },
+  "arms": [
+    {
+      "arm": "native",
+      "operational": false,
+      "usage_complete": false,
+      "quality": false,
+      "graded_pass_stages": 2,
+      "captured_stages": 2,
+      "planned_stages": 3,
+      "failure_classification": "planned_observed_token_threshold",
+      "worker_error": "RuntimeError: episode observed token threshold exceeded (may overshoot)",
+      "controller_error": "ValueError: unexpected episode control event",
+      "observed_tokens": null,
+      "known_observed_tokens_lower_bound": 764841,
+      "session_token_components": {
+        "input": 45266,
+        "output": 13480,
+        "reasoning": 11951,
+        "cache": {
+          "read": 694144,
+          "write": 0
+        }
+      },
+      "assistant_requests": 30,
+      "assistant_ids": [
+        "msg_25ffcb9ba001L75kHWmF4UN06o",
+        "msg_25ffcc3eb001MKGVqi6ZCNetvC",
+        "msg_25ffcd3be001qmzCZ8ow0hZJnW",
+        "msg_25ffd3ba80018TmgZaoo9EsOfO",
+        "msg_25ffe16fb001SImYPzxNAThV9J",
+        "msg_25ffe34b3001yNBb0jWyv5Wfy6",
+        "msg_25ffe52420018QXNsLWnf6P6G5",
+        "msg_25ffe65030017TZ3CWUSePCkYA",
+        "msg_25ffea429001aEp8HHXDo2Xy1i",
+        "msg_25ffeca3b001m0xjVYpCxhpsok",
+        "msg_25fff246e001voqqNXF2klaKJ7",
+        "msg_25fff51810019gNMzU3ImnJPxm",
+        "msg_25fff7109001N8anpkUtQ18Xw8",
+        "msg_25fff8678001qD1ooQkAGt7q1L",
+        "msg_25fffc1e1001tbxVlB4HbR66TV",
+        "msg_25fffd1fe001yFWx9a4ZVp3ZpF",
+        "msg_260003829001BFBAr7jAGRzRoD",
+        "msg_26001150d001prP0NnQKD83ps4",
+        "msg_2600142b0001gSIgjMuEz22pMT",
+        "msg_2600179e5001DO1LkDYrygR1fN",
+        "msg_26001da42001E4Yull2zikVa3l",
+        "msg_260022d870017diTnR1LLyDz8V",
+        "msg_260025440001M4PqxmOg3akl7r",
+        "msg_260026685001JMHAyqxMJCclgS",
+        "msg_2600360f7001kQy76I2I2XXzwC",
+        "msg_26004ea2c0017Mff4kPp1UJX4M",
+        "msg_2600502e0001DghokbCUHyC32R",
+        "msg_26005f5a5001HPh2wFkR5v1JOc",
+        "msg_26006ad52001hX3dVbK7yqKJKV",
+        "msg_26006d9ab001oB6i80KKwqmyL8"
+      ],
+      "incomplete_assistant_ids": [
+        "msg_26006d9ab001oB6i80KKwqmyL8"
+      ],
+      "complete_episode_client_seconds": null,
+      "completed_turn_client_seconds_sum": 366.565669615753,
+      "episode_controller_seconds": 666.885644341819,
+      "full_workflow_seconds": 674.0973728625104,
+      "network_seconds": {
+        "setup": 0.372402161359787,
+        "cleanup": 0.2711614901199937
+      },
+      "full_arm_with_network_seconds": 674.7409365139902,
+      "stages": [
+        {
+          "turn_id": "1",
+          "status": "graded",
+          "quality": true,
+          "acceptance_checks": 91,
+          "upstream_tests": {
+            "collected": 2,
+            "executed": 2,
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 190409,
+          "client_seconds": 198.3557590888813,
+          "cumulative_observed_tokens": 190409,
+          "normalized_token_delta": {
+            "input": 28717,
+            "output": 4650,
+            "reasoning": 2034,
+            "cache": {
+              "read": 155008,
+              "write": 0
+            }
+          },
+          "assistant_ids": [
+            "msg_25ffcb9ba001L75kHWmF4UN06o",
+            "msg_25ffcc3eb001MKGVqi6ZCNetvC",
+            "msg_25ffcd3be001qmzCZ8ow0hZJnW",
+            "msg_25ffd3ba80018TmgZaoo9EsOfO",
+            "msg_25ffe16fb001SImYPzxNAThV9J",
+            "msg_25ffe34b3001yNBb0jWyv5Wfy6",
+            "msg_25ffe52420018QXNsLWnf6P6G5",
+            "msg_25ffe65030017TZ3CWUSePCkYA",
+            "msg_25ffea429001aEp8HHXDo2Xy1i",
+            "msg_25ffeca3b001m0xjVYpCxhpsok",
+            "msg_25fff246e001voqqNXF2klaKJ7",
+            "msg_25fff51810019gNMzU3ImnJPxm",
+            "msg_25fff7109001N8anpkUtQ18Xw8",
+            "msg_25fff8678001qD1ooQkAGt7q1L"
+          ],
+          "user_id": "msg_25ffcb9a1001bKM1M9iczidl8d",
+          "idle_id": "msg_25fffc034001U0wwlGojZ2J34Y",
+          "capture_seconds": 0.25078830029815435
+        },
+        {
+          "turn_id": "2",
+          "status": "graded",
+          "quality": true,
+          "acceptance_checks": 182,
+          "upstream_tests": {
+            "collected": 2,
+            "executed": 2,
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 237610,
+          "client_seconds": 168.20991052687168,
+          "cumulative_observed_tokens": 428019,
+          "normalized_token_delta": {
+            "input": 9027,
+            "output": 3920,
+            "reasoning": 2583,
+            "cache": {
+              "read": 222080,
+              "write": 0
+            }
+          },
+          "assistant_ids": [
+            "msg_25fffc1e1001tbxVlB4HbR66TV",
+            "msg_25fffd1fe001yFWx9a4ZVp3ZpF",
+            "msg_260003829001BFBAr7jAGRzRoD",
+            "msg_26001150d001prP0NnQKD83ps4",
+            "msg_2600142b0001gSIgjMuEz22pMT",
+            "msg_2600179e5001DO1LkDYrygR1fN",
+            "msg_26001da42001E4Yull2zikVa3l",
+            "msg_260022d870017diTnR1LLyDz8V"
+          ],
+          "user_id": "msg_25fffc1d4001Ob3Ky37JVbfG1M",
+          "idle_id": "msg_26002525b001lOhA3y3O9ukJfW",
+          "capture_seconds": 0.2140009719878435
+        },
+        {
+          "turn_id": "3",
+          "status": "submitted_without_snapshot",
+          "quality": null,
+          "acceptance_checks": null,
+          "upstream_tests": null,
+          "observed_token_delta": null
+        }
+      ],
+      "cleanup": {
+        "container_removed": true,
+        "private_state_removed": true
+      },
+      "retention": {
+        "audit_status_counts": {},
+        "reason_counts": {},
+        "projected_callbacks": 0,
+        "unique_incoming_context_hashes": 0,
+        "unique_projected_context_hashes": 0,
+        "archived_exchange_occurrences_across_callbacks": 0,
+        "unique_archive_references": [],
+        "history_tool_calls": 0,
+        "callback_elapsed_ms_sum": 0,
+        "scope": "Context-hook audit events. Actual paid provider request serialization and token attribution are not observed."
+      },
+      "failed_tool_calls": 0,
+      "failed_commands": 1
+    },
+    {
+      "arm": "rust",
+      "operational": true,
+      "usage_complete": true,
+      "quality": true,
+      "graded_pass_stages": 3,
+      "captured_stages": 3,
+      "planned_stages": 3,
+      "failure_classification": null,
+      "worker_error": null,
+      "controller_error": null,
+      "observed_tokens": 549433,
+      "known_observed_tokens_lower_bound": 549433,
+      "session_token_components": {
+        "input": 59714,
+        "output": 12027,
+        "reasoning": 10236,
+        "cache": {
+          "read": 467456,
+          "write": 0
+        }
+      },
+      "assistant_requests": 27,
+      "assistant_ids": [
+        "msg_26007d7d9001o4VN4sxQ2KeNJx",
+        "msg_26007e1e4001ucDF17FQe3QyH7",
+        "msg_26007eed70011nsOjHOgkGF5kX",
+        "msg_26008c5ec001ggrkvtX16jshm4",
+        "msg_26008e95b001plmexpPtqKNj4m",
+        "msg_260093f7a001yBbdAbPskDAcZ8",
+        "msg_2600949ad001qAg7F3jsXL0EIa",
+        "msg_2600971cf001rfwQHfU6cjhcuT",
+        "msg_260099e59001Nm0YXoYTJ2z3DM",
+        "msg_26009aa290013hkw6jyTIeLDWE",
+        "msg_26009b540001SKMguMmSR05uiI",
+        "msg_26009be6f001VxqPfuSoyNji51",
+        "msg_2600aac990011t0vyHcvAboXXl",
+        "msg_2600ad554001JdlFUIHQb5aZxl",
+        "msg_2600b328d0016TnCsjmoBc59RG",
+        "msg_2600b4ff30015pcJnyL6CTMAE3",
+        "msg_2600b75df001ar3RTi2nctuxdh",
+        "msg_2600b840e0010TkmobqvaN0EMY",
+        "msg_2600c6be7001OdrZeCzClvvDpR",
+        "msg_2600d6d47001Oo477sNeEaiUxo",
+        "msg_2600e2e73001LHSVRq1Fe6lrdd",
+        "msg_2600e6661001yWSZtCtaXmW41T",
+        "msg_2600e9b0a001mJ8x4I0F2uOjHQ",
+        "msg_2600ebf4f001CKR3P9pxWjECuD",
+        "msg_2600ffe200016bkGK4fx4fqgzK",
+        "msg_260104d82001mHukH615bTmDsW",
+        "msg_26010b473001dg5MlQttpwgtdh"
+      ],
+      "incomplete_assistant_ids": [],
+      "complete_episode_client_seconds": 591.8075302029029,
+      "completed_turn_client_seconds_sum": 590.7230159118772,
+      "episode_controller_seconds": 594.6217269338667,
+      "full_workflow_seconds": 601.3225223412737,
+      "network_seconds": {
+        "setup": 0.3229657746851444,
+        "cleanup": 0.29191341809928417
+      },
+      "full_arm_with_network_seconds": 601.9374015340582,
+      "stages": [
+        {
+          "turn_id": "1",
+          "status": "graded",
+          "quality": true,
+          "acceptance_checks": 91,
+          "upstream_tests": {
+            "collected": 2,
+            "executed": 2,
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 75639,
+          "client_seconds": 116.13122789934278,
+          "cumulative_observed_tokens": 75639,
+          "normalized_token_delta": {
+            "input": 22729,
+            "output": 3224,
+            "reasoning": 1046,
+            "cache": {
+              "read": 48640,
+              "write": 0
+            }
+          },
+          "assistant_ids": [
+            "msg_26007d7d9001o4VN4sxQ2KeNJx",
+            "msg_26007e1e4001ucDF17FQe3QyH7",
+            "msg_26007eed70011nsOjHOgkGF5kX",
+            "msg_26008c5ec001ggrkvtX16jshm4",
+            "msg_26008e95b001plmexpPtqKNj4m",
+            "msg_260093f7a001yBbdAbPskDAcZ8",
+            "msg_2600949ad001qAg7F3jsXL0EIa",
+            "msg_2600971cf001rfwQHfU6cjhcuT"
+          ],
+          "user_id": "msg_26007d780001TzddMJKXaZ1HAb",
+          "idle_id": "msg_260099c88001SFnOqjjOWCD1xS",
+          "capture_seconds": 0.24394441954791546
+        },
+        {
+          "turn_id": "2",
+          "status": "graded",
+          "quality": true,
+          "acceptance_checks": 182,
+          "upstream_tests": {
+            "collected": 2,
+            "executed": 2,
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 129434,
+          "client_seconds": 120.37889544852078,
+          "cumulative_observed_tokens": 205073,
+          "normalized_token_delta": {
+            "input": 13287,
+            "output": 3441,
+            "reasoning": 1218,
+            "cache": {
+              "read": 111488,
+              "write": 0
+            }
+          },
+          "assistant_ids": [
+            "msg_260099e59001Nm0YXoYTJ2z3DM",
+            "msg_26009aa290013hkw6jyTIeLDWE",
+            "msg_26009b540001SKMguMmSR05uiI",
+            "msg_26009be6f001VxqPfuSoyNji51",
+            "msg_2600aac990011t0vyHcvAboXXl",
+            "msg_2600ad554001JdlFUIHQb5aZxl",
+            "msg_2600b328d0016TnCsjmoBc59RG",
+            "msg_2600b4ff30015pcJnyL6CTMAE3"
+          ],
+          "user_id": "msg_260099e4e001eiiKxGbiZtCk0w",
+          "idle_id": "msg_2600b739c001CLfbJgNGcOzHbD",
+          "capture_seconds": 0.233644456602633
+        },
+        {
+          "turn_id": "3",
+          "status": "graded",
+          "quality": true,
+          "acceptance_checks": 273,
+          "upstream_tests": {
+            "collected": 2,
+            "executed": 2,
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 344360,
+          "client_seconds": 354.2128925640136,
+          "cumulative_observed_tokens": 549433,
+          "normalized_token_delta": {
+            "input": 23698,
+            "output": 5362,
+            "reasoning": 7972,
+            "cache": {
+              "read": 307328,
+              "write": 0
+            }
+          },
+          "assistant_ids": [
+            "msg_2600b75df001ar3RTi2nctuxdh",
+            "msg_2600b840e0010TkmobqvaN0EMY",
+            "msg_2600c6be7001OdrZeCzClvvDpR",
+            "msg_2600d6d47001Oo477sNeEaiUxo",
+            "msg_2600e2e73001LHSVRq1Fe6lrdd",
+            "msg_2600e6661001yWSZtCtaXmW41T",
+            "msg_2600e9b0a001mJ8x4I0F2uOjHQ",
+            "msg_2600ebf4f001CKR3P9pxWjECuD",
+            "msg_2600ffe200016bkGK4fx4fqgzK",
+            "msg_260104d82001mHukH615bTmDsW",
+            "msg_26010b473001dg5MlQttpwgtdh"
+          ],
+          "user_id": "msg_2600b75d1001zlCpTxeqPI5lcE",
+          "idle_id": "msg_26010dc83001JwICVZnRM9hrF9",
+          "capture_seconds": 0.25622345693409443
+        }
+      ],
+      "cleanup": {
+        "container_removed": true,
+        "private_state_removed": true
+      },
+      "retention": {
+        "audit_status_counts": {
+          "no-op": 8,
+          "projected": 19
+        },
+        "reason_counts": {
+          "no closed previous user turn": 8
+        },
+        "projected_callbacks": 19,
+        "unique_incoming_context_hashes": 19,
+        "unique_projected_context_hashes": 19,
+        "archived_exchange_occurrences_across_callbacks": 60,
+        "unique_archive_references": [
+          "228964b4e46d6254510616749ba3722541331958ae4ba19f9176cea8c350884d",
+          "4df06de64ac0331c0fc73434910f158f4c7e4ac5afcff1481f4aa5b4e64466c1",
+          "5e9285d0645ea0c4e733ffeaae4a57f540f0f477329c60242a3e7737a1167166",
+          "e4e85567593eb7ab679e42a1685a2b5cc7d2e5d3152fa819dfa1520b81337191"
+        ],
+        "history_tool_calls": 0,
+        "callback_elapsed_ms_sum": 605.0789180000975,
+        "scope": "Context-hook audit events. Actual paid provider request serialization and token attribution are not observed."
+      },
+      "failed_tool_calls": 0,
+      "failed_commands": 0
+    }
+  ],
+  "pair_clock_ledger": {
+    "schema": "cami-retention-pair-ledger/1",
+    "protocol_sha256": "6b80b43c1ebeb2c8e2d5f74fc31922d0811553ca86d10d8ebed29171bf06588a",
+    "attempts": [
+      {
+        "arm": "native",
+        "controller_returncode": 0,
+        "result": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-retention-episode-20261210-v1/native/attempt/result.json",
+        "operational": false,
+        "usage_complete": false,
+        "quality": false,
+        "observed_tokens": null
+      },
+      {
+        "arm": "rust",
+        "controller_returncode": 0,
+        "result": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-retention-episode-20261210-v1/rust/attempt/result.json",
+        "operational": true,
+        "usage_complete": true,
+        "quality": true,
+        "observed_tokens": 549433
+      }
+    ],
+    "status": "complete_with_native_planned_limit_failure",
+    "wall_seconds": 675.5504781287163,
+    "resources_after": {
+      "MemAvailable": 1702830080,
+      "SwapTotal": 4294963200,
+      "SwapFree": 2803208192,
+      "loadavg": [
+        0.47705078125,
+        0.3525390625,
+        0.41455078125
+      ],
+      "free_disk_bytes": 18605764608
+    },
+    "native_classification": "planned_observed_token_threshold",
+    "rust_controller_wall_seconds": 602.7568190349266,
+    "total_controller_active_wall_seconds": 1278.307297163643,
+    "resources_after_rust": {
+      "MemAvailable": 1771565056,
+      "SwapTotal": 4294963200,
+      "SwapFree": 2776219648,
+      "loadavg": [
+        0.19873046875,
+        0.2685546875,
+        0.3369140625
+      ],
+      "free_disk_bytes": 18571218944
+    },
+    "initial_wall_seconds_scope": "First native controller only. Rust continuation wall seconds and their active sum are separate fields.",
+    "terminal_epoch_ns": 1796908064897945935,
+    "elapsed_since_admission_seconds": 1343.925216631
+  },
+  "report_generator_sha256": "24de6b7254254fd0aacaacd886d3c17e0e210f7f4edf359e0e0c5ffac464e216",
+  "ordinary_complete_episode_time_ratio": null,
+  "ordinary_complete_episode_token_ratio": null,
+  "tool_attributable_provider_tokens": null,
+  "artifact_pins": {
+    "runs/rust-tools-retention-episode-20261210-v1/admission.json": "a9eb21e0015698b1f2ae240d80454aa2dcf2f5686c6b6e3663d87253dc666303",
+    "runs/rust-tools-retention-episode-20261210-v1/native-classification.json": "092cc2ab2b24a9114f33e1a33aa2175e25257b6a960e2604fafd7e000bb0094f",
+    "runs/rust-tools-retention-episode-20261210-v1/second-arm-policy.json": "b1ce46961a0a211646523db7dbb7534db3fb48b1439cf73561f235d78692d954",
+    "runs/rust-tools-retention-episode-20261210-v1/pair-ledger.json": "032bb88dc5c70546446d36923ebfe1af00d7c362d4205ba4f6bfef94145900de",
+    "runs/rust-tools-retention-episode-20261210-v1/catalog/readiness.json": "dfa45e92414e195ca56f9c1606499f15531c6f66ca28349d1afd5f97d7b71618",
+    "runs/rust-tools-retention-episode-20261210-v1/catalog/binding.json": "abf41831cddb752b22518e648aa473a8511ee51e0c33b777eb2a275e5e95e21c",
+    "runs/rust-tools-retention-episode-20261210-v1/setup/receipt.json": "23130b91f7c1bdbd5d2fe8f197458ba0a2b54738bd8c25d1122368bc0d24eee0",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/result.json": "7fea2a0c40db11f5f512ae70d6d081d22f21e5792c624ef2c958f2cf2c6126d2",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/timing.json": "976230715697c28f7aa71d5039b7f5ce3c6abe4d3670d10cfa86aa3aedfe8e4e",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/container-remove.json": "defbf86c63511c73557a0ff49df1ad090409db0638ec056bd1f5b1056bf8c2c8",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/evidence/manifest.json": "9aced8844c37d6e2b03f7fc6b8247d3705b71112655468b2b690bffe306b4298",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/evidence/messages.json": "d6346121acd8b4b0e0f119972564627a314263ac4beee27c4784a4fd9b266436",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/evidence/session.json": "6fe33d30a93bba46e65365751bee7dfb1db4a20332ccff7167f686e954fb602d",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/evidence/binding.json": "e2b7320448b49e08b711e235956287c35211783510d04a25aec7d47760d48f39",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/episode/controller.json": "b761b56b790e2b11d2ab890edc713fe0a261ab73376ff483ebaf21b15d46b320",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/episode/outcomes.json": "d5787c8fd58f4de8bdc027f63a84edc44cf17834ced3d94fb07891e96bcdb939",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/episode/1/capture.json": "3754d97e3d8af708d913c1f9ebe3c4606bf4cbe28a66b3c0f66cb5034510ae37",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/episode/2/capture.json": "1ec2c2ead989bb7acb07a1c925660d4013862b87430eb90eca068085fd72f552",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/episode/1/evidence/receipt.json": "6ff3324519bd37a93cdce5517fc054cf64919bfac47d47058ea7f56db6ae9755",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/episode/2/evidence/receipt.json": "3f22ec9e50cfc0988654ff4f9a369edbe892c71d7fb07db31e7d2273ddfa8c75",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/result.json": "ea2f46674a437a85e6f1d942b4e6f53d6730f6818828d9787ecb26fc4a3700d6",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/timing.json": "505492eedd039e4f9bede120c88f21b217cb5263605af1af5f5fd1ba003ea223",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/container-remove.json": "8db453e641a4675ffadcb2721326531852a159ebaa5f08f320c4a8ec94be96a3",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/evidence/manifest.json": "2475cd67c7eff42430710145b7a6ddbe1bc143d79e2a0eaa606718deedb20163",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/evidence/messages.json": "72135f8d4f77b6ff10f366daf868e174890eae1b81b930522910369ceb193366",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/evidence/session.json": "47890f3f9bb44c00be341a8464a9786de8a201ef356f29f6f500932085e706b8",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/evidence/binding.json": "d966bb758becabd026d5bf39a58be8e355e4b2a6ddca8911977b7f098a889712",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/episode/controller.json": "30963ec6a418b02da6c6887537840fbace4d0e6fdd532a4d20a293b9f51f0da1",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/episode/outcomes.json": "38fda4c51e6aacaebab482cf30f3f40d59d886ff333b8f29e7181fe0c6493c66",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/episode/1/capture.json": "7bf96a054bfdd724655342325f8de96ad0785b4fc319ac29d72b7ecd7a018278",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/episode/2/capture.json": "9d0f4cfda5fef65a934cbe461cba3f8319875146fcba9f8cae66b20ca14a7a7c",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/episode/3/capture.json": "a8835e64c8ef9f0aec8bb8020c59b1e8212365efc6906b999bd19e8a9516ca76",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/episode/1/evidence/receipt.json": "1fb30fdb2e9abfa51daa9c9ea96dea9fbe199d72e85df78839226c1fec7d5a63",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/episode/2/evidence/receipt.json": "deca483c6c827a409a920c0a0adde49d8dabd584e3f84eea9e0a9840c93a5879",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/episode/3/evidence/receipt.json": "095fc3c9b5438e303ed23245d1d55cf40ef421c478fa275efb049837f8a0b498",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/evidence/retention-audit.jsonl": "8646de48a889eb2777fa56b40163c835430779fcdb19162c94a988183842a82b"
+  },
+  "limitations": [
+    "One disclosed authored diagnostic pair with fixed native then Rust order. No heldout, production or confirmatory efficacy claim.",
+    "Native turn 3 was submitted without a sealed terminal snapshot and remains ungraded. Its total usage is unknown beyond the final observed lower bound.",
+    "Native complete-episode client latency is unavailable. Full workflow and controller wall times remain measured.",
+    "Observed normalized token components are not provider-attested billing. Hidden retries and exact provider tool/schema token attribution remain unknown.",
+    "Projected callback counts come from retention audit events. Actual provider serialization was captured only by separate zero-model controls.",
+    "The candidate combines replacement named-context tools and working-set retention; this pair does not isolate a causal retention-only effect.",
+    "Runner outcomes retain a fallback costs string on graded rows; captured receipts provide the authoritative complete stage usage. No costs are treated as zero.",
+    "Large explicit recall pages can encounter the native OpenCode output cap; smaller pages and continuation remain available."
+  ],
+  "status": "terminal; no further model runs or product improvements authorized in this scope"
+}

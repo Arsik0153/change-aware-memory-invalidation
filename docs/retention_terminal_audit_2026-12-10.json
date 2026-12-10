@@ -1,0 +1,209 @@
+{
+  "schema": "cami-retention-independent-terminal-audit/1",
+  "date": "2026-12-10",
+  "status": "terminal audit passed; no blocking evidence discrepancy",
+  "scope": "Independent read-only evidence audit; no model, test or grader reruns. Finish this diagnostic without another iteration.",
+  "run_root": "runs/rust-tools-retention-episode-20261210-v1",
+  "protocol_sha256": "6b80b43c1ebeb2c8e2d5f74fc31922d0811553ca86d10d8ebed29171bf06588a",
+  "frozen_checks": {
+    "matching_pin_references": 69,
+    "source_runtime_task_assets_match": true,
+    "episode_timeout_seconds": 900,
+    "episode_observed_token_threshold": 750000,
+    "steps_per_turn": 64,
+    "native_current_user_prompts_equal_sealed_plan": true,
+    "future_plan_grader_reference_mounts_absent": true,
+    "runtime_boundary_checks_pass": true,
+    "limit": "All reads use terminal artifacts and frozen host assets. Provider alias does not attest immutable weights; serialized provider request bodies were not captured in this live pair.",
+    "matching_pin_references_including_all_stage_evidence": 81,
+    "both_arms_current_user_prompts_equal_sealed_plan": true,
+    "both_arms_runtime_boundary_and_cleanup_checks_pass": true
+  },
+  "native": {
+    "classification": "planned_observed_token_threshold",
+    "worker_error": "RuntimeError: episode observed token threshold exceeded (may overshoot)",
+    "controller_error": "ValueError: unexpected episode control event",
+    "operational": false,
+    "complete_episode_quality_established": false,
+    "unique_message_ids": 36,
+    "unique_assistant_ids": 30,
+    "assistant_usage_missing": 1,
+    "missing_usage_reason": "Final assistant has aborted / Step interrupted and no tokens object; its missing contribution remains unknown.",
+    "known_token_components": {
+      "input": 45266,
+      "output": 13480,
+      "reasoning": 11951,
+      "cache": {
+        "read": 694144,
+        "write": 0
+      }
+    },
+    "known_observed_tokens_lower_bound": 764841,
+    "usage_complete": false,
+    "observed_tokens": null,
+    "counting": "Sum each unique assistant once. Recognized components equal final session normalization. Do not sum cumulative stage totals into final usage.",
+    "captured_stages": [
+      {
+        "turn": 1,
+        "quality": true,
+        "oracle_assertions": 91,
+        "protected_upstream_passed": 2,
+        "cumulative_observed_tokens": 190409,
+        "observed_token_delta": 190409,
+        "client_seconds": 198.3557590888813
+      },
+      {
+        "turn": 2,
+        "quality": true,
+        "oracle_assertions": 182,
+        "protected_upstream_passed": 2,
+        "cumulative_observed_tokens": 428019,
+        "observed_token_delta": 237610,
+        "client_seconds": 168.20991052687168
+      }
+    ],
+    "captured_stage_pause_inventory_evidence_hashes_match": true,
+    "captured_stage_messages_are_exact_final_session_prefixes": true,
+    "third_turn": "Sent and present as user message; no immutable terminal source/answer snapshot. Ungraded, not unrun and not zero-cost.",
+    "known_tokens_since_second_snapshot_lower_bound": 336822,
+    "complete_episode_primary_seconds": null,
+    "spent_full_workflow_seconds": 674.0973728625104,
+    "spent_controller_seconds": 666.885644341819,
+    "timing_limit": "Spent partial-run wall time is known; complete-episode latency is unavailable. Shared network setup/cleanup is recorded separately.",
+    "failed_tool_calls": 0,
+    "failed_commands": 1,
+    "container_cleanup_and_state_removal_pass": true,
+    "reporting_caveat": "Runner retains a generic costs=unknown fallback string even on graded rows; complete stage receipts establish T1/T2 usage. Whole-episode usage remains incomplete. Raw runner output was not edited.",
+    "evidence": [
+      "native/attempt/result.json",
+      "native/attempt/evidence/messages.json",
+      "native/attempt/evidence/session.json",
+      "native/attempt/episode/controller.json",
+      "native/attempt/episode/outcomes.json",
+      "native/attempt/episode/1/capture.json",
+      "native/attempt/episode/2/capture.json",
+      "native/attempt/timing.json",
+      "native-classification.json"
+    ]
+  },
+  "rust": {
+    "operational": true,
+    "quality": true,
+    "usage_complete": true,
+    "unique_message_ids": 33,
+    "unique_assistant_ids": 27,
+    "assistant_usage_missing": 0,
+    "observed_tokens": 549433,
+    "token_components": {
+      "input": 59714,
+      "output": 12027,
+      "reasoning": 10236,
+      "cache": {
+        "read": 467456,
+        "write": 0
+      }
+    },
+    "captured_stages": [
+      {
+        "turn": 1,
+        "quality": true,
+        "oracle_assertions": 91,
+        "protected_upstream_passed": 2,
+        "cumulative_observed_tokens": 75639,
+        "observed_token_delta": 75639,
+        "client_seconds": 116.13122789934278
+      },
+      {
+        "turn": 2,
+        "quality": true,
+        "oracle_assertions": 182,
+        "protected_upstream_passed": 2,
+        "cumulative_observed_tokens": 205073,
+        "observed_token_delta": 129434,
+        "client_seconds": 120.37889544852078
+      },
+      {
+        "turn": 3,
+        "quality": true,
+        "oracle_assertions": 273,
+        "protected_upstream_passed": 2,
+        "cumulative_observed_tokens": 549433,
+        "observed_token_delta": 344360,
+        "client_seconds": 354.2128925640136
+      }
+    ],
+    "all_stage_pause_inventory_publication_evidence_hashes_match": true,
+    "captured_stage_messages_are_exact_final_session_prefixes": true,
+    "stage_fence_assistant_ids_partition_final_ledger": true,
+    "complete_episode_primary_seconds": 591.8075302029029,
+    "spent_full_workflow_seconds": 601.3225223412737,
+    "failed_tool_calls": 0,
+    "failed_commands": 0,
+    "container_cleanup_and_state_removal_pass": true,
+    "retention": {
+      "audit_callbacks": 27,
+      "projected_callbacks": 19,
+      "no_op_callbacks": 8,
+      "no_op_reason": "no closed previous user turn",
+      "unique_archive_references": 4,
+      "history_or_recall_tool_calls": 0,
+      "projection_audit_errors": 0,
+      "private_stderr_bytes": 0,
+      "raw_history_modified_reported": false,
+      "callback_elapsed_ms_sum": 605.0789180000975,
+      "eligible_old_history_bytes_before_range": [
+        21668,
+        39197
+      ],
+      "eligible_old_history_plus_receipts_bytes_after_range": [
+        7956,
+        9541
+      ],
+      "eligible_budget_bytes": 16384,
+      "limits": "Bytes are not tokens or total provider context. Protected content is unbounded. Callback events report projections; raw exported history prefixes are unchanged. Actual provider serialization has separate zero-model proof, not a live-pair capture. Recovery was not exercised in this pair.",
+      "projected_original_hashes_unique": 19,
+      "projected_output_hashes_unique": 19,
+      "repeated_archive_exchange_occurrences": 60
+    }
+  },
+  "ordinary_complete_episode_ratio": null,
+  "efficacy_claim_supported": false,
+  "combined": {
+    "unique_assistant_ids": 57,
+    "known_observed_tokens_lower_bound": 1314274,
+    "complete_observed_tokens": null,
+    "reason": "Native final assistant usage is missing; complete cumulative stage totals are not counted again.",
+    "all_five_captured_snapshots_pass_cumulative_quality": true,
+    "not_a_complete_baseline_pair": true,
+    "retention_only_causal_effect_isolated": false
+  },
+  "terminal_artifact_sha256": {
+    "runs/rust-tools-retention-episode-20261210-v1/sealed/protocol.json": "6b80b43c1ebeb2c8e2d5f74fc31922d0811553ca86d10d8ebed29171bf06588a",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/result.json": "7fea2a0c40db11f5f512ae70d6d081d22f21e5792c624ef2c958f2cf2c6126d2",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/evidence/messages.json": "d6346121acd8b4b0e0f119972564627a314263ac4beee27c4784a4fd9b266436",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/evidence/session.json": "6fe33d30a93bba46e65365751bee7dfb1db4a20332ccff7167f686e954fb602d",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/episode/outcomes.json": "d5787c8fd58f4de8bdc027f63a84edc44cf17834ced3d94fb07891e96bcdb939",
+    "runs/rust-tools-retention-episode-20261210-v1/native/attempt/timing.json": "976230715697c28f7aa71d5039b7f5ce3c6abe4d3670d10cfa86aa3aedfe8e4e",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/result.json": "ea2f46674a437a85e6f1d942b4e6f53d6730f6818828d9787ecb26fc4a3700d6",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/evidence/messages.json": "72135f8d4f77b6ff10f366daf868e174890eae1b81b930522910369ceb193366",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/evidence/session.json": "47890f3f9bb44c00be341a8464a9786de8a201ef356f29f6f500932085e706b8",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/episode/outcomes.json": "38fda4c51e6aacaebab482cf30f3f40d59d886ff333b8f29e7181fe0c6493c66",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/timing.json": "505492eedd039e4f9bede120c88f21b217cb5263605af1af5f5fd1ba003ea223",
+    "runs/rust-tools-retention-episode-20261210-v1/rust/attempt/evidence/retention-audit.jsonl": "8646de48a889eb2777fa56b40163c835430779fcdb19162c94a988183842a82b"
+  },
+  "final_report": {
+    "path": "reports/rust-tools-retention-20261210-v1/receipt.json",
+    "sha256": "8b793d3a14bff5c32104ee539d31785b87762b7d1816c0fbecf756d2f8259746",
+    "matching_artifact_pins": 36,
+    "protocol_and_episode_copies_match_frozen": true,
+    "report_generator_hash_matches": true,
+    "checked_metrics_match_terminal_evidence": true,
+    "ordinary_complete_episode_ratios_null": true,
+    "chart_inspected": true,
+    "chart_captions_preserve_native_lower_bound_and_missing_primary_time": true,
+    "total_controller_active_wall_seconds": 1278.307297163643,
+    "elapsed_since_admission_seconds": 1343.925216631,
+    "limit": "Active controller sum and admission-to-terminal wall interval have different scopes; neither replaces the complete-episode primary metric."
+  },
+  "closure": "Experiment terminal and audited. Return the result and stop; no further model runs, tests, candidate features or iteration."
+}

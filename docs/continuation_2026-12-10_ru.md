@@ -1,9 +1,9 @@
-# Продолжение retention experiment: 10 декабря 2026
+# Retention experiment завершён: 10 декабря 2026
 
-Текущий scope пользователя: закончить начатый working-set retention experiment,
+Scope пользователя выполнен: закончить начатый working-set retention experiment,
 вернуть проверенный результат и остановиться. Новую итерацию улучшений не открывать.
-Историю и ограничения сервера сохраняет [предыдущий checkpoint](continuation_2026-12-09_ru.md);
-для следующего действия использовать этот короткий статус.
+[Отчёт и график](../reports/rust-tools-retention-20261210-v1/REPORT.md),
+[независимый terminal audit](retention_terminal_audit_2026-12-10.json).
 
 - Рабочий checkout: `/root/apps/change-aware-memory-invalidation`, ветка
   `feature/cami-selective-context`. Чужие output-артефакты сохранять; коммитить
@@ -28,17 +28,25 @@
 - Controller wiring опубликован: `b4c57ef`, `11fcfb3`; 17 existing contracts,
   12 episode и 2 freeze integration tests pass. Prospective freezer фиксирует
   exact author/product/runtime pins, общий audited adapter и неизменяемый plan.
-  Следующий шаг — freeze без модельных вызовов и короткий admission receipt.
-- Предлагается одна diagnostic pair в порядке native → Rust: одна session и
-  workspace на вариант, три последовательных turn без reset; 900 секунд и
-  750 000 наблюдаемых токенов на весь episode, 64 шага на turn. Сохранить все
-  попытки, ошибки, затраты и cumulative quality каждого turn; не выбирать только
-  успешные строки. Это предложение, не выданный paid GO.
-- Платные модельные вызовы пока не разрешены. Дождаться product proof и controller
-  wiring, зафиксировать общий runtime и prospective protocol, затем получить
-  отдельный GO на эту единственную pair. После terminal result провести
-  независимый аудит и вернуть итог; не начинать следующий кандидат.
+  Measurement controller `b7a498e`; frozen protocol SHA-256:
+  `6b80b43c1ebeb2c8e2d5f74fc31922d0811553ca86d10d8ebed29171bf06588a`.
+- Единственная разрешённая diagnostic pair native → Rust завершена: одна session
+  и workspace на вариант, три последовательных turn без reset. Лимиты на весь
+  episode: 900 секунд и 750 000 наблюдаемых токенов; 64 шага на turn.
+- Rust: 3/3 cumulative stages PASS, 549 433 токена, 27 assistant IDs,
+  complete-episode client span 591,808 с, full workflow 601,323 с.
+- Native: T1/T2 PASS, остановка на token threshold во время T3; T3 без immutable
+  terminal snapshot и не оценён. Известно не менее 764 841 токена и 30 assistant
+  IDs, один aborted request без usage. Complete client span неизвестен;
+  затраченный full workflow 674,097 с. Расходы не обнулены.
+- Rust retention audit: 19 projected callbacks, 8 обычных no-op, 4 уникальных
+  archive refs, 0 recall calls и 0 errors. Recovery моделью в паре не проверена;
+  byte counts не переведены в токены. Обычный complete-episode ratio недоступен,
+  2× не подтверждено; retention отдельно от replacement tools не изолирован.
+- Все пять captured snapshots прошли узкие внешние cumulative checks; usage,
+  pins, одинаковые prompts и cleanup независимо проверены. Отчёт сохраняет все
+  попытки и ограничения. Новые платные вызовы, повторы и улучшения не разрешены.
 
-Лёгкая проверка ресурсов при обновлении: RAM 3,7 GiB всего, 1,9 GiB available;
-swap 1,5 из 4,0 GiB занят; на `/` свободно 18 GiB. Повторить проверку перед тяжёлой
-фазой; один тяжёлый job за раз. Чужие процессы и артефакты не трогать.
+Лёгкая проверка ресурсов после terminal: RAM 3,7 GiB всего, 1,7 GiB available;
+swap 1,4 из 4,0 GiB занят; на `/` свободно 18 GiB. Чужие процессы и артефакты
+не трогать. Исторические ограничения: [checkpoint 9 декабря](continuation_2026-12-09_ru.md).
