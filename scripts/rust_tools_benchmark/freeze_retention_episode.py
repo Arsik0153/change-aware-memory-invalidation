@@ -40,13 +40,16 @@ def freeze(args):
     plugin_pins = {path.name: run.sha(path) for path in sorted(plugin_source.iterdir())
                    if path.is_file() and not path.name.endswith('.test.js')
                    and (path.name == 'package.json' or path.suffix == '.js')}
+    task_env_pins = {name: run.sha(args.task_env_plugin / name) for name in ('index.js', 'package.json')}
     required = ('passed', 'raw_history_unchanged', 'exact_original_recall',
                 'changed_live_source_not_substituted')
     if (not all(proof.get(key) is True for key in required) or proof.get('real_model_calls') != 0
             or proof.get('rust_sha256') != run.sha(args.rust_binary)
             or proof.get('opencode_sha256') != run.sha(args.opencode_binary)
             or proof.get('image') != first['runtime_image']
-            or proof.get('plugin_sha256') != plugin_pins):
+            or proof.get('plugin_sha256') != plugin_pins
+            or proof.get('task_env_sha256') != task_env_pins
+            or proof.get('task_env_trust_sha256') != run.sha(args.trust_manifest)):
         raise ValueError('same-image, same-binary actual projection/recall proof required')
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=False)

@@ -342,7 +342,7 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True, episode
         if retention:
             mounts.extend([(Path(retention['plugin']), '/opt/working-set-plugin', True),
                            (Path(retention['trust_manifest']), '/opt/retention-trust.json', True)])
-        # Both arms have the same generic runtime mounts; only MCP registration differs.
+        # The frozen task environment adapter has identical bytes in both arms.
         for host, guest, readonly in mounts:
             argv += ['--mount', f'type=bind,src={host},dst={guest}' + (',readonly' if readonly else '')]
         env = {'PYTHONPATH': '/opt/harness', 'PYTHONSAFEPATH': '1', 'PYTHONDONTWRITEBYTECODE': '1',

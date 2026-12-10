@@ -44,6 +44,8 @@ class RetentionIntegrationTest(unittest.TestCase):
                      'changed_live_source_not_substituted': True, 'real_model_calls': 0,
                      'image': 'sha256:control', 'rust_sha256': run.sha(assets / 'rust'),
                      'opencode_sha256': run.sha(assets / 'opencode'),
+                     'task_env_sha256': {path.name: run.sha(path) for path in task_env.iterdir()},
+                     'task_env_trust_sha256': run.sha(assets / 'trust.json'),
                      'plugin_sha256': {path.name: run.sha(path) for path in plugin.iterdir()}}
             (assets / 'proof.json').write_text(json.dumps(proof))
             args = argparse.Namespace(stage_manifest=assets / 'manifest.json', manifest=assets / 'episode.json',
