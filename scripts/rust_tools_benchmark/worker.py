@@ -26,13 +26,15 @@ def write(name, value):
     common.write(OUT / name, value)
 
 
-def wait_plugins(server, arm, profile, timeout=30):
+def wait_plugins(server, arm, profile, timeout=30, *, retention=False):
     """Plugin.Info active means setup and registrations completed in this binary."""
     required = {'opencode.tool.shell', 'opencode.tool.patch', 'opencode.tool.skill',
                 'cami.task_proxy_environment'}
     reads = {'opencode.tool.read', 'opencode.tool.grep', 'opencode.tool.glob'}
     excluded = reads if arm == 'rust' and profile == 'replacement' else set()
     required |= reads - excluded
+    if retention:
+        required.add('cami.working_set')
     started = time.monotonic()
     polls = 0
     while True:
@@ -289,7 +291,8 @@ print(json.dumps({'module':module.__name__,'file':str(origin),'python':sys.execu
             time.sleep(.1)
         write('mcp.json', existing.public(catalog))
         write('plugin-readiness.json', wait_plugins(server, specification['arm'],
-                                                   specification.get('candidate_profile', 'additive')))
+                                                   specification.get('candidate_profile', 'additive'),
+                                                   retention=specification.get('retention', False)))
         created = server.request('POST', '/api/session', {'location': {'directory': '/workspace'},
                                  'title': 'Rust tools development comparison', 'agent': 'research', 'model': specification['model']})['data']
         sid = created['id']

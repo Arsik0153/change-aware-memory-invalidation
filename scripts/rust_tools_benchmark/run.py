@@ -244,6 +244,12 @@ def verify(protocol_path):
     assert protocol['source_pins'] == source_pins(), 'controller or helper changed after freeze'
     assert sha(protocol['opencode_binary']) == protocol['opencode_sha256']
     assert sha(protocol['rust_binary']) == protocol['rust_sha256']
+    for path, expected in protocol.get('retention_runtime', {}).get('file_pins', {}).items():
+        assert sha(path) == expected, 'frozen retention runtime changed'
+    if protocol.get('retention_runtime'):
+        for key in ('episode_manifest', 'runtime_images'):
+            record = protocol[key]
+            assert sha(record['path']) == record['sha256'], 'frozen episode binding changed'
     if protocol.get('inventory_readiness'):
         assert sha(protocol['inventory_readiness']['path']) == protocol['inventory_readiness']['sha256']
     for record in protocol.get('inventory_readiness_by_image', {}).values():
@@ -331,7 +337,11 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True, episode
         mounts = [(workspace, '/workspace', False), (state, '/state', False), (HARNESS, '/opt/harness', True),
                   (HERE / 'worker.py', '/opt/worker.py', True), (Path(protocol['opencode_binary']), '/opt/opencode', True),
                   (Path(protocol['rust_binary']), '/opt/code-tools', True),
-                  (HERE / 'task_env_plugin', '/opt/task-env-plugin', True)]
+                  (Path(protocol.get('retention_runtime', {}).get('task_env_plugin', HERE / 'task_env_plugin')), '/opt/task-env-plugin', True)]
+        retention = protocol.get('retention_runtime') if attempt['arm'] == 'rust' else None
+        if retention:
+            mounts.extend([(Path(retention['plugin']), '/opt/working-set-plugin', True),
+                           (Path(retention['trust_manifest']), '/opt/retention-trust.json', True)])
         # Both arms have the same generic runtime mounts; only MCP registration differs.
         for host, guest, readonly in mounts:
             argv += ['--mount', f'type=bind,src={host},dst={guest}' + (',readonly' if readonly else '')]
@@ -346,6 +356,12 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True, episode
                'CAMI_TASK_PROXY_AUDIT_FILE': '/state/evidence/task-proxy-normalization.jsonl',
                'HTTP_PROXY': 'http://provider-proxy:8080', 'HTTPS_PROXY': 'http://provider-proxy:8080',
                'ALL_PROXY': 'http://provider-proxy:8080', 'NO_PROXY': 'localhost,127.0.0.1'}
+        if retention:
+            env.update(CAMI_RETENTION_BINARY='/opt/code-tools', CAMI_RETENTION_ROOT='/workspace',
+                       CAMI_RETENTION_ARCHIVE='/state/retention-archive',
+                       CAMI_RETENTION_TOOL_PREFIX='code_tools_',
+                       CAMI_RETENTION_AUDIT='/state/evidence/retention-audit.jsonl',
+                       CAMI_RETENTION_TRUST_MANIFEST='/opt/retention-trust.json')
         for key, value in env.items():
             argv += ['--env', key + '=' + value]
         argv += ['--entrypoint', 'python', runtime_image, '-c', 'import time;time.sleep(86400)']
@@ -364,6 +380,8 @@ def execute(protocol, task, attempt, folder, network, *, run_model=True, episode
         specification = {'arm': attempt['arm'], 'candidate_profile': protocol['candidate_profile'],
                          'model': protocol['model'], 'turns': task['turns'] if run_model else [],
                          'timeout_seconds': task_timeout, 'token_budget': task.get('observed_token_budget', protocol['observed_token_budget'])}
+        if retention:
+            specification['retention'] = True
         if task.get('kind') == 'repository':
             specification['runtime_subject'] = {'module': task['subject_module'], 'source_prefix': task['source_prefix']}
         if episode_plan is not None:
@@ -438,6 +456,9 @@ def run_episode(args):
     """Explicit new episode invocation; never reuse an old cold attempt folder."""
     assert args.run_model, 'explicit --run-model required; no paid episode currently admitted by PM'
     protocol = verify(args.protocol.resolve())
+    if protocol.get('retention_runtime'):
+        if sha(args.manifest) != protocol['episode_manifest']['sha256'] or args.stage_manifest:
+            raise ValueError('retention episode must use its sealed plan and admitted protocol stages')
     plan = load(args.manifest)
     tasks = {task['id']: task for task in protocol['tasks']}
     if args.stage_manifest:
@@ -510,6 +531,14 @@ def preflight(args):
 
 
 def require_inventory(protocol, task):
+    if protocol.get('retention_runtime'):
+        proof = load(protocol['retention_runtime']['proof'])
+        if (not proof.get('passed') or proof.get('real_model_calls') != 0
+                or proof.get('rust_sha256') != protocol['rust_sha256']
+                or proof.get('opencode_sha256') != protocol['opencode_sha256']
+                or not proof.get('raw_history_unchanged') or not proof.get('exact_original_recall')):
+            raise RuntimeError('retention actual projection/recall proof missing')
+        return
     if protocol['candidate_profile'] == 'replacement':
         image = task.get('runtime_image', protocol['image'])
         if image not in protocol.get('inventory_readiness_by_image', {}):
