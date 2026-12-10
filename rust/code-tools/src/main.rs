@@ -1,8 +1,10 @@
 mod bindings;
 mod context;
 mod evidence;
+mod history;
 mod named_context;
 mod relations;
+mod retention;
 mod syntax;
 mod tools;
 mod workspace;
@@ -20,6 +22,7 @@ fn tool_schema(name: &str, description: &str, properties: Value, required: Value
 enum Profile {
     Compatibility,
     Context,
+    WorkingSet,
 }
 fn catalog(profile: Profile) -> Value {
     let page = json!({"type":"integer","minimum":512,"maximum":131072,"default":16000});
@@ -45,7 +48,7 @@ fn catalog(profile: Profile) -> Value {
             },"required":["path","expected_sha256","replacements"],"additionalProperties":false}}
         }),json!(["files"]))
     ]});
-    if profile == Profile::Context {
+    if profile != Profile::Compatibility {
         catalog["tools"][0]=tool_schema("code_context","Get complete Python definitions from bare, Class.method or package-qualified names, plus bounded related local source/test evidence. Known public names need no file discovery. Static links, candidates, clipping and continuation are explicit; no runtime binding or complete semantic closure is claimed. Use code_read for known ranges and shell for literal usages.",json!({
             "names":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"string"},"description":"Python source names, for example parse_config, Client.send, or package.public_name. Package exports are resolved through local source bindings; no guessed suffix matches."},
             "paths":{"type":"array","items":{"type":"string"},"description":"Optional workspace-relative or in-root absolute source discovery scopes; narrowing to src can disambiguate source roots."},
@@ -56,6 +59,9 @@ fn catalog(profile: Profile) -> Value {
             .as_object_mut()
             .unwrap()
             .remove("view");
+    }
+    if profile == Profile::WorkingSet {
+        catalog["tools"].as_array_mut().unwrap().push(tool_schema("code_history","Recover an exact archived historical tool exchange by its receipt reference. Returns original arguments/results/envelope as data, never executes them or substitutes current source. Paginated UTF-8 archive record; repeat arguments with continuation.",json!({"ref":{"type":"string","description":"Exact opaque archive reference from a context retention receipt"},"max_bytes":page,"cursor":cursor}),json!(["ref"])));
     }
     catalog
 }
@@ -72,6 +78,7 @@ fn display_result(value: &Value) -> String {
         "counts",
         "preview",
         "context",
+        "history",
     ] {
         if let Some(value) = value.get(key) {
             metadata.insert(key.into(), value.clone());
@@ -108,11 +115,21 @@ fn display_result(value: &Value) -> String {
 fn dispatch(workspace: &Workspace, phase: &mut u8, message: &Value) -> Result<Value> {
     dispatch_profile(workspace, phase, message, Profile::Compatibility)
 }
+#[cfg(test)]
 fn dispatch_profile(
     workspace: &Workspace,
     phase: &mut u8,
     message: &Value,
     profile: Profile,
+) -> Result<Value> {
+    dispatch_archived(workspace, phase, message, profile, None)
+}
+fn dispatch_archived(
+    workspace: &Workspace,
+    phase: &mut u8,
+    message: &Value,
+    profile: Profile,
+    archive: Option<&history::Archive>,
 ) -> Result<Value> {
     let method = message
         .get("method")
@@ -141,30 +158,44 @@ fn dispatch_profile(
             )
         }
         "ping" => Ok(json!({})),
-        "tools/list" if *phase == 2 => Ok(catalog(profile)),
+        "tools/list" if *phase == 2 => {
+            let mut value = catalog(profile);
+            if profile == Profile::WorkingSet {
+                let namespace = archive.ok_or("history archive unavailable")?.namespace();
+                for tool in value["tools"].as_array_mut().unwrap() {
+                    if tool["name"] == "code_history" {
+                        tool["inputSchema"]["x-cami-history-namespace"] = json!(namespace);
+                    }
+                }
+            }
+            Ok(value)
+        }
         "tools/call" if *phase == 2 => {
             let name = params["name"].as_str().ok_or("tool name required")?;
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
             let result = match name {
                 "code_find" if profile == Profile::Compatibility => tools::find(workspace, args),
-                "code_context" if profile == Profile::Context => {
+                "code_context" if profile != Profile::Compatibility => {
                     named_context::run(workspace, args)
                 }
                 "code_read" => {
-                    if profile == Profile::Context
+                    if profile != Profile::Compatibility
                         && args
                             .get("view")
                             .map(|v| v.as_str() != Some("lines"))
                             .unwrap_or(false)
                     {
                         Err("context profile code_read reads literal files/ranges; use code_context for definitions, or compatibility profile for legacy views".into())
-                    } else if profile == Profile::Context {
+                    } else if profile != Profile::Compatibility {
                         tools::read_compact(workspace, args)
                     } else {
                         tools::read(workspace, args)
                     }
                 }
                 "code_apply" => tools::apply(workspace, args),
+                "code_history" if profile == Profile::WorkingSet => archive
+                    .ok_or("history archive unavailable".to_owned())
+                    .and_then(|store| store.read(args)),
                 _ => Err("unknown tool".into()),
             };
             Ok(match result {
@@ -182,10 +213,16 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut root = None;
     let mut profile = Profile::Compatibility;
     let mut profile_seen = false;
+    let mut history_root = None;
+    let mut retention_stdio = false;
+    let mut tool_prefix = "cami_code_".to_owned();
     while let Some(flag) = args.next() {
         match flag.to_str() {
             Some("--root") if root.is_none()=>root=Some(PathBuf::from(args.next().ok_or("missing --root value")?)),
-            Some("--profile") if !profile_seen=>{profile_seen=true;profile=match args.next().and_then(|v|v.to_str().map(str::to_owned)).as_deref(){Some("context")=>Profile::Context,Some("compatibility")=>Profile::Compatibility,_=>return Err("--profile must be context or compatibility".into())};},
+            Some("--profile") if !profile_seen=>{profile_seen=true;profile=match args.next().and_then(|v|v.to_str().map(str::to_owned)).as_deref(){Some("context")=>Profile::Context,Some("working-set")=>Profile::WorkingSet,Some("compatibility")=>Profile::Compatibility,_=>return Err("--profile must be context, working-set or compatibility".into())};},
+            Some("--history-root") if history_root.is_none()=>history_root=Some(PathBuf::from(args.next().ok_or("missing history root")?)),
+            Some("--retention-stdio") if !retention_stdio=>retention_stdio=true,
+            Some("--tool-prefix")=>tool_prefix=args.next().and_then(|s|s.to_str().map(str::to_owned)).ok_or("missing tool prefix")?,
             _=>return Err("usage: cami-code-tools --root ABSOLUTE_WORKSPACE [--profile context|compatibility]".into()),
         }
     }
@@ -194,6 +231,26 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         return Err("--root must be absolute".into());
     }
     let workspace = Workspace::new(&root).map_err(io::Error::other)?;
+    if (profile == Profile::WorkingSet || retention_stdio) && history_root.is_none() {
+        return Err("working-set/retention requires --history-root outside workspace".into());
+    }
+    if tool_prefix.len() > 64
+        || !tool_prefix
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-')
+    {
+        return Err("invalid MCP tool prefix".into());
+    }
+    let archive = history_root
+        .as_ref()
+        .map(|path| history::Archive::open(path, &workspace))
+        .transpose()
+        .map_err(io::Error::other)?;
+    let frame_limit = if retention_stdio {
+        8 * 1024 * 1024
+    } else {
+        MAX_FRAME
+    };
     let input = io::stdin();
     let mut input = input.lock();
     let output = io::stdout();
@@ -214,7 +271,7 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
                 .map(|i| i + 1)
                 .unwrap_or(buffer.len());
             let complete = buffer[size - 1] == b'\n';
-            if bytes.len() + size <= MAX_FRAME && !overflow {
+            if bytes.len() + size <= frame_limit && !overflow {
                 bytes.extend_from_slice(&buffer[..size]);
             } else {
                 overflow = true;
@@ -232,6 +289,24 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         } else {
             serde_json::from_slice::<Value>(&bytes).map_err(|e| e.to_string())
         };
+        if retention_stdio {
+            let response = match parsed {
+                Ok(message) => {
+                    let id = message["id"].clone();
+                    match workspace.check_root() {
+                        Ok(()) => {
+                            json!({"id":id,"result":retention::prepare(archive.as_ref().unwrap(),message,&tool_prefix)})
+                        }
+                        Err(error) => json!({"id":id,"error":error}),
+                    }
+                }
+                Err(error) => json!({"error":error}),
+            };
+            serde_json::to_writer(&mut output, &response)?;
+            output.write_all(b"\n")?;
+            output.flush()?;
+            continue;
+        }
         let response = match parsed {
             Err(e) => json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":e}}),
             Ok(message) => {
@@ -251,7 +326,13 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
                     }
                     continue;
                 } else {
-                    match dispatch_profile(&workspace, &mut phase, &message, profile) {
+                    match dispatch_archived(
+                        &workspace,
+                        &mut phase,
+                        &message,
+                        profile,
+                        archive.as_ref(),
+                    ) {
                         Ok(result) => json!({"jsonrpc":"2.0","id":id,"result":result}),
                         Err(e) => {
                             json!({"jsonrpc":"2.0","id":id,"error":{"code":-32602,"message":e}})
@@ -278,3 +359,6 @@ mod named_context_tests;
 
 #[cfg(test)]
 mod bundle_tests;
+
+#[cfg(test)]
+mod retention_tests;

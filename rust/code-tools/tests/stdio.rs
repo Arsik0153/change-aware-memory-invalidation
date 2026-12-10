@@ -225,3 +225,98 @@ fn stdio_context_profile_resolves_export_and_keeps_known_file_raw_fallback() {
     drop(stdin);
     assert!(child.wait().unwrap().success());
 }
+
+#[test]
+fn stdio_working_set_archive_restores_original_exchange_after_restart() {
+    let d = tempfile::tempdir().unwrap();
+    let workspace = d.path().join("work");
+    let archive = d.path().join("archive");
+    fs::create_dir(&workspace).unwrap();
+    let original = format!("historical λ\r\n{}", "x".repeat(20000));
+    let call = json!({"type":"tool","id":"call_old","name":"read","executed":false,
+        "state":{"status":"completed","input":{"path":"source.py"},"content":[{"type":"text","text":original}]},"time":{"completed":2}});
+    let old_pair = json!([
+        {"id":"msg_call","role":"assistant","content":[{"type":"tool-call","id":"call_old","name":"read","input":{"path":"source.py"},"providerExecuted":false}]},
+        {"role":"tool","content":[{"type":"tool-result","id":"call_old","name":"read","result":{"type":"text","value":original},"providerExecuted":false}]}
+    ]);
+    let mut messages =
+        vec![json!({"id":"msg_user","role":"user","content":[{"type":"text","text":"Old task"}]})];
+    messages.extend(old_pair.as_array().unwrap().iter().cloned());
+    messages.extend([
+        json!({"id":"msg_final","role":"assistant","content":[{"type":"text","text":"Done"}]}),
+        json!({"id":"msg_next","role":"user","content":[{"type":"text","text":"Next task"}]}),
+    ]);
+    let request = json!({"id":1,"session_id":"ses_process","messages":messages,"raw":[
+        {"id":"msg_user","type":"user","text":"Old task"},
+        {"id":"msg_call","type":"assistant","finish":"tool-calls","content":[call]},
+        {"id":"msg_final","type":"assistant","finish":"stop","time":{"completed":3},"content":[{"type":"text","text":"Done"}]},
+        {"id":"msg_fence","type":"idle","outcome":"succeeded","time":{"created":4}},
+        {"id":"msg_next","type":"user","text":"Next task"}
+    ],"events":[{"id":"evt_fence","type":"session.execution.succeeded","created":4,"data":{"sessionID":"ses_process"},"durable":{"aggregateID":"ses_process","seq":1}}]});
+    let run = |arguments: &[&str], input: String| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_cami-code-tools"))
+            .args([
+                "--root",
+                workspace.to_str().unwrap(),
+                "--history-root",
+                archive.to_str().unwrap(),
+            ])
+            .args(arguments)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(input.as_bytes())
+            .unwrap();
+        let output = child.wait_with_output().unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).unwrap())
+            .collect::<Vec<_>>()
+    };
+    let prepared = run(&["--retention-stdio"], format!("{request}\n"));
+    assert_eq!(
+        prepared[0]["result"]["audit"]["status"], "projected",
+        "{prepared:?}"
+    );
+    let reference = prepared[0]["result"]["audit"]["archive_refs"][0]
+        .as_str()
+        .unwrap();
+    fs::write(workspace.join("source.py"), "FRESH CURRENT CONTENT").unwrap();
+    let wire = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"history-process","version":"1"}}}),
+        json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code_history","arguments":{"ref":reference,"max_bytes":131072}}}),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code_history","arguments":{"ref":"not-a-reference"}}}),
+    ].iter().map(|v|format!("{v}\n")).collect::<String>();
+    let rows = run(&["--profile", "working-set"], wire);
+    let tools = rows[1]["result"]["tools"].as_array().unwrap();
+    assert_eq!(tools.len(), 4);
+    let schema = tools.iter().find(|t| t["name"] == "code_history").unwrap();
+    assert_eq!(
+        schema["inputSchema"]["x-cami-history-namespace"],
+        prepared[0]["result"]["archive_namespace"]
+    );
+    assert_eq!(rows[2]["result"]["isError"], false);
+    let text = rows[2]["result"]["content"][0]["text"].as_str().unwrap();
+    let body = text.rsplit_once("\n[cami ").unwrap().0;
+    let record: Value = serde_json::from_str(body).unwrap();
+    assert_eq!(record["value"]["outgoing_exchange"], old_pair);
+    assert_eq!(
+        record["value"]["raw_assistant"]["content"][0]["state"]["content"][0]["text"],
+        original
+    );
+    assert_eq!(rows[3]["result"]["isError"], true);
+}

@@ -411,6 +411,147 @@ server does not roll back over possible external edits. Unpublished temporary
 files are removed on normal error/drop; a killed process can leave
 `.cami-code-tools-PID-N` files. Inspect them before manual cleanup.
 
+## Opt-in recoverable working set (v0.8)
+
+The `working-set` profile adds read-only `code_history` to the context catalog.
+It is an optional **lossy retention policy**, not lossless deduplication: old
+successful tool exchanges can leave the outgoing model context, while an exact
+archived record and an explicit recovery receipt remain available. No repository
+map or model-written summary is injected. Raw OpenCode session history is never
+rewritten. No-op callbacks leave the incoming JS array untouched; projections
+replace only validated selected groups and preserve all other object references,
+including typed attachments. Non-JSON selected groups remain protected.
+The supported producer's Effect Schema `LLM.Message` envelope contributes its
+own enumerable protocol fields. Known undefined envelope and part optionals
+are absent from the serialized record. Custom serializers, hidden own fields,
+own accessors, and typed classes inside arguments or results prevent replacement.
+This policy has no measured efficacy claim.
+
+Start from `rust-tools.working-set.config.template.json`, replace absolute paths,
+and export these variables in the process that launches OpenCode:
+
+```sh
+export CAMI_RETENTION_BINARY=/ABS/CAMI/rust/code-tools/target/release/cami-code-tools
+export CAMI_RETENTION_ROOT=/ABS/TARGET_REPO
+export CAMI_RETENTION_ARCHIVE=/ABS/PRIVATE_CAMI_HISTORY
+opencode
+```
+
+The model-visible history schema carries a keyed archive namespace fingerprint.
+The plugin requires it to match the companion's canonical store/key/workspace
+before projecting anything; mismatched stores or missing schema identity abstain.
+
+The archive must be outside the workspace, owned by the service user, with mode
+0700 and no symlink path components. The MCP server and plugin must use the same
+binary, canonical workspace root and archive directory. `cami_code` is the
+configured server name; changing it also requires setting
+`CAMI_RETENTION_TOOL_PREFIX` (default `cami_code_`). The supplied profile keeps
+native shell/edit/patch fallback. Its explicit history permission is an ordinary
+user-configurable permission; the plugin never grants or changes permissions.
+Admission requires pinned OpenCode 2.2.5, stock builtin-origin plugins, this exact
+local plugin path, and optionally audited local adapters. The supported loader
+inventory is checked before any permission probe and again before projection.
+Unknown external plugins, package or SDK sources, changed versions, failed
+plugins, and a different local source path produce a no-op. Plugin IDs alone do
+not establish trust.
+
+To admit a local adapter, set `CAMI_RETENTION_TRUST_MANIFEST` to a canonical
+absolute JSON file path. Audit its complete executable code closure first.
+The operator must attest that its permission hooks preserve session, agent,
+action, resources, and tool source identity. Hooks must propagate the probe's
+exception. Adapters without permission hooks satisfy this contract. For a local
+directory package, include `package.json` and use a string `exports` entry.
+For example:
+
+```json
+{
+  "version": 1,
+  "adapters": [{
+    "source": "/ABS/AUDITED_ADAPTER",
+    "entry": "/ABS/AUDITED_ADAPTER/index.js",
+    "files": [
+      {"path": "/ABS/AUDITED_ADAPTER/index.js", "sha256": "<64 lowercase hex characters>"},
+      {"path": "/ABS/AUDITED_ADAPTER/package.json", "sha256": "<64 lowercase hex characters>"}
+    ],
+    "contract": "identity-preserving-permissions/1",
+    "closure_complete": true,
+    "operator_attestation": "Reviewed complete static code closure and permission contract."
+  }]
+}
+```
+
+Replace the example paths and hashes with audited values. List every executable
+dependency. Missing, changed, noncanonical, or symlinked files disable retention.
+Inventory additions, removals, and unused manifest entries also disable it.
+The manifest permits at most 32 adapters, 128 files, and 8 MiB total content.
+This mechanism assumes trusted static code and an honest operator attestation.
+It does not sandbox hostile plugins or prove closure completeness. Keep audited
+files immutable for the process lifetime. No permission override is installed.
+
+Before each projection the plugin checks the current outgoing history catalog
+and observes the effective permission for each exact archived reference through
+a temporary, last registered `permission.evaluate` hook. In the admitted
+configuration, this observer aborts only its source-nonce-correlated
+`permission.assert` request before a prompt can be created; only
+an observed `allow` permits projection. Deny, ask, unknown conversion, missing
+recovery tool, changed context, disposal failure or archive errors keep the
+incoming messages intact. This is a check of the **current** policy, not a promise
+that later permission/configuration changes cannot make recall fail. A failed
+recall disables projection on the next request, where the original raw context
+is still available.
+
+The deterministic budget is 16 KiB of serialized eligible old exchanges plus
+replacement receipts. Oldest eligible exchanges are archived first; recent ones
+remain while the budget permits. User/synthetic messages, final answers, active
+turns, errors, incomplete calls, mixed reasoning/text/tool messages and unknown
+provider formats remain verbatim and can exceed this budget. Only whole pure,
+completed, successful call/result groups with exact IDs, names, arguments and
+text results matching the raw producer conversion are eligible. Native shell
+requires recorded exit 0. No result-header parsing, source-code regex, alias
+merging, redaction reversal or current-file inference is involved.
+
+Boundaries come from supported session/context/event APIs, genuine raw user
+messages and correlated durable execution-success/idle records. Normal serial
+turns are supported. Any observed compaction, interrupted/failed execution,
+conflicting notification, missing old fence, bounded event-buffer overflow,
+unknown raw shape or ambiguous ordering abstains. Restarting the plugin loses
+its event fences and therefore usually abstains for existing sessions. This is
+conservative and does not infer a benchmark turn number or a TUI-only signal.
+
+Each receipt identifies the original user turn, assistant/call IDs and argument
+hashes. `code_history({"ref":"<opaque reference>"})` returns a canonical JSON
+record containing the original raw assistant and normalized outgoing exchange,
+including original mutation arguments and results. The historical string values
+preserve Unicode, CRLF and partial-source boundaries exactly. It does not execute
+an old patch, return fresh source or promote partial ranges to a whole file.
+Use optional `max_bytes` (512–131072) and repeat `ref` with the returned `cursor`
+until continuation is null. A fresh `code_read` is a separate action. Historical
+source can be stale after dirty edits; the archived version remains unchanged.
+OpenCode can truncate a large tool response independently of `max_bytes`.
+Use the default 16000-byte pages and follow continuation rather than requesting
+an oversized single response.
+
+Records are fsynced, published without replacement and read back before a
+receipt is exposed. Root/key/record integrity is checked again for projection
+and recall. Quotas are 256 MiB, 4096 records and 8 MiB per record; the service
+never evicts advertised handles. Quota/corruption failures preserve raw context.
+Keep the archive and key together for the session lifetime; cleanup is an
+explicit operation after closing sessions. Permission or filesystem changes
+between a check and a later recall remain possible; raw history is the fallback.
+An archive reference is an unguessable bearer capability bound to the workspace
+and stored session ID. MCP does not authenticate a caller session ID: possession
+of the reference grants access to that record within this private archive. There
+is no model-facing archive listing. Published sanitized exports are not an exact
+recovery store and must not replace this private archive.
+
+The plugin appends metadata-only audit records to `archive/audit.jsonl` (override
+with `CAMI_RETENTION_AUDIT`). Audit writing must succeed before projection. It
+records policy/budget, projected counts and context hashes, not source bodies.
+All setup, archive I/O, receipts, extra schema/context tokens, recovery calls,
+retries and later re-reads belong in workflow costs. Cold and natural multi-turn
+measurements answer different questions; this implementation alone proves no
+speedup or quality equivalence.
+
 ## Verification and measurement
 
 The focused Rust tests cover live dirty edits and rename, ignore rules, traversal
@@ -439,3 +580,22 @@ retains failures, checks the resulting files independently, and charges setup,
 model requests, all observed usage components, native fallback, and tool output.
 A microbenchmark or a reduction in source bytes alone cannot establish the 2×
 workflow target.
+
+The offline retention proof runner is
+`scripts/rust_tools_benchmark/prove_retention.py`. It requires the controller's
+frozen task-environment adapter and trust manifest under
+`runs/rust-tools-retention-episode-20261210-v1/frozen/`. Run it with an unused
+output directory:
+
+```sh
+python3 scripts/rust_tools_benchmark/prove_retention.py --output /ABS/UNUSED_PROOF_DIRECTORY
+```
+
+The saved `runs/rust-tools-retention-product-proof-20261209-v1/attempt-14/result.json`
+passes two ordinary turns, actual projection and exact MCP recall after a live
+source change, immutable raw history, and the audited common shell adapter.
+The receipt binds the Requests image, OpenCode and Rust binaries, plugin code,
+and common adapter hashes. It uses four authored provider requests, no real model
+calls, no real credentials, and no external network. Earlier failed attempts
+remain available. This proof does not exercise compaction or interrupt races,
+measure quality, or establish the 2× workflow target.
