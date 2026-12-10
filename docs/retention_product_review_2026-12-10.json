@@ -1,0 +1,96 @@
+{
+  "schema": "cami-retention-independent-review/1",
+  "reviewer": "episode_finish",
+  "status": "NO BLOCKER",
+  "product_commit": "b629df5f021d97eec4f9785458872277f0625f26",
+  "author_commit": "ed2cc2fda25a6da792a39b61a493a1703d9fbc4c",
+  "source_pins": {
+    "rust/code-tools/src/history.rs": "e21c6d1ff5502170d5597c7043cd04fef616a34ff42c7fa0585509d4e95be7a6",
+    "rust/code-tools/src/retention.rs": "0ae680022c10d13dde709e4ae52aa6418dc71811559070551e6b8ae148a2dda7",
+    "rust/code-tools/src/main.rs": "9380059d730d927318c4a316bed46384cff04b82d2880a132df9a6b08ee89df0",
+    "integrations/opencode/working_set_plugin/package.json": "986e780de7e7037819658b4c95c330c95a9fb8c0ada00513013fe1965a8f0f83",
+    "integrations/opencode/working_set_plugin/plugin.js": "31e3c89af97eca774ab428fd8ef6efb2bfa07e33ad676fc2e8b405c5dee5e201",
+    "integrations/opencode/working_set_plugin/projection.js": "df598893c8e6bcb4c334e833a810df90b76cfdaea2c90a2fc6a519817c2db1f8",
+    "integrations/opencode/working_set_plugin/permissions.js": "4e7b0062880c43b30e0361f4d6786f9c25abfb3b2f653a56c1580394ed650940",
+    "integrations/opencode/working_set_plugin/admission.js": "57da64dbf7eb27d15615ebbb4ca28de1fa57cb5c6e3136761bc71ae0d541874c",
+    "scripts/rust_tools_benchmark/prove_retention.py": "ff1259c54acc7734babe380dca77c4164709cebc8b2fe29c567e1338d129f2bd"
+  },
+  "source_review": [
+    "Archive keeps exact serialized raw assistant and outgoing whole exchange, is workspace-bound, owner-only, synchronized and read back before replacement; no eviction or live-source substitution.",
+    "Only matched successful complete call/result exchanges in durably correlated completed earlier ordinary-user turns are eligible; unknown, mixed, active, interrupted and compacted states abstain.",
+    "Incoming protected and typed JavaScript values retain object identity; optional undefined allowances are restricted to direct producer envelopes/parts; nested arguments, unknown classes, symbols, own accessors and serializers abstain.",
+    "Effect.Schema message envelopes are recognized at envelope positions via supported schema brand descriptors; no minified constructor-name or benchmark-adapter-ID allowlist.",
+    "Current model-visible history tool namespace and supported non-prompt permission observation are checked; unrelated permission evaluations stay untouched; failures retain incoming context.",
+    "External local adapters require canonical exact code-closure hashes and operator identity-preserving-permission attestation; common task environment closure audited separately."
+  ],
+  "closed_review_finding": "Nested role/type-shaped objects could inherit the undefined producer-field exception; final guard carries structural positions and rejects the nested spoof regression.",
+  "actual_proof": {
+    "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-retention-product-proof-20261209-v1/attempt-14/result.json",
+    "sha256": "5478bb38269156082636db7bdea31b855b6e905f871a8b9ee86518034304ea9f",
+    "receipt": {
+      "passed": true,
+      "image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "plugin_sha256": {
+        "package.json": "986e780de7e7037819658b4c95c330c95a9fb8c0ada00513013fe1965a8f0f83",
+        "plugin.js": "31e3c89af97eca774ab428fd8ef6efb2bfa07e33ad676fc2e8b405c5dee5e201",
+        "admission.js": "57da64dbf7eb27d15615ebbb4ca28de1fa57cb5c6e3136761bc71ae0d541874c",
+        "projection.js": "df598893c8e6bcb4c334e833a810df90b76cfdaea2c90a2fc6a519817c2db1f8",
+        "permissions.js": "4e7b0062880c43b30e0361f4d6786f9c25abfb3b2f653a56c1580394ed650940"
+      },
+      "task_env_sha256": {
+        "package.json": "02caa2cac8c4c427dd595c0cf562b44c1a0e2f7b933acafc8aa6d658457b97da",
+        "index.js": "25b4a5c306976ba11d725a0fbe8b98e65a7863fb20f01a9c809379c6b26d75f3"
+      },
+      "task_env_trust_sha256": "aa5f5e1ec7025875edd82d82633197e39dc348372b3d4bb598bc23e017ac73e5",
+      "tool_names": [
+        "code_tools_code_apply",
+        "code_tools_code_context",
+        "code_tools_code_history",
+        "code_tools_code_read",
+        "experimental_image_generate",
+        "glob",
+        "grep",
+        "patch",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "webfetch",
+        "websearch",
+        "execute"
+      ],
+      "task_env_hook_executed": true,
+      "scope": "normal serial two-turn projection plus exact history recall; trusted local HTTP observation adapter",
+      "opencode_sha256": "8d060e1d2fbb9bb44cf09ae6ed1f3f6a7cff070b5227e2f90970132b23a92050",
+      "rust_sha256": "85798075ce197d3e53e7825bf38e696d5647963ff462136abcbc301fe57860a3",
+      "real_model_calls": 0,
+      "real_credentials_read": false,
+      "network": "none",
+      "ordinary_turns": 2,
+      "synthetic_provider_requests": 4,
+      "projected_callbacks": 2,
+      "raw_history_unchanged": true,
+      "exact_original_recall": true,
+      "changed_live_source_not_substituted": true,
+      "compaction_interrupt_races_executed": false,
+      "quality_or_efficacy_claim": false
+    },
+    "process_sha256": "3d76cc83de8917d1cb31a3c78b49c714f859ebd7534e860e047e69ce5fa8a06c",
+    "audit_sha256": "c143f31c41c60f36bc244c74e28521ac94d6c4a8ced946a007ab416e07476d3b",
+    "preserved_prior_attempts": 13,
+    "runner_note": "Committed runner removes one unused events assignment from actual-run source; runtime adapter hashes are identical."
+  },
+  "verification": {
+    "engineer_reported": "Rust55unit+4stdio, Node18, fmt/Ruff/diffcheck pass",
+    "controller_executed": "17existing contracts+12episode+2freeze integration tests, Ruff+diffcheck pass",
+    "independent_assets_review": "experiments/retention-real-episode-20261209-v1/admission/INDEPENDENT_REVIEW.md"
+  },
+  "limitations": [
+    "Synthetic local Responses only; no real inference or efficacy claim. Compaction/interruption races were not executed live; negative-state contracts and source review cover abstention.",
+    "Explicit large recall pages can be truncated by native OpenCode tool-output limits (observed attempt13 with131072 max_bytes); use smaller pages/continuation or normal native saved-output recovery. Final fixture stays above retention budget and within native output cap.",
+    "Actual product proof uses a broad native tool inventory plus working-set MCP; prospective replacement inventory selection is separately pinned in protocol configuration.",
+    "Archive references are owner-local bearer capabilities; this is not OS separation from malicious tools sharing the service UID."
+  ],
+  "paid_execution_authorized": false
+}
