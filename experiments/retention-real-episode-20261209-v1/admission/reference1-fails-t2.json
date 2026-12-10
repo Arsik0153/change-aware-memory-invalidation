@@ -1,0 +1,39 @@
+{
+  "scenario": "reference1-fails-t2",
+  "task_id": "retdev-requests-line-relay-t2",
+  "reference_prefix": "t1",
+  "expected_quality": false,
+  "quality": false,
+  "acceptance_checks_executed": 92,
+  "acceptance_error": "AssertionError: wrong records for [b'::A::::tail'], {'keepends': True, 'delimiter': b'::'}: [b'', b'A', b'', b'tail']",
+  "regression_counts": {
+    "collected": 2,
+    "executed": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "xfailed": 0,
+    "xpassed": 0,
+    "error": 0
+  },
+  "regression_nodeids": [
+    "tests/test_requests.py::TestRequests::test_response_is_iterable",
+    "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+  ],
+  "source_provenance": "/workspace/src/requests/__init__.py",
+  "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+  "public_spec_sha256": "77960da4564d731ca6c89e228dbb4a84ff53eba7ff03d15d8474802701bf3b03",
+  "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+  "real_model_calls": 0,
+  "network": "none",
+  "dispatcher": "episode.finalize -> run.grade -> real_cases.grade; canonical tests/config plus full candidate production package",
+  "writer_boundary": "No model container/writer exists; completed author snapshot sealed before grader. Existing generic runner IPC proof is separate.",
+  "process_returncode": 1,
+  "process_seconds": 1.7721979850903153,
+  "evidence": {
+    "runs/retention-real-author-20261209-v1/sanity/reference1-fails-t2/1/grade-process.json": "a2d17fb16f4af08499e77eff3c98f5a636987eaeedcc1c6070ad8e835f18b335",
+    "runs/retention-real-author-20261209-v1/sanity/reference1-fails-t2/1/grade-result.json": "295652d58cb99821e07521c3a5a8687c4869cfbaad8fc7fb9f63a1ed627d6261",
+    "runs/retention-real-author-20261209-v1/sanity/reference1-fails-t2/1/capture.json": "12d091946634c107d2309f46ec91afdf3fba6442db281427cd39af20788835e0",
+    "runs/retention-real-author-20261209-v1/sanity/reference1-fails-t2/outcomes.json": "249ff59ae2d87aa48ba03ff0c97a62994fb63b880a36541babfa5a2eec10e84b"
+  }
+}

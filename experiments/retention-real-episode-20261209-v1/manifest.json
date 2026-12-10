@@ -1,0 +1,221 @@
+{
+  "schema": "cami-real-code-development/1",
+  "status": "admitted",
+  "scope": "One disclosed authored real-repository episode; cumulative stages, no resets, no heldout or natural-recording claim",
+  "real_model_calls_authorized": false,
+  "repositories": {
+    "requests": {
+      "path": "/root/apps/change-aware-memory-invalidation/data/corpora/requests",
+      "commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "base_tree": "9474485f84c7244930abc1b8023f847486572091",
+      "source_prefix": "src/requests",
+      "symlinks": {
+        "tests/certs/mtls/client/ca": "../../expired/ca/",
+        "tests/certs/valid/ca": "../expired/ca"
+      },
+      "fixture": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests/project",
+      "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "source_inventory": {
+        "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests-export.json",
+        "sha256": "b912112aee4bd68f62676ce4b3e118b7ee9e2cb2f3e80d25258ff52b35fe98de"
+      }
+    }
+  },
+  "public_contract_sha256": "7d523bc49c6c5f83c0609ea62d6d5d15a296faad8aef0af63d5d3fe3821190b4",
+  "tasks": [
+    {
+      "id": "retdev-requests-line-relay-t1",
+      "repository": "requests",
+      "base_commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "base_tree": "9474485f84c7244930abc1b8023f847486572091",
+      "family": "behavior-edit",
+      "public_spec": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/tasks/retdev-requests-line-relay-t1.json",
+      "public_spec_sha256": "7ca8ff3261686e4aa3242ba9cb9757d3a9f18fca3a56315fc1a906d8217c03fb",
+      "source_scope": [
+        "src/requests"
+      ],
+      "grader": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/graders/grade.py",
+      "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+      "grader_argv": [
+        "python",
+        "-I",
+        "/grader/grade.py",
+        "retdev-requests-line-relay-t1",
+        "--workspace",
+        "/workspace",
+        "--answers",
+        "/answers.json",
+        "--reference-dir",
+        "/references"
+      ],
+      "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "source_inventory": {
+        "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests-export.json",
+        "sha256": "b912112aee4bd68f62676ce4b3e118b7ee9e2cb2f3e80d25258ff52b35fe98de"
+      },
+      "reference_patch": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/references/turn-1.patch",
+      "reference_patch_sha256": "522dd7e15b7ac259cf822c0045e60da2da01364494eda93b634fa408a180dbf0",
+      "reference_patch_kind": "incremental from previous admitted reference prefix; never mounted in evaluation",
+      "require_source_unchanged": false,
+      "expected_acceptance_checks": 91,
+      "expected_regression_counts": {
+        "collected": 2,
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "expected_regression_nodeids": [
+        "tests/test_requests.py::TestRequests::test_response_is_iterable",
+        "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+      ],
+      "admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/admission/reference1-passes-t1.json",
+        "sha256": "39b875c71a9ef7b9f5000b655935466a4bc62fd210663a2316e0ae744384c982"
+      },
+      "runtime_reference_admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/admission/reference1-passes-t1.json",
+        "sha256": "39b875c71a9ef7b9f5000b655935466a4bc62fd210663a2316e0ae744384c982"
+      },
+      "base_failure_admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/admission/base-fails-t1.json",
+        "sha256": "b2c793855849f4b285e9377805bf3b46ac6b25baf89ced31a29edfe765a01b57"
+      },
+      "admission_scope": "No-model cumulative oracle sanity via shared finalize/grade dispatcher; failing input is the preceding reference prefix, not a live model episode."
+    },
+    {
+      "id": "retdev-requests-line-relay-t2",
+      "repository": "requests",
+      "base_commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "base_tree": "9474485f84c7244930abc1b8023f847486572091",
+      "family": "behavior-edit",
+      "public_spec": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/tasks/retdev-requests-line-relay-t2.json",
+      "public_spec_sha256": "07422f2fe1e97ee7141489266078ef3491de9cc9a988d0a5b588ab5e15daf65f",
+      "source_scope": [
+        "src/requests"
+      ],
+      "grader": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/graders/grade.py",
+      "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+      "grader_argv": [
+        "python",
+        "-I",
+        "/grader/grade.py",
+        "retdev-requests-line-relay-t2",
+        "--workspace",
+        "/workspace",
+        "--answers",
+        "/answers.json",
+        "--reference-dir",
+        "/references"
+      ],
+      "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "source_inventory": {
+        "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests-export.json",
+        "sha256": "b912112aee4bd68f62676ce4b3e118b7ee9e2cb2f3e80d25258ff52b35fe98de"
+      },
+      "reference_patch": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/references/turn-2.patch",
+      "reference_patch_sha256": "11afc26a0f5c7d640d2e41f97e4deed816c620cf1547cfba54fa9e6f75ce495d",
+      "reference_patch_kind": "incremental from previous admitted reference prefix; never mounted in evaluation",
+      "require_source_unchanged": false,
+      "expected_acceptance_checks": 182,
+      "expected_regression_counts": {
+        "collected": 2,
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "expected_regression_nodeids": [
+        "tests/test_requests.py::TestRequests::test_response_is_iterable",
+        "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+      ],
+      "admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/admission/reference2-passes-t2.json",
+        "sha256": "c26739ff593f6baa728b25d85e90994a9f67230b9d55a66dc44ee050627c3f32"
+      },
+      "runtime_reference_admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/admission/reference2-passes-t2.json",
+        "sha256": "c26739ff593f6baa728b25d85e90994a9f67230b9d55a66dc44ee050627c3f32"
+      },
+      "base_failure_admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/admission/reference1-fails-t2.json",
+        "sha256": "885d2364a526fc24db98b757e543e7e4a6cb048a0d79794aa3b7e9d1f7499a4e"
+      },
+      "admission_scope": "No-model cumulative oracle sanity via shared finalize/grade dispatcher; failing input is the preceding reference prefix, not a live model episode."
+    },
+    {
+      "id": "retdev-requests-line-relay-t3",
+      "repository": "requests",
+      "base_commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "base_tree": "9474485f84c7244930abc1b8023f847486572091",
+      "family": "behavior-edit",
+      "public_spec": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/tasks/retdev-requests-line-relay-t3.json",
+      "public_spec_sha256": "d485b0290b1ab1c0288f2f2979f92fae3f64f460953bdf50a1dd1265bf768ab3",
+      "source_scope": [
+        "src/requests"
+      ],
+      "grader": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/graders/grade.py",
+      "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+      "grader_argv": [
+        "python",
+        "-I",
+        "/grader/grade.py",
+        "retdev-requests-line-relay-t3",
+        "--workspace",
+        "/workspace",
+        "--answers",
+        "/answers.json",
+        "--reference-dir",
+        "/references"
+      ],
+      "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "source_inventory": {
+        "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests-export.json",
+        "sha256": "b912112aee4bd68f62676ce4b3e118b7ee9e2cb2f3e80d25258ff52b35fe98de"
+      },
+      "reference_patch": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/references/turn-3.patch",
+      "reference_patch_sha256": "fb28df4830cef7ee28bda643339da4465a821ca9f9b6d84358ebea8364ac794c",
+      "reference_patch_kind": "incremental from previous admitted reference prefix; never mounted in evaluation",
+      "require_source_unchanged": false,
+      "expected_acceptance_checks": 273,
+      "expected_regression_counts": {
+        "collected": 2,
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "expected_regression_nodeids": [
+        "tests/test_requests.py::TestRequests::test_response_is_iterable",
+        "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+      ],
+      "admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/admission/reference3-passes-t3.json",
+        "sha256": "a216bb33cd4a1bd4497b513864fb5d0e6dfd4a33a8976a7e621bf87baf1176c0"
+      },
+      "runtime_reference_admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/admission/reference3-passes-t3.json",
+        "sha256": "a216bb33cd4a1bd4497b513864fb5d0e6dfd4a33a8976a7e621bf87baf1176c0"
+      },
+      "base_failure_admission": {
+        "path": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/admission/reference2-fails-t3.json",
+        "sha256": "5f45973604c42caed81ba167029b71985b3550c85e6340670063d1061551e68d"
+      },
+      "admission_scope": "No-model cumulative oracle sanity via shared finalize/grade dispatcher; failing input is the preceding reference prefix, not a live model episode."
+    }
+  ],
+  "editorial_revision": {
+    "path": "/root/apps/change-aware-memory-invalidation/experiments/retention-real-episode-20261209-v1/admission/editorial-review.json",
+    "scope": "Remove a future-option hint from the delivered turn-2 prompt; oracle/reference bytes and tested behavior unchanged. Historical admissions retain their original public-spec hashes.",
+    "sha256": "c91d7fcdd88373ae86c87991757588c32b0036a0853816a89903d604e0a7e50d"
+  }
+}

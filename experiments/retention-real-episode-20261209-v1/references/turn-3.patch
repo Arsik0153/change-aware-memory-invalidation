@@ -1,0 +1,94 @@
+--- a/src/requests/models.py
++++ b/src/requests/models.py
+@@ -856,11 +856,31 @@
+ 
+     def iter_lines(
+         self, chunk_size=ITER_CHUNK_SIZE, decode_unicode=False, delimiter=None,
+-        *, keepends=False
++        *, keepends=False, max_line_length=None
+     ):
+-        """Stream lines, optionally preserving line endings."""
++        """Stream lines, optionally preserving line endings. max_line_length bounds payload."""
+         if type(keepends) is not bool:
+             raise TypeError("keepends must be a bool")
++        if max_line_length is not None:
++            if type(max_line_length) is not int:
++                raise TypeError("max_line_length must be an int or None")
++            if max_line_length <= 0:
++                raise ValueError("max_line_length must be positive")
++
++        def check_size(size):
++            if max_line_length is not None and size > max_line_length:
++                raise ValueError("line exceeds max_line_length")
++
++        def check_pending(value):
++            size = len(value)
++            if delimiter:
++                for count in range(min(size, len(delimiter) - 1), 0, -1):
++                    if value.endswith(delimiter[:count]):
++                        size -= count
++                        break
++            elif value.endswith(b"\r" if isinstance(value, bytes) else "\r"):
++                size -= 1
++            check_size(size)
+         if keepends and delimiter is not None:
+             if not isinstance(delimiter, (bytes, str)):
+                 raise TypeError("delimiter must be bytes or str")
+@@ -877,7 +897,9 @@
+                 if delimiter is not None:
+                     while delimiter in pending:
+                         record, pending = pending.split(delimiter, 1)
++                        check_size(len(record))
+                         yield record + delimiter
++                    check_pending(pending)
+                     continue
+                 parts = pending.splitlines(keepends=True)
+                 pending = chunk[:0]
+@@ -887,34 +909,33 @@
+                     if last.endswith(cr) or last.splitlines() == [last]:
+                         pending = parts.pop()
+                 for record in parts:
++                    payload = record.splitlines()
++                    check_size(len(payload[0]) if payload else 0)
+                     yield record
++                check_pending(pending)
+             if pending:
++                payload = pending.splitlines() if delimiter is None else [pending]
++                check_size(len(payload[0]) if payload else 0)
+                 yield pending
+             return
+ 
+         pending = None
+-
+-        for chunk in self.iter_content(
+-            chunk_size=chunk_size, decode_unicode=decode_unicode
+-        ):
++        for chunk in self.iter_content(chunk_size=chunk_size, decode_unicode=decode_unicode):
+             if pending is not None:
+                 chunk = pending + chunk
+-
+-            if delimiter:
+-                lines = chunk.split(delimiter)
+-            else:
+-                lines = chunk.splitlines()
+-
++            lines = chunk.split(delimiter) if delimiter else chunk.splitlines()
+             if lines and lines[-1] and chunk and lines[-1][-1] == chunk[-1]:
+                 pending = lines.pop()
+             else:
+                 pending = None
+-
+-            yield from lines
+-
++            for record in lines:
++                check_size(len(record))
++                yield record
++            if pending is not None:
++                check_pending(pending)
+         if pending is not None:
++            check_size(len(pending))
+             yield pending
+-
+ 
+     @property
+     def content(self):

@@ -1,0 +1,39 @@
+{
+  "scenario": "reference2-passes-t2",
+  "task_id": "retdev-requests-line-relay-t2",
+  "reference_prefix": "t2",
+  "expected_quality": true,
+  "quality": true,
+  "acceptance_checks_executed": 182,
+  "acceptance_error": null,
+  "regression_counts": {
+    "collected": 2,
+    "executed": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "xfailed": 0,
+    "xpassed": 0,
+    "error": 0
+  },
+  "regression_nodeids": [
+    "tests/test_requests.py::TestRequests::test_response_is_iterable",
+    "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+  ],
+  "source_provenance": "/workspace/src/requests/__init__.py",
+  "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+  "public_spec_sha256": "77960da4564d731ca6c89e228dbb4a84ff53eba7ff03d15d8474802701bf3b03",
+  "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+  "real_model_calls": 0,
+  "network": "none",
+  "dispatcher": "episode.finalize -> run.grade -> real_cases.grade; canonical tests/config plus full candidate production package",
+  "writer_boundary": "No model container/writer exists; completed author snapshot sealed before grader. Existing generic runner IPC proof is separate.",
+  "process_returncode": 0,
+  "process_seconds": 1.536873735487461,
+  "evidence": {
+    "runs/retention-real-author-20261209-v1/sanity/reference2-passes-t2/1/grade-process.json": "fd17395122cb30b04a68ee578686f58a45f84fd6292a1b2885cda230b6595ac9",
+    "runs/retention-real-author-20261209-v1/sanity/reference2-passes-t2/1/grade-result.json": "2f33e6ea32ec6cfa089d45d21249d8dc559ba3d5b833aa0ad4d59f22fa5fd4d3",
+    "runs/retention-real-author-20261209-v1/sanity/reference2-passes-t2/1/capture.json": "6ae7aee7f7282748f5b5246f430623caa1d9c990a5246b2ec68add791c2a07aa",
+    "runs/retention-real-author-20261209-v1/sanity/reference2-passes-t2/outcomes.json": "2b0f25d95393b48bbd0d22d128ead0da84ef567d800ac9a29646e43468959ecf"
+  }
+}

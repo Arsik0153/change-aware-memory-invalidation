@@ -1,0 +1,37 @@
+{
+  "schema": "cami-episode-editorial-review/1",
+  "review_date": "2026-12-10",
+  "change": "Deleted the single forward-reference sentence naming the turn-3 option from the turn-2 public contract and its serialized copies. No replacement requirement was added.",
+  "reason": "Future-task hints must not enter earlier delivered prompts.",
+  "historical_admissions": "All six original admission receipts and raw evidence are unchanged. They tested the exact unchanged oracle/reference/source bytes before this editorial deletion; their public_spec_sha256 fields identify the original prompt revisions, not the current revisions.",
+  "runtime_readmission": "Not rerun: the grader never interprets public prompt prose, the removed sentence repeated the preceding legacy-delimiter preservation rule, and oracle/reference hashes remain unchanged. Current load_tasks and serialized-prefix checks are run separately.",
+  "files": [
+    {
+      "path": "PUBLIC_CONTRACT.md",
+      "before_sha256": "b7a5eb503318e09691d84dd856530ebf2ec65a61b1bb0ca9cff605e85409c9bd",
+      "after_sha256": "7d523bc49c6c5f83c0609ea62d6d5d15a296faad8aef0af63d5d3fe3821190b4"
+    },
+    {
+      "path": "episode.json",
+      "before_sha256": "b4b18a41e7711a72dc14f3f556e21b3a11ce7ccd433c8e7c4bd228f436b84d73",
+      "after_sha256": "f8faa176d8af84777d21fbe0b2b5a486bf3689d6f4376deebd92f882b7f7b058"
+    },
+    {
+      "path": "tasks/retdev-requests-line-relay-t2.json",
+      "before_sha256": "77960da4564d731ca6c89e228dbb4a84ff53eba7ff03d15d8474802701bf3b03",
+      "after_sha256": "07422f2fe1e97ee7141489266078ef3491de9cc9a988d0a5b588ab5e15daf65f"
+    },
+    {
+      "path": "tasks/retdev-requests-line-relay-t3.json",
+      "before_sha256": "4ea01a5037cf72b1a5bf253681918ac06126efad8494e1642a51dfa14f89b486",
+      "after_sha256": "d485b0290b1ab1c0288f2f2979f92fae3f64f460953bdf50a1dd1265bf768ab3"
+    }
+  ],
+  "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+  "reference_patch_sha256": [
+    "522dd7e15b7ac259cf822c0045e60da2da01364494eda93b634fa408a180dbf0",
+    "11afc26a0f5c7d640d2e41f97e4deed816c620cf1547cfba54fa9e6f75ce495d",
+    "fb28df4830cef7ee28bda643339da4465a821ca9f9b6d84358ebea8364ac794c"
+  ],
+  "real_model_calls": 0
+}

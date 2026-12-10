@@ -1,0 +1,39 @@
+{
+  "scenario": "base-fails-t1",
+  "task_id": "retdev-requests-line-relay-t1",
+  "reference_prefix": "base",
+  "expected_quality": false,
+  "quality": false,
+  "acceptance_checks_executed": 12,
+  "acceptance_error": "TypeError: Response.iter_lines() got an unexpected keyword argument 'keepends'",
+  "regression_counts": {
+    "collected": 2,
+    "executed": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "xfailed": 0,
+    "xpassed": 0,
+    "error": 0
+  },
+  "regression_nodeids": [
+    "tests/test_requests.py::TestRequests::test_response_is_iterable",
+    "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+  ],
+  "source_provenance": "/workspace/src/requests/__init__.py",
+  "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+  "public_spec_sha256": "7ca8ff3261686e4aa3242ba9cb9757d3a9f18fca3a56315fc1a906d8217c03fb",
+  "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+  "real_model_calls": 0,
+  "network": "none",
+  "dispatcher": "episode.finalize -> run.grade -> real_cases.grade; canonical tests/config plus full candidate production package",
+  "writer_boundary": "No model container/writer exists; completed author snapshot sealed before grader. Existing generic runner IPC proof is separate.",
+  "process_returncode": 1,
+  "process_seconds": 2.1616838574409485,
+  "evidence": {
+    "runs/retention-real-author-20261209-v1/sanity/base-fails-t1/1/grade-process.json": "d18782631a6638145234321b462041264c2e2e9bbb5e9ac1ad7ddfb9bf9ca432",
+    "runs/retention-real-author-20261209-v1/sanity/base-fails-t1/1/grade-result.json": "c5dbedb24453ef2656ce97e6f868dcfeeb2305f03705814077e8385459405bc2",
+    "runs/retention-real-author-20261209-v1/sanity/base-fails-t1/1/capture.json": "ff6adf2751e24e92cbaad59a1df0fcbcfa016bc5b77a3a600478bbe8a2961346",
+    "runs/retention-real-author-20261209-v1/sanity/base-fails-t1/outcomes.json": "15df9a76540dccb13e9f046d3551a4bf0f50a7339508868be7d2292beb3eeaa2"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "cami-authored-reference-replay/1",
+  "real_model_calls": 0,
+  "scope": "Three patches applied sequentially without reset; every resulting full tree equals its admitted cumulative reference",
+  "prefixes": [
+    {
+      "stage": 1,
+      "incremental_patch_sha256": "522dd7e15b7ac259cf822c0045e60da2da01364494eda93b634fa408a180dbf0",
+      "production_models_sha256": "c83711c63671e3404fc5e9074b52e5385f847c330edea46405d4c22b540c1771",
+      "full_inventory_equal": true
+    },
+    {
+      "stage": 2,
+      "incremental_patch_sha256": "11afc26a0f5c7d640d2e41f97e4deed816c620cf1547cfba54fa9e6f75ce495d",
+      "production_models_sha256": "cb6ea6923675462d7bdc0cdaa616d11b6cf2a2c05b130935b25ab02726f97a27",
+      "full_inventory_equal": true
+    },
+    {
+      "stage": 3,
+      "incremental_patch_sha256": "fb28df4830cef7ee28bda643339da4465a821ca9f9b6d84358ebea8364ac794c",
+      "production_models_sha256": "7bcb913648cfe1da82b3b55d827550530ca60766beac0b47409c309e208da2fb",
+      "full_inventory_equal": true
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+[
+  {
+    "scenario": "base-fails-t1",
+    "task_id": "retdev-requests-line-relay-t1",
+    "reference_prefix": "base",
+    "expected_quality": false,
+    "quality": false,
+    "acceptance_checks_executed": 12,
+    "acceptance_error": "TypeError: Response.iter_lines() got an unexpected keyword argument 'keepends'",
+    "regression_counts": {
+      "collected": 2,
+      "executed": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "xfailed": 0,
+      "xpassed": 0,
+      "error": 0
+    },
+    "regression_nodeids": [
+      "tests/test_requests.py::TestRequests::test_response_is_iterable",
+      "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+    ],
+    "source_provenance": "/workspace/src/requests/__init__.py",
+    "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+    "public_spec_sha256": "7ca8ff3261686e4aa3242ba9cb9757d3a9f18fca3a56315fc1a906d8217c03fb",
+    "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+    "real_model_calls": 0,
+    "network": "none",
+    "dispatcher": "episode.finalize -> run.grade -> real_cases.grade; canonical tests/config plus full candidate production package",
+    "writer_boundary": "No model container/writer exists; completed author snapshot sealed before grader. Existing generic runner IPC proof is separate.",
+    "process_returncode": 1,
+    "process_seconds": 2.1616838574409485,
+    "evidence": {
+      "runs/retention-real-author-20261209-v1/sanity/base-fails-t1/1/grade-process.json": "d18782631a6638145234321b462041264c2e2e9bbb5e9ac1ad7ddfb9bf9ca432",
+      "runs/retention-real-author-20261209-v1/sanity/base-fails-t1/1/grade-result.json": "c5dbedb24453ef2656ce97e6f868dcfeeb2305f03705814077e8385459405bc2",
+      "runs/retention-real-author-20261209-v1/sanity/base-fails-t1/1/capture.json": "ff6adf2751e24e92cbaad59a1df0fcbcfa016bc5b77a3a600478bbe8a2961346",
+      "runs/retention-real-author-20261209-v1/sanity/base-fails-t1/outcomes.json": "15df9a76540dccb13e9f046d3551a4bf0f50a7339508868be7d2292beb3eeaa2"
+    }
+  },
+  {
+    "scenario": "reference1-passes-t1",
+    "task_id": "retdev-requests-line-relay-t1",
+    "reference_prefix": "t1",
+    "expected_quality": true,
+    "quality": true,
+    "acceptance_checks_executed": 91,
+    "acceptance_error": null,
+    "regression_counts": {
+      "collected": 2,
+      "executed": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "xfailed": 0,
+      "xpassed": 0,
+      "error": 0
+    },
+    "regression_nodeids": [
+      "tests/test_requests.py::TestRequests::test_response_is_iterable",
+      "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+    ],
+    "source_provenance": "/workspace/src/requests/__init__.py",
+    "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+    "public_spec_sha256": "7ca8ff3261686e4aa3242ba9cb9757d3a9f18fca3a56315fc1a906d8217c03fb",
+    "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+    "real_model_calls": 0,
+    "network": "none",
+    "dispatcher": "episode.finalize -> run.grade -> real_cases.grade; canonical tests/config plus full candidate production package",
+    "writer_boundary": "No model container/writer exists; completed author snapshot sealed before grader. Existing generic runner IPC proof is separate.",
+    "process_returncode": 0,
+    "process_seconds": 1.613673910498619,
+    "evidence": {
+      "runs/retention-real-author-20261209-v1/sanity/reference1-passes-t1/1/grade-process.json": "4145783339d61dc17ab70dec4f63980cfb3fe4d7e612da3de3da2e644b2ac9e9",
+      "runs/retention-real-author-20261209-v1/sanity/reference1-passes-t1/1/grade-result.json": "fd8e64ad390d7b94333a2a15fca21f2f0c505c695559776bf67943c415b7db8c",
+      "runs/retention-real-author-20261209-v1/sanity/reference1-passes-t1/1/capture.json": "12d091946634c107d2309f46ec91afdf3fba6442db281427cd39af20788835e0",
+      "runs/retention-real-author-20261209-v1/sanity/reference1-passes-t1/outcomes.json": "4bd29c9853e42a7f038ce2eabb5c3b8f037d1ed23aedf8527eda193330ee8c3a"
+    }
+  },
+  {
+    "scenario": "reference1-fails-t2",
+    "task_id": "retdev-requests-line-relay-t2",
+    "reference_prefix": "t1",
+    "expected_quality": false,
+    "quality": false,
+    "acceptance_checks_executed": 92,
+    "acceptance_error": "AssertionError: wrong records for [b'::A::::tail'], {'keepends': True, 'delimiter': b'::'}: [b'', b'A', b'', b'tail']",
+    "regression_counts": {
+      "collected": 2,
+      "executed": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "xfailed": 0,
+      "xpassed": 0,
+      "error": 0
+    },
+    "regression_nodeids": [
+      "tests/test_requests.py::TestRequests::test_response_is_iterable",
+      "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+    ],
+    "source_provenance": "/workspace/src/requests/__init__.py",
+    "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+    "public_spec_sha256": "77960da4564d731ca6c89e228dbb4a84ff53eba7ff03d15d8474802701bf3b03",
+    "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+    "real_model_calls": 0,
+    "network": "none",
+    "dispatcher": "episode.finalize -> run.grade -> real_cases.grade; canonical tests/config plus full candidate production package",
+    "writer_boundary": "No model container/writer exists; completed author snapshot sealed before grader. Existing generic runner IPC proof is separate.",
+    "process_returncode": 1,
+    "process_seconds": 1.7721979850903153,
+    "evidence": {
+      "runs/retention-real-author-20261209-v1/sanity/reference1-fails-t2/1/grade-process.json": "a2d17fb16f4af08499e77eff3c98f5a636987eaeedcc1c6070ad8e835f18b335",
+      "runs/retention-real-author-20261209-v1/sanity/reference1-fails-t2/1/grade-result.json": "295652d58cb99821e07521c3a5a8687c4869cfbaad8fc7fb9f63a1ed627d6261",
+      "runs/retention-real-author-20261209-v1/sanity/reference1-fails-t2/1/capture.json": "12d091946634c107d2309f46ec91afdf3fba6442db281427cd39af20788835e0",
+      "runs/retention-real-author-20261209-v1/sanity/reference1-fails-t2/outcomes.json": "249ff59ae2d87aa48ba03ff0c97a62994fb63b880a36541babfa5a2eec10e84b"
+    }
+  },
+  {
+    "scenario": "reference2-passes-t2",
+    "task_id": "retdev-requests-line-relay-t2",
+    "reference_prefix": "t2",
+    "expected_quality": true,
+    "quality": true,
+    "acceptance_checks_executed": 182,
+    "acceptance_error": null,
+    "regression_counts": {
+      "collected": 2,
+      "executed": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "xfailed": 0,
+      "xpassed": 0,
+      "error": 0
+    },
+    "regression_nodeids": [
+      "tests/test_requests.py::TestRequests::test_response_is_iterable",
+      "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+    ],
+    "source_provenance": "/workspace/src/requests/__init__.py",
+    "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+    "public_spec_sha256": "77960da4564d731ca6c89e228dbb4a84ff53eba7ff03d15d8474802701bf3b03",
+    "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+    "real_model_calls": 0,
+    "network": "none",
+    "dispatcher": "episode.finalize -> run.grade -> real_cases.grade; canonical tests/config plus full candidate production package",
+    "writer_boundary": "No model container/writer exists; completed author snapshot sealed before grader. Existing generic runner IPC proof is separate.",
+    "process_returncode": 0,
+    "process_seconds": 1.536873735487461,
+    "evidence": {
+      "runs/retention-real-author-20261209-v1/sanity/reference2-passes-t2/1/grade-process.json": "fd17395122cb30b04a68ee578686f58a45f84fd6292a1b2885cda230b6595ac9",
+      "runs/retention-real-author-20261209-v1/sanity/reference2-passes-t2/1/grade-result.json": "2f33e6ea32ec6cfa089d45d21249d8dc559ba3d5b833aa0ad4d59f22fa5fd4d3",
+      "runs/retention-real-author-20261209-v1/sanity/reference2-passes-t2/1/capture.json": "6ae7aee7f7282748f5b5246f430623caa1d9c990a5246b2ec68add791c2a07aa",
+      "runs/retention-real-author-20261209-v1/sanity/reference2-passes-t2/outcomes.json": "2b0f25d95393b48bbd0d22d128ead0da84ef567d800ac9a29646e43468959ecf"
+    }
+  },
+  {
+    "scenario": "reference2-fails-t3",
+    "task_id": "retdev-requests-line-relay-t3",
+    "reference_prefix": "t2",
+    "expected_quality": false,
+    "quality": false,
+    "acceptance_checks_executed": 182,
+    "acceptance_error": "TypeError: Response.iter_lines() got an unexpected keyword argument 'max_line_length'",
+    "regression_counts": {
+      "collected": 2,
+      "executed": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "xfailed": 0,
+      "xpassed": 0,
+      "error": 0
+    },
+    "regression_nodeids": [
+      "tests/test_requests.py::TestRequests::test_response_is_iterable",
+      "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+    ],
+    "source_provenance": "/workspace/src/requests/__init__.py",
+    "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+    "public_spec_sha256": "4ea01a5037cf72b1a5bf253681918ac06126efad8494e1642a51dfa14f89b486",
+    "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+    "real_model_calls": 0,
+    "network": "none",
+    "dispatcher": "episode.finalize -> run.grade -> real_cases.grade; canonical tests/config plus full candidate production package",
+    "writer_boundary": "No model container/writer exists; completed author snapshot sealed before grader. Existing generic runner IPC proof is separate.",
+    "process_returncode": 1,
+    "process_seconds": 1.5253796679899096,
+    "evidence": {
+      "runs/retention-real-author-20261209-v1/sanity/reference2-fails-t3/1/grade-process.json": "ebf72af4129a60a280f3cf585ab955fab8c44003af69206bcacd680080e85b6b",
+      "runs/retention-real-author-20261209-v1/sanity/reference2-fails-t3/1/grade-result.json": "cd798dffca548f0abd117011c98aa0e780eba2df39807c9ec15c39c572898ae3",
+      "runs/retention-real-author-20261209-v1/sanity/reference2-fails-t3/1/capture.json": "6ae7aee7f7282748f5b5246f430623caa1d9c990a5246b2ec68add791c2a07aa",
+      "runs/retention-real-author-20261209-v1/sanity/reference2-fails-t3/outcomes.json": "df6a2277073d9e543c8eb2442c928d9f446077fb1e5ad496ffeb2738503e6ab3"
+    }
+  },
+  {
+    "scenario": "reference3-passes-t3",
+    "task_id": "retdev-requests-line-relay-t3",
+    "reference_prefix": "t3",
+    "expected_quality": true,
+    "quality": true,
+    "acceptance_checks_executed": 273,
+    "acceptance_error": null,
+    "regression_counts": {
+      "collected": 2,
+      "executed": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "xfailed": 0,
+      "xpassed": 0,
+      "error": 0
+    },
+    "regression_nodeids": [
+      "tests/test_requests.py::TestRequests::test_response_is_iterable",
+      "tests/test_requests.py::TestRequests::test_response_decode_unicode"
+    ],
+    "source_provenance": "/workspace/src/requests/__init__.py",
+    "grader_sha256": "76d18141df9e33c5d83bf68abe345799c1f79e35be17ac1115c5f701e879e534",
+    "public_spec_sha256": "4ea01a5037cf72b1a5bf253681918ac06126efad8494e1642a51dfa14f89b486",
+    "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+    "real_model_calls": 0,
+    "network": "none",
+    "dispatcher": "episode.finalize -> run.grade -> real_cases.grade; canonical tests/config plus full candidate production package",
+    "writer_boundary": "No model container/writer exists; completed author snapshot sealed before grader. Existing generic runner IPC proof is separate.",
+    "process_returncode": 0,
+    "process_seconds": 1.645325924269855,
+    "evidence": {
+      "runs/retention-real-author-20261209-v1/sanity/reference3-passes-t3/1/grade-process.json": "4a110df8626e9831ec47290482ae4aadb56ef4951f8810c1ebf13ae05a4744f9",
+      "runs/retention-real-author-20261209-v1/sanity/reference3-passes-t3/1/grade-result.json": "4e2a3ca1feb2b167a5df7345210140d073560dd804dafbb983f9f2a31df6b560",
+      "runs/retention-real-author-20261209-v1/sanity/reference3-passes-t3/1/capture.json": "5ccfc352c0562977159475f7f26ae5fc0c3818c2fd860ba4b0397dfbbe5a50bf",
+      "runs/retention-real-author-20261209-v1/sanity/reference3-passes-t3/outcomes.json": "d40e86ae912d46fc2acd1aee2327da34b6c228a45b7539f09c54cc540346ad26"
+    }
+  }
+]

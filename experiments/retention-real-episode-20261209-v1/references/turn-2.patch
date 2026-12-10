@@ -1,0 +1,28 @@
+--- a/src/requests/models.py
++++ b/src/requests/models.py
+@@ -861,12 +861,24 @@
+         """Stream lines, optionally preserving line endings."""
+         if type(keepends) is not bool:
+             raise TypeError("keepends must be a bool")
+-        if keepends and delimiter is None:
++        if keepends and delimiter is not None:
++            if not isinstance(delimiter, (bytes, str)):
++                raise TypeError("delimiter must be bytes or str")
++            if not delimiter:
++                raise ValueError("delimiter must be nonempty")
++        if keepends:
+             pending = None
+             for chunk in self.iter_content(chunk_size=chunk_size, decode_unicode=decode_unicode):
+                 if not chunk:
+                     continue
++                if delimiter is not None and isinstance(chunk, bytes) != isinstance(delimiter, bytes):
++                    raise TypeError("delimiter does not match content type")
+                 pending = chunk if pending is None else pending + chunk
++                if delimiter is not None:
++                    while delimiter in pending:
++                        record, pending = pending.split(delimiter, 1)
++                        yield record + delimiter
++                    continue
+                 parts = pending.splitlines(keepends=True)
+                 pending = chunk[:0]
+                 if parts:
