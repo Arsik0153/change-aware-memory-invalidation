@@ -1,4 +1,4 @@
-"""One prospective four-session V8 pilot, using the sealed V6.1 executor."""
+"""One prospective four-session V8B pilot, using the sealed V6.1 executor."""
 
 import importlib.util
 import os
@@ -9,16 +9,22 @@ HERE = Path(__file__).resolve().parent
 LEGACY = HERE.parent / "behavior_v61"
 sys.path[:0] = [str(HERE.parent), str(LEGACY)]
 
-# Private instance only. Keep the legacy module's own filenames for pinning and
-# staging. Install the V8 entry points below without changing any source text.
-spec = importlib.util.spec_from_file_location("_v8_engine", LEGACY / "runner.py")
-engine = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(engine)
 
-from behavior_v8 import handoff  # noqa: E402
+# Private instance only. Keep the legacy module's own filenames for pinning and
+# staging. Install the V8B entry points below without changing any source text.
+def private(name, path):
+    spec = importlib.util.spec_from_file_location("_v8_" + name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+engine = private("engine", LEGACY / "runner.py")
+
+from behavior_v8 import handoff, isolation  # noqa: E402
 from integrity import INVALID, check_phases, load, require, same, sha  # noqa: E402
 
-ROOT = engine.run.ROOT / "runs/dec12-behavior-v8-runner"
+ROOT = engine.run.ROOT / "runs/dec12-behavior-v8b-runner"
 LEGACY_REPORTS = engine.README.parent
 README = LEGACY_REPORTS.parent / "behavior-v8/README.md"
 legacy_controller = engine.controller
@@ -49,7 +55,7 @@ def controller():
 
 def protocol(directory, inputs, digest, created_ns, *, stage=False):
     p = legacy_protocol(directory, inputs, digest, created_ns, stage=stage)
-    p.update(schema="cami-dec12-behavior-v8/1", protocol_rules_sha256=sha(README))
+    p.update(schema="cami-dec12-behavior-v8b/1", protocol_rules_sha256=sha(README))
     # Verify the staged entry points against sources even on the first seal.
     runtime = directory / "runtime"
     worker = runtime / "worker"
@@ -83,7 +89,7 @@ def freeze(directory, args, resources):
 
 
 def close_report(root, args, expected):
-    # Preserve the four V8 slots even after an incomplete or damaged freeze.
+    # Preserve the four V8B slots even after an incomplete or damaged freeze.
     planned = engine.v5.schedule([{"id": key} for key in handoff.IDS])
     p = {"attempts": planned}
     issues = []
@@ -121,6 +127,16 @@ def close_report(root, args, expected):
     engine.report(root, p, args.sha256, phases, issues, current, args.controller_sha256)
 
 
+# Keep V8B checks on the live callbacks, four-receipt replay and final report.
+# No mutations of the shared historical intake, grading or summary modules.
+engine.intake = private("intake", LEGACY / "intake.py")
+engine.intake.same = isolation.intake_same
+engine.intake.grade = isolation.guarded_grade(engine.intake.grade)
+summary = private("summary", HERE.parent / "behavior_v5/summary.py")
+summary.outcome = isolation.outcome
+engine.receipts = private("receipts", LEGACY / "receipts.py")
+engine.receipts.summarize = engine.summarize = summary.summarize
+engine.report = summary.report
 engine.__doc__ = __doc__
 engine.ROOT = ROOT
 engine.contract = handoff

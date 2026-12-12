@@ -1,4 +1,4 @@
-"""Authenticated V8 input, incremental costs, product and six independent controls."""
+"""Authenticated V8B input, incremental costs, product and six independent controls."""
 
 import os
 from pathlib import Path
@@ -7,11 +7,13 @@ import stat
 
 import admission
 import contract as v61
+from behavior_v8 import isolation
 from grading import check_grade
 from integrity import load, require, same
 
-ID_ROOT = Path(__file__).resolve().parents[4] / "runs/dec12-behavior-v8-admission"
-IDS = ("behavior-v8-01", "behavior-v8-02")
+ID_ROOT = Path(__file__).resolve().parents[4] / "runs/dec12-behavior-v8b-admission"
+INPUT_ROOT = ID_ROOT.with_name("dec12-behavior-v8b-inputs")
+IDS = ("behavior-v8b-01", "behavior-v8b-02")
 PRIOR = "93b69f6e614847bdac31b2c7239a9cd86376e5f787363f34d2f6476434a78b5f"
 HISTORY = {
     "execution.md": "f2715753c247bf53d2c7c0841fe700fad820afe082ea6afe7c3f83dc2863e842",
@@ -26,12 +28,12 @@ ADMISSION_FILES = {
 
 
 def ledger(old, additions):
-    # Published microseconds. Use the arm totals for launch and the four
-    # published individual preflights. Assign rounding residuals within phase.
+    # Published microseconds. Sum rounded native launch attempts and the
+    # four individual preflights. Assign rounding residuals within phase.
     phases = [
         ("freeze", 9570517, 31224, 0, 0, 0),
         ("preflight", 23574871, 5818757 + 5981767, 4946312 + 4557393, 0, 0),
-        ("launch", 231030370, 109645618, 117443276, 115754, 169976),
+        ("launch", 231030370, 109645618, 65613599 + 51829677, 115754, 169976),
     ]
     rows = []
     for phase, total, rust, native, rt, nt in phases:
@@ -68,11 +70,18 @@ def ledger(old, additions):
         and {c["phase"] for c in additions}
         == {"release", "task_preparation", "admission", "prior_stops"}
         and any(c["phase"] == "release" and c["scope"] == "rust" for c in additions)
-        and any(c["phase"] == "prior_stops" and c["scope"] == "shared" for c in additions)
+        and any(
+            c["item"] == "v8.stopped_selection"
+            and c["phase"] == "prior_stops"
+            and c["scope"] == "shared"
+            and same(c["seconds"], 74.088435)
+            and c["observed_tokens"] in (None, 0)
+            for c in additions
+        )
         and all(
             c["observed_tokens"] is None or type(c["observed_tokens"]) is int for c in additions
         ),
-        "need unique incremental V8 preparation, admission, release and overhead",
+        "need unique incremental V8B preparation, admission, release and overhead",
     )
     return admission.ledger(old + rows + additions)
 
@@ -81,7 +90,9 @@ def ordinary(path):
     require(
         path.anchor == "/"
         and not any(
-            re.fullmatch(r"dec12-behavior-(?:v(?:5|61)-(?:admission|runner)|v8-runner)", part)
+            re.fullmatch(
+                r"dec12-behavior-(?:v(?:5|61|8)-(?:admission|inputs|runner)|v8b-runner)", part
+            )
             for part in path.parts
         ),
         "noncanonical or closed handoff path",
@@ -132,7 +143,7 @@ def release(paths):
     return load(paths["product_catalog"])["tools"]
 
 
-def control(folder, task, role, verdict, policy):
+def control(folder, task, role, verdict, policy, *, owned):
     """Same gate for admission and every recheck of the offline freeze controls."""
     passed = role == "reference"
     require(check_grade(folder, task, verdict) is passed, "wrong control quality")
@@ -152,24 +163,27 @@ def control(folder, task, role, verdict, policy):
         and all(reason == "mismatch" for _, reason in failures),
         "unexpected semantic outcome",
     )
+    isolation.verify(folder, task, verdict, role=role, owned=owned)
     before, after = task["fixture_inventory"], policy["inventory"]
     changes = {
-        k: after.get(k) for k in before.keys() | after.keys() if before.get(k) != after.get(k)
+        k: after.get(k)
+        for k in before.keys() | after.keys()
+        if not same(before.get(k), after.get(k))
     }
     require(
-        same(policy, load(folder / "submission-inventory.json"))
+        same(
+            isolation.canonical(policy),
+            isolation.canonical(load(folder / "submission-inventory.json")),
+        )
         and same(changes, expected["changes"])
         and (
             not changes
             if role == "base"
-            else policy["production_source_changes"] and policy["candidate_test_changes"]
+            else policy["production_source_changes"]
+            and policy["candidate_test_changes"] == [isolation.CANARY]
+            and changes[isolation.CANARY]["sha256"] == isolation.CANARY_SHA
         )
-        and not policy["outside_source_changes"]
-        and all(
-            same(verdict[k], policy[k])
-            for k in ("candidate_test_changes", "outside_source_changes")
-        )
-        and same(load(folder / "answers.json"), []),
+        and not policy["outside_source_changes"],
         "control file delta or isolation drift",
     )
 
@@ -190,7 +204,7 @@ def check_control(folder, task, role, case):
         ),
         "missing control startup proof",
     )
-    control(folder, task, role, load(folder / "verdict.json"), policy)
+    control(folder, task, role, load(folder / "verdict.json"), policy, owned=True)
 
 
 def admitted_control(task, role, record, seal, cases):
@@ -215,7 +229,21 @@ def admitted_control(task, role, record, seal, cases):
         and same(receipt["grade"], load(case / "grade-result.json")),
         "control evidence drift",
     )
-    control(case, task, role, receipt["verdict"], cases.submission_inventory(task, source))
+    control(
+        case, task, role, receipt["verdict"], cases.submission_inventory(task, source), owned=False
+    )
+
+
+def screened(tasks, approved):
+    images = {t["repository"]: t["runtime_image"] for t in tasks}
+    require(
+        sorted(t["id"] for t in tasks) == list(IDS)
+        and len(images) == 2
+        and all(isinstance(k, str) and k.strip() == k and k for k in images)
+        and all(re.fullmatch("sha256:[a-f0-9]{64}", v) for v in images.values())
+        and same(images, approved),
+        "need two distinct V8B repositories and their screened images",
+    )
 
 
 def verify_tasks(paths, cases):
@@ -231,8 +259,8 @@ def verify_tasks(paths, cases):
         and review["autonomous_russian_no_hints"] is True
         and review["original_regressions_and_parity"] is True
         and same(review["sha256"], pins)
-        and set(review["controls"]) == set(IDS),
-        "independent V8 admission required",
+        and set(review["controls"]) == set(IDS) == set(review["protected_files_sha256"]),
+        "independent V8B admission required",
     )
     adapter = Path(cases.__file__).resolve()
     tasks_path = frozen / "tasks.json"
@@ -245,11 +273,7 @@ def verify_tasks(paths, cases):
         "frozen assets or grading adapter changed",
     )
     tasks = load(tasks_path)
-    require(
-        sorted(t["id"] for t in tasks) == list(IDS)
-        and len({t["runtime_image"] for t in tasks}) == 2,
-        "need both V8 tasks and two images",
-    )
+    screened(tasks, review["screened_images"])
     receipts = []
     for task in tasks:
         key = task["id"]
@@ -258,6 +282,8 @@ def verify_tasks(paths, cases):
         require(
             not task["symlinks"]
             and task["fixture"] == str(fixture)
+            and Path(task["grader"]).is_relative_to(frozen)
+            and ordinary(Path(task["grader"])) == task["grader_sha256"]
             and stat.S_ISDIR(fixture.lstat().st_mode)
             and stat.S_ISDIR(fixture.parent.lstat().st_mode)
             and same(cases.inventory(fixture, {}), task["fixture_inventory"])
@@ -272,10 +298,13 @@ def verify_tasks(paths, cases):
             and all(isinstance(n, str) and n for n in nodes)
             and same(task["protected_test_nodeids"], nodes)
             and set(review["controls"][key]) == set(admission.ROLES)
-            and "reviewed_controls" not in task,
+            and "reviewed_controls" not in task
+            and "protected_files_sha256" not in task,
             "fixture, instructions, original nodes or reviewed roles changed",
         )
         task["reviewed_controls"] = review["controls"][key]
+        task["protected_files_sha256"] = review["protected_files_sha256"][key]
+        isolation.protected(task)
         for role, field in admission.ROLES.items():
             record = admitted / key / role / "receipt.json"
             pin = dict(path=str(record), sha256=ordinary(record))
@@ -293,7 +322,7 @@ def verify_tasks(paths, cases):
         require(
             all(ordinary(Path(k)) == v for k, v in task["asset_hashes"].items()), "task asset drift"
         )
-        del task["reviewed_controls"]
+        del task["reviewed_controls"], task["protected_files_sha256"]
     require(
         same(
             load(paths["admission"]),
@@ -312,25 +341,36 @@ def verify_tasks(paths, cases):
         "catalog or six receipt bindings changed",
     )
     return sorted(
-        [dict(t, reviewed_controls=review["controls"][t["id"]]) for t in tasks],
+        [
+            dict(
+                t,
+                reviewed_controls=review["controls"][t["id"]],
+                protected_files_sha256=review["protected_files_sha256"][t["id"]],
+            )
+            for t in tasks
+        ],
         key=lambda t: t["id"],
     )
 
 
 def inputs(path, digest, cases, controller, root, *, retain_costs=None):
-    require(not path.is_relative_to(root) and ordinary(path) == digest, "input receipt drift")
+    require(
+        path.parent == INPUT_ROOT and not path.is_relative_to(root) and ordinary(path) == digest,
+        "input receipt drift",
+    )
     data = load(path)
     require(
         data["schema"] == "cami-v8-inputs/1"
         and data["controller_sha256"] == controller
         and data["admitted_behavior_only"] is True
         and data["incremental_costs_only"] is True,
-        "independent V8 handoff required",
+        "independent V8B handoff required",
     )
     refs = data["assets"]
     prior = Path(refs["prior_costs"]["path"])
     require(
-        not prior.is_relative_to(root)
+        prior.is_relative_to(INPUT_ROOT)
+        and not prior.is_relative_to(root)
         and ordinary(prior) == refs["prior_costs"]["sha256"] == PRIOR,
         "wrong V6.1 ledger",
     )
@@ -343,6 +383,7 @@ def inputs(path, digest, cases, controller, root, *, retain_costs=None):
         require(
             str(item) == ref["path"]
             and not item.is_relative_to(root)
+            and (key not in {"review", "admission_review"} or item.is_relative_to(INPUT_ROOT))
             and ordinary(item) == ref["sha256"],
             "asset drift",
         )
