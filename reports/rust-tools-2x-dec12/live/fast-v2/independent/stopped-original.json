@@ -1,6 +1,6 @@
 {
   "schema": "cami-dec12-independent-original-stop/1",
-  "audit_script_sha256": "f469f14a42b417886f7e0d304411e9aac7a96446da3e964323c49a7b28d68030",
+  "audit_script_sha256": "42bc2c78ed26eb80d447e61fe1b97a38d83ffba4201cd23377d35aa1f1c08dd2",
   "protocol_sha256": "23905874f8c5931afe857d5a77e1c3dced768fce40a7ffcf4ca13eecb51bea83",
   "all_pinned_assets_and_fixtures_unchanged": true,
   "run": "runs/dec12-live-fast-execution",
@@ -144,7 +144,7 @@
     "interpretation": "Neither selected fixture contains AGENTS.md/CLAUDE.md/CONTEXT.md or other detected agent rule files; nested-instruction acquisition divergence is inapplicable here. Ordinary CONTRIBUTING guides remain in both identical fixtures and are available through explicit reads. No selective in-workspace read deny is configured; Rust enforces the workspace root independently. Broader native instruction-loading/permission-hook equivalence remains unproved. No worker tool permission was exercised in this stopped series."
   },
   "failure_interpretation": {
-    "observed_stage": "Credential pipe before worker launch; original transfer exporter failed1 and importer exited137.",
+    "observed_stage": "Credential pipe before worker launch; exporter failed with code 1 and importer exited with code 137.",
     "resource_guard": "Frozen total swap IO condition is satisfied despite high available RAM and growing SwapFree. Consistent with a guard stop; not proof of thrashing or OOM.",
     "causality_limit": "No separate swap-in/out, PSI, child exit timestamps or OOM evidence. Export also failed; guard cannot be declared the sole cause.",
     "stop_receipt_limit": "Outer RuntimeError overwrote the first resource STOPPED reason; original monitor samples are retained and independently recomputed."

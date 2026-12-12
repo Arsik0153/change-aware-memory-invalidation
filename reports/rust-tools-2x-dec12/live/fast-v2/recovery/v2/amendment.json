@@ -1,0 +1,64 @@
+{
+  "schema": "cami-dec12-resource-recovery/2",
+  "created_at": "2026-12-12T12:49:22.360606+00:00",
+  "protocol": {
+    "path": "/root/apps/change-aware-memory-invalidation/runs/dec12-live-fast-freeze/protocol.json",
+    "sha256": "23905874f8c5931afe857d5a77e1c3dced768fce40a7ffcf4ca13eecb51bea83"
+  },
+  "failed_run": "/root/apps/change-aware-memory-invalidation/runs/dec12-live-fast-execution",
+  "failed_stop_sha256": "875ed0a56db28ee5553cd8161904a04858ae949a20dcbcd1df89a29ce9dd0a33",
+  "overlay_sha256": "c315301689809fa4e251c9901c6815a64d75c08e4274d4572e38144d8338b8eb",
+  "schedule": [
+    {
+      "id": "01-realdev-click-color-route-v1-native",
+      "arm": "native",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1
+    },
+    {
+      "id": "01-realdev-click-color-route-v1-rust",
+      "arm": "rust",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-rust",
+      "arm": "rust",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "repetition": 1
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-native",
+      "arm": "native",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "repetition": 1
+    }
+  ],
+  "scope": "Only prospective resource guard telemetry and first-stop-cause preservation; product, tool/model configurations, tasks, order, grading, budgets and hard resource floors unchanged",
+  "guard": {
+    "admission_MemAvailable_bytes": 805306368,
+    "active_stop_MemAvailable_bytes": 536870912,
+    "min_disk_bytes": 5368709120,
+    "max_evidence_bytes": 2147483648,
+    "swap": "Five observed intervals totaling at least5seconds, each pswpout>16MiB/s and each active pressure: MemAvailable<768MiB or memory PSI full avg10>=5%; pswpin diagnostic only; missing/nonmonotonic telemetry fails safe",
+    "memory_cgroup_bytes": 1258291200
+  },
+  "frozen_changes": false,
+  "model_outcomes_available": false,
+  "paid_restart_authorized": false,
+  "previous_amendment": {
+    "path": "/root/apps/change-aware-memory-invalidation/runs/dec12-live-recovery-amendment/amendment.json",
+    "sha256": "2bc82fcc073a4ea538edba2f5b8763af01420cb38031657d80b69eabf7cc7ff3"
+  },
+  "previous_overlay_sha256": "c90b52d6560d9adb6440fdcd2ed75be4695b1c8a6a3cbd4eed1291f567c5a219",
+  "transfer_proof": {
+    "path": "/root/apps/change-aware-memory-invalidation/reports/rust-tools-2x-dec12/live/fast-v2/recovery/transfer-proof.json",
+    "sha256": "0047df64834a82e9f4b95deac1afc38c7641094d6520017972960c7f4c32e5d2"
+  },
+  "corrections": [
+    "Check adjacent telemetry monotonicity from the second sample",
+    "Publish first STOPPED atomically under a lock; retain later causes separately"
+  ],
+  "guard_policy_changed_from_v1": false,
+  "transfer_mechanism_changed": false
+}
