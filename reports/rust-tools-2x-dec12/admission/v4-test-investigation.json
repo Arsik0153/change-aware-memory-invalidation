@@ -1,0 +1,81 @@
+{
+  "schema": "cami-v4-test-investigation/1",
+  "created_utc": "2026-12-12T14:07:20.453327+00:00",
+  "product_failures": [
+    {
+      "log": "focused-01.log",
+      "assertion": "unsupported_language fallback count: actual 2, expected 1",
+      "cause": "The file parser fallback and emitted candidate both incremented the same audit count.",
+      "fix": "Count emitted fallback once; assertion unchanged.",
+      "resolution": "Full regressions 92+5 then 93+5 passed."
+    }
+  ],
+  "proof_decoder_failures": [
+    {
+      "logs": [
+        "debug-proof-01.log",
+        "debug-proof-02.log",
+        "debug-proof-03.log"
+      ],
+      "assertion": "Exact final CRLF source body mismatch by one LF at the footer boundary.",
+      "cause": "Independent decoder split on newline+[cami and accidentally removed the final source LF. JSON escaped CRLF was preserved by the product.",
+      "fix": "Restore the consumed boundary newline before framed-body decoding; also capture subprocess wire bytes directly.",
+      "resolution": "debug-proof-04.log and immutable release-proof-01.log pass all unchanged exact-byte assertions."
+    }
+  ],
+  "tool_edit_context_failures": [
+    {
+      "operation": "apply_patch fast_v4_tests.rs",
+      "message": "Failed to find expected formatted multiline candidate_read_budget assertion",
+      "resolution": "Reapplied against actual one-line assertion; no partial mutation."
+    },
+    {
+      "operation": "apply_patch RUST_TOOLS.md",
+      "message": "Failed to find expected allowance sentence",
+      "resolution": "No-op patch discarded; subsequent actual documentation update applied normally."
+    }
+  ],
+  "legacy_note": "Earlier V3 legacy stdio flakiness remains unexplained in its immutable investigation receipt. Neither V4 full regression reproduced it; no timeout thresholds or assertions were loosened.",
+  "logs": {
+    "debug-proof-01.log": {
+      "sha256": "ba0f0620c896bd07134f4e398b88d2a1f6aa73bcb7e896ebd5bb26e15f150e68",
+      "bytes": 927
+    },
+    "debug-proof-02.log": {
+      "sha256": "ba0f0620c896bd07134f4e398b88d2a1f6aa73bcb7e896ebd5bb26e15f150e68",
+      "bytes": 927
+    },
+    "debug-proof-03.log": {
+      "sha256": "f6e484449497d84a9de26e1904a714dbdc6f9f341ecaa74ef58fa4e854b095c8",
+      "bytes": 1102
+    },
+    "debug-proof-04.log": {
+      "sha256": "ff49639e73426806d4d0f4820158914c0bedea765add3d32dbe2b1be5ae6d707",
+      "bytes": 127
+    },
+    "focused-01.log": {
+      "sha256": "f8b1b6e36be0d1d4becd37c64d28b97f29fc90dc8d0230bd7c4fa59b8adbda10",
+      "bytes": 1913
+    },
+    "regression-01.log": {
+      "sha256": "3e0453d495b0968def984d39a5b3ecbb5cdd257a4f3038e7ea202a42d335ebc3",
+      "bytes": 9485
+    },
+    "regression-02.log": {
+      "sha256": "12f5b5a1db7192dddf9861c6ab49730a0100a227114d45ba93d9afb77dc00eab",
+      "bytes": 9598
+    },
+    "release-01.log": {
+      "sha256": "9ccd2298d5a8f57ff1b4e416fb2df5b726bd53e87154e1cbeb8b45ea4981fe15",
+      "bytes": 151
+    },
+    "release-02.log": {
+      "sha256": "81e86e7b79922dc2fd7a72caaed00e8dc54056ae278d613623c7e2240f5a5375",
+      "bytes": 151
+    },
+    "release-proof-01.log": {
+      "sha256": "1ac307b3f6e3c3068b1da1c4183c78b4f6a708b8cbaa88a8f6d0cbdd4a3b1c93",
+      "bytes": 121
+    }
+  }
+}
