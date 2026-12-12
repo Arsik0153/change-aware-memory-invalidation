@@ -1,0 +1,76 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V6.1 · Rust / native</title><style>:root{--ink:#142538;--muted:#46576b;--target:#a44800;--track:#dee7ef;--blue:#087c79;--violet:#6053bd}@media(prefers-color-scheme:dark){:root{--ink:#eef4ff;--muted:#b6c5d9;--target:#ffb86b;--track:#344358;--blue:#45d4c6;--violet:#b6a5ff}}body{margin:0}svg{display:block;width:100%;max-width:728px;height:auto}</style><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="728" height="744" viewBox="0 0 728 744" role="img" aria-label="V6.1. Отношения затрат Rust к native по двум задачам" font-family="DejaVu Sans, sans-serif">
+<text x="0" y="20" font-size="16" fill="var(--ink)" font-weight="700" text-anchor="start">Rust / native   ·   меньше — лучше</text>
+<text x="728" y="20" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="end">V6.1   /   две пары</text>
+<text x="0" y="54" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start">Задача</text>
+<text x="245" y="54" font-size="14" fill="var(--target)" font-weight="700" text-anchor="middle">0,5 · цель</text>
+<text x="415" y="54" font-size="14" fill="var(--muted)" font-weight="700" text-anchor="middle">1 · паритет</text>
+<text x="728" y="54" font-size="14" fill="var(--muted)" font-weight="700" text-anchor="end">Rust  /  native</text>
+<text x="0" y="87" font-size="17" fill="var(--ink)" font-weight="700" text-anchor="start">Время инструментов, с</text>
+<text x="0" y="118" font-size="15" fill="var(--blue)" font-weight="700" text-anchor="start">01</text>
+<rect x="75" y="105" width="408" height="14" rx="3" fill="var(--track)"/>
+<rect x="75" y="105" width="373.42372881355925" height="14" rx="3" fill="var(--blue)"/>
+<text x="552" y="118" font-size="15" fill="var(--ink)" font-weight="700" text-anchor="end">1,098</text>
+<text x="728" y="118" font-size="14" fill="var(--ink)" font-weight="400" text-anchor="end">4,536 / 4,130</text>
+<text x="0" y="152" font-size="15" fill="var(--violet)" font-weight="700" text-anchor="start">02</text>
+<rect x="75" y="139" width="408" height="14" rx="3" fill="var(--track)"/>
+<rect x="75" y="139" width="183.0967741935484" height="14" rx="3" fill="var(--violet)"/>
+<text x="552" y="152" font-size="15" fill="var(--ink)" font-weight="700" text-anchor="end">0,539</text>
+<text x="728" y="152" font-size="14" fill="var(--ink)" font-weight="400" text-anchor="end">1,419 / 2,635</text>
+<path d="M245 97v62" stroke="var(--target)" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M415 97v62" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="0" y="176" width="728" height="1" rx="3" fill="var(--track)"/>
+<text x="0" y="222" font-size="17" fill="var(--ink)" font-weight="700" text-anchor="start">Попытка целиком, с</text>
+<text x="0" y="253" font-size="15" fill="var(--blue)" font-weight="700" text-anchor="start">01</text>
+<rect x="75" y="240" width="408" height="14" rx="3" fill="var(--track)"/>
+<rect x="75" y="240" width="346.0098566801462" height="14" rx="3" fill="var(--blue)"/>
+<text x="552" y="253" font-size="15" fill="var(--ink)" font-weight="700" text-anchor="end">1,018</text>
+<text x="728" y="253" font-size="14" fill="var(--ink)" font-weight="400" text-anchor="end">66,773 / 65,614</text>
+<text x="0" y="287" font-size="15" fill="var(--violet)" font-weight="700" text-anchor="start">02</text>
+<rect x="75" y="274" width="408" height="14" rx="3" fill="var(--track)"/>
+<rect x="75" y="274" width="281.239605569007" height="14" rx="3" fill="var(--violet)"/>
+<text x="552" y="287" font-size="15" fill="var(--ink)" font-weight="700" text-anchor="end">0,827</text>
+<text x="728" y="287" font-size="14" fill="var(--ink)" font-weight="400" text-anchor="end">42,872 / 51,830</text>
+<path d="M245 232v62" stroke="var(--target)" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M415 232v62" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="0" y="311" width="728" height="1" rx="3" fill="var(--track)"/>
+<text x="0" y="357" font-size="17" fill="var(--ink)" font-weight="700" text-anchor="start">Токены сессии с кешем</text>
+<text x="0" y="388" font-size="15" fill="var(--blue)" font-weight="700" text-anchor="start">01</text>
+<rect x="75" y="375" width="408" height="14" rx="3" fill="var(--track)"/>
+<rect x="75" y="375" width="320.35480751519617" height="14" rx="3" fill="var(--blue)"/>
+<text x="552" y="388" font-size="15" fill="var(--ink)" font-weight="700" text-anchor="end">0,942</text>
+<text x="728" y="388" font-size="14" fill="var(--ink)" font-weight="400" text-anchor="end">81 845 / 86 864</text>
+<text x="0" y="422" font-size="15" fill="var(--violet)" font-weight="700" text-anchor="start">02</text>
+<rect x="75" y="409" width="408" height="14" rx="3" fill="var(--track)"/>
+<rect x="75" y="409" width="138.7171527577245" height="14" rx="3" fill="var(--violet)"/>
+<text x="552" y="422" font-size="15" fill="var(--ink)" font-weight="700" text-anchor="end">0,408</text>
+<text x="728" y="422" font-size="14" fill="var(--ink)" font-weight="400" text-anchor="end">33 909 / 83 112</text>
+<path d="M245 367v62" stroke="var(--target)" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M415 367v62" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="0" y="446" width="728" height="1" rx="3" fill="var(--track)"/>
+<text x="0" y="492" font-size="17" fill="var(--ink)" font-weight="700" text-anchor="start">Поля инструментов · оценка по отправкам</text>
+<text x="0" y="523" font-size="15" fill="var(--blue)" font-weight="700" text-anchor="start">01</text>
+<rect x="75" y="510" width="408" height="14" rx="3" fill="var(--track)"/>
+<rect x="75" y="510" width="301.40549140724625" height="14" rx="3" fill="var(--blue)"/>
+<text x="552" y="523" font-size="15" fill="var(--ink)" font-weight="700" text-anchor="end">0,886</text>
+<text x="728" y="523" font-size="14" fill="var(--ink)" font-weight="400" text-anchor="end">75 776 / 85 479</text>
+<text x="0" y="557" font-size="15" fill="var(--violet)" font-weight="700" text-anchor="start">02</text>
+<rect x="75" y="544" width="408" height="14" rx="3" fill="var(--track)"/>
+<rect x="75" y="544" width="112.1258000668329" height="14" rx="3" fill="var(--violet)"/>
+<text x="552" y="557" font-size="15" fill="var(--ink)" font-weight="700" text-anchor="end">0,330</text>
+<text x="728" y="557" font-size="14" fill="var(--ink)" font-weight="400" text-anchor="end">25 659 / 77 806</text>
+<path d="M245 502v62" stroke="var(--target)" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M415 502v62" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="0" y="581" width="728" height="1" rx="3" fill="var(--track)"/>
+<text x="0" y="612" font-size="17" fill="var(--ink)" font-weight="700" text-anchor="start">Время Rust в вызовах с pytest</text>
+<text x="0" y="645" font-size="15" fill="var(--blue)" font-weight="700" text-anchor="start">01</text>
+<rect x="75" y="632" width="408" height="14" rx="3" fill="var(--track)"/>
+<rect x="75" y="632" width="379.6666666666667" height="14" rx="3" fill="var(--blue)"/>
+<text x="728" y="645" font-size="15" fill="var(--ink)" font-weight="700" text-anchor="end">93,1 %   ·   4 221 из 4 536 мс</text>
+<text x="0" y="677" font-size="15" fill="var(--violet)" font-weight="700" text-anchor="start">02</text>
+<rect x="75" y="664" width="408" height="14" rx="3" fill="var(--track)"/>
+<rect x="75" y="664" width="358.8329809725159" height="14" rx="3" fill="var(--violet)"/>
+<text x="728" y="677" font-size="15" fill="var(--ink)" font-weight="700" text-anchor="end">87,9 %   ·   1 248 из 1 419 мс</text>
+<text x="0" y="711" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start">Включён осмотр внутри смешанных команд. Длительность самого pytest меньше.</text>
+<text x="0" y="735" font-size="14" fill="var(--muted)" font-weight="400" text-anchor="start">Оценка полей пересекается с контекстом. Токены инструментов у провайдера неизвестны.</text></svg>
+</body></html>
