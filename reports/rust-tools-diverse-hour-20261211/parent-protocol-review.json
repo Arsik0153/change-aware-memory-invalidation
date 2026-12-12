@@ -1,0 +1,122 @@
+{
+  "checked_at": "2026-12-11T12:03:19.093910+00:00",
+  "protocol_sha256": "c9a504842f8a60d85678873d94a283668820ab90e33a0f8a053615741503fb38",
+  "protocol_product_and_evaluator_integrity": true,
+  "ten_task_twenty_attempt_schedule": true,
+  "same_model_limits_shared_configuration": true,
+  "all_base_negative_reference_positive_admissions_verified": true,
+  "scope": "Five Python libraries; selected upstream tests plus external task checks; one attempt per arm per task; no long-session/replication/ablation proof.",
+  "admissions": [
+    {
+      "task": "mi-split-empty",
+      "base_failure": "TypeError: split_at() got an unexpected keyword argument 'drop_empty'",
+      "acceptance_checks": 14,
+      "canonical_regression_checks": 10,
+      "selected_tests": [
+        "tests/test_more.py::SplitAtTests",
+        "tests/test_more.py::InterleaveLongestTests",
+        "tests/test_more.py::InterleaveTests"
+      ]
+    },
+    {
+      "task": "mi-interleave-fill",
+      "base_failure": "TypeError: interleave_longest() got an unexpected keyword argument 'fillvalue'",
+      "acceptance_checks": 11,
+      "canonical_regression_checks": 10,
+      "selected_tests": [
+        "tests/test_more.py::SplitAtTests",
+        "tests/test_more.py::InterleaveLongestTests",
+        "tests/test_more.py::InterleaveTests"
+      ]
+    },
+    {
+      "task": "boltons-path-snapshot",
+      "base_failure": "AssertionError: full immutable path",
+      "acceptance_checks": 17,
+      "canonical_regression_checks": 58,
+      "selected_tests": [
+        "tests/test_iterutils.py"
+      ]
+    },
+    {
+      "task": "boltons-slug-limit",
+      "base_failure": "TypeError: slugify() got an unexpected keyword argument 'max_length'",
+      "acceptance_checks": 18,
+      "canonical_regression_checks": 33,
+      "selected_tests": [
+        "tests/test_strutils.py"
+      ]
+    },
+    {
+      "task": "sorted-count-range",
+      "base_failure": "AttributeError: 'SortedList' object has no attribute 'count_range'",
+      "acceptance_checks": 306,
+      "canonical_regression_checks": 182,
+      "selected_tests": [
+        "tests/test_coverage_sortedlist.py",
+        "tests/test_coverage_sortedkeylist_negate.py",
+        "tests/test_coverage_sortedkeylist_modulo.py"
+      ]
+    },
+    {
+      "task": "sorted-rename-key",
+      "base_failure": "AttributeError: 'SortedDict' object has no attribute 'rename'",
+      "acceptance_checks": 25,
+      "canonical_regression_checks": 58,
+      "selected_tests": [
+        "tests/test_coverage_sorteddict.py"
+      ]
+    },
+    {
+      "task": "ordered-pop-index",
+      "base_failure": "AssertionError: position map",
+      "acceptance_checks": 368,
+      "canonical_regression_checks": 30,
+      "selected_tests": [
+        "-o",
+        "addopts=",
+        "test/test_ordered_set.py"
+      ]
+    },
+    {
+      "task": "ordered-move-end",
+      "base_failure": "AttributeError: 'OrderedSet' object has no attribute 'move_to_end'",
+      "acceptance_checks": 85,
+      "canonical_regression_checks": 30,
+      "selected_tests": [
+        "-o",
+        "addopts=",
+        "test/test_ordered_set.py"
+      ]
+    },
+    {
+      "task": "pathspec-tree-subdir",
+      "base_failure": "TypeError: PathSpec.match_tree_files() got an unexpected keyword argument 'subdir'",
+      "acceptance_checks": 44,
+      "canonical_regression_checks": 56,
+      "selected_tests": [
+        "tests/test_01_util.py",
+        "tests/test_05_pathspec.py::CustomPatternBackendTest",
+        "-k",
+        "not test_03_subdir_4_case_insensitive_root"
+      ]
+    },
+    {
+      "task": "pathspec-copy",
+      "base_failure": "AttributeError: 'PathSpec' object has no attribute 'copy'",
+      "acceptance_checks": 47,
+      "canonical_regression_checks": 56,
+      "selected_tests": [
+        "tests/test_01_util.py",
+        "tests/test_05_pathspec.py::CustomPatternBackendTest",
+        "-k",
+        "not test_03_subdir_4_case_insensitive_root"
+      ]
+    }
+  ],
+  "limitations": [
+    "Explicit prospective Linux exclusion of a Windows-only case-insensitive-root test in pathspec, not a result-driven exclusion.",
+    "Concurrent pairs alternate first launch; shared host/provider contention remains.",
+    "No product edits permitted after this review; final evidence still requires independent audit."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "cami-diverse-hour-intent/1",
+  "created_at": "2026-12-11T11:53:06.482005+00:00",
+  "deadline_utc": "2026-12-11T12:52:00+00:00",
+  "tasks": 10,
+  "runs_per_task_per_arm": 1,
+  "arms": [
+    "native",
+    "rust"
+  ],
+  "planned_paid_runs": 20,
+  "parallel_workers_max": 2,
+  "budget_observed_tokens": 12000000,
+  "per_attempt_timeout_seconds": 300,
+  "per_attempt_observed_token_budget": 600000,
+  "model": {
+    "providerID": "openai",
+    "id": "gpt-6.1-sol",
+    "variant": "high"
+  },
+  "scope": "User explicitly reduced broad confirmatory study to 10 tasks per arm, parallel, within about an hour. Diverse diagnostic only; not 100% proof, not 5-repetition confirmation, not language-wide generalization.",
+  "quality_gate": "All baseline/candidate failures, timeouts and costs retained. Never claim superiority if quality degrades. Compare full workflow primary and normalized tokens secondary. No dollar savings claim without billing.",
+  "statistics": "Paired per-task results; equal task weights, repository clusters for uncertainty. Descriptive paired median ratios and all outcomes. With only 5 repository clusters and one run per task, no stable-superiority claim. No selecting best attempts or optional extension after results.",
+  "fairness": [
+    "Same pinned product/model/effort/prompts/base/image/resources/limits; native compaction enabled both arms.",
+    "Fresh workspace/state per attempt. Balanced randomized order across tasks, at most two workers, separate per-worker proxy/network/state.",
+    "Prepare new tasks before any paid runs; all external graders require base-negative/reference-positive admission plus canonical regression baseline.",
+    "No product edits, oracle/ref access in runtime, task replacement after observing model performance, silent exclusions or hidden retry.",
+    "Reserve time for final verification; preserve unfinished tasks honestly if deadline or guards stop execution."
+  ],
+  "resources": {
+    "minimum_available_bytes": 805306368,
+    "minimum_free_disk_bytes": 5368709120,
+    "one_worker_memory_limit_bytes": 1258291200
+  },
+  "replication": "Independent parent recomputation and integrity review after executor returns; fresh-set paid replication and ablations deferred by the user time/size constraint."
+}

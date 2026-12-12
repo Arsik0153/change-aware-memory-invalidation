@@ -7,7 +7,9 @@
 
 1. Проверьте branch, commit и `git status --short` перед любыми изменениями.
 2. Продолжайте продуктовую разработку в `/root/apps/change-aware-memory-invalidation`,
-   ветка `feature/cami-selective-context`. Актуальные product/controller commits
+   ветка `main` после интеграции `feature/cami-selective-context` 12 декабря.
+   [Итоги за 10–11 декабря](../README.md#rust-tools-for-opencode--11-december-2026)
+   дополняют исторические сведения ниже. Исходные product/controller commits
    и заморозки указаны ниже в текущем продолжении Rust/OpenCode.
    Здесь находятся Python/OpenCode интеграция, native context plugin и Rust MCP.
 3. Сохраняйте существующий Rust checkout как read-only доказательства:
@@ -22,7 +24,7 @@
    [Последний полный отчёт Python-версии](../reports/selective-context-20261115/README.md)
    фиксирует отрицательный результат цели 50%, а не готовую Rust-поставку.
 6. Не переносите исходники и выводы между ветками без проверки идентичности.
-   Root checkout уже содержит многочисленные untracked архивы и output-каталоги.
+   В рабочей копии хранятся локальные архивы и результаты сборки.
    Коммитите только собственные проверенные файлы.
 
 Remote root checkout при проверке: `origin`,

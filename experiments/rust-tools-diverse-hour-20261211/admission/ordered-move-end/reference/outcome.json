@@ -1,0 +1,52 @@
+{
+  "quality": true,
+  "acceptance": true,
+  "imported_source": "/workspace/ordered_set/__init__.py",
+  "acceptance_checks_executed": 85,
+  "regression": {
+    "returncode": 0,
+    "counts": {
+      "collected": 30,
+      "executed": 30,
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "xfailed": 0,
+      "xpassed": 0,
+      "error": 0
+    },
+    "nodeids": [
+      "test/test_ordered_set.py::test_pickle",
+      "test/test_ordered_set.py::test_empty_pickle",
+      "test/test_ordered_set.py::test_order",
+      "test/test_ordered_set.py::test_binary_operations",
+      "test/test_ordered_set.py::test_indexing",
+      "test/test_ordered_set.py::test_fancy_index_class",
+      "test/test_ordered_set.py::test_pandas_compat",
+      "test/test_ordered_set.py::test_tuples",
+      "test/test_ordered_set.py::test_remove",
+      "test/test_ordered_set.py::test_remove_error",
+      "test/test_ordered_set.py::test_clear",
+      "test/test_ordered_set.py::test_update",
+      "test/test_ordered_set.py::test_pop",
+      "test/test_ordered_set.py::test_getitem_type_error",
+      "test/test_ordered_set.py::test_update_value_error",
+      "test/test_ordered_set.py::test_empty_repr",
+      "test/test_ordered_set.py::test_eq_wrong_type",
+      "test/test_ordered_set.py::test_ordered_equality",
+      "test/test_ordered_set.py::test_ordered_inequality",
+      "test/test_ordered_set.py::test_comparisons",
+      "test/test_ordered_set.py::test_unordered_equality",
+      "test/test_ordered_set.py::test_unordered_inequality",
+      "test/test_ordered_set.py::test_operator_consistency_isect",
+      "test/test_ordered_set.py::test_operator_consistency_difference",
+      "test/test_ordered_set.py::test_operator_consistency_xor",
+      "test/test_ordered_set.py::test_operator_consistency_union",
+      "test/test_ordered_set.py::test_operator_consistency_subset",
+      "test/test_ordered_set.py::test_operator_consistency_superset",
+      "test/test_ordered_set.py::test_operator_consistency_disjoint",
+      "test/test_ordered_set.py::test_bitwise_and_consistency"
+    ],
+    "output": "..............................                                           [100%]\n30 passed in 0.08s\n"
+  }
+}

@@ -1,0 +1,2037 @@
+{
+  "schema": "cami-postfreeze-small-results/1",
+  "protocol_sha256": "25d8368283864195c55d93a169b871e7ac3e4885cda8aa242c6dcc51f1c96ef6",
+  "complete_equal_quality_series": true,
+  "preregistered_directional_gate_passed": false,
+  "rows": [
+    {
+      "id": "pair-1-native",
+      "repetition": 1,
+      "arm": "native",
+      "status": "terminal",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 325546,
+      "known_observed_tokens": 325546,
+      "stages": [
+        {
+          "turn_id": "1",
+          "task_id": "fresh-cachetools-batch-t1",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 182473,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 44,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 182473,
+          "observed_token_delta": 182473,
+          "published_evidence_sha256": {
+            "receipt.json": "3ec62b46434ec31f83469094cb956da4e1ad1edc32604f72d144005bf14c6c94",
+            "messages.json": "be2c352b32125dfed71f4c1b81ba5d56f9a80995ca02513ba10abab9799b006a",
+            "message-pages.json": "56a5fb1ff107c544784fe7bb155550db607a0843c38f8ee23d66138ad215da9d",
+            "session.json": "d7fcb29eb7c40da6e50385797d324c0655114df50ed843cb1b453daa17b03211"
+          }
+        },
+        {
+          "turn_id": "2",
+          "task_id": "fresh-cachetools-batch-t2",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 325546,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 98,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 325546,
+          "observed_token_delta": 143073,
+          "published_evidence_sha256": {
+            "receipt.json": "4f2d2aa7190b1f36f995ad3f49ed5a7eed263ca134fef5ec7e9ef437f98918db",
+            "messages.json": "d818eee1e6806f919e7f7c65ab19290bd51d1785614ff3f227151e1f94ec935a",
+            "message-pages.json": "705ab7f8d7c344cce3b1c9dc7a144d17174b18f46bb400262db7ef274e389854",
+            "session.json": "b17b61b4d4bded030495c0fcc0b669b2cf58d5e281f7f70db07fd5af8cd5ea37"
+          }
+        }
+      ],
+      "token_components": {
+        "input": 35159,
+        "output": 5779,
+        "reasoning": 1600,
+        "cache_read": 283008,
+        "cache_write": 0
+      },
+      "assistant_count": 13,
+      "missing_usage_ids": [],
+      "compaction_records": 0,
+      "stage_summaries": [
+        {
+          "stage": 1,
+          "quality": true,
+          "acceptance_checks": 44,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 182473,
+          "client_seconds": 114.25090799666941
+        },
+        {
+          "stage": 2,
+          "quality": true,
+          "acceptance_checks": 98,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 143073,
+          "client_seconds": 92.14869857486337
+        }
+      ],
+      "tools": {
+        "read": 15,
+        "shell": 6,
+        "grep": 1,
+        "patch": 2
+      },
+      "failed_commands": 0,
+      "failed_tools": 0,
+      "command_errors": [],
+      "provider_tiers": {
+        "default": 13
+      },
+      "client_seconds": 206.96509014908224,
+      "full_workflow_seconds": 217.06468443293124,
+      "network_seconds": 0.6372087309136987,
+      "full_seconds": 217.70189316384494,
+      "cleanup": true,
+      "retention_status": {},
+      "retention_reasons": {},
+      "retention_refs": 0,
+      "resource_min_MiB": 1412.5546875,
+      "guard_events": 0,
+      "max_load1": 0.5263671875
+    },
+    {
+      "id": "pair-1-rust",
+      "repetition": 1,
+      "arm": "rust",
+      "status": "terminal",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 344334,
+      "known_observed_tokens": 344334,
+      "stages": [
+        {
+          "turn_id": "1",
+          "task_id": "fresh-cachetools-batch-t1",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 184497,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 44,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 184497,
+          "observed_token_delta": 184497,
+          "published_evidence_sha256": {
+            "receipt.json": "0c2a6343353d52ab5765a25c0157399d8af8c02f030679e018e9214fda13ed83",
+            "messages.json": "eef1d2178837e4a1dd2e917a1760102e9cb41bf21f834391a41d0afa21d6595b",
+            "message-pages.json": "b1e69efb241fb72569460dbc31f4389008ae6b4a99c03ce4395854c378569c4b",
+            "session.json": "9dd123c1756ad4811077ccf0a06c8afe911516cf14a06902502a8993cb92f4f6"
+          }
+        },
+        {
+          "turn_id": "2",
+          "task_id": "fresh-cachetools-batch-t2",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 344334,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 98,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 344334,
+          "observed_token_delta": 159837,
+          "published_evidence_sha256": {
+            "receipt.json": "4a973f9ec01d98016c4e34b3719d0be6b71f7352240024f902d6f4cec6948f4b",
+            "messages.json": "ba7395ba0396e308b52ad92b7da59162b4e9fbafb4ec3e97e8d01f854a666d56",
+            "message-pages.json": "4349b6ef41fb75e4709206e7874bd9d0ac75ddd0341507760caf05fdeb66e394",
+            "session.json": "08726af9ce6a63cc553ce69cb9ad1cc3d5210857e5caf8ee2452832bf37c75f5"
+          }
+        }
+      ],
+      "token_components": {
+        "input": 65963,
+        "output": 6676,
+        "reasoning": 2127,
+        "cache_read": 269568,
+        "cache_write": 0
+      },
+      "assistant_count": 17,
+      "missing_usage_ids": [],
+      "compaction_records": 0,
+      "stage_summaries": [
+        {
+          "stage": 1,
+          "quality": true,
+          "acceptance_checks": 44,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 184497,
+          "client_seconds": 121.4662319952622
+        },
+        {
+          "stage": 2,
+          "quality": true,
+          "acceptance_checks": 98,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 159837,
+          "client_seconds": 117.87039809674025
+        }
+      ],
+      "tools": {
+        "shell": 9,
+        "code_tools_code_read": 3,
+        "patch": 3
+      },
+      "failed_commands": 2,
+      "failed_tools": 0,
+      "command_errors": [
+        {
+          "tool": "shell",
+          "input": {
+            "command": "git status --short; ls; rg -n 'def get\\(|class Cache|pytest' src/cachetools tests pyproject.toml tox.ini setup.cfg",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 2
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "AGENTS.md\nCHANGELOG.rst\nLICENSE\nMANIFEST.in\nREADME.rst\ndocs\npyproject.toml\nsrc\ntests\ntox.ini\nsetup.cfg: IO error for operation on setup.cfg: No such file or directory (os error 2)\nsrc/cachetools/__init__.py:28:class Cache(collections.abc.MutableMapping):\nsrc/cachetools/__init__.py:135:    def get(self, key, default=None):\nsrc/cachetools/__init__.py:511:    def get(self, *args, **kwargs):\nsrc/cachetools/__init__.py:860:class CacheInfo(collections.namedtuple(\"CacheInfo\", \"hits misses maxsize currsize\")):\nsrc/cachetools/__init__.pyi:41:class Cache(MutableMapping[_KT, _VT]):\nsrc/cachetools/__init__.pyi:142:class CacheInfo(NamedTuple):\ntests/__init__.py:71:class CacheTestMixin(SimplifiedTestCaseProtocol, Generic[C]):\ntests/__init__.py:414:        class Cache(self.Cache):\ntests/__init__.py:578:        class Cache(self.Cache):\ntests/test_cachedmethod.py:9:class Cached:\ntests/test_cachedmethod.py:22:    def get(self, value):\ntests/test_cachedmethod.py:79:class CachedChild(Cached):\ntests/test_cachedmethod.py:600:            def get(self, value):\ntests/test_cachedmethod.py:610:            def get(self, value):  # type: ignore\ntests/test_cachedmethod.py:650:            def get(self, value):\ntests/test_cachedmethod.py:658:            def get(self, value):  # type: ignore\ntests/test_cachedmethod.py:685:        class Cached:\ntests/test_cachedmethod.py:690:            def get(self, value):\ntests/test_cachedmethod.py:697:        class CachedChild(Cached):\ntests/test_cachedmethod.py:698:            def get(self, value):  # type: ignore\ntests/test_cachedmethod.py:714:            class Cached:\ntests/test_cachedmethod.py:733:        class Cached:\ntests/test_cachedmethod.py:749:class CacheMethodTest(unittest.TestCase, MethodDecoratorTestMixin):\ntests/test_cachedmethod.py:1090:            def get(this, value):\ntests/test_cachedmethod.py:1123:            def get(self, value):\ntests/test_cachedmethod.py:1179:    class Cached(Cached):\ntests/test_cache.py:8:class CacheTest(unittest.TestCase, CacheTestMixin[cachetools.Cache]):\ntests/test_cached.py:259:class CacheWrapperTest(unittest.TestCase, DecoratorTestMixin):\ntests/test_cached.py:439:        class Cached:\ntests/test_cached.py:441:            def get(self, value: int) -> int:\ntests/test_cached.py:475:        class Cached:\ntests/test_cached.py:477:            def get(self, value):\ntests/test_keys.py:6:class CacheKeysTest(unittest.TestCase):\ntests/test_func.py:128:        class Cached:\ntests/test_func.py:130:            def get(self, n):\ntests/test_func.py:168:        class Cached:\ntests/test_func.py:170:            def get(self, n: int) -> int:\ntests/test_threading.py:43:                class Cached:\ntests/test_threading.py:79:                class Cached:\ntests/test_threading.py:125:                class Cached:\ntests/test_threading.py:167:                class Cached:\ntests/test_threading.py:199:                class Cached:\ntests/test_threading.py:241:                class Cached:\ntox.ini:6:    pytest\ntox.ini:7:    pytest-cov\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 2"
+            }
+          ]
+        },
+        {
+          "tool": "shell",
+          "input": {
+            "command": "tox -e py -- tests -k get_many",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 127
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "/usr/bin/bash: line 1: tox: command not found\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 127"
+            }
+          ]
+        }
+      ],
+      "provider_tiers": {
+        "default": 17
+      },
+      "client_seconds": 239.89751238189638,
+      "full_workflow_seconds": 248.27624730300158,
+      "network_seconds": 0.6279751760885119,
+      "full_seconds": 248.9042224790901,
+      "cleanup": true,
+      "retention_status": {
+        "no-op": 11,
+        "projected": 6
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 11
+      },
+      "retention_refs": 1,
+      "resource_min_MiB": 1376.77734375,
+      "guard_events": 0,
+      "max_load1": 0.53271484375
+    },
+    {
+      "id": "pair-2-rust",
+      "repetition": 2,
+      "arm": "rust",
+      "status": "terminal",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 225106,
+      "known_observed_tokens": 225106,
+      "stages": [
+        {
+          "turn_id": "1",
+          "task_id": "fresh-cachetools-batch-t1",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 113951,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 44,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/__init__.py",
+            "tests/test_cache.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 113951,
+          "observed_token_delta": 113951,
+          "published_evidence_sha256": {
+            "receipt.json": "226b9a28519c8a2d70ddc8a9e83be8245d873e562b52950b12848dfdcba743db",
+            "messages.json": "66b7a23e934af765f1b8ef53826f24efe6899dbd5d60e480222aa2c357f5d0fe",
+            "message-pages.json": "e66aa698d7ef89a51194c0070a337f65825768f6b9c84859a82d00db94d32918",
+            "session.json": "16b6820cd9dbc17f4d98062f0c51fd304a087693ed416f31612d41c01c0e1e95"
+          }
+        },
+        {
+          "turn_id": "2",
+          "task_id": "fresh-cachetools-batch-t2",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 225106,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 98,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/__init__.py",
+            "tests/test_cache.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 225106,
+          "observed_token_delta": 111155,
+          "published_evidence_sha256": {
+            "receipt.json": "3e96e61879a379f7ae3852804537a762d1a19b8737e626c51832bc0901e0e7e8",
+            "messages.json": "37326699a3a1c674d349f1880c42339a0e09ef7ce84ae98bc2296ce49d6ae30c",
+            "message-pages.json": "3686afe99f65cd7ca3f44ffedf27219ffa2f7e15b693961dcb3d9fee992a6154",
+            "session.json": "73831ff27d6db752d23a45b2e77359e6ebe586d7867864518c5fc5479f8d3e74"
+          }
+        }
+      ],
+      "token_components": {
+        "input": 65808,
+        "output": 5345,
+        "reasoning": 1249,
+        "cache_read": 152704,
+        "cache_write": 0
+      },
+      "assistant_count": 16,
+      "missing_usage_ids": [],
+      "compaction_records": 0,
+      "stage_summaries": [
+        {
+          "stage": 1,
+          "quality": true,
+          "acceptance_checks": 44,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 113951,
+          "client_seconds": 86.61087673902512
+        },
+        {
+          "stage": 2,
+          "quality": true,
+          "acceptance_checks": 98,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 111155,
+          "client_seconds": 97.7022190708667
+        }
+      ],
+      "tools": {
+        "shell": 7,
+        "code_tools_code_read": 3,
+        "patch": 4
+      },
+      "failed_commands": 2,
+      "failed_tools": 0,
+      "command_errors": [
+        {
+          "tool": "shell",
+          "input": {
+            "command": "ls -a; find src tests -name AGENTS.md; rg -n 'get\\(|class.*Mixin|class Timer|missing' src/cachetools/__init__.pyi tests/__init__.py tests/test_ttl.py tests/test_tlru.py tests/test_lru.py tests/test_lfu.py; ls .tox",
+            "workdir": "/workspace"
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 2
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": ".\n..\n.git\n.github\n.gitignore\n.readthedocs.yaml\nAGENTS.md\nCHANGELOG.rst\nLICENSE\nMANIFEST.in\nREADME.rst\ndocs\npyproject.toml\nsrc\ntests\ntox.ini\nsrc/cachetools/__init__.pyi:48:    def __missing__(self, key: _KT) -> _VT: ...\ntests/__init__.py:71:class CacheTestMixin(SimplifiedTestCaseProtocol, Generic[C]):\ntests/__init__.py:217:    def test_missing(self):\ntests/__init__.py:219:            def __missing__(self, key):\ntests/__init__.py:244:        # verify __missing__() is *not* called for any operations\ntests/__init__.py:247:        self.assertEqual(4, cache.get(4))\ntests/__init__.py:248:        self.assertEqual(None, cache.get(5))\ntests/__init__.py:249:        self.assertEqual(5 * 5, cache.get(5, 5 * 5))\ntests/__init__.py:276:    def test_missing_getsizeof(self):\ntests/__init__.py:278:            def __missing__(self, key):\ntests/__init__.py:672:class TimedCacheTestMixin(CacheTestMixin[T]):\ntests/__init__.py:673:    class Timer:\ntests/__init__.py:910:        self.assertEqual(1, cache.get(1))\ntests/test_ttl.py:9:class TTLCacheTest(unittest.TestCase, TimedCacheTestMixin[TTLCache]):\ntests/test_tlru.py:10:class TLRUCacheTest(unittest.TestCase, TimedCacheTestMixin[TLRUCache]):\ntests/test_tlru.py:117:        self.assertIsNone(cache.get(1))\ntests/test_lru.py:8:class LRUCacheTest(unittest.TestCase, CacheTestMixin[LRUCache]):\ntests/test_lfu.py:8:class LFUCacheTest(unittest.TestCase, CacheTestMixin[LFUCache]):\nls: cannot access '.tox': No such file or directory\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 2"
+            }
+          ]
+        },
+        {
+          "tool": "shell",
+          "input": {
+            "command": "tox -e py -- tests/test_cache.py tests/test_fifo.py tests/test_lfu.py tests/test_lru.py tests/test_rr.py tests/test_ttl.py tests/test_tlru.py",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 127
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "/usr/bin/bash: line 1: tox: command not found\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 127"
+            }
+          ]
+        }
+      ],
+      "provider_tiers": {
+        "default": 16
+      },
+      "client_seconds": 184.8326791897416,
+      "full_workflow_seconds": 192.9789054216817,
+      "network_seconds": 0.6361993243917823,
+      "full_seconds": 193.61510474607348,
+      "cleanup": true,
+      "retention_status": {
+        "no-op": 10,
+        "projected": 6
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 10
+      },
+      "retention_refs": 2,
+      "resource_min_MiB": 1378.7265625,
+      "guard_events": 0,
+      "max_load1": 0.4267578125
+    },
+    {
+      "id": "pair-2-native",
+      "repetition": 2,
+      "arm": "native",
+      "status": "terminal",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 373400,
+      "known_observed_tokens": 373400,
+      "stages": [
+        {
+          "turn_id": "1",
+          "task_id": "fresh-cachetools-batch-t1",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 218737,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 44,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 218737,
+          "observed_token_delta": 218737,
+          "published_evidence_sha256": {
+            "receipt.json": "14c93a4de3b57b39dad6ab2a63257dbe0380d10307db71205827bca8e501ecf4",
+            "messages.json": "f29904a6646e29901a947f3358b74d86c1bf66fa5bad7e845d38033658db973f",
+            "message-pages.json": "872a2e4eced73529bbb370a1eafe5b43b5f1d476cb66eb1a04b7b7ae0a154a58",
+            "session.json": "e7926d97e6d8b27540a6af316a6baa3842dae8e9d290095b5266324e01e055b7"
+          }
+        },
+        {
+          "turn_id": "2",
+          "task_id": "fresh-cachetools-batch-t2",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 373400,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 98,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 373400,
+          "observed_token_delta": 154663,
+          "published_evidence_sha256": {
+            "receipt.json": "60698772ecf1248e849b97d38b1a88749dcee69fbb5af9d57f1004c171c4f96b",
+            "messages.json": "a3fbddd847d4a8e448390121b673ae8121d5068f5ee886a35a298055b30e03fe",
+            "message-pages.json": "d8b22a80e235cde37e82ea2e9e4d069c592f222e57feccd7e735547655f3e906",
+            "session.json": "c6acae0d58d78eef91bba6a4c177a28506e5330013b32dd3a6fa45bb5837bbdd"
+          }
+        }
+      ],
+      "token_components": {
+        "input": 47367,
+        "output": 6906,
+        "reasoning": 1303,
+        "cache_read": 317824,
+        "cache_write": 0
+      },
+      "assistant_count": 14,
+      "missing_usage_ids": [],
+      "compaction_records": 0,
+      "stage_summaries": [
+        {
+          "stage": 1,
+          "quality": true,
+          "acceptance_checks": 44,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 218737,
+          "client_seconds": 118.25502005312592
+        },
+        {
+          "stage": 2,
+          "quality": true,
+          "acceptance_checks": 98,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 154663,
+          "client_seconds": 98.46488717384636
+        }
+      ],
+      "tools": {
+        "read": 19,
+        "shell": 8,
+        "glob": 1,
+        "grep": 1,
+        "patch": 3
+      },
+      "failed_commands": 1,
+      "failed_tools": 0,
+      "command_errors": [
+        {
+          "tool": "shell",
+          "input": {
+            "command": "tox -e py -- tests/test_cache.py tests/test_fifo.py tests/test_lfu.py tests/test_lru.py tests/test_rr.py tests/test_ttl.py tests/test_tlru.py",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 127
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "/usr/bin/bash: line 1: tox: command not found\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 127"
+            }
+          ]
+        }
+      ],
+      "provider_tiers": {
+        "default": 14
+      },
+      "client_seconds": 217.32257341593504,
+      "full_workflow_seconds": 225.69642832037061,
+      "network_seconds": 0.6649792389944196,
+      "full_seconds": 226.36140755936503,
+      "cleanup": true,
+      "retention_status": {},
+      "retention_reasons": {},
+      "retention_refs": 0,
+      "resource_min_MiB": 1407.53125,
+      "guard_events": 0,
+      "max_load1": 1.24462890625
+    },
+    {
+      "id": "pair-3-native",
+      "repetition": 3,
+      "arm": "native",
+      "status": "terminal",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 391427,
+      "known_observed_tokens": 391427,
+      "stages": [
+        {
+          "turn_id": "1",
+          "task_id": "fresh-cachetools-batch-t1",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 227967,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 44,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 227967,
+          "observed_token_delta": 227967,
+          "published_evidence_sha256": {
+            "receipt.json": "482c868dd667a53301a9626c01ff5f5d014e724fa581b9a61c9cad07dfa81e13",
+            "messages.json": "938a89b8f3aa988255578faed74643c12a6e4a7f3b455edd3dbcf7646aa698c8",
+            "message-pages.json": "868858976f9a7713529974baa3ed0229e990572e1a732f83ac856c57fe66b137",
+            "session.json": "2931ae040a02311abb0ebec9c3cccf45b9105576b321e65c11baf84ef6e576bc"
+          }
+        },
+        {
+          "turn_id": "2",
+          "task_id": "fresh-cachetools-batch-t2",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 391427,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 98,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 391427,
+          "observed_token_delta": 163460,
+          "published_evidence_sha256": {
+            "receipt.json": "697916b3cfe4860691d99c2223b9f4b06c42e39d3eb93549ef4e83be4ca6564b",
+            "messages.json": "0ab79f7c0618ba5b1b787fcf5299b9bf036ba2c525db27213a69924089138597",
+            "message-pages.json": "819094b321d2f92426cdeff2b1d364d1b06284a27718114e03d25fbb07af9502",
+            "session.json": "1552eca074d61b0c966fa87307a3bbfc31b978ff348a4734865af4047b543fb9"
+          }
+        }
+      ],
+      "token_components": {
+        "input": 37709,
+        "output": 5980,
+        "reasoning": 858,
+        "cache_read": 346880,
+        "cache_write": 0
+      },
+      "assistant_count": 13,
+      "missing_usage_ids": [],
+      "compaction_records": 0,
+      "stage_summaries": [
+        {
+          "stage": 1,
+          "quality": true,
+          "acceptance_checks": 44,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 227967,
+          "client_seconds": 111.35883925482631
+        },
+        {
+          "stage": 2,
+          "quality": true,
+          "acceptance_checks": 98,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 163460,
+          "client_seconds": 82.01493381336331
+        }
+      ],
+      "tools": {
+        "read": 17,
+        "shell": 7,
+        "glob": 1,
+        "patch": 3
+      },
+      "failed_commands": 1,
+      "failed_tools": 0,
+      "command_errors": [
+        {
+          "tool": "shell",
+          "input": {
+            "command": "tox -e py -- tests/test_cache.py tests/test_fifo.py tests/test_lfu.py tests/test_lru.py tests/test_rr.py tests/test_ttl.py tests/test_tlru.py",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 127
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "/usr/bin/bash: line 1: tox: command not found\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 127"
+            }
+          ]
+        }
+      ],
+      "provider_tiers": {
+        "default": 13
+      },
+      "client_seconds": 193.95729630440474,
+      "full_workflow_seconds": 202.28726932685822,
+      "network_seconds": 0.6102896705269814,
+      "full_seconds": 202.8975589973852,
+      "cleanup": true,
+      "retention_status": {},
+      "retention_reasons": {},
+      "retention_refs": 0,
+      "resource_min_MiB": 1397.41796875,
+      "guard_events": 0,
+      "max_load1": 1.62939453125
+    },
+    {
+      "id": "pair-3-rust",
+      "repetition": 3,
+      "arm": "rust",
+      "status": "terminal",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 234522,
+      "known_observed_tokens": 234522,
+      "stages": [
+        {
+          "turn_id": "1",
+          "task_id": "fresh-cachetools-batch-t1",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 94277,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 44,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/__init__.py",
+            "tests/test_cache.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 94277,
+          "observed_token_delta": 94277,
+          "published_evidence_sha256": {
+            "receipt.json": "ff7e4c55d2c3978bbc3b42efdef191679b0c483e79de9f8551da2b3c041a47ea",
+            "messages.json": "98dc48ffd559a0d85aede7e8034b139f1399b87cbf813034c4a88a9bea6ba429",
+            "message-pages.json": "acdbbbde47972bc37e7480bf3ff6cb15cf934be19b5a5121771c954493927167",
+            "session.json": "f9624ba79c2b732b56d221fcc8985d3be013b63809c95e901997048343c28138"
+          }
+        },
+        {
+          "turn_id": "2",
+          "task_id": "fresh-cachetools-batch-t2",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 234522,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 98,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/__init__.py",
+            "tests/test_cache.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 234522,
+          "observed_token_delta": 140245,
+          "published_evidence_sha256": {
+            "receipt.json": "d6244a0a19714cd8a56d39ebe72a94c7b8967ffbf46d245adc00bb01bb93a968",
+            "messages.json": "6fada123bdaa2439850671c0f0bbb6a16213a34e9220312e659657b4de950962",
+            "message-pages.json": "389aacf3111219f8a47b77b80beae7be7433aedac0ee8fd673c2b2dc63a65a27",
+            "session.json": "f3c4f95f27597e77aad4ef2652439cd5d7a36d1fc7c73d7dce684858a876dd9a"
+          }
+        }
+      ],
+      "token_components": {
+        "input": 48507,
+        "output": 5094,
+        "reasoning": 825,
+        "cache_read": 180096,
+        "cache_write": 0
+      },
+      "assistant_count": 15,
+      "missing_usage_ids": [],
+      "compaction_records": 0,
+      "stage_summaries": [
+        {
+          "stage": 1,
+          "quality": true,
+          "acceptance_checks": 44,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 94277,
+          "client_seconds": 75.20519050303847
+        },
+        {
+          "stage": 2,
+          "quality": true,
+          "acceptance_checks": 98,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 140245,
+          "client_seconds": 91.62935509439558
+        }
+      ],
+      "tools": {
+        "shell": 10,
+        "code_tools_code_read": 1,
+        "patch": 2
+      },
+      "failed_commands": 2,
+      "failed_tools": 0,
+      "command_errors": [
+        {
+          "tool": "shell",
+          "input": {
+            "command": "sed -n '195,280p' tests/__init__.py; sed -n '672,715p' tests/__init__.py; ls -a | head -25; tox --version",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 127
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "\n        cache.update({1: 1, 2: 2})\n\n        key, _ = cache.popitem()\n        self.assertIn(key, {1, 2})\n        self.assertEqual(1, len(cache))\n        key, _ = cache.popitem()\n        self.assertIn(key, {1, 2})\n        self.assertEqual(0, len(cache))\n\n        with self.assertRaises(KeyError):\n            cache.popitem()\n\n    def test_popitem_exception_context(self):\n        # since Python 3.7, MutableMapping.popitem() suppresses\n        # exception context as implementation detail\n        with self.assertRaises(KeyError) as cm:\n            self.cache(maxsize=2).popitem()\n        e = cm.exception\n        self.assertIsNone(e.__cause__)\n        self.assertTrue(e.__suppress_context__)\n\n    def test_missing(self):\n        class DefaultCache(self.Cache):\n            def __missing__(self, key):\n                self[key] = key\n                return key\n\n        cache = self.typed_cache(DefaultCache, maxsize=2)\n\n        self.assertEqual(0, cache.currsize)\n        self.assertEqual(2, cache.maxsize)\n        self.assertEqual(0, len(cache))\n        self.assertEqual(1, cache[1])\n        self.assertEqual(2, cache[2])\n        self.assertEqual(2, len(cache))\n        self.assertTrue(1 in cache and 2 in cache)\n\n        self.assertEqual(3, cache[3])\n        self.assertEqual(2, len(cache))\n        self.assertTrue(3 in cache)\n        self.assertTrue(1 in cache or 2 in cache)\n        self.assertTrue(1 not in cache or 2 not in cache)\n\n        self.assertEqual(4, cache[4])\n        self.assertEqual(2, len(cache))\n        self.assertTrue(4 in cache)\n        self.assertTrue(1 in cache or 2 in cache or 3 in cache)\n\n        # verify __missing__() is *not* called for any operations\n        # besides __getitem__()\n\n        self.assertEqual(4, cache.get(4))\n        self.assertEqual(None, cache.get(5))\n        self.assertEqual(5 * 5, cache.get(5, 5 * 5))\n        self.assertEqual(2, len(cache))\n\n        self.assertEqual(4, cache.pop(4))\n        with self.assertRaises(KeyError):\n            cache.pop(5)\n        self.assertEqual(None, cache.pop(5, None))\n        self.assertEqual(5 * 5, cache.pop(5, 5 * 5))\n        self.assertEqual(1, len(cache))\n\n        cache.clear()\n        cache[1] = 1 + 1\n        self.assertEqual(1 + 1, cache.setdefault(1))\n        self.assertEqual(1 + 1, cache.setdefault(1, 1))\n        self.assertEqual(1 + 1, cache[1])\n        self.assertEqual(2 + 2, cache.setdefault(2, 2 + 2))\n        self.assertEqual(2 + 2, cache.setdefault(2, None))\n        self.assertEqual(2 + 2, cache.setdefault(2))\n        self.assertEqual(2 + 2, cache[2])\n        self.assertEqual(2, len(cache))\n        self.assertTrue(1 in cache and 2 in cache)\n        self.assertEqual(None, cache.setdefault(3))\n        self.assertEqual(2, len(cache))\n        self.assertTrue(3 in cache)\n        self.assertTrue(1 in cache or 2 in cache)\n        self.assertTrue(1 not in cache or 2 not in cache)\n\n    def test_missing_getsizeof(self):\n        class DefaultCache(self.Cache):\n            def __missing__(self, key):\n                try:\n                    self[key] = key\nclass TimedCacheTestMixin(CacheTestMixin[T]):\n    class Timer:\n        def __init__(self, auto=False):\n            self.auto = auto\n            self.time = 0\n\n        def __call__(self):\n            if self.auto:\n                self.time += 1\n            return self.time\n\n        def tick(self):\n            self.time += 1\n\n    def test_timed(self):\n        cache = self.cache(maxsize=2, ttl=2)\n        self.assertEqual(0, cache.timer())\n\n        cache[1] = 1\n        self.assertEqual(1, cache[1])\n        self.assertEqual(1, len(cache))\n        self.assertEqual({1}, set(cache))\n\n        cache.timer.tick()\n        self.assertEqual(1, cache[1])\n        self.assertEqual(1, len(cache))\n        self.assertEqual({1}, set(cache))\n\n        cache[2] = 2\n        self.assertEqual(1, cache[1])\n        self.assertEqual(2, cache[2])\n        self.assertEqual(2, len(cache))\n        self.assertEqual({1, 2}, set(cache))\n\n        cache.timer.tick()\n        self.assertNotIn(1, cache)\n        self.assertEqual(2, cache[2])\n        self.assertEqual(1, len(cache))\n        self.assertEqual({2}, set(cache))\n\n        cache[3] = 3\n        self.assertNotIn(1, cache)\n        self.assertEqual(2, cache[2])\n        self.assertEqual(3, cache[3])\n.\n..\n.git\n.github\n.gitignore\n.readthedocs.yaml\nAGENTS.md\nCHANGELOG.rst\nLICENSE\nMANIFEST.in\nREADME.rst\ndocs\npyproject.toml\nsrc\ntests\ntox.ini\n/usr/bin/bash: line 1: tox: command not found\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 127"
+            }
+          ]
+        },
+        {
+          "tool": "shell",
+          "input": {
+            "command": "tox -e py -- tests/test_cache.py tests/test_fifo.py tests/test_lfu.py tests/test_lru.py tests/test_rr.py tests/test_ttl.py tests/test_tlru.py",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 127
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "/usr/bin/bash: line 1: tox: command not found\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 127"
+            }
+          ]
+        }
+      ],
+      "provider_tiers": {
+        "default": 15
+      },
+      "client_seconds": 167.31866924278438,
+      "full_workflow_seconds": 175.53341753780842,
+      "network_seconds": 0.6271552555263042,
+      "full_seconds": 176.16057279333472,
+      "cleanup": true,
+      "retention_status": {
+        "no-op": 8,
+        "projected": 7
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 8
+      },
+      "retention_refs": 2,
+      "resource_min_MiB": 1377.875,
+      "guard_events": 0,
+      "max_load1": 1.62939453125
+    },
+    {
+      "id": "pair-4-rust",
+      "repetition": 4,
+      "arm": "rust",
+      "status": "terminal",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 269063,
+      "known_observed_tokens": 269063,
+      "stages": [
+        {
+          "turn_id": "1",
+          "task_id": "fresh-cachetools-batch-t1",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 167325,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 44,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/__init__.py",
+            "tests/test_cache.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 167325,
+          "observed_token_delta": 167325,
+          "published_evidence_sha256": {
+            "receipt.json": "8705fa8d56bfa1c20f817cc8e1555196fd5ce326ce66734ddc1f019ad228f196",
+            "messages.json": "73522150ed3117273369416baa87aa17f02822a79c49e002abed2bcebe73432f",
+            "message-pages.json": "180b480ee3abf0068d6687b7921bab294ca2c4d1a21a9a8b92643d4992ac6217",
+            "session.json": "8127291de91ece10639df863e2460769f4ea52f70c9c01c8417853eeafa6967d"
+          }
+        },
+        {
+          "turn_id": "2",
+          "task_id": "fresh-cachetools-batch-t2",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 269063,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 98,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/__init__.py",
+            "tests/test_cache.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 269063,
+          "observed_token_delta": 101738,
+          "published_evidence_sha256": {
+            "receipt.json": "a66e896b5b1f2cd7cbb0777fb3a276fe159dee4d64da913add4fc793eb3d8aa2",
+            "messages.json": "ef790b71f6f654bafe667e20e6d33f7e1b3739e8db9ceb1ff4ff68fb3b4d76c9",
+            "message-pages.json": "ee0bba68bfce84fb458f21dec84c0f4e7c3541b23d0839a5d4aeff48e7948510",
+            "session.json": "ce27131e5021b62799db546f4263d33b1deafa84e9a42e606e26fd41e69634e3"
+          }
+        }
+      ],
+      "token_components": {
+        "input": 29827,
+        "output": 5478,
+        "reasoning": 1566,
+        "cache_read": 232192,
+        "cache_write": 0
+      },
+      "assistant_count": 17,
+      "missing_usage_ids": [],
+      "compaction_records": 0,
+      "stage_summaries": [
+        {
+          "stage": 1,
+          "quality": true,
+          "acceptance_checks": 44,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 167325,
+          "client_seconds": 109.80342749599367
+        },
+        {
+          "stage": 2,
+          "quality": true,
+          "acceptance_checks": 98,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 101738,
+          "client_seconds": 91.609435480088
+        }
+      ],
+      "tools": {
+        "shell": 9,
+        "code_tools_code_read": 4,
+        "patch": 4
+      },
+      "failed_commands": 3,
+      "failed_tools": 0,
+      "command_errors": [
+        {
+          "tool": "shell",
+          "input": {
+            "command": "git status --short; ls; rg -n 'def get\\(|class Cache|class .*Cache|pytest' src/cachetools tests/test_cache.py pyproject.toml setup.cfg",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 2
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "AGENTS.md\nCHANGELOG.rst\nLICENSE\nMANIFEST.in\nREADME.rst\ndocs\npyproject.toml\nsrc\ntests\ntox.ini\nsetup.cfg: IO error for operation on setup.cfg: No such file or directory (os error 2)\nsrc/cachetools/__init__.py:28:class Cache(collections.abc.MutableMapping):\nsrc/cachetools/__init__.py:135:    def get(self, key, default=None):\nsrc/cachetools/__init__.py:187:class FIFOCache(Cache):\nsrc/cachetools/__init__.py:226:class LFUCache(Cache):\nsrc/cachetools/__init__.py:342:class LRUCache(Cache):\nsrc/cachetools/__init__.py:390:class RRCache(Cache):\nsrc/cachetools/__init__.py:441:class _TimedCache(Cache):\nsrc/cachetools/__init__.py:511:    def get(self, *args, **kwargs):\nsrc/cachetools/__init__.py:533:class TTLCache(_TimedCache):\nsrc/cachetools/__init__.py:705:class TLRUCache(_TimedCache):\nsrc/cachetools/__init__.py:860:class CacheInfo(collections.namedtuple(\"CacheInfo\", \"hits misses maxsize currsize\")):\nsrc/cachetools/__init__.pyi:41:class Cache(MutableMapping[_KT, _VT]):\nsrc/cachetools/__init__.pyi:68:class FIFOCache(Cache[_KT, _VT]): ...\nsrc/cachetools/__init__.pyi:69:class LFUCache(Cache[_KT, _VT]): ...\nsrc/cachetools/__init__.pyi:70:class LRUCache(Cache[_KT, _VT]): ...\nsrc/cachetools/__init__.pyi:72:class RRCache(Cache[_KT, _VT]):\nsrc/cachetools/__init__.pyi:82:class _TimedCache(Cache[_KT, _VT], Generic[_KT, _VT, _TT]):\nsrc/cachetools/__init__.pyi:100:class TTLCache(_TimedCache[_KT, _VT, _TT]):\nsrc/cachetools/__init__.pyi:121:class TLRUCache(_TimedCache[_KT, _VT, _TT]):\nsrc/cachetools/__init__.pyi:142:class CacheInfo(NamedTuple):\nsrc/cachetools/func.py:13:class _UnboundTTLCache(TTLCache):\ntests/test_cache.py:8:class CacheTest(unittest.TestCase, CacheTestMixin[cachetools.Cache]):\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 2"
+            }
+          ]
+        },
+        {
+          "tool": "shell",
+          "input": {
+            "command": "tox -e py -- tests/test_cache.py tests/test_fifo.py tests/test_lfu.py tests/test_lru.py tests/test_rr.py tests/test_ttl.py tests/test_tlru.py",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 127
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "/usr/bin/bash: line 1: tox: command not found\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 127"
+            }
+          ]
+        },
+        {
+          "tool": "shell",
+          "input": {
+            "command": "python -m pyright src/cachetools/__init__.pyi tests/test_cache.py tests/__init__.py",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 1
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "/opt/project-env/bin/python: No module named pyright\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 1"
+            }
+          ]
+        }
+      ],
+      "provider_tiers": {
+        "default": 17
+      },
+      "client_seconds": 202.027327273041,
+      "full_workflow_seconds": 210.30664066504687,
+      "network_seconds": 0.634555771946907,
+      "full_seconds": 210.94119643699378,
+      "cleanup": true,
+      "retention_status": {
+        "no-op": 12,
+        "projected": 5
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 12
+      },
+      "retention_refs": 1,
+      "resource_min_MiB": 1402.7890625,
+      "guard_events": 0,
+      "max_load1": 1.02978515625
+    },
+    {
+      "id": "pair-4-native",
+      "repetition": 4,
+      "arm": "native",
+      "status": "terminal",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 468175,
+      "known_observed_tokens": 468175,
+      "stages": [
+        {
+          "turn_id": "1",
+          "task_id": "fresh-cachetools-batch-t1",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 277828,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 44,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 277828,
+          "observed_token_delta": 277828,
+          "published_evidence_sha256": {
+            "receipt.json": "2aaa04969c3b359b411bfe37a4af251578be240b5904a83f4c11135637c0ec29",
+            "messages.json": "45cd7ef65323c673cc56ce9eb3e2e9ba670be658ac46c8b7e8b0a8bfa8019194",
+            "message-pages.json": "e0cffff9e57a6b5adc4d1ca9752130221449969f71fd6ebfa284280a34319aa0",
+            "session.json": "4ff5dfef336c456da8d3e3656a05cc39ca8943ff348c28dc8900403d92017a3d"
+          }
+        },
+        {
+          "turn_id": "2",
+          "task_id": "fresh-cachetools-batch-t2",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 468175,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 98,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 468175,
+          "observed_token_delta": 190347,
+          "published_evidence_sha256": {
+            "receipt.json": "e71697e7bdc2a4d895a0208199f0bbeec13c083694be6de93bb4774da22cab2d",
+            "messages.json": "78431efc9a09589da59d35be1285af79b564df50b6822206e0c25cd91dfb0d08",
+            "message-pages.json": "a5de22ecb87aa94516523aab317f12b75f5c49aad2841c565dba6ff36b84a024",
+            "session.json": "3e4a47043ab869cbed2c6bd61f5791b1e14d56fcd55a155dfecb1aa8f2318b7d"
+          }
+        }
+      ],
+      "token_components": {
+        "input": 34542,
+        "output": 6497,
+        "reasoning": 1280,
+        "cache_read": 425856,
+        "cache_write": 0
+      },
+      "assistant_count": 17,
+      "missing_usage_ids": [],
+      "compaction_records": 0,
+      "stage_summaries": [
+        {
+          "stage": 1,
+          "quality": true,
+          "acceptance_checks": 44,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 277828,
+          "client_seconds": 129.91738972254097
+        },
+        {
+          "stage": 2,
+          "quality": true,
+          "acceptance_checks": 98,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 190347,
+          "client_seconds": 96.14583683665842
+        }
+      ],
+      "tools": {
+        "read": 18,
+        "shell": 9,
+        "glob": 1,
+        "grep": 1,
+        "patch": 3
+      },
+      "failed_commands": 1,
+      "failed_tools": 0,
+      "command_errors": [
+        {
+          "tool": "shell",
+          "input": {
+            "command": "PIP_NO_INDEX=1 UV_OFFLINE=1 tox --no-provision -e py -- tests/test_cache.py tests/test_fifo.py tests/test_lfu.py tests/test_lru.py tests/test_rr.py tests/test_ttl.py tests/test_tlru.py",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 127
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "/usr/bin/bash: line 1: tox: command not found\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 127"
+            }
+          ]
+        }
+      ],
+      "provider_tiers": {
+        "default": 17
+      },
+      "client_seconds": 226.60877794679254,
+      "full_workflow_seconds": 235.7929835282266,
+      "network_seconds": 0.6422619922086596,
+      "full_seconds": 236.43524552043527,
+      "cleanup": true,
+      "retention_status": {},
+      "retention_reasons": {},
+      "retention_refs": 0,
+      "resource_min_MiB": 1427.98828125,
+      "guard_events": 0,
+      "max_load1": 0.77978515625
+    },
+    {
+      "id": "pair-5-native",
+      "repetition": 5,
+      "arm": "native",
+      "status": "terminal",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 540225,
+      "known_observed_tokens": 540225,
+      "stages": [
+        {
+          "turn_id": "1",
+          "task_id": "fresh-cachetools-batch-t1",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 312551,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 44,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 312551,
+          "observed_token_delta": 312551,
+          "published_evidence_sha256": {
+            "receipt.json": "83ea7519cf0d6541be74deb2e03281373de1b024d733fd55f043d3635cdc1de0",
+            "messages.json": "754039489cfdd702c6d0510b207c571a3a79b0d86a0ae74b0496a3513dd4ef1f",
+            "message-pages.json": "81c5632b02616fdfe6756c56b8d6bbed6b23788d5c30d2037df3091e61d130dc",
+            "session.json": "c175900f9127f4d2712b7d9155362ae6c9687577259af1bb70ff500a16d48d55"
+          }
+        },
+        {
+          "turn_id": "2",
+          "task_id": "fresh-cachetools-batch-t2",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 540225,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 98,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 540225,
+          "observed_token_delta": 227674,
+          "published_evidence_sha256": {
+            "receipt.json": "a1910300eab6b76ea8d8a37080643a611bafffabde00d20c8bdce3c93e625e65",
+            "messages.json": "2ebe36ff8adc1bcc1d12841792f61ffd51393643fd3f0f58d22ee30e1910b252",
+            "message-pages.json": "fa370f628bc5c5581b51275a47d3e59378fa5b301d0d34777acdb58dd74275ab",
+            "session.json": "ab71fc0e75e732582b73c27814589ce3ccd9233255e694f71212a2767f2dae06"
+          }
+        }
+      ],
+      "token_components": {
+        "input": 35094,
+        "output": 6511,
+        "reasoning": 1596,
+        "cache_read": 497024,
+        "cache_write": 0
+      },
+      "assistant_count": 19,
+      "missing_usage_ids": [],
+      "compaction_records": 0,
+      "stage_summaries": [
+        {
+          "stage": 1,
+          "quality": true,
+          "acceptance_checks": 44,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 312551,
+          "client_seconds": 141.5571008445695
+        },
+        {
+          "stage": 2,
+          "quality": true,
+          "acceptance_checks": 98,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 227674,
+          "client_seconds": 104.52998249791563
+        }
+      ],
+      "tools": {
+        "read": 17,
+        "shell": 11,
+        "grep": 1,
+        "patch": 4
+      },
+      "failed_commands": 1,
+      "failed_tools": 0,
+      "command_errors": [
+        {
+          "tool": "shell",
+          "input": {
+            "command": "tox -e py -- tests/test_cache.py tests/test_fifo.py tests/test_lfu.py tests/test_lru.py tests/test_rr.py tests/test_ttl.py tests/test_tlru.py",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 127
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "/usr/bin/bash: line 1: tox: command not found\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 127"
+            }
+          ]
+        }
+      ],
+      "provider_tiers": {
+        "default": 19
+      },
+      "client_seconds": 246.67209758702666,
+      "full_workflow_seconds": 255.0589352613315,
+      "network_seconds": 0.5937390690669417,
+      "full_seconds": 255.65267433039844,
+      "cleanup": true,
+      "retention_status": {},
+      "retention_reasons": {},
+      "retention_refs": 0,
+      "resource_min_MiB": 1418.1796875,
+      "guard_events": 0,
+      "max_load1": 0.82861328125
+    },
+    {
+      "id": "pair-5-rust",
+      "repetition": 5,
+      "arm": "rust",
+      "status": "terminal",
+      "operational": true,
+      "quality": true,
+      "usage_complete": true,
+      "observed_tokens": 329401,
+      "known_observed_tokens": 329401,
+      "stages": [
+        {
+          "turn_id": "1",
+          "task_id": "fresh-cachetools-batch-t1",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 173776,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 44,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 173776,
+          "observed_token_delta": 173776,
+          "published_evidence_sha256": {
+            "receipt.json": "7b4609eddd5f29ca353df7a18b236310f22e6d388a7448bbd41c93efbf5062de",
+            "messages.json": "b269eb6499a8e21a81e28668e2d05a0e51b4616cd3791868a90bf1ad1b41921d",
+            "message-pages.json": "f076b8888ba7cf08c6648ae524d64652f1960d16bc6b707c6ad8443143fd6968",
+            "session.json": "3712ad1aa5209f7debbbf63d8fc31253c67a42e041ba14e3cfbb1f63b5b64d16"
+          }
+        },
+        {
+          "turn_id": "2",
+          "task_id": "fresh-cachetools-batch-t2",
+          "status": "graded",
+          "quality": true,
+          "costs": "unknown; preserve final session and any observed lower bound",
+          "known_observed_tokens": 329401,
+          "source_policy_pass": true,
+          "acceptance_checks_executed": 98,
+          "regression_counts": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "regression_nodes_match": true,
+          "candidate_test_changes": [
+            "tests/test_lru.py",
+            "tests/__init__.py",
+            "tests/test_cache.py",
+            "tests/test_lfu.py"
+          ],
+          "outside_source_changes": [],
+          "cumulative_observed_tokens": 329401,
+          "observed_token_delta": 155625,
+          "published_evidence_sha256": {
+            "receipt.json": "ba97ca4d8e231bcde000f9f5387415e0cfdcfaeea5508e2a9245f65f51263a87",
+            "messages.json": "a2d42e4774600adbe0fcac005c163b60d2b38cb1310cb7eba1263779e34ca5b2",
+            "message-pages.json": "ac7794f46faa63195e774c5d3d59870a58c4ee5c2afa87af65c390ac08be8efa",
+            "session.json": "5c0f607a3c960405f7f01864ff6c254395137b2c32011281bb760b02739574c7"
+          }
+        }
+      ],
+      "token_components": {
+        "input": 73911,
+        "output": 6296,
+        "reasoning": 1258,
+        "cache_read": 247936,
+        "cache_write": 0
+      },
+      "assistant_count": 20,
+      "missing_usage_ids": [],
+      "compaction_records": 0,
+      "stage_summaries": [
+        {
+          "stage": 1,
+          "quality": true,
+          "acceptance_checks": 44,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 173776,
+          "client_seconds": 108.96779585350305
+        },
+        {
+          "stage": 2,
+          "quality": true,
+          "acceptance_checks": 98,
+          "upstream": {
+            "collected": 500,
+            "executed": 500,
+            "passed": 500,
+            "failed": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0,
+            "error": 0
+          },
+          "observed_token_delta": 155625,
+          "client_seconds": 101.99857152439654
+        }
+      ],
+      "tools": {
+        "shell": 10,
+        "code_tools_code_read": 5,
+        "patch": 3
+      },
+      "failed_commands": 3,
+      "failed_tools": 0,
+      "command_errors": [
+        {
+          "tool": "shell",
+          "input": {
+            "command": "find src tests -name AGENTS.md; ls -a; rg -n 'def get|test_.*get|missing|class .*Mixin|class Timer' src/cachetools/__init__.pyi tests/__init__.py; ls .tox",
+            "workdir": "/workspace"
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 2
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": ".\n..\n.git\n.github\n.gitignore\n.readthedocs.yaml\nAGENTS.md\nCHANGELOG.rst\nLICENSE\nMANIFEST.in\nREADME.rst\ndocs\npyproject.toml\nsrc\ntests\ntox.ini\nsrc/cachetools/__init__.pyi:48:    def __missing__(self, key: _KT) -> _VT: ...\nsrc/cachetools/__init__.pyi:66:    def getsizeof(value: _VT) -> float: ...\ntests/__init__.py:71:class CacheTestMixin(SimplifiedTestCaseProtocol, Generic[C]):\ntests/__init__.py:217:    def test_missing(self):\ntests/__init__.py:219:            def __missing__(self, key):\ntests/__init__.py:244:        # verify __missing__() is *not* called for any operations\ntests/__init__.py:276:    def test_missing_getsizeof(self):\ntests/__init__.py:278:            def __missing__(self, key):\ntests/__init__.py:309:    def _test_getsizeof(self, cache):\ntests/__init__.py:353:    def test_getsizeof_param(self):\ntests/__init__.py:354:        self._test_getsizeof(self.cache(maxsize=3, getsizeof=lambda x: x))\ntests/__init__.py:356:    def test_getsizeof_replace_grow(self):\ntests/__init__.py:378:    def test_getsizeof_replace_same_size(self):\ntests/__init__.py:391:    def test_getsizeof_replace_shrink(self):\ntests/__init__.py:404:    def test_getsizeof_negative(self):\ntests/__init__.py:413:    def test_getsizeof_subclass(self):\ntests/__init__.py:416:            def getsizeof(value):\ntests/__init__.py:419:        self._test_getsizeof(self.typed_cache(Cache, maxsize=3))\ntests/__init__.py:453:    def test_clear_getsizeof(self):\ntests/__init__.py:605:    def test_copy_getsizeof(self):\ntests/__init__.py:672:class TimedCacheTestMixin(CacheTestMixin[T]):\ntests/__init__.py:673:    class Timer:\nls: cannot access '.tox': No such file or directory\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 2"
+            }
+          ]
+        },
+        {
+          "tool": "shell",
+          "input": {
+            "command": "python -m tox -e py -- tests/test_cache.py tests/test_fifo.py tests/test_lfu.py tests/test_lru.py tests/test_rr.py tests/test_ttl.py tests/test_tlru.py",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 1
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "/opt/project-env/bin/python: No module named tox\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 1"
+            }
+          ]
+        },
+        {
+          "tool": "shell",
+          "input": {
+            "command": "python -m tox -e py -- tests/test_cache.py tests/test_fifo.py tests/test_lfu.py tests/test_lru.py tests/test_rr.py tests/test_ttl.py tests/test_tlru.py",
+            "workdir": "/workspace",
+            "timeout": 120000
+          },
+          "metadata": {
+            "status": "completed",
+            "truncated": false,
+            "exit": 1
+          },
+          "output": [
+            {
+              "type": "text",
+              "text": "/opt/project-env/bin/python: No module named tox\n"
+            },
+            {
+              "type": "text",
+              "text": "Exited with code 1"
+            }
+          ]
+        }
+      ],
+      "provider_tiers": {
+        "default": 20
+      },
+      "client_seconds": 211.52863604947925,
+      "full_workflow_seconds": 219.92797420639545,
+      "network_seconds": 0.6322962567210197,
+      "full_seconds": 220.56027046311647,
+      "cleanup": true,
+      "retention_status": {
+        "no-op": 12,
+        "projected": 8
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 12
+      },
+      "retention_refs": 3,
+      "resource_min_MiB": 1275.0078125,
+      "guard_events": 0,
+      "max_load1": 0.86962890625
+    }
+  ],
+  "summaries": {
+    "full_seconds": {
+      "native": {
+        "n": 5,
+        "median": 226.36140755936503,
+        "min": 202.8975589973852,
+        "max": 255.65267433039844
+      },
+      "rust": {
+        "n": 5,
+        "median": 210.94119643699378,
+        "min": 176.16057279333472,
+        "max": 248.9042224790901
+      }
+    },
+    "client_seconds": {
+      "native": {
+        "n": 5,
+        "median": 217.32257341593504,
+        "min": 193.95729630440474,
+        "max": 246.67209758702666
+      },
+      "rust": {
+        "n": 5,
+        "median": 202.027327273041,
+        "min": 167.31866924278438,
+        "max": 239.89751238189638
+      }
+    },
+    "observed_tokens": {
+      "native": {
+        "n": 5,
+        "median": 391427,
+        "min": 325546,
+        "max": 540225
+      },
+      "rust": {
+        "n": 5,
+        "median": 269063,
+        "min": 225106,
+        "max": 344334
+      }
+    }
+  },
+  "paired": {
+    "full_seconds": {
+      "rust_over_native": [
+        1.1433259438481866,
+        0.8553361937162209,
+        0.8682242096150844,
+        0.8921732289645538,
+        0.8627340630830659
+      ],
+      "median_ratio": 0.8682242096150844,
+      "rust_wins": 4,
+      "one_sided_sign_p": 0.1875
+    },
+    "client_seconds": {
+      "rust_over_native": [
+        1.159120662373988,
+        0.8504992200510583,
+        0.862657257194323,
+        0.8915247198432744,
+        0.8575296440849023
+      ],
+      "median_ratio": 0.862657257194323,
+      "rust_wins": 4,
+      "one_sided_sign_p": 0.1875
+    },
+    "observed_tokens": {
+      "rust_over_native": [
+        1.057712274148661,
+        0.6028548473486878,
+        0.5991462009519016,
+        0.5747060394083409,
+        0.6097477902725716
+      ],
+      "median_ratio": 0.6028548473486878,
+      "rust_wins": 4,
+      "one_sided_sign_p": 0.1875
+    }
+  },
+  "limitations": [
+    "Only one repository and two simple related API features; not broad coding coverage.",
+    "Tasks authored by evaluator after product freeze, not independently commissioned.",
+    "Actual paid request serialization and hidden provider billing/retries are unobserved.",
+    "Small sessions may not trigger auto-compaction or retention; record observed activation, never force it."
+  ],
+  "preparation": {
+    "product_sealed_at": "2026-12-10T15:27:01.124021+00:00",
+    "execution_started_ns": 1796916731260796263,
+    "admission_real_model_calls": 0,
+    "upstream_tests_per_stage": 500
+  },
+  "observed_token_limit": "OpenCode-normalized totals, not raw provider billing; unknown hidden retries remain unknown.",
+  "totals": {
+    "observed_tokens": 3501199,
+    "full_seconds": 2189.2301464900374,
+    "successful_stages": 20
+  },
+  "median_reduction_percent": {
+    "full_seconds": 6.812208533527164,
+    "observed_tokens": 31.2610014127794
+  }
+}

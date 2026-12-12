@@ -1,0 +1,18 @@
+{
+  "schema": "cami-real-episode/1",
+  "id": "fresh-cachetools-batch",
+  "timeout_seconds": 600,
+  "observed_token_budget": 1000000,
+  "turns": [
+    {
+      "id": "turn-1",
+      "task_id": "fresh-cachetools-batch-t1",
+      "prompt": "Implement the requested public API in this cachetools checkout. Preserve existing behavior and any earlier changes in this session. Add focused regression tests and method docstrings. Production edits belong in src/cachetools; test edits may be made under tests. External grading uses the candidate production package with the entire canonical upstream test suite, independently of your test edits. Run relevant tests using the installed environment. Keep the final summary concise.\n\nAdd Cache.get_many(keys, default=None), inherited by cache subclasses. It eagerly returns a list containing the result of self.get(key, default) for each key from keys in iteration order. Preserve duplicate keys, value/default object identity, and existing get semantics including subclass overrides, missing-hook behavior, expiry and eviction-recency effects. Accept arbitrary iterables, including single-use generators, without iterating them twice. Empty input returns an empty list. A missing key yields the supplied default (None when omitted) and must not insert it. Exceptions from iteration or an individual get propagate immediately; do not process later keys. Document the behavior and add regression tests."
+    },
+    {
+      "id": "turn-2",
+      "task_id": "fresh-cachetools-batch-t2",
+      "prompt": "Implement the requested public API in this cachetools checkout. Preserve existing behavior and any earlier changes in this session. Add focused regression tests and method docstrings. Production edits belong in src/cachetools; test edits may be made under tests. External grading uses the candidate production package with the entire canonical upstream test suite, independently of your test edits. Run relevant tests using the installed environment. Keep the final summary concise.\n\nKeep the preceding get_many API and add Cache.pop_many(keys, default=<omitted>), inherited by cache subclasses. It eagerly returns a list from sequentially calling the existing self.pop for each key in iteration order. Preserve duplicates and object identity. With no default argument, call the overridden pop with the key only; the first missing key raises KeyError. With an explicit default (including None), forward it to pop and use its returned value. Earlier removals remain applied when an operation or input iterator raises; later keys must not be processed. Empty input returns an empty list, and one-shot iterables are consumed only once. Preserve all existing pop behavior including subclass overrides, size bookkeeping and expired entries. Document partial progress on exceptions and add focused regression tests."
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "paired": {
+    "time_ratio": {
+      "n": 10,
+      "median": 0.973483957416389,
+      "min": 0.6293734141796008,
+      "max": 1.2188581749417815,
+      "rust_wins": 6,
+      "median_reduction_percent": 2.6516042583610955,
+      "leave_one_repository_out": [
+        {
+          "omitted": "boltons",
+          "median": 0.9196684513393729
+        },
+        {
+          "omitted": "more-itertools",
+          "median": 0.973483957416389
+        },
+        {
+          "omitted": "ordered-set",
+          "median": 0.9224170352820685
+        },
+        {
+          "omitted": "pathspec",
+          "median": 0.973483957416389
+        },
+        {
+          "omitted": "sortedcontainers",
+          "median": 1.0154725557655393
+        }
+      ]
+    },
+    "token_ratio": {
+      "n": 10,
+      "median": 0.8884304926375346,
+      "min": 0.46089404480430013,
+      "max": 1.3733766233766234,
+      "rust_wins": 6,
+      "median_reduction_percent": 11.15695073624654,
+      "leave_one_repository_out": [
+        {
+          "omitted": "boltons",
+          "median": 0.8459288327643247
+        },
+        {
+          "omitted": "more-itertools",
+          "median": 0.8251740832804142
+        },
+        {
+          "omitted": "ordered-set",
+          "median": 0.8884304926375346
+        },
+        {
+          "omitted": "pathspec",
+          "median": 0.8884304926375346
+        },
+        {
+          "omitted": "sortedcontainers",
+          "median": 1.0164022879335688
+        }
+      ]
+    }
+  },
+  "arms": {
+    "native": {
+      "quality_pass": 10,
+      "original_wrapper_quality_pass": 9,
+      "full_seconds": {
+        "n": 10,
+        "median": 97.18168285721913,
+        "min": 64.75658123102039,
+        "max": 140.83953990973532
+      },
+      "tokens": {
+        "n": 10,
+        "median": 110829.0,
+        "min": 44390,
+        "max": 274297
+      },
+      "tool_seconds_sum": {
+        "n": 10,
+        "median": 4.764,
+        "min": 1.434,
+        "max": 60.136
+      },
+      "retention_projected": 0,
+      "compactions": 0,
+      "failed_commands": 7
+    },
+    "rust": {
+      "quality_pass": 10,
+      "original_wrapper_quality_pass": 9,
+      "full_seconds": {
+        "n": 10,
+        "median": 95.77079021790996,
+        "min": 66.18129553925246,
+        "max": 118.63159361388534
+      },
+      "tokens": {
+        "n": 10,
+        "median": 91820.0,
+        "min": 54191,
+        "max": 199881
+      },
+      "tool_seconds_sum": {
+        "n": 10,
+        "median": 3.979,
+        "min": 2.418,
+        "max": 31.677000000000003
+      },
+      "retention_projected": 0,
+      "compactions": 0,
+      "failed_commands": 4
+    }
+  },
+  "total_tokens": 2346325,
+  "wall_minutes_from_product_seal_to_last_finish": 33.291026548544565,
+  "all_semantic_quality_pass": true
+}

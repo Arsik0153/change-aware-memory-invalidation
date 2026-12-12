@@ -1,0 +1,51 @@
+NO-GO for widening
+
+The frozen Click replay reached 69 actual nonmerge transitions and 906
+anchored claims from 453 direct function or method definitions in 16 files.
+There were 179 intervening first-parent merge edges and 249 snapshots.
+Both cached policies matched every full-oracle verdict on all snapshots.
+
+On nonmerge edges there were 32,259 available and 30,255 withheld
+claim-observations per method, including 469 distinct withheld claims.
+All 469 first went stale at merge edges. No nonmerge edge changed the
+availability of an anchored claim. The 469 merge flips affected 442 distinct
+symbols, with 437 flips on typing merge ffeddbaf0c82. Independent Git source
+spot checks cover the typing diff, the new argument on termui.style, and
+removal of ProgressBar.is_fast. The full oracle shares the parser and exact
+syntactic validator with the two policies. Its verdicts test routing agreement.
+
+Nonmerge validator calls were 4,482 file / 100 symbol / 62,514 full.
+Incremental totals were 23,372 / 1,556 / 224,688. All three did 906 cold calls.
+Whole-episode medians over nine rotated rounds were 2,555.330 ms file,
+3,595.442 ms symbol, and 5,573.287 ms full. Symbol was slower than file
+in 9/9 paired episodes. Median paired excess was 1,048.475 ms
+(range 892.902–1,129.602 ms). Median whole-episode symbol serialization
+and SHA-256 took 1,313.773 ms. Parser time was 1,272.803 ms file
+and 1,291.628 ms symbol. Git tree and blob I/O is included and measured
+separately. Whole-blob SHA-1 IDs are provided by immutable Git trees;
+the charged digest comparison is the lookup and equality test, distinct from
+Git I/O. The full oracle reuses a prior AST when a blob stays unchanged.
+
+In the measured episode, 21,816 calls were avoided. Dividing the median
+paired excess by that count gives about 48 us of extra hypothetical validator
+cost per avoided call for break-even, if the added cost is uniform and other
+work is unchanged. The experiment measures in-process revalidation of exact
+syntactic predicates, with an empty application cache at the first queried
+revision, a warm OS page cache, and the parser and helper already launched.
+It has no agent, model, persistence, runtime binding, or token measurements.
+
+This is held out from the audited Packaging cohort. The staged Click
+repository has been used in earlier CAMI work, and this experiment freezes
+a fresh selection rule independent of the Click outcomes. The protocol is a
+bounded external-repository comparison, with a larger anchor cohort, a
+whole-definition AST fingerprint, and cached unavailable results until their
+dependency changes. The audited Packaging policy scheduled repeated checks
+while prior verdicts were unavailable, so call ratios should be read
+within each protocol.
+
+Widening gates passed for minimum sample, oracle agreement, and call
+reduction. They failed for nonmerge staleness changes and end-to-end wall
+time. The corpus was sufficient to run the predeclared design. The merge
+controls and the published audit provide useful evidence of mechanism and
+cost, with the frozen nonmerge window leaving external real-change validation
+unresolved.

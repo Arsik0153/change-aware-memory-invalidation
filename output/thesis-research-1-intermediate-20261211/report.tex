@@ -1,0 +1,197 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.9]{helvet}
+\usepackage{courier}
+\usepackage[margin=25mm,headheight=14pt]{geometry}
+\usepackage{microtype,amsmath,amssymb,booktabs,array,graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,pdfauthor={Sairanbekov Zhanarys},pdftitle={Context Management for LLM Coding Agents with Recoverable Archiving of Tool Outputs}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Thesis Research 1 \textbar\ Intermediate report}
+\fancyhead[R]{\small 2026}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\setlength{\textfloatsep}{12pt}
+\setlength{\intextsep}{10pt}
+\linespread{1.0}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{12pt plus 2pt minus 2pt}{6pt plus 1pt}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{9pt plus 2pt minus 1pt}{4pt plus 1pt}{\normalfont\normalsize\bfseries}}
+\makeatother
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\NA}{\text{N/A}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\Large\bfseries Context Management for LLM Coding Agents\\[3pt]
+with Recoverable Archiving of Tool Outputs\par}
+\vspace{9pt}
+{\large Sairanbekov Zhanarys}\par
+\vspace{4pt}
+Thesis Research 1 --- Intermediate Report\par
+2026
+\end{center}
+\vspace{2pt}
+\begin{abstract}
+This research studies whether a coding agent can use less context without losing the information needed to complete repository tasks. The current prototype combines bounded source retrieval, source-version checks, and verbatim archiving of earlier tool exchanges with recovery on demand. It follows earlier work on selective revalidation of stored repository claims. Three experiments compare the Rust integration with native OpenCode tools. A single three-stage episode reduced full execution time by 20.6\% and observed tokens by 28.6\%. Five paired repeats on another repository produced smaller median time savings and did not meet the predefined consistency criterion. On ten tasks from five repositories, the median paired reductions were 2.7\% in time and 11.2\% in tokens; both directions reversed when one repository was omitted. The implementation is operational, but a general efficiency advantage is not established. The next stage will separate retrieval and archiving effects, evaluate recovery after source changes, and repeat comparisons on untouched tasks.
+\end{abstract}
+
+\section{Research problem and scope}
+A coding agent is a large language model (LLM) that inspects a repository, edits files, and runs commands through tools. Its \emph{active context} is the information sent to the model for its next response. Tool outputs accumulate in that context, although only some earlier source excerpts remain useful. Removing them can reduce repeated input, but may force the agent to read the same files again or leave it without evidence needed later.
+
+The original proposal, \emph{Change-Aware Memory Invalidation for LLM Coding Agents in Evolving Software Repositories}, addressed a related problem: deciding whether stored claims remain valid after code changes. A \emph{claim} is an explicit statement about a repository, such as a function's signature. \emph{Invalidation} withholds a claim whose support is no longer sufficient. The current prototype also controls what source evidence reaches the model and which historical tool outputs remain active. CAMI remains the project identifier. The title above is a working description of the current method, not a change to the registered thesis topic.
+
+The immediate research question is whether bounded retrieval and recoverable archiving reduce total task time and observed token use while preserving task success. Two further questions concern which component produces any saving and whether archived evidence can be recovered without being mistaken for current source.
+
+\subsection{Relation to prior work}
+RepoCoder alternates retrieval and generation for repository-level completion~\cite{repocoder}. CodePlan combines incremental dependency analysis with planning across edits~\cite{codeplan}. MemGPT manages information across memory tiers~\cite{memgpt}, while SWE-agent studies how tool interfaces affect coding behavior~\cite{sweagent}. These studies preclude a novelty claim based on retrieval, incremental analysis, or external memory alone. Anand distinguishes change impact from falsification of a particular claim~\cite{anand}. The proposed contribution is a bounded method and controlled evaluation of source retrieval and recoverable tool history, with explicit version boundaries and complete task-level cost accounting. Its advantage remains an empirical question.
+
+\newpage
+\section{Current method and completed implementation}
+A Rust service provides repository tools to OpenCode, the agent runtime used in the experiments. A JavaScript plugin transforms eligible historical messages before context reaches the model. The service uses the Model Context Protocol (MCP) for structured tool requests and responses. The inspected package version is 0.8.0. Experimental settings and controls are described in Section~\ref{sec:evaluation}.
+
+\subsection{Bounded retrieval and source-version checks}
+The \code{code\_context} tool resolves Python names through supported local imports and re-exports. It prioritizes requested definitions, then adds bounded related definitions, callers, and test references. A \emph{symbol} is a named function, method, or class. Syntax parsing does not execute repository code. Dynamic bindings, external dependencies, and ambiguous definitions can remain unresolved.
+
+The \code{code\_read} tool retrieves known files or line ranges, including batches. Responses identify source files, content hashes, line ranges, and completeness. A \emph{content hash} is a digest used to detect changes in file bytes. Repeated source blocks can share a reference within one response. When output exceeds the requested byte budget, the response exposes omitted content or a continuation. A continuation is a request to resume the same result and is tied to both request arguments and observed source versions.
+
+Requests read the current working tree, including uncommitted changes. Context assembly rechecks observed files before returning and rejects stale continuations. The \code{code\_apply} tool checks an expected hash and a unique replacement target. These operation-level checks do not update previously supplied text or establish semantic equivalence.
+
+\subsection{Recoverable archiving}
+A \emph{tool exchange} consists of a tool call and its result. An \emph{archive} stores an earlier exchange verbatim outside the active context. A \emph{receipt} replaces that exchange in the outgoing context and identifies the archived record. The agent can call \code{code\_history} to retrieve the original arguments and results. Recovery returns a historical observation; it neither reruns the command nor certifies the current contents of the repository.
+
+When eligible tool exchanges from completed user turns exceed 16\,KiB, the plugin replaces older exchanges with receipts after checking that their archive records can be read. The budget counts serialized eligible exchanges and their replacement receipts, not tokens or the whole conversation. User messages, final answers, the current turn, errors, and unsupported message forms are protected. If archive access, permissions, or message checks fail, the plugin preserves the incoming context. OpenCode's stored history is not overwritten.
+
+Archiving controls active-context size rather than invalidating claims by dependency. A file can change while its archived observation remains unchanged. Fresh evidence requires another source read.
+
+\subsection{Earlier revalidation result}
+An earlier Click replay compared rules for selecting claims to check again. Symbol routing responds to changes in the associated definition; file routing responds to file changes. The study followed 906 syntactic claims across 249 repository versions, including 69 transitions to single-parent commits. On those nonmerge transitions, symbol routing reduced validation calls from 4,482 to 100 relative to cached file routing, a 97.8\% reduction. However, median full-episode times were 2.555\,s for file routing and 3.595\,s for symbol routing. Symbol routing lost all nine paired repetitions. Both agreed with the exhaustive validator, but shared its parser and claim definition. No claim first became false on a nonmerge transition. The result establishes routing agreement in this setting, not general stale-claim detection or agent acceleration.
+
+\newpage
+\section{Evaluation design and metric definitions}\label{sec:evaluation}
+The experiments compare complete integrations. The \emph{native} condition uses OpenCode's built-in reading, search, and batching. The \emph{Rust} condition uses replacement source tools and the optional archiving plugin. Both retain shell execution and editing capabilities. Each comparison uses the same repository starting revision, task prompts, model alias \code{gpt-6.1-sol}, high reasoning setting, runtime image, limits, and external grading rules. Each condition starts in a separate workspace and session. The model cannot access reference solutions or external grading answers.
+
+Product artifacts were frozen before execution. In the cachetools and ten-task studies, the product was frozen before task authoring. These are newly authored research tasks, not an independently supplied benchmark. Automatic OpenCode context compaction, which shortens a long conversation, is enabled in both conditions. Its actual activation is reported separately from the configuration.
+
+\subsection{Units, quality, and cost}
+An \emph{episode} is a sequence of tasks in one session and workspace. A \emph{stage} is one task within an episode. A \emph{pair} runs the same task or episode under both conditions. Task success means passing the predefined external checks at the evaluated snapshot. The success rate is passing snapshots divided by all planned evaluated snapshots. A stage pass does not imply correctness beyond those checks.
+
+Full workflow time, $T$, includes per-attempt source setup, startup, model and tool work, snapshot capture, external grading, and cleanup, including measured network setup and cleanup. Shared preparation of the runtime image and product binary is outside this repeated-work measure. Client time is a narrower interval and is not substituted for $T$.
+
+Observed token use, $U$, sums nonoverlapping fields exposed by the pinned OpenCode normalizer. For each unique assistant message $a\in A$, $I_a$, $O_a$, and $R_a$ count uncached input, output, and reasoning tokens; $C^{\mathrm{read}}_a$ and $C^{\mathrm{write}}_a$ count cache reads and writes:
+\begin{equation}
+ U=\sum_{a\in A}(I_a+O_a+R_a+C^{\mathrm{read}}_a+C^{\mathrm{write}}_a),
+\end{equation}
+Each message identifier is counted once; context sent again in a later request is counted again. This measure is neither monetary cost nor tokens attributable only to tools. Hidden provider retries and a complete billing record are unavailable.
+
+For pair $i$ and cost $X$, define $r_i=X_{i,\mathrm{Rust}}/X_{i,\mathrm{native}}$. A ratio below one favors Rust. The ten-task study reports $100[1-\operatorname{median}_i(r_i)]$. The cachetools study first divides the Rust median by the native median, then subtracts that ratio from one and multiplies by 100. These summaries are not interchangeable. Win counts use all planned pairs, including unfavorable outcomes.
+
+\subsection{Coverage is not an unqualified synonym for recall}
+For claim revalidation, let $C$ be the admitted claim--transition observations, $F\subseteq C$ the independently established false claims, $S\subseteq C$ the selected claims, and $W\subseteq C$ those withheld because evidence is insufficient. Then
+\begin{equation}
+ \text{selection recall}=\frac{|F\cap S|}{|F|},\qquad
+ \text{uncertainty rate}=\frac{|W|}{|C|}.
+\end{equation}
+Recall measures how many false claims the selector finds. The uncertainty rate measures abstention across the entire admitted cohort. It is the quantity earlier called uncertainty coverage. Uncertain ground-truth labels remain in the cohort count but are excluded from binary truth metrics. A zero denominator is reported as N/A. Statistical interval coverage has a third meaning: intervals containing a known parameter divided by all intervals returned in a simulation. None of these measures is context-retrieval recall. The evaluated agent tasks have no complete labeled set of required source fragments, so retrieval recall is not measured. The report therefore uses named metrics rather than the word ``coverage'' alone.
+
+\newpage
+\section{Experimental results}
+Table~\ref{tab:studies} separates studies with different workloads, repetition structures, and statistical summaries. Percentages describe observed costs rather than a general production benefit.
+
+\begin{table}[h]
+\centering\small
+\caption{Agent experiments. N: native; R: Rust. Savings use the summary specified in the final column. Stage counts include both conditions.}
+\label{tab:studies}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{31mm}p{30mm}rrp{34mm}@{}}
+\toprule
+Study & Evaluated sample & Time saving & Token saving & Summary \\
+\midrule
+Requests & 1 pair; 6/6 stages & 20.6\% & 28.6\% & Single episode ratio \\
+cachetools & 5 pairs; 20/20 stages & 6.8\% & 31.3\% & Ratio of medians \\
+Five repositories & 10 pairs; 20/20 tasks & 2.7\% & 11.2\% & Median paired ratio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Single episode and repeated workload}
+The three-stage Requests episode took 680.812\,s for native and 540.812\,s for Rust, with 698,408 and 498,977 observed tokens. Both passed all cumulative snapshots. Each used 91, 182, or 273 cumulative assertions and two upstream tests, rather than a full suite. Native ran first, with one attempt per condition. Rust recorded 15 context projections and two archive references, but no recovery calls. This demonstrates archiving activation, not recovery utility. A previous incomplete pair remains separately recorded and is not pooled here.
+
+The cachetools study repeated a two-stage episode five times per condition with alternating order. Median full time was 226.4\,s for native and 210.9\,s for Rust; median token use was 391,427 and 269,063. All 20 stages passed 500 upstream tests per stage and 44 or 98 cumulative external assertions. Rust used less time and fewer tokens in four of five pairs. The predefined criterion required five wins for both metrics. The one-sided sign-test value for four wins was $p=0.1875$ for each metric, so that criterion was not met. Five repeats of one workload do not supply five independent repository samples.
+
+\subsection{Ten tasks across five repositories}
+The latest study used two tasks each from more-itertools, boltons, sortedcontainers, ordered-set, and pathspec. Each condition ran each task once. Both passed 10/10 tasks after the disclosed grading correction on page~\pageref{sec:limits}. Rust won six pairs on time and six on tokens. Figure~\ref{fig:ratios} shows the variation rather than only the aggregate. Neither archiving nor automatic compaction activated in this study.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/paired-ratios.pdf}
+\caption{Rust/native cost ratios for all ten tasks. Values below 1 favor Rust. Each row is one pair, without repeated trials; the points are observations, not estimates with confidence intervals. Source: author's experimental measurements.}
+\label{fig:ratios}
+\end{figure}
+
+\newpage
+\section{Interpretation and limitations}\label{sec:limits}
+The latest comparison does not establish a stable efficiency advantage. Its median paired ratios are 0.9735 for time and 0.8884 for tokens. Omitting sortedcontainers changes them to 1.0155 and 1.0164, respectively. This leave-one-repository-out calculation tests sensitivity to sample composition; it is not a confidence interval or a reason to discard that repository. All ten tasks remain in the main result.
+
+\subsection{Grading correction and experimental control}
+The ten-task study had a preparation error. Two assertions were added while the grader was being admitted, before model execution, but its wrapper retained an expected count of 18 instead of 20. Both boltons-slug-limit solutions passed the frozen grader's 20 assertions and 33 upstream tests, yet the wrapper marked them unsuccessful. The series stopped after 12 attempts. A separate recheck of all ten starting snapshots and reference solutions identified the count mismatch, and a recorded amendment allowed only the eight remaining planned attempts.
+
+The original labels, grader outputs, and corrected labels are preserved. No model attempt was rerun, and product code, prompts, and graders stayed unchanged after the original freeze. Corrected quality is 10/10 per condition; original wrapper labels were 9/10. The post-start amendment means this is a diagnostic study with a disclosed correction, not an uninterrupted confirmatory experiment. All four Rust losses occurred in the continuation after the pause. Task difficulty, execution phase, and provider variability cannot be separated from these observations.
+
+Pairs ran concurrently on a shared server. Only selected upstream tests and external task checks were evaluated in this study, rather than every repository's complete suite. Two attempt-level outer timestamps are missing after the controller stop; saved internal durations and separate network timings support their cost totals. No timestamps were imputed. Failed commands remain in time and token accounting.
+
+\subsection{What the failures suggest}
+The largest time loss was pathspec-tree-subdir: Rust took 118.6\,s versus 97.3\,s and used 34.1\% more tokens. One missing path caused a five-part batch read to fail as a whole. The agent then searched and read again. It made 16 model calls versus nine, although summed tool duration was lower, 3.2\,s versus 5.1\,s. Tool execution speed alone therefore does not explain the session cost.
+
+For mi-interleave-fill, Rust used 37.3\% more tokens and 20.5\% more time. A repository instruction file occupied 18,773 bytes of a 23,000-byte read budget, deferring four source fragments to another request. In ordered-move-end, the agent instead wrote an incorrect test and repaired it. These traces suggest separate hypotheses about batch error handling, output allocation, and model variability. One run cannot establish how much each event caused the observed loss.
+
+The next implementation changes should return successful batch items alongside explicit item errors and expose deferred ranges under the output budget. Repository instructions must remain available. A comparison on fresh tasks must test whether those changes reduce model calls and total cost. Faster parsing would not by itself address the additional model interactions seen here.
+
+\subsection{Limits of the present evidence}
+The comparison bundles source retrieval, output formatting, and archiving. It cannot attribute savings to one component or to the Rust language. The ten-task workload never exercised archiving. The Requests episode exercised archiving but not recovery. No result establishes safe use of historical evidence after source changes, complete context-retrieval recall, or equivalence of final program behavior beyond the external checks. The twofold engineering target for both time and tool-attributable tokens remains unproven. Current token telemetry also cannot support a monetary-savings claim.
+
+\newpage
+\section{Next experiments and thesis schedule}
+The next study will isolate the mechanisms before expanding claims about usefulness. It will compare native OpenCode, replacement source tools without archiving, and the same tools with archiving. A fixed cohort of multi-turn tasks will include later requests that need earlier evidence, both before and after the relevant file changes. External checks will distinguish successful historical recovery from use of stale source as current evidence.
+
+For recovery, the planned denominator is all predefined episodes requiring an archived exchange, including episodes where the agent never requests it. Recovery success will require both access to the correct historical content and completion of the later task. The study will separately count obsolete content used as current evidence. These definitions prevent a high success rate obtained by counting only successful recovery calls.
+
+All conditions will use the same model settings, task budgets, starting revisions, and grading rules. Task authoring, grader admission, and artifact freezing will finish in that order. Repository-level development and evaluation splits will prevent tuning on the final task set. New repeated pairs will use balanced order, and all failures will remain in the results. Cost will include archiving, recovery, rereading, and verification. Component timings will supplement the full workflow measure. Sample size will be fixed from pilot variability and the available budget before final execution.
+
+\begin{table}[h]
+\centering\small
+\caption{Revised research schedule. These are project targets, not confirmed administrative deadlines.}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{29mm}>{\raggedright\arraybackslash}p{125mm}@{}}
+\toprule
+Period & Work and completion condition \\
+\midrule
+Through Jan. 2027 & Finalize method scope, batch-read behavior, archive semantics, and metric definitions. Deliver a stable design and reproducible development evaluation. \\
+Feb. 2027 & Complete component ablations and recovery-after-change tasks. Admit external graders and freeze the final protocol before evaluation runs. \\
+Mar. 2027 & Execute the frozen study, analyze failures and repository-level variation, and prepare the reproducibility package and thesis draft. \\
+Apr. 2027 & Complete the research. Submit and revise the draft with the advisor, then prepare for defense within the university's confirmed schedule. \\
+May--June 2027 & Defend the thesis within the university's confirmed schedule. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The current semester targets method design and efficiency evaluation. The next milestone is a controlled comparison that tests recovery and separates archiving from source retrieval. Research completion, draft submission and revision, and defense preparation are planned for April 2027. The defense is planned for May--June 2027.
+
+\begingroup
+\small
+\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}
+\bibitem{repocoder} F. Zhang et al. ``RepoCoder: Repository-Level Code Completion Through Iterative Retrieval and Generation.'' \emph{EMNLP}, pp. 2471--2484, 2023. \href{https://aclanthology.org/2023.emnlp-main.151/}{doi:10.18653/v1/2023.emnlp-main.151}.
+\bibitem{codeplan} R. Bairi et al. ``CodePlan: Repository-level Coding using LLMs and Planning.'' arXiv:2309.12499, 2023. \url{https://arxiv.org/abs/2309.12499}.
+\bibitem{memgpt} C. Packer et al. ``MemGPT: Towards LLMs as Operating Systems.'' arXiv:2310.08560, 2023, revised 2024. \url{https://arxiv.org/abs/2310.08560}.
+\bibitem{sweagent} J. Yang et al. ``SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering.'' arXiv:2405.15793, 2024. \url{https://arxiv.org/abs/2405.15793}.
+\bibitem{anand} A. Anand. ``Impact Is Not Invalidation: Ask About the Claim, Not the Diff.'' arXiv:2609.25130, preprint, 2026. \url{https://arxiv.org/abs/2609.25130}.
+\end{thebibliography}
+\endgroup
+\end{document}

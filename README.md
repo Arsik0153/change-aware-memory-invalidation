@@ -6,6 +6,20 @@ Ongoing Rust/OpenCode development follows the [working manifest](docs/working_ma
 and [continuation guide](docs/continuation_2026-12-09_ru.md), including the twofold
 speed/token goal, honest comparisons, agent roles, and server resource limits.
 
+## Rust tools for OpenCode · 11 December 2026
+
+The [six-page research report](output/thesis-research-1-intermediate-20261211/report.pdf)
+and [supporting data](output/thesis-research-1-intermediate-20261211/README.md)
+cover three distinct comparisons. The twofold speed and token goal remains open.
+
+- [Requests](reports/rust-tools-retention-completion-20261210-v2/REPORT.md) completed one three-stage pair. See the [integrity review](output/benchmark-integrity-review-20261210/REVIEW.md).
+- [cachetools](reports/rust-tools-fresh-small-20261210/REPORT.md) completed five pairs and missed the predefined consistency criterion.
+- [Ten tasks across five repositories](reports/rust-tools-diverse-hour-20261211/parent-final/REPORT.md) passed for both variants after correcting a grader count. Median paired reductions were 2.7% in time and 11.2% in tokens. Both reversed when sortedcontainers was omitted. The [initial stop](reports/rust-tools-diverse-hour-20261211/REPORT.md), [amendment](reports/rust-tools-diverse-hour-20261211/parent-final/amendment.json) and [loss analysis](reports/rust-tools-diverse-hour-20261211/loss-analysis/ANALYSIS.md) document the limitations.
+
+The December study scripts in `experiments/rust-tools-*` are archived with their original hashes.
+Their absolute paths refer to the study machine. Upstream checkouts, generated copies
+and raw sessions remain local. The bundled report data supports offline recalculation.
+
 ## Find definitions in the worktree or a Git revision
 
 ```bash

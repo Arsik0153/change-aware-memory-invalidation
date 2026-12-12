@@ -1,0 +1,48 @@
+{
+  "diverse": {
+    "time_ratio": {
+      "median": 0.973483957416389,
+      "reduction_percent": 2.6516042583610955,
+      "rust_wins": 6,
+      "without_sortedcontainers": 1.0154725557655393
+    },
+    "token_ratio": {
+      "median": 0.8884304926375346,
+      "reduction_percent": 11.15695073624654,
+      "rust_wins": 6,
+      "without_sortedcontainers": 1.0164022879335688
+    }
+  },
+  "cachetools": {
+    "full_seconds": {
+      "native_median": 226.36140755936503,
+      "rust_median": 210.94119643699378,
+      "reduction_percent": 6.812208533527164,
+      "rust_wins": 4
+    },
+    "observed_tokens": {
+      "native_median": 391427,
+      "rust_median": 269063,
+      "reduction_percent": 31.2610014127794,
+      "rust_wins": 4
+    }
+  },
+  "requests": {
+    "full_arm_with_network_seconds": {
+      "native": 680.8121826257557,
+      "rust": 540.8121388675645,
+      "reduction_percent": 20.563680752338943
+    },
+    "observed_tokens": {
+      "native": 698408,
+      "rust": 498977,
+      "reduction_percent": 28.555085279664606
+    }
+  },
+  "click": {
+    "file": 2555.330329,
+    "symbol": 3595.442287,
+    "full": 5573.287077
+  },
+  "verification": "Bundled numeric receipts recomputed; no new model or timing runs."
+}

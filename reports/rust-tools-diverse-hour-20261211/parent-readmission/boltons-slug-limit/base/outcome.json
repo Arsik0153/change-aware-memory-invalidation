@@ -1,0 +1,62 @@
+{
+  "id": "boltons-slug-limit",
+  "label": "base",
+  "grader_sha256": "6c07633288c378ed6f8757b33bf911ae15c70e4aa3fe49dc1872e0727158a4e8",
+  "outcome": {
+    "quality": false,
+    "acceptance": false,
+    "imported_source": "/workspace/boltons/__init__.py",
+    "acceptance_error": "TypeError: slugify() got an unexpected keyword argument 'max_length'",
+    "acceptance_checks_executed": 0,
+    "regression": {
+      "returncode": 0,
+      "counts": {
+        "collected": 33,
+        "executed": 33,
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "nodeids": [
+        "tests/test_strutils.py::test_strip_ansi",
+        "tests/test_strutils.py::test_asciify",
+        "tests/test_strutils.py::test_indent",
+        "tests/test_strutils.py::test_iter_splitlines_unicode_line_endings[\\u2028]",
+        "tests/test_strutils.py::test_iter_splitlines_unicode_line_endings[\\u2029]",
+        "tests/test_strutils.py::test_iter_splitlines_preserves_numbers_after_spaces",
+        "tests/test_strutils.py::test_indent_unicode_line_endings",
+        "tests/test_strutils.py::test_is_uuid",
+        "tests/test_strutils.py::test_parse_int_list",
+        "tests/test_strutils.py::test_format_int_list",
+        "tests/test_strutils.py::TestMultiReplace::test_shortcut_function",
+        "tests/test_strutils.py::TestMultiReplace::test_simple_substitutions",
+        "tests/test_strutils.py::TestMultiReplace::test_sub_with_compiled_regex",
+        "tests/test_strutils.py::TestMultiReplace::test_sub_with_list",
+        "tests/test_strutils.py::TestMultiReplace::test_sub_with_regex",
+        "tests/test_strutils.py::TestMultiReplace::test_substitutions_in_word",
+        "tests/test_strutils.py::TestMultiReplace::test_substitutions_with_regex_chars",
+        "tests/test_strutils.py::test_human_readable_list",
+        "tests/test_strutils.py::test_human_readable_list_type_annotations",
+        "tests/test_strutils.py::test_roundzip",
+        "tests/test_strutils.py::test_bytes2human",
+        "tests/test_strutils.py::test_singularize_double_s",
+        "tests/test_strutils.py::test_pluralize_x",
+        "tests/test_strutils.py::test_pluralize_z",
+        "tests/test_strutils.py::test_multi_replace_empty_mapping",
+        "tests/test_strutils.py::test_multi_replace_compiled_flags",
+        "tests/test_strutils.py::test_slugify_backslash",
+        "tests/test_strutils.py::test_strip_ansi_non_utf8_bytes",
+        "tests/test_strutils.py::test_html2text_trailing_ampersand",
+        "tests/test_strutils.py::test_gunzip_bytes_multi_member",
+        "tests/test_strutils.py::test_ellipsize",
+        "tests/test_strutils.py::test_args2sh_sep",
+        "tests/test_strutils.py::test_args2cmd_sep"
+      ],
+      "output": ".................................                                        [100%]\n33 passed in 0.12s\n"
+    }
+  },
+  "frozen_expected_acceptance_checks": 18
+}

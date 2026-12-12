@@ -1,0 +1,12 @@
+[
+  {
+    "step": "host pytest probe",
+    "reason": "host has no python alias and no python3 pytest; use pinned offline Docker runtime for admission",
+    "paid_attempts": 0
+  },
+  {
+    "step": "initial offline canonical regression",
+    "reason": "One Windows-only case-insensitive-root test skips on Linux. Excluded by exact name prospectively before paid execution; preserve first admission.",
+    "paid_attempts": 0
+  }
+]

@@ -1,0 +1,915 @@
+{
+  "schema": "cami-diverse-hour-verification/1",
+  "created_at": "2026-12-11T12:20:10.566514+00:00",
+  "frozen_integrity": true,
+  "checks": [
+    {
+      "id": "01-pathspec-copy-native",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    },
+    {
+      "id": "01-pathspec-copy-rust",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    },
+    {
+      "id": "02-sorted-rename-key-rust",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    },
+    {
+      "id": "02-sorted-rename-key-native",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    },
+    {
+      "id": "03-mi-split-empty-native",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    },
+    {
+      "id": "03-mi-split-empty-rust",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    },
+    {
+      "id": "04-sorted-count-range-rust",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    },
+    {
+      "id": "04-sorted-count-range-native",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    },
+    {
+      "id": "05-boltons-slug-limit-native",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    },
+    {
+      "id": "05-boltons-slug-limit-rust",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    },
+    {
+      "id": "06-ordered-pop-index-rust",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    },
+    {
+      "id": "06-ordered-pop-index-native",
+      "usage_reconciled": true,
+      "exact_prompt": true,
+      "snapshot": true,
+      "cleanup": true,
+      "regression_nodeids": true,
+      "regression_counts": true
+    }
+  ],
+  "all_completed_checks_pass": true,
+  "preflight": {
+    "passed": true,
+    "real_model_calls": 0,
+    "protocol_sha256": "c9a504842f8a60d85678873d94a283668820ab90e33a0f8a053615741503fb38"
+  },
+  "admission_records": 20,
+  "grade_and_product_unchanged": true,
+  "new_model_calls_from_this_audit": 0,
+  "supplement": {
+    "created_at": "2026-12-11T12:20:19.692896+00:00",
+    "method": "Post-freeze read-only verification supplement; frozen grading, primary metric and schedule unchanged.",
+    "script_sha256": "bed311493f93f00a525f9da19bac661097e57202f658157b15210107da52e6e0",
+    "all_models_and_efforts_exact": true,
+    "retention_status_counts": {
+      "no-op": 54
+    },
+    "retention_reasons": {
+      "no closed previous user turn": 54
+    },
+    "compaction_summary_messages": {
+      "native": 0,
+      "rust": 0
+    },
+    "checks": [
+      {
+        "id": "01-pathspec-copy-native",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 12,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-b715c186e1b74b70965249922c9ffa71",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-15e51d27f4b14c3dad4f76a3e534e5a4",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-15e51d27f4b14c3dad4f76a3e534e5a4",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {},
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "4e5ae99af91b32aeea8238161bf164675d996235615782252bcbd0b30697bd74",
+          "result.json": "772ad48aa0785d0d737e7a131b2c308ac904013880498a9dd8075f8bbb48c434",
+          "episode/1/capture.json": "5c4f51e1c22cc5c809371e6a0af56aaff1b495236896eaabf835a58e554a6a31",
+          "evidence/messages.json": "e77502e6360cc6ff634357518c46bd70f2a24d2c4d684f48569a2eb0407de4ae",
+          "evidence/session.json": "f1cb17cf2cc5aef7a4a5d569063e44e31c188804973dd062373d5bef5ec13a1f"
+        }
+      },
+      {
+        "id": "01-pathspec-copy-rust",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 10,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-052916cf087e47588e18d6198386f9dc",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-ecec641a98884aeaa2b163fcfa621ce4",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-ecec641a98884aeaa2b163fcfa621ce4",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {
+          "no-op": 10
+        },
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "2f559c58340251eed00057be5e8c6654b0890c80e1bbac9d714cb9504693d66b",
+          "result.json": "86d1c79bc0c04cbf9758d2ac4062c781c7015cfc2620493a2d5533c6f69cc782",
+          "episode/1/capture.json": "e2bc38897680cd25ac8326fc8663438cbe173936b5dc81411284021c4ab54d83",
+          "evidence/messages.json": "c62d0e78ab4ff0ca82322d17d91c1fbc3c74f529d20ec9c8aab95050987990a1",
+          "evidence/session.json": "3eefcddd93a9d1e2b170d44f33ca1b99c00791947277f7fce00760b6811fdda3"
+        }
+      },
+      {
+        "id": "02-sorted-rename-key-rust",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 8,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-af099a07ef0840c582ffa780f1fdfa59",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-d850f95e412c40ab9a0cd60a1ca93ff6",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-d850f95e412c40ab9a0cd60a1ca93ff6",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {
+          "no-op": 8
+        },
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "ecd82a133cee5c850d3af2fbe4e16ef935b909e8f6b2a2c85976a8e1bed88195",
+          "result.json": "2ba1849b18fde8f72501f2850d58ecdbb6e4877d80e3606d2f10d524d38e72f9",
+          "episode/1/capture.json": "4b35215fc1e488a0d670e41df72effdf1206f0ee8cf68ded9e31de46ebaec1dc",
+          "evidence/messages.json": "de1467dfdcc9794617a9c9cf349fd411b212b04ba709e0aed96c6056f283c940",
+          "evidence/session.json": "1070fe84977ce48db40faa5329beaa88bda1a5cf85c27afbe3e73d384e791769"
+        }
+      },
+      {
+        "id": "02-sorted-rename-key-native",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 9,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-2e091094c9d04baca176e291f2004569",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-1211848366314ad496ff97a5a1754548",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-1211848366314ad496ff97a5a1754548",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {},
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "4417f474b6a992af64844a9adc0383a763313c154d4e72d2a0fffca3f5bd07a2",
+          "result.json": "0dc1b543287fb53d1acd610fa50807a941696654edbd729616e10b4f0eb46b08",
+          "episode/1/capture.json": "d175a6cd5649a76d649031449b169fd81e0b12d00d0bc52beaffeaee8fe7a246",
+          "evidence/messages.json": "52deabe0cc279d6583de61a285fb1fcc4c1595e9b6fabb0c00c1e7dc3322dbd2",
+          "evidence/session.json": "81139fda62e3f1c611ff002b23156b67f8d7c2c0e79d31ad7c9e0127de20a41a"
+        }
+      },
+      {
+        "id": "03-mi-split-empty-native",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 9,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-9f4998bb3efc4b65b62d289a01023c22",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-97db113ef66e42eb862f22da7a7340c3",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-97db113ef66e42eb862f22da7a7340c3",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {},
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "fa6b1e82dade215b9d86b0b86232057017413df3626c953e08696009895eef00",
+          "result.json": "753034aa660b0c75adc1c0b8a984b7222dd3f62182b9dc382e3c74401a7cde9c",
+          "episode/1/capture.json": "c3cc30e0f8a619c10997d30c03538efc20f48d50d4ad9548f53ee8206203409a",
+          "evidence/messages.json": "5e0f3424ad255881d15b74bfcc9b8201da7a801d58b5f838c98072bcbad0052b",
+          "evidence/session.json": "73001505a4230476e33be6f6ad0bb33ff1a37481c47613a05e7ae65c23ff07f2"
+        }
+      },
+      {
+        "id": "03-mi-split-empty-rust",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 10,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-b2c7e6210dab4d12abcd6426acf6bfdf",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-f4ef973b60e14175b5f7e997a81410ae",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-f4ef973b60e14175b5f7e997a81410ae",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {
+          "no-op": 10
+        },
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "566f0626fe25f50a06d8882ff5ae5d27353fdfe5d729ce4e7e69408c54930171",
+          "result.json": "362fe9fc7929989394d703f5b3df1e29e7036d401779b3b71596aa245411961a",
+          "episode/1/capture.json": "11ee4b73028506a5926a4f33a83a50af370fdb90e13c931a4bd7083ea412660c",
+          "evidence/messages.json": "0d07bb97951c6bfb4e1b95e97e496776d5be0f0f536eac04388bb71e155be6a9",
+          "evidence/session.json": "bf1a2afc00d2c0ac23881699d79647b4abc3ec4d511916bc723b109852fa2f45"
+        }
+      },
+      {
+        "id": "04-sorted-count-range-rust",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 7,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-0383ae946a7a4d009746b93509e3b73d",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-47a6ae55c9cf4d4788b5e2be6977e8ca",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-47a6ae55c9cf4d4788b5e2be6977e8ca",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {
+          "no-op": 7
+        },
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "2e71ea6585d1af965ed26f95f8b3f14b223015aa97a62551f7c4d921a6628030",
+          "result.json": "9adb92e10b2b53bc7cdd4bff526da20141479039794be4959cc2968e561ff081",
+          "episode/1/capture.json": "06c0168fe7b76ca200f54ee1c1b228b0d6ad0db5ca79d6c938a93cb762bfbae3",
+          "evidence/messages.json": "8c4778202fb8fd71a7651d73a1219086f79c47a8a513c473671831623ee559c4",
+          "evidence/session.json": "edc5928f5dd5a850f97200e9c8233fedf173e195f08c3c74fa1b313c224cd638"
+        }
+      },
+      {
+        "id": "04-sorted-count-range-native",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 9,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-7545035921214a60a44c8a39c7a7b89b",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-7c5377d6a85e49f4a2850a97e79b1a1e",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-7c5377d6a85e49f4a2850a97e79b1a1e",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {},
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "da2be58ca8ef4bc1b27a931988db3cc58be576c1c874a8c13627d5e193d82bb2",
+          "result.json": "18c6342b5e9577fe1698c40dc9ea5106510341c2537f0080d4dab9381e325deb",
+          "episode/1/capture.json": "d6e5b82fef7f5f48846b034ad7c784806a81df0a7e8fd08356dd6c94541eb1f6",
+          "evidence/messages.json": "261241b95c1977d1e9b98d5133c711276668f14816a6b0aea765a076c926cf2f",
+          "evidence/session.json": "a0ecad7c7cff4cee533e113f7be030bcf72bf03de8c47d39b88c785ca61fd3e0"
+        }
+      },
+      {
+        "id": "05-boltons-slug-limit-native",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 9,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-f74f0a1e164449959fc7b8135428ce83",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-50799f0934ec4fc9b2f021ac780d88f4",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-50799f0934ec4fc9b2f021ac780d88f4",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {},
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "8ef8687979ffd5a993d53956e99d5c6b057a550750372a8fd1fd0cda23e9acc6",
+          "result.json": "56830571b55bca83b208fac1c0b4d5b8a5049401b51693ee5a5a0d44b91d402c",
+          "episode/1/capture.json": "ceeb589be183e93d7994ef32ed9e72902c47e4daa041b452fe10bab2e22c5371",
+          "evidence/messages.json": "c0aaa1341a725ad63e7b760a764bdf24478ea25e0a438bdb15d54fe484b4088b",
+          "evidence/session.json": "7c6cb0c29bee7c898fb0fbbef26ecb921f4391efaea62455f1ca974ba46b4333"
+        }
+      },
+      {
+        "id": "05-boltons-slug-limit-rust",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 9,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-28e5398f85d04c5cbbbb67e395640d59",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-da1d9904c77544caa5ade7ff5c8a0748",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-da1d9904c77544caa5ade7ff5c8a0748",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {
+          "no-op": 9
+        },
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "180767fb9ac1c4e5636bd40c2587537dd42b80669669572a3249e37d3c5b402a",
+          "result.json": "93c9116f22c2de342b1cbbb0d88d722fa8c6cc257b0e7a61f96c27e06c118af1",
+          "episode/1/capture.json": "d16bd720e95f362642f0232d82407b50eff67be4548d5c8dbbfe0b86dbbf28b1",
+          "evidence/messages.json": "0c2ecc11534ffd62faeb46f416fbbac540df992553a7deebf70fc9586e1941ae",
+          "evidence/session.json": "e8d5d7d1808e8a32f084fc96022e2c57cb8e8f02d36462aadca61e5e58c96a29"
+        }
+      },
+      {
+        "id": "06-ordered-pop-index-rust",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 10,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-2fb2024405424e57bbdd470097c06341",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-0c2a53a7fadf40ce9586b9ba883f4149",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-0c2a53a7fadf40ce9586b9ba883f4149",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {
+          "no-op": 10
+        },
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "f141793cb938748486097b2bf6603ccf38aabbb79c9a26991f5c0a9669a408e3",
+          "result.json": "8c41aa8bc746e3b7fcd0045bb1bc09f4b47c1700c58f7e02d7c80433c369977d",
+          "episode/1/capture.json": "acb92910657220ec7041d68c61c1fd9fad2be9ccb7282cb8fc11f9db3f90db74",
+          "evidence/messages.json": "06673e172d3eb43715310fddfda4e2c9a7a720af11cafa31477abd64cab3cca1",
+          "evidence/session.json": "a001ed9cce1d500c7975902238f2ddaa2899a3eb29f2f2b9943abbcc2a63027a"
+        }
+      },
+      {
+        "id": "06-ordered-pop-index-native",
+        "assistant_model_effort_exact": true,
+        "binding_model": {
+          "id": "gpt-6.1-sol",
+          "providerID": "openai",
+          "variant": "high"
+        },
+        "assistant_messages": 11,
+        "owned_resources": [
+          {
+            "kind": "container",
+            "name": "cami-rust-dev-18da71d5f151442ea6d21daf567764ed",
+            "absent": true
+          },
+          {
+            "kind": "container",
+            "name": "cami-selective-proxy-4d05682650a94131aa26d84d9c29ea1d",
+            "absent": true
+          },
+          {
+            "kind": "network",
+            "name": "cami-selective-owned-4d05682650a94131aa26d84d9c29ea1d",
+            "absent": true
+          }
+        ],
+        "retention_status_counts": {},
+        "compaction_summary_messages": 0,
+        "full_workflow_snapshot_sha256": {
+          "timing.json": "84bedde7472f62cec362db7b1312226cb74ee25adc9c40d2665ebc73d0b1dbdf",
+          "result.json": "854b672f0448c3ef3de97e73c5d14a203b2c5542adc315f3d981d3e70c9ae518",
+          "episode/1/capture.json": "d8ab1ee44c2986b51c7e296793bd825214cbbe020c7a6c260b28f7c682b8c27f",
+          "evidence/messages.json": "5b35157e28b26f06792ba2c5530e0179300d2bf51e0454a819c01e47fbf0f3d5",
+          "evidence/session.json": "519f2f3a13a89655653949342f6a0c47d488e234c32968914f2e0c0f8fb50da4"
+        }
+      }
+    ],
+    "references": [
+      {
+        "task_id": "mi-split-empty",
+        "unchanged": true
+      },
+      {
+        "task_id": "mi-interleave-fill",
+        "unchanged": true
+      },
+      {
+        "task_id": "boltons-path-snapshot",
+        "unchanged": true
+      },
+      {
+        "task_id": "boltons-slug-limit",
+        "unchanged": true
+      },
+      {
+        "task_id": "sorted-count-range",
+        "unchanged": true
+      },
+      {
+        "task_id": "sorted-rename-key",
+        "unchanged": true
+      },
+      {
+        "task_id": "ordered-pop-index",
+        "unchanged": true
+      },
+      {
+        "task_id": "ordered-move-end",
+        "unchanged": true
+      },
+      {
+        "task_id": "pathspec-tree-subdir",
+        "unchanged": true
+      },
+      {
+        "task_id": "pathspec-copy",
+        "unchanged": true
+      }
+    ],
+    "all_owned_resources_absent": true,
+    "phase_medians_by_arm": {
+      "native": {
+        "source_copy_and_git_seconds": 0.09723529033362865,
+        "container_launch_seconds": 0.24006054317578673,
+        "credential_transfer_seconds": 0.8010527407750487,
+        "worker_inclusive_seconds": 104.90040733618662,
+        "container_cleanup_seconds": 0.14627539832144976,
+        "startup_seconds": 1.7587129604071379,
+        "agent_interval_seconds": 102.64387617213652,
+        "server_cleanup_seconds": 0.11744362721219659,
+        "episode_finalization_and_grading_seconds": 1.444895014166832
+      },
+      "rust": {
+        "source_copy_and_git_seconds": 0.07873498927801847,
+        "container_launch_seconds": 0.22758021345362067,
+        "credential_transfer_seconds": 0.8304411307908595,
+        "worker_inclusive_seconds": 92.19878418603912,
+        "container_cleanup_seconds": 0.2294740155339241,
+        "startup_seconds": 1.8917478355579078,
+        "agent_interval_seconds": 89.7958657531999,
+        "server_cleanup_seconds": 0.13184420065954328,
+        "episode_finalization_and_grading_seconds": 1.490795989986509
+      }
+    },
+    "cgroup_records": [
+      {
+        "id": "01-pathspec-copy-native",
+        "cpu_seconds": 8.508437,
+        "throttled_seconds": 0.476483,
+        "memory_peak_bytes": "285372416",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      },
+      {
+        "id": "01-pathspec-copy-rust",
+        "cpu_seconds": 7.11187,
+        "throttled_seconds": 0.190455,
+        "memory_peak_bytes": "304766976",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      },
+      {
+        "id": "02-sorted-rename-key-rust",
+        "cpu_seconds": 9.584128,
+        "throttled_seconds": 0.165454,
+        "memory_peak_bytes": "294232064",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      },
+      {
+        "id": "02-sorted-rename-key-native",
+        "cpu_seconds": 8.278308,
+        "throttled_seconds": 0.480463,
+        "memory_peak_bytes": "275865600",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      },
+      {
+        "id": "03-mi-split-empty-native",
+        "cpu_seconds": 56.364384,
+        "throttled_seconds": 4.583721,
+        "memory_peak_bytes": "452440064",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      },
+      {
+        "id": "03-mi-split-empty-rust",
+        "cpu_seconds": 27.834179,
+        "throttled_seconds": 0.265319,
+        "memory_peak_bytes": "424206336",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      },
+      {
+        "id": "04-sorted-count-range-rust",
+        "cpu_seconds": 7.087844,
+        "throttled_seconds": 0.128531,
+        "memory_peak_bytes": "288026624",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      },
+      {
+        "id": "04-sorted-count-range-native",
+        "cpu_seconds": 11.092072,
+        "throttled_seconds": 0.461236,
+        "memory_peak_bytes": "390410240",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      },
+      {
+        "id": "05-boltons-slug-limit-native",
+        "cpu_seconds": 6.954756,
+        "throttled_seconds": 1.645149,
+        "memory_peak_bytes": "315523072",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      },
+      {
+        "id": "05-boltons-slug-limit-rust",
+        "cpu_seconds": 5.895892,
+        "throttled_seconds": 0.204753,
+        "memory_peak_bytes": "286756864",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      },
+      {
+        "id": "06-ordered-pop-index-rust",
+        "cpu_seconds": 9.708828,
+        "throttled_seconds": 0.107796,
+        "memory_peak_bytes": "291258368",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      },
+      {
+        "id": "06-ordered-pop-index-native",
+        "cpu_seconds": 7.778617,
+        "throttled_seconds": 0.241424,
+        "memory_peak_bytes": "290861056",
+        "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0"
+      }
+    ],
+    "aggregates_by_arm": {
+      "native": {
+        "full_workflow_seconds_total": 669.7294031893834,
+        "full_workflow_seconds_median": 109.52774297399446,
+        "full_workflow_seconds_range": [
+          78.48225243669003,
+          140.83953990973532
+        ],
+        "normalized_tokens_total": 913702,
+        "normalized_tokens_median": 128652.5,
+        "normalized_tokens_range": [
+          89719,
+          274297
+        ],
+        "attempts_with_time": 6,
+        "attempts_with_usage": 6,
+        "failed_tool_calls": 1,
+        "failed_commands": 7,
+        "assistant_messages": 59
+      },
+      "rust": {
+        "full_workflow_seconds_total": 533.4940258245915,
+        "full_workflow_seconds_median": 95.77079021790996,
+        "full_workflow_seconds_range": [
+          66.18129553925246,
+          100.21944193728268
+        ],
+        "normalized_tokens_total": 585682,
+        "normalized_tokens_median": 86237.5,
+        "normalized_tokens_range": [
+          54191,
+          147378
+        ],
+        "attempts_with_time": 6,
+        "attempts_with_usage": 6,
+        "failed_tool_calls": 1,
+        "failed_commands": 3,
+        "assistant_messages": 54
+      }
+    },
+    "attempt_schedule_wall_seconds": 640.244181056
+  },
+  "overall_requested_study_valid": false,
+  "admission_bound_to_final_grader": false,
+  "integrity_incident": {
+    "classification": "stale-admission-metadata",
+    "affected_task": "boltons-slug-limit",
+    "expected_checks": 18,
+    "actual_final_grader_success_checks": 20,
+    "central_reference_admission_utc": "2026-12-11T12:00:39.413124+00:00",
+    "final_grader_mtime_utc": "2026-12-11T12:00:48.214133+00:00",
+    "protocol_mtime_utc": "2026-12-11T12:01:13.855158+00:00",
+    "paid_execution_start_utc": "2026-12-11T12:02:55.189528+00:00",
+    "cause": "Final grader was written during central admission. Freeze pinned final bytes but did not bind successful admission to grader hash. Preparation/integration error; no product defect or model failure established.",
+    "action": "Stopped new attempts at12 completed. Eight original attempts unrun. Two active attempts finished naturally with usage and cleanup. No paid reruns, replacements, post-result grader or protocol edits.",
+    "affected_attempts": [
+      {
+        "id": "05-boltons-slug-limit-native",
+        "frozen_wrapper_quality": false,
+        "original_grader_semantic_regression_pass": true,
+        "frozen_expected_checks": 18,
+        "actual_successful_checks": 20,
+        "regression_counts": {
+          "collected": 33,
+          "executed": 33,
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0,
+          "error": 0
+        },
+        "regression_nodeids_match": true,
+        "classification": "Invalid wrapper rejection from stale admission metadata, not observed model/semantic failure. Original result unchanged."
+      },
+      {
+        "id": "05-boltons-slug-limit-rust",
+        "frozen_wrapper_quality": false,
+        "original_grader_semantic_regression_pass": true,
+        "frozen_expected_checks": 18,
+        "actual_successful_checks": 20,
+        "regression_counts": {
+          "collected": 33,
+          "executed": 33,
+          "passed": 33,
+          "failed": 0,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0,
+          "error": 0
+        },
+        "regression_nodeids_match": true,
+        "classification": "Invalid wrapper rejection from stale admission metadata, not observed model/semantic failure. Original result unchanged."
+      }
+    ],
+    "frozen_artifacts_unchanged": true,
+    "regrading_candidates": false
+  },
+  "finalization_script_sha256": "9609a78427291379ee73cff4359681dcc72aadafc6633b1423edcc2c4b9ea0e6",
+  "core_workflow_overlap": {
+    "method": "Core worker start wall timestamp + monotonic duration; excludes individual network setup/cleanup. Provider execution/queue overlap unobserved. Wrapper process interval unknown for final2 after stopped controller; never substituted zero.",
+    "attempts": [
+      {
+        "id": "01-pathspec-copy-native",
+        "start_ns": 1796990583043902899,
+        "end_ns_from_monotonic_duration": 1796990717212690361,
+        "overlap_seconds": 97.188020219
+      },
+      {
+        "id": "01-pathspec-copy-rust",
+        "start_ns": 1796990594833593660,
+        "end_ns_from_monotonic_duration": 1796990692021613879,
+        "overlap_seconds": 97.188020219
+      },
+      {
+        "id": "02-sorted-rename-key-rust",
+        "start_ns": 1796990726368946169,
+        "end_ns_from_monotonic_duration": 1796990824660865915,
+        "overlap_seconds": 87.164162305
+      },
+      {
+        "id": "02-sorted-rename-key-native",
+        "start_ns": 1796990737496703610,
+        "end_ns_from_monotonic_duration": 1796990850768027871,
+        "overlap_seconds": 87.164162305
+      },
+      {
+        "id": "03-mi-split-empty-native",
+        "start_ns": 1796990860531773315,
+        "end_ns_from_monotonic_duration": 1796991000704331739,
+        "overlap_seconds": 99.556406295
+      },
+      {
+        "id": "03-mi-split-empty-rust",
+        "start_ns": 1796990871396938822,
+        "end_ns_from_monotonic_duration": 1796990970953345117,
+        "overlap_seconds": 99.556406295
+      },
+      {
+        "id": "04-sorted-count-range-rust",
+        "start_ns": 1796991010642150095,
+        "end_ns_from_monotonic_duration": 1796991076158030500,
+        "overlap_seconds": 54.648226445
+      },
+      {
+        "id": "04-sorted-count-range-native",
+        "start_ns": 1796991021509804055,
+        "end_ns_from_monotonic_duration": 1796991125988212815,
+        "overlap_seconds": 54.648226445
+      },
+      {
+        "id": "05-boltons-slug-limit-native",
+        "start_ns": 1796991134465054206,
+        "end_ns_from_monotonic_duration": 1796991212323247081,
+        "overlap_seconds": 67.137499909
+      },
+      {
+        "id": "05-boltons-slug-limit-rust",
+        "start_ns": 1796991145185747172,
+        "end_ns_from_monotonic_duration": 1796991221147435141,
+        "overlap_seconds": 67.137499909
+      },
+      {
+        "id": "06-ordered-pop-index-rust",
+        "start_ns": 1796991230566967433,
+        "end_ns_from_monotonic_duration": 1796991323566374627,
+        "overlap_seconds": 81.714100996
+      },
+      {
+        "id": "06-ordered-pop-index-native",
+        "start_ns": 1796991241852273631,
+        "end_ns_from_monotonic_duration": 1796991337503109544,
+        "overlap_seconds": 81.714100996
+      }
+    ]
+  },
+  "admission_audit_note": "A read-only audit of final sealed grader on original base/reference fixtures began before parent asked to own it and completed before cancellation could be delivered. No candidate regrade or model calls. Parent independently audits into separate directory."
+}

@@ -1,0 +1,1782 @@
+{
+  "schema": "cami-parent-union-audit/1",
+  "created_at": "2026-12-11T12:28:09.391638+00:00",
+  "original_protocol_sha256": "c9a504842f8a60d85678873d94a283668820ab90e33a0f8a053615741503fb38",
+  "amendment_sha256": "3e10e25f22503514f3a5022944c788fa3e224e91abd282eee53eca7cc545502a",
+  "planned_tasks": 10,
+  "attempts": [
+    {
+      "id": "01-pathspec-copy-native",
+      "task_id": "pathspec-copy",
+      "arm": "native",
+      "wave": 1,
+      "repository": "pathspec",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/01-pathspec-copy-native",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 47,
+      "expected_original": 47,
+      "expected_readmitted": 47,
+      "regression_counts": {
+        "collected": 56,
+        "executed": 56,
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 134.83060641866177,
+      "client_seconds": 121.37956657726318,
+      "tokens": 274297,
+      "token_components": {
+        "input": 28633,
+        "output": 2443,
+        "reasoning": 533,
+        "cache_read": 242688,
+        "cache_write": 0
+      },
+      "assistant_calls": 12,
+      "failed_commands": 1,
+      "failed_tools": 1,
+      "tools": {
+        "read": 16,
+        "shell": 5,
+        "grep": 1,
+        "patch": 1
+      },
+      "tool_seconds_sum": 3.469,
+      "phases": {
+        "source_copy_and_git_seconds": 0.08662856463342905,
+        "container_launch_seconds": 0.24055707920342684,
+        "credential_transfer_seconds": 7.772594016045332,
+        "worker_inclusive_seconds": 124.25160142313689,
+        "container_cleanup_seconds": 0.15014108922332525,
+        "startup_seconds": 2.175498924218118,
+        "agent_interval_seconds": 121.37956657726318,
+        "server_cleanup_seconds": 0.11765616293996572,
+        "episode_finalization_and_grading_seconds": 1.442196173593402
+      },
+      "retention_status": {},
+      "retention_reasons": {},
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 12
+      },
+      "start_ns": 1796990581964752570,
+      "finish_ns": 1796990717841205134,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "772ad48aa0785d0d737e7a131b2c308ac904013880498a9dd8075f8bbb48c434",
+      "messages_sha256": "e77502e6360cc6ff634357518c46bd70f2a24d2c4d684f48569a2eb0407de4ae"
+    },
+    {
+      "id": "01-pathspec-copy-rust",
+      "task_id": "pathspec-copy",
+      "arm": "rust",
+      "wave": 1,
+      "repository": "pathspec",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/01-pathspec-copy-rust",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 47,
+      "expected_original": 47,
+      "expected_readmitted": 47,
+      "regression_counts": {
+        "collected": 56,
+        "executed": 56,
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 97.84472814947367,
+      "client_seconds": 91.64473780337721,
+      "tokens": 133919,
+      "token_components": {
+        "input": 37991,
+        "output": 2280,
+        "reasoning": 208,
+        "cache_read": 93440,
+        "cache_write": 0
+      },
+      "assistant_calls": 10,
+      "failed_commands": 1,
+      "failed_tools": 1,
+      "tools": {
+        "shell": 5,
+        "code_tools_code_read": 3,
+        "patch": 1
+      },
+      "tool_seconds_sum": 3.407,
+      "phases": {
+        "source_copy_and_git_seconds": 0.08902052883058786,
+        "container_launch_seconds": 0.2182864174246788,
+        "credential_transfer_seconds": 0.8277603331953287,
+        "worker_inclusive_seconds": 94.0759833958,
+        "container_cleanup_seconds": 0.2627995666116476,
+        "startup_seconds": 1.9593658028170466,
+        "agent_interval_seconds": 91.64473780337721,
+        "server_cleanup_seconds": 0.06633614003658295,
+        "episode_finalization_and_grading_seconds": 1.5359191941097379
+      },
+      "retention_status": {
+        "no-op": 10
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 10
+      },
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 10
+      },
+      "start_ns": 1796990593656027941,
+      "finish_ns": 1796990693807311226,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "86d1c79bc0c04cbf9758d2ac4062c781c7015cfc2620493a2d5533c6f69cc782",
+      "messages_sha256": "c62d0e78ab4ff0ca82322d17d91c1fbc3c74f529d20ec9c8aab95050987990a1"
+    },
+    {
+      "id": "02-sorted-rename-key-rust",
+      "task_id": "sorted-rename-key",
+      "arm": "rust",
+      "wave": 2,
+      "repository": "sortedcontainers",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/02-sorted-rename-key-rust",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 25,
+      "expected_original": 25,
+      "expected_readmitted": 25,
+      "regression_counts": {
+        "collected": 58,
+        "executed": 58,
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 98.93477916438133,
+      "client_seconds": 92.25624340493232,
+      "tokens": 77719,
+      "token_components": {
+        "input": 14985,
+        "output": 1897,
+        "reasoning": 805,
+        "cache_read": 60032,
+        "cache_write": 0
+      },
+      "assistant_calls": 8,
+      "failed_commands": 0,
+      "failed_tools": 0,
+      "tools": {
+        "shell": 3,
+        "code_tools_code_context": 1,
+        "code_tools_code_read": 1,
+        "patch": 2
+      },
+      "tool_seconds_sum": 5.656,
+      "phases": {
+        "source_copy_and_git_seconds": 0.36781205516308546,
+        "container_launch_seconds": 0.25367232505232096,
+        "credential_transfer_seconds": 0.8331219283863902,
+        "worker_inclusive_seconds": 94.93897727131844,
+        "container_cleanup_seconds": 0.24889654386788607,
+        "startup_seconds": 2.1558247562497854,
+        "agent_interval_seconds": 92.25624340493232,
+        "server_cleanup_seconds": 0.14613694977015257,
+        "episode_finalization_and_grading_seconds": 1.4456727858632803
+      },
+      "retention_status": {
+        "no-op": 8
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 8
+      },
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 8
+      },
+      "start_ns": 1796990725253272818,
+      "finish_ns": 1796990826494728436,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "2ba1849b18fde8f72501f2850d58ecdbb6e4877d80e3606d2f10d524d38e72f9",
+      "messages_sha256": "de1467dfdcc9794617a9c9cf349fd411b212b04ba709e0aed96c6056f283c940"
+    },
+    {
+      "id": "02-sorted-rename-key-native",
+      "task_id": "sorted-rename-key",
+      "arm": "native",
+      "wave": 2,
+      "repository": "sortedcontainers",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/02-sorted-rename-key-native",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 25,
+      "expected_original": 25,
+      "expected_readmitted": 25,
+      "regression_counts": {
+        "collected": 58,
+        "executed": 58,
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 113.90122609492391,
+      "client_seconds": 107.8260094402358,
+      "tokens": 139727,
+      "token_components": {
+        "input": 28173,
+        "output": 2423,
+        "reasoning": 1099,
+        "cache_read": 108032,
+        "cache_write": 0
+      },
+      "assistant_calls": 9,
+      "failed_commands": 1,
+      "failed_tools": 0,
+      "tools": {
+        "read": 6,
+        "glob": 2,
+        "shell": 5,
+        "patch": 2
+      },
+      "tool_seconds_sum": 4.404,
+      "phases": {
+        "source_copy_and_git_seconds": 0.3803112171590328,
+        "container_launch_seconds": 0.23913829773664474,
+        "credential_transfer_seconds": 0.7546557672321796,
+        "worker_inclusive_seconds": 110.07113777752966,
+        "container_cleanup_seconds": 0.14240970741957426,
+        "startup_seconds": 1.672752826474607,
+        "agent_interval_seconds": 107.8260094402358,
+        "server_cleanup_seconds": 0.11597724631428719,
+        "episode_finalization_and_grading_seconds": 1.447593854740262
+      },
+      "retention_status": {},
+      "retention_reasons": {},
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 9
+      },
+      "start_ns": 1796990736359404544,
+      "finish_ns": 1796990852538071211,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "0dc1b543287fb53d1acd610fa50807a941696654edbd729616e10b4f0eb46b08",
+      "messages_sha256": "52deabe0cc279d6583de61a285fb1fcc4c1595e9b6fabb0c00c1e7dc3322dbd2"
+    },
+    {
+      "id": "03-mi-split-empty-native",
+      "task_id": "mi-split-empty",
+      "arm": "native",
+      "wave": 3,
+      "repository": "more-itertools",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/03-mi-split-empty-native",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 14,
+      "expected_original": 14,
+      "expected_readmitted": 14,
+      "regression_counts": {
+        "collected": 10,
+        "executed": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 140.83953990973532,
+      "client_seconds": 134.69190668221563,
+      "tokens": 104080,
+      "token_components": {
+        "input": 32660,
+        "output": 2364,
+        "reasoning": 320,
+        "cache_read": 68736,
+        "cache_write": 0
+      },
+      "assistant_calls": 9,
+      "failed_commands": 1,
+      "failed_tools": 0,
+      "tools": {
+        "read": 5,
+        "grep": 2,
+        "shell": 7,
+        "glob": 1,
+        "patch": 2
+      },
+      "tool_seconds_sum": 60.136,
+      "phases": {
+        "source_copy_and_git_seconds": 0.04458627849817276,
+        "container_launch_seconds": 0.19488563016057014,
+        "credential_transfer_seconds": 0.8392750108614564,
+        "worker_inclusive_seconds": 137.0520521728322,
+        "container_cleanup_seconds": 0.1411406733095646,
+        "startup_seconds": 1.8400868866592646,
+        "agent_interval_seconds": 134.69190668221563,
+        "server_cleanup_seconds": 0.13563661370426416,
+        "episode_finalization_and_grading_seconds": 1.700706735253334
+      },
+      "retention_status": {},
+      "retention_reasons": {},
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 9
+      },
+      "start_ns": 1796990859432878125,
+      "finish_ns": 1796991002590265433,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "753034aa660b0c75adc1c0b8a984b7222dd3f62182b9dc382e3c74401a7cde9c",
+      "messages_sha256": "5e0f3424ad255881d15b74bfcc9b8201da7a801d58b5f838c98072bcbad0052b"
+    },
+    {
+      "id": "03-mi-split-empty-rust",
+      "task_id": "mi-split-empty",
+      "arm": "rust",
+      "wave": 3,
+      "repository": "more-itertools",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/03-mi-split-empty-rust",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 14,
+      "expected_original": 14,
+      "expected_readmitted": 14,
+      "regression_counts": {
+        "collected": 10,
+        "executed": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 100.21944193728268,
+      "client_seconds": 93.72245775070041,
+      "tokens": 94628,
+      "token_components": {
+        "input": 28767,
+        "output": 2099,
+        "reasoning": 146,
+        "cache_read": 63616,
+        "cache_write": 0
+      },
+      "assistant_calls": 10,
+      "failed_commands": 0,
+      "failed_tools": 0,
+      "tools": {
+        "shell": 5,
+        "code_tools_code_context": 1,
+        "code_tools_code_read": 1,
+        "patch": 2
+      },
+      "tool_seconds_sum": 26.976,
+      "phases": {
+        "source_copy_and_git_seconds": 0.04450872913002968,
+        "container_launch_seconds": 0.23491811472922564,
+        "credential_transfer_seconds": 0.8524046624079347,
+        "worker_inclusive_seconds": 96.28289516828954,
+        "container_cleanup_seconds": 0.28142567817121744,
+        "startup_seconds": 1.912260957993567,
+        "agent_interval_seconds": 93.72245775070041,
+        "server_cleanup_seconds": 0.17586611676961184,
+        "episode_finalization_and_grading_seconds": 1.6728737745434046
+      },
+      "retention_status": {
+        "no-op": 10
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 10
+      },
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 10
+      },
+      "start_ns": 1796990870312632534,
+      "finish_ns": 1796990972545232731,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "362fe9fc7929989394d703f5b3df1e29e7036d401779b3b71596aa245411961a",
+      "messages_sha256": "0d07bb97951c6bfb4e1b95e97e496776d5be0f0f536eac04388bb71e155be6a9"
+    },
+    {
+      "id": "04-sorted-count-range-rust",
+      "task_id": "sorted-count-range",
+      "arm": "rust",
+      "wave": 4,
+      "repository": "sortedcontainers",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/04-sorted-count-range-rust",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 306,
+      "expected_original": 306,
+      "expected_readmitted": 306,
+      "regression_counts": {
+        "collected": 182,
+        "executed": 182,
+        "passed": 182,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 66.18129553925246,
+      "client_seconds": 58.38106102589518,
+      "tokens": 54191,
+      "token_components": {
+        "input": 14064,
+        "output": 1860,
+        "reasoning": 123,
+        "cache_read": 38144,
+        "cache_write": 0
+      },
+      "assistant_calls": 7,
+      "failed_commands": 0,
+      "failed_tools": 0,
+      "tools": {
+        "shell": 4,
+        "code_tools_code_read": 1,
+        "patch": 1
+      },
+      "tool_seconds_sum": 4.551,
+      "phases": {
+        "source_copy_and_git_seconds": 0.3582579344511032,
+        "container_launch_seconds": 0.2625731062144041,
+        "credential_transfer_seconds": 0.8178663859143853,
+        "worker_inclusive_seconds": 60.75896655861288,
+        "container_cleanup_seconds": 0.21005148719996214,
+        "startup_seconds": 1.8606951870024204,
+        "agent_interval_seconds": 58.38106102589518,
+        "server_cleanup_seconds": 0.1443224847316742,
+        "episode_finalization_and_grading_seconds": 2.955143317580223
+      },
+      "retention_status": {
+        "no-op": 7
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 7
+      },
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 7
+      },
+      "start_ns": 1796991009555674826,
+      "finish_ns": 1796991078474162707,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "9adb92e10b2b53bc7cdd4bff526da20141479039794be4959cc2968e561ff081",
+      "messages_sha256": "8c4778202fb8fd71a7651d73a1219086f79c47a8a513c473671831623ee559c4"
+    },
+    {
+      "id": "04-sorted-count-range-native",
+      "task_id": "sorted-count-range",
+      "arm": "native",
+      "wave": 4,
+      "repository": "sortedcontainers",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/04-sorted-count-range-native",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 306,
+      "expected_original": 306,
+      "expected_readmitted": 306,
+      "regression_counts": {
+        "collected": 182,
+        "executed": 182,
+        "passed": 182,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 105.15425985306501,
+      "client_seconds": 97.46174290403724,
+      "tokens": 117578,
+      "token_components": {
+        "input": 35945,
+        "output": 2734,
+        "reasoning": 179,
+        "cache_read": 78720,
+        "cache_write": 0
+      },
+      "assistant_calls": 9,
+      "failed_commands": 1,
+      "failed_tools": 0,
+      "tools": {
+        "read": 11,
+        "glob": 1,
+        "grep": 1,
+        "shell": 4,
+        "patch": 2
+      },
+      "tool_seconds_sum": 7.104,
+      "phases": {
+        "source_copy_and_git_seconds": 0.42418438754975796,
+        "container_launch_seconds": 0.2500094659626484,
+        "credential_transfer_seconds": 0.7628304706886411,
+        "worker_inclusive_seconds": 99.72967689484358,
+        "container_cleanup_seconds": 0.13509318232536316,
+        "startup_seconds": 1.7451630979776382,
+        "agent_interval_seconds": 97.46174290403724,
+        "server_cleanup_seconds": 0.11723109148442745,
+        "episode_finalization_and_grading_seconds": 2.9772118097171187
+      },
+      "retention_status": {},
+      "retention_reasons": {},
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 9
+      },
+      "start_ns": 1796991020378952364,
+      "finish_ns": 1796991126545141537,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "18c6342b5e9577fe1698c40dc9ea5106510341c2537f0080d4dab9381e325deb",
+      "messages_sha256": "261241b95c1977d1e9b98d5133c711276668f14816a6b0aea765a076c926cf2f"
+    },
+    {
+      "id": "05-boltons-slug-limit-native",
+      "task_id": "boltons-slug-limit",
+      "arm": "native",
+      "wave": 5,
+      "repository": "boltons",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/05-boltons-slug-limit-native",
+      "original_wrapper_quality": false,
+      "semantic_quality": true,
+      "quality_label_corrected": true,
+      "acceptance_checks": 20,
+      "expected_original": 18,
+      "expected_readmitted": 20,
+      "regression_counts": {
+        "collected": 33,
+        "executed": 33,
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 78.48225243669003,
+      "client_seconds": 72.4580538244918,
+      "tokens": 89719,
+      "token_components": {
+        "input": 17268,
+        "output": 2272,
+        "reasoning": 163,
+        "cache_read": 70016,
+        "cache_write": 0
+      },
+      "assistant_calls": 9,
+      "failed_commands": 1,
+      "failed_tools": 0,
+      "tools": {
+        "read": 7,
+        "grep": 2,
+        "shell": 5,
+        "patch": 2
+      },
+      "tool_seconds_sum": 5.843,
+      "phases": {
+        "source_copy_and_git_seconds": 0.10784201603382826,
+        "container_launch_seconds": 0.2664684411138296,
+        "credential_transfer_seconds": 0.8977143047377467,
+        "worker_inclusive_seconds": 74.65224883425981,
+        "container_cleanup_seconds": 0.3202367266640067,
+        "startup_seconds": 1.7135462695732713,
+        "agent_interval_seconds": 72.4580538244918,
+        "server_cleanup_seconds": 0.06599448714405298,
+        "episode_finalization_and_grading_seconds": 1.378750929608941
+      },
+      "retention_status": {},
+      "retention_reasons": {},
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 9
+      },
+      "start_ns": 1796991133354164692,
+      "finish_ns": 1796991214196630728,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "56830571b55bca83b208fac1c0b4d5b8a5049401b51693ee5a5a0d44b91d402c",
+      "messages_sha256": "c0aaa1341a725ad63e7b760a764bdf24478ea25e0a438bdb15d54fe484b4088b"
+    },
+    {
+      "id": "05-boltons-slug-limit-rust",
+      "task_id": "boltons-slug-limit",
+      "arm": "rust",
+      "wave": 5,
+      "repository": "boltons",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/05-boltons-slug-limit-rust",
+      "original_wrapper_quality": false,
+      "semantic_quality": true,
+      "quality_label_corrected": true,
+      "acceptance_checks": 20,
+      "expected_original": 18,
+      "expected_readmitted": 20,
+      "regression_counts": {
+        "collected": 33,
+        "executed": 33,
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 76.61692874785513,
+      "client_seconds": 70.89975585788488,
+      "tokens": 77847,
+      "token_components": {
+        "input": 21491,
+        "output": 1956,
+        "reasoning": 128,
+        "cache_read": 54272,
+        "cache_write": 0
+      },
+      "assistant_calls": 9,
+      "failed_commands": 1,
+      "failed_tools": 0,
+      "tools": {
+        "shell": 4,
+        "code_tools_code_read": 1,
+        "code_tools_code_context": 1,
+        "patch": 2
+      },
+      "tool_seconds_sum": 2.486,
+      "phases": {
+        "source_copy_and_git_seconds": 0.06844944972544909,
+        "container_launch_seconds": 0.20718783978372812,
+        "credential_transfer_seconds": 0.779774334281683,
+        "worker_inclusive_seconds": 73.25812933314592,
+        "container_cleanup_seconds": 0.14507536869496107,
+        "startup_seconds": 1.8712347131222486,
+        "agent_interval_seconds": 70.89975585788488,
+        "server_cleanup_seconds": 0.11584363412111998,
+        "episode_finalization_and_grading_seconds": 1.3515549283474684
+      },
+      "retention_status": {
+        "no-op": 9
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 9
+      },
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 9
+      },
+      "start_ns": 1796991144092236142,
+      "finish_ns": 1796991222208933626,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "93c9116f22c2de342b1cbbb0d88d722fa8c6cc257b0e7a61f96c27e06c118af1",
+      "messages_sha256": "0c2ecc11534ffd62faeb46f416fbbac540df992553a7deebf70fc9586e1941ae"
+    },
+    {
+      "id": "06-ordered-pop-index-rust",
+      "task_id": "ordered-pop-index",
+      "arm": "rust",
+      "wave": 6,
+      "repository": "ordered-set",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/06-ordered-pop-index-rust",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 368,
+      "expected_original": 368,
+      "expected_readmitted": 368,
+      "regression_counts": {
+        "collected": 30,
+        "executed": 30,
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 93.69685228634626,
+      "client_seconds": 87.9469937030226,
+      "tokens": 147378,
+      "token_components": {
+        "input": 19250,
+        "output": 2167,
+        "reasoning": 649,
+        "cache_read": 125312,
+        "cache_write": 0
+      },
+      "assistant_calls": 10,
+      "failed_commands": 1,
+      "failed_tools": 0,
+      "tools": {
+        "shell": 4,
+        "code_tools_code_read": 1,
+        "patch": 4
+      },
+      "tool_seconds_sum": 5.417,
+      "phases": {
+        "source_copy_and_git_seconds": 0.04214151483029127,
+        "container_launch_seconds": 0.2202423121780157,
+        "credential_transfer_seconds": 0.8544272892177105,
+        "worker_inclusive_seconds": 90.32158497627825,
+        "container_cleanup_seconds": 0.13220096100121737,
+        "startup_seconds": 1.7962450673803687,
+        "agent_interval_seconds": 87.9469937030226,
+        "server_cleanup_seconds": 0.11936591658741236,
+        "episode_finalization_and_grading_seconds": 1.2309055542573333
+      },
+      "retention_status": {
+        "no-op": 10
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 10
+      },
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 10
+      },
+      "start_ns": null,
+      "finish_ns": null,
+      "controller_timing_missing": true,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "8c41aa8bc746e3b7fcd0045bb1bc09f4b47c1700c58f7e02d7c80433c369977d",
+      "messages_sha256": "06673e172d3eb43715310fddfda4e2c9a7a720af11cafa31477abd64cab3cca1"
+    },
+    {
+      "id": "06-ordered-pop-index-native",
+      "task_id": "ordered-pop-index",
+      "arm": "native",
+      "wave": 6,
+      "repository": "ordered-set",
+      "phase": "original",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211/06-ordered-pop-index-native",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 368,
+      "expected_original": 368,
+      "expected_readmitted": 368,
+      "regression_counts": {
+        "collected": 30,
+        "executed": 30,
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 96.52151847630739,
+      "client_seconds": 90.65979812201113,
+      "tokens": 188301,
+      "token_components": {
+        "input": 22725,
+        "output": 2450,
+        "reasoning": 566,
+        "cache_read": 162560,
+        "cache_write": 0
+      },
+      "assistant_calls": 11,
+      "failed_commands": 2,
+      "failed_tools": 0,
+      "tools": {
+        "read": 8,
+        "shell": 4,
+        "grep": 1,
+        "patch": 4
+      },
+      "tool_seconds_sum": 3.82,
+      "phases": {
+        "source_copy_and_git_seconds": 0.03297268785536289,
+        "container_launch_seconds": 0.23956400714814663,
+        "credential_transfer_seconds": 0.7620246587321162,
+        "worker_inclusive_seconds": 92.97581511363387,
+        "container_cleanup_seconds": 0.1872606510296464,
+        "startup_seconds": 1.7722628228366375,
+        "agent_interval_seconds": 90.65979812201113,
+        "server_cleanup_seconds": 0.13007063698023558,
+        "episode_finalization_and_grading_seconds": 1.265927815809846
+      },
+      "retention_status": {},
+      "retention_reasons": {},
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 11
+      },
+      "start_ns": null,
+      "finish_ns": null,
+      "controller_timing_missing": true,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "854b672f0448c3ef3de97e73c5d14a203b2c5542adc315f3d981d3e70c9ae518",
+      "messages_sha256": "5b35157e28b26f06792ba2c5530e0179300d2bf51e0454a819c01e47fbf0f3d5"
+    },
+    {
+      "id": "07-pathspec-tree-subdir-native",
+      "task_id": "pathspec-tree-subdir",
+      "arm": "native",
+      "wave": 7,
+      "repository": "pathspec",
+      "phase": "continuation",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211-continuation/07-pathspec-tree-subdir-native",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 44,
+      "expected_original": 44,
+      "expected_readmitted": 44,
+      "regression_counts": {
+        "collected": 56,
+        "executed": 56,
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 97.33010456245393,
+      "client_seconds": 90.54331846442074,
+      "tokens": 149003,
+      "token_components": {
+        "input": 20481,
+        "output": 2862,
+        "reasoning": 220,
+        "cache_read": 125440,
+        "cache_write": 0
+      },
+      "assistant_calls": 9,
+      "failed_commands": 0,
+      "failed_tools": 0,
+      "tools": {
+        "read": 12,
+        "grep": 3,
+        "shell": 5,
+        "patch": 1
+      },
+      "tool_seconds_sum": 5.1240000000000006,
+      "phases": {
+        "source_copy_and_git_seconds": 0.20735972933471203,
+        "container_launch_seconds": 0.24508783128112555,
+        "credential_transfer_seconds": 0.9249660577625036,
+        "worker_inclusive_seconds": 93.01156030222774,
+        "container_cleanup_seconds": 0.34260664507746696,
+        "startup_seconds": 1.7771383812651038,
+        "agent_interval_seconds": 90.54331846442074,
+        "server_cleanup_seconds": 0.1766544859856367,
+        "episode_finalization_and_grading_seconds": 1.6096361363306642
+      },
+      "retention_status": {},
+      "retention_reasons": {},
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 9
+      },
+      "start_ns": 1796991530179302248,
+      "finish_ns": 1796991630356251734,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "bf1fccf6fa9ed28958c755ba15ed784970eba4e0ed787905fe8441519478de0d",
+      "messages_sha256": "f1a4fb5c8210dfc729157c37bf3245cec11ef27a1da561f273e7cdbaecc27a1e"
+    },
+    {
+      "id": "07-pathspec-tree-subdir-rust",
+      "task_id": "pathspec-tree-subdir",
+      "arm": "rust",
+      "wave": 7,
+      "repository": "pathspec",
+      "phase": "continuation",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211-continuation/07-pathspec-tree-subdir-rust",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 44,
+      "expected_original": 44,
+      "expected_readmitted": 44,
+      "regression_counts": {
+        "collected": 56,
+        "executed": 56,
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 118.63159361388534,
+      "client_seconds": 111.8132643494755,
+      "tokens": 199881,
+      "token_components": {
+        "input": 40968,
+        "output": 3173,
+        "reasoning": 476,
+        "cache_read": 155264,
+        "cache_write": 0
+      },
+      "assistant_calls": 16,
+      "failed_commands": 0,
+      "failed_tools": 1,
+      "tools": {
+        "shell": 8,
+        "code_tools_code_context": 1,
+        "code_tools_code_read": 2,
+        "patch": 4
+      },
+      "tool_seconds_sum": 3.226,
+      "phases": {
+        "source_copy_and_git_seconds": 0.09672336187213659,
+        "container_launch_seconds": 0.2472522547468543,
+        "credential_transfer_seconds": 0.9374456349760294,
+        "worker_inclusive_seconds": 114.86690819635987,
+        "container_cleanup_seconds": 0.18764578737318516,
+        "startup_seconds": 2.477055499330163,
+        "agent_interval_seconds": 111.8132643494755,
+        "server_cleanup_seconds": 0.1177426977083087,
+        "episode_finalization_and_grading_seconds": 1.448302729986608
+      },
+      "retention_status": {
+        "no-op": 16
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 16
+      },
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 16
+      },
+      "start_ns": 1796991544176367541,
+      "finish_ns": 1796991664449772359,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "4dc067776bd4681c78e806762310b13bbddb78d4705a94289a079dae864ae26d",
+      "messages_sha256": "b2e30ba7d72959ef5439be13bfa9ef8ef0cf152e7800481267415cb53c846c21"
+    },
+    {
+      "id": "08-mi-interleave-fill-rust",
+      "task_id": "mi-interleave-fill",
+      "arm": "rust",
+      "wave": 8,
+      "repository": "more-itertools",
+      "phase": "continuation",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211-continuation/08-mi-interleave-fill-rust",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 11,
+      "expected_original": 11,
+      "expected_readmitted": 11,
+      "regression_counts": {
+        "collected": 10,
+        "executed": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 116.88192655984312,
+      "client_seconds": 109.99115345906466,
+      "tokens": 131976,
+      "token_components": {
+        "input": 29121,
+        "output": 2168,
+        "reasoning": 207,
+        "cache_read": 100480,
+        "cache_write": 0
+      },
+      "assistant_calls": 11,
+      "failed_commands": 0,
+      "failed_tools": 0,
+      "tools": {
+        "shell": 5,
+        "code_tools_code_read": 2,
+        "patch": 3
+      },
+      "tool_seconds_sum": 31.677000000000003,
+      "phases": {
+        "source_copy_and_git_seconds": 0.04700332507491112,
+        "container_launch_seconds": 0.20869084354490042,
+        "credential_transfer_seconds": 0.795342281460762,
+        "worker_inclusive_seconds": 113.07503543421626,
+        "container_cleanup_seconds": 0.16009803768247366,
+        "startup_seconds": 2.2695532590150833,
+        "agent_interval_seconds": 109.99115345906466,
+        "server_cleanup_seconds": 0.18935138639062643,
+        "episode_finalization_and_grading_seconds": 1.6967181004583836
+      },
+      "retention_status": {
+        "no-op": 11
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 11
+      },
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 11
+      },
+      "start_ns": 1796991675054241888,
+      "finish_ns": 1796991794082464783,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "057d1b927516334da8c382bf8b8087593659343de0932e7ab3d9fa81f1372cbb",
+      "messages_sha256": "24238c4771b9381e38c0c9de5763b5dadb8634c086d72da107d93037002a85bc"
+    },
+    {
+      "id": "08-mi-interleave-fill-native",
+      "task_id": "mi-interleave-fill",
+      "arm": "native",
+      "wave": 8,
+      "repository": "more-itertools",
+      "phase": "continuation",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211-continuation/08-mi-interleave-fill-native",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 11,
+      "expected_original": 11,
+      "expected_readmitted": 11,
+      "regression_counts": {
+        "collected": 10,
+        "executed": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 97.03326115198433,
+      "client_seconds": 89.21588036324829,
+      "tokens": 96096,
+      "token_components": {
+        "input": 30921,
+        "output": 2065,
+        "reasoning": 134,
+        "cache_read": 62976,
+        "cache_write": 0
+      },
+      "assistant_calls": 8,
+      "failed_commands": 0,
+      "failed_tools": 0,
+      "tools": {
+        "read": 6,
+        "grep": 3,
+        "shell": 4,
+        "glob": 1,
+        "patch": 2
+      },
+      "tool_seconds_sum": 25.813,
+      "phases": {
+        "source_copy_and_git_seconds": 0.1469054166227579,
+        "container_launch_seconds": 0.3187590427696705,
+        "credential_transfer_seconds": 1.6398602304980159,
+        "worker_inclusive_seconds": 91.65987781435251,
+        "container_cleanup_seconds": 0.4259345596656203,
+        "startup_seconds": 1.9180499007925391,
+        "agent_interval_seconds": 89.21588036324829,
+        "server_cleanup_seconds": 0.11645426414906979,
+        "episode_finalization_and_grading_seconds": 1.7063944842666388
+      },
+      "retention_status": {},
+      "retention_reasons": {},
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 8
+      },
+      "start_ns": 1796991691806075233,
+      "finish_ns": 1796991792071699459,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "393aac7ef52eafbc3ff21a93b90b0947d4f43fb996a6f45adf3f8987b003f1ee",
+      "messages_sha256": "c3a0b8c22661a0e18d046fa75d0bfd6d75dec5e99a1821b4591062169b55cc49"
+    },
+    {
+      "id": "09-boltons-path-snapshot-native",
+      "task_id": "boltons-path-snapshot",
+      "arm": "native",
+      "wave": 9,
+      "repository": "boltons",
+      "phase": "continuation",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211-continuation/09-boltons-path-snapshot-native",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 17,
+      "expected_original": 17,
+      "expected_readmitted": 17,
+      "regression_counts": {
+        "collected": 58,
+        "executed": 58,
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 64.75658123102039,
+      "client_seconds": 59.0096793519333,
+      "tokens": 44390,
+      "token_components": {
+        "input": 15675,
+        "output": 1881,
+        "reasoning": 210,
+        "cache_read": 26624,
+        "cache_write": 0
+      },
+      "assistant_calls": 7,
+      "failed_commands": 0,
+      "failed_tools": 0,
+      "tools": {
+        "read": 4,
+        "grep": 1,
+        "shell": 4,
+        "patch": 1
+      },
+      "tool_seconds_sum": 2.764,
+      "phases": {
+        "source_copy_and_git_seconds": 0.07251667138189077,
+        "container_launch_seconds": 0.24273050669580698,
+        "credential_transfer_seconds": 0.8183589018881321,
+        "worker_inclusive_seconds": 61.20374851487577,
+        "container_cleanup_seconds": 0.14249310363084078,
+        "startup_seconds": 1.735872520133853,
+        "agent_interval_seconds": 59.0096793519333,
+        "server_cleanup_seconds": 0.06726954504847527,
+        "episode_finalization_and_grading_seconds": 1.4399612583220005
+      },
+      "retention_status": {},
+      "retention_reasons": {},
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 7
+      },
+      "start_ns": 1796991804426308719,
+      "finish_ns": 1796991870091194113,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "d7723038205bc274804b23a2e4204d427f43dfe48e70955f5fb4ac65f8d6717d",
+      "messages_sha256": "97cf55f1027649d728bf380d1db7d0874acf49094d823d7357280b82f56b539d"
+    },
+    {
+      "id": "09-boltons-path-snapshot-rust",
+      "task_id": "boltons-path-snapshot",
+      "arm": "rust",
+      "wave": 9,
+      "repository": "boltons",
+      "phase": "continuation",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211-continuation/09-boltons-path-snapshot-rust",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 17,
+      "expected_original": 17,
+      "expected_readmitted": 17,
+      "regression_counts": {
+        "collected": 58,
+        "executed": 58,
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 68.299580225721,
+      "client_seconds": 62.315456971526146,
+      "tokens": 57364,
+      "token_components": {
+        "input": 8646,
+        "output": 1796,
+        "reasoning": 74,
+        "cache_read": 46848,
+        "cache_write": 0
+      },
+      "assistant_calls": 8,
+      "failed_commands": 0,
+      "failed_tools": 0,
+      "tools": {
+        "shell": 4,
+        "code_tools_code_read": 2,
+        "patch": 1
+      },
+      "tool_seconds_sum": 2.418,
+      "phases": {
+        "source_copy_and_git_seconds": 0.06863371655344963,
+        "container_launch_seconds": 0.24003832414746284,
+        "credential_transfer_seconds": 0.819705618545413,
+        "worker_inclusive_seconds": 64.69888564106077,
+        "container_cleanup_seconds": 0.17383874766528606,
+        "startup_seconds": 1.8423972930759192,
+        "agent_interval_seconds": 62.315456971526146,
+        "server_cleanup_seconds": 0.12764795776456594,
+        "episode_finalization_and_grading_seconds": 1.4725108053535223
+      },
+      "retention_status": {
+        "no-op": 8
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 8
+      },
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 8
+      },
+      "start_ns": 1796991818021255245,
+      "finish_ns": 1796991888118604921,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "b405a0e2df4a830444c22d2fe4865e1278a55a34e3820eefc1b0d33642edabe2",
+      "messages_sha256": "c91ee9360f3b3714cf575d60d6b9c508fe02d91127e0acf2601b8d0b27f99ade"
+    },
+    {
+      "id": "10-ordered-move-end-rust",
+      "task_id": "ordered-move-end",
+      "arm": "rust",
+      "wave": 10,
+      "repository": "ordered-set",
+      "phase": "continuation",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211-continuation/10-ordered-move-end-rust",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 85,
+      "expected_original": 85,
+      "expected_readmitted": 85,
+      "regression_counts": {
+        "collected": 30,
+        "executed": 30,
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 79.98805352672935,
+      "client_seconds": 73.44770103972405,
+      "tokens": 89012,
+      "token_components": {
+        "input": 31450,
+        "output": 2307,
+        "reasoning": 215,
+        "cache_read": 55040,
+        "cache_write": 0
+      },
+      "assistant_calls": 7,
+      "failed_commands": 1,
+      "failed_tools": 0,
+      "tools": {
+        "shell": 3,
+        "code_tools_code_read": 1,
+        "patch": 2
+      },
+      "tool_seconds_sum": 2.665,
+      "phases": {
+        "source_copy_and_git_seconds": 0.024800182320177555,
+        "container_launch_seconds": 0.2198233986273408,
+        "credential_transfer_seconds": 0.7926539639011025,
+        "worker_inclusive_seconds": 76.5649838000536,
+        "container_cleanup_seconds": 0.34882101137191057,
+        "startup_seconds": 2.4835591660812497,
+        "agent_interval_seconds": 73.44770103972405,
+        "server_cleanup_seconds": 0.11833485495299101,
+        "episode_finalization_and_grading_seconds": 1.239265982992947
+      },
+      "retention_status": {
+        "no-op": 7
+      },
+      "retention_reasons": {
+        "no closed previous user turn": 7
+      },
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 7
+      },
+      "start_ns": 1796991897898917014,
+      "finish_ns": 1796991979937703201,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "04ae70b3a696017144f89bd87b4461a16d8e2e9a4d46780131b07ece5635463b",
+      "messages_sha256": "44db281d3352f4eb3969c15fe96bd256a86e5725bdb2d1a89908228dc5306bc4"
+    },
+    {
+      "id": "10-ordered-move-end-native",
+      "task_id": "ordered-move-end",
+      "arm": "native",
+      "wave": 10,
+      "repository": "ordered-set",
+      "phase": "continuation",
+      "folder": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-diverse-hour-20261211-continuation/10-ordered-move-end-native",
+      "original_wrapper_quality": true,
+      "semantic_quality": true,
+      "quality_label_corrected": false,
+      "acceptance_checks": 85,
+      "expected_original": 85,
+      "expected_readmitted": 85,
+      "regression_counts": {
+        "collected": 30,
+        "executed": 30,
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0,
+        "error": 0
+      },
+      "regression_nodeids_match": true,
+      "regression_counts_match": true,
+      "acceptance_error": null,
+      "full_seconds": 71.09808411914855,
+      "client_seconds": 65.43533306196332,
+      "tokens": 79219,
+      "token_components": {
+        "input": 29602,
+        "output": 2119,
+        "reasoning": 138,
+        "cache_read": 47360,
+        "cache_write": 0
+      },
+      "assistant_calls": 7,
+      "failed_commands": 0,
+      "failed_tools": 0,
+      "tools": {
+        "read": 7,
+        "shell": 3,
+        "patch": 1
+      },
+      "tool_seconds_sum": 1.434,
+      "phases": {
+        "source_copy_and_git_seconds": 0.034660570323467255,
+        "container_launch_seconds": 0.2555934516713023,
+        "credential_transfer_seconds": 0.8443301087245345,
+        "worker_inclusive_seconds": 67.78918718453497,
+        "container_cleanup_seconds": 0.15600568428635597,
+        "startup_seconds": 1.840900651179254,
+        "agent_interval_seconds": 65.43533306196332,
+        "server_cleanup_seconds": 0.11684566363692284,
+        "episode_finalization_and_grading_seconds": 1.228402515873313
+      },
+      "retention_status": {},
+      "retention_reasons": {},
+      "compaction_records": 0,
+      "provider_tiers": {
+        "default": 7
+      },
+      "start_ns": 1796991911830783834,
+      "finish_ns": 1796991983943597720,
+      "controller_timing_missing": false,
+      "source_snapshot_verified": true,
+      "usage_verified": true,
+      "prompt_model_verified": true,
+      "cleanup_verified": true,
+      "raw_result_sha256": "9a9d382b7ee4bd60ed6f5985eb2f32be9799576943903e3dcd61c7c03496799a",
+      "messages_sha256": "05a543d34865dd01c3f94d5d92af0462dddc863809c11de9ef6e8ea4caea4597"
+    }
+  ],
+  "pairs": [
+    {
+      "task": "mi-split-empty",
+      "repository": "more-itertools",
+      "native_quality": true,
+      "rust_quality": true,
+      "native_seconds": 140.83953990973532,
+      "rust_seconds": 100.21944193728268,
+      "time_ratio": 0.7115859793458127,
+      "native_tokens": 104080,
+      "rust_tokens": 94628,
+      "token_ratio": 0.909185242121445
+    },
+    {
+      "task": "mi-interleave-fill",
+      "repository": "more-itertools",
+      "native_quality": true,
+      "rust_quality": true,
+      "native_seconds": 97.03326115198433,
+      "rust_seconds": 116.88192655984312,
+      "time_ratio": 1.204555274884244,
+      "native_tokens": 96096,
+      "rust_tokens": 131976,
+      "token_ratio": 1.3733766233766234
+    },
+    {
+      "task": "boltons-path-snapshot",
+      "repository": "boltons",
+      "native_quality": true,
+      "rust_quality": true,
+      "native_seconds": 64.75658123102039,
+      "rust_seconds": 68.299580225721,
+      "time_ratio": 1.0547125701719937,
+      "native_tokens": 44390,
+      "rust_tokens": 57364,
+      "token_ratio": 1.2922730344672224
+    },
+    {
+      "task": "boltons-slug-limit",
+      "repository": "boltons",
+      "native_quality": true,
+      "rust_quality": true,
+      "native_seconds": 78.48225243669003,
+      "rust_seconds": 76.61692874785513,
+      "time_ratio": 0.9762325413590847,
+      "native_tokens": 89719,
+      "rust_tokens": 77847,
+      "token_ratio": 0.8676757431536241
+    },
+    {
+      "task": "sorted-count-range",
+      "repository": "sortedcontainers",
+      "native_quality": true,
+      "rust_quality": true,
+      "native_seconds": 105.15425985306501,
+      "rust_seconds": 66.18129553925246,
+      "time_ratio": 0.6293734141796008,
+      "native_tokens": 117578,
+      "rust_tokens": 54191,
+      "token_ratio": 0.46089404480430013
+    },
+    {
+      "task": "sorted-rename-key",
+      "repository": "sortedcontainers",
+      "native_quality": true,
+      "rust_quality": true,
+      "native_seconds": 113.90122609492391,
+      "rust_seconds": 98.93477916438133,
+      "time_ratio": 0.8686015292050524,
+      "native_tokens": 139727,
+      "rust_tokens": 77719,
+      "token_ratio": 0.5562203439564293
+    },
+    {
+      "task": "ordered-pop-index",
+      "repository": "ordered-set",
+      "native_quality": true,
+      "rust_quality": true,
+      "native_seconds": 96.52151847630739,
+      "rust_seconds": 93.69685228634626,
+      "time_ratio": 0.9707353734736934,
+      "native_tokens": 188301,
+      "rust_tokens": 147378,
+      "token_ratio": 0.7826724234072044
+    },
+    {
+      "task": "ordered-move-end",
+      "repository": "ordered-set",
+      "native_quality": true,
+      "rust_quality": true,
+      "native_seconds": 71.09808411914855,
+      "rust_seconds": 79.98805352672935,
+      "time_ratio": 1.1250381007831756,
+      "native_tokens": 79219,
+      "rust_tokens": 89012,
+      "token_ratio": 1.1236193337456923
+    },
+    {
+      "task": "pathspec-tree-subdir",
+      "repository": "pathspec",
+      "native_quality": true,
+      "rust_quality": true,
+      "native_seconds": 97.33010456245393,
+      "rust_seconds": 118.63159361388534,
+      "time_ratio": 1.2188581749417815,
+      "native_tokens": 149003,
+      "rust_tokens": 199881,
+      "token_ratio": 1.3414562122910276
+    },
+    {
+      "task": "pathspec-copy",
+      "repository": "pathspec",
+      "native_quality": true,
+      "rust_quality": true,
+      "native_seconds": 134.83060641866177,
+      "rust_seconds": 97.84472814947367,
+      "time_ratio": 0.7256863315266605,
+      "native_tokens": 274297,
+      "rust_tokens": 133919,
+      "token_ratio": 0.48822626569010963
+    }
+  ],
+  "paired": {
+    "time_ratio": {
+      "n": 10,
+      "median": 0.973483957416389,
+      "min": 0.6293734141796008,
+      "max": 1.2188581749417815,
+      "rust_wins": 6,
+      "median_reduction_percent": 2.6516042583610955,
+      "leave_one_repository_out": [
+        {
+          "omitted": "boltons",
+          "median": 0.9196684513393729
+        },
+        {
+          "omitted": "more-itertools",
+          "median": 0.973483957416389
+        },
+        {
+          "omitted": "ordered-set",
+          "median": 0.9224170352820685
+        },
+        {
+          "omitted": "pathspec",
+          "median": 0.973483957416389
+        },
+        {
+          "omitted": "sortedcontainers",
+          "median": 1.0154725557655393
+        }
+      ]
+    },
+    "token_ratio": {
+      "n": 10,
+      "median": 0.8884304926375346,
+      "min": 0.46089404480430013,
+      "max": 1.3733766233766234,
+      "rust_wins": 6,
+      "median_reduction_percent": 11.15695073624654,
+      "leave_one_repository_out": [
+        {
+          "omitted": "boltons",
+          "median": 0.8459288327643247
+        },
+        {
+          "omitted": "more-itertools",
+          "median": 0.8251740832804142
+        },
+        {
+          "omitted": "ordered-set",
+          "median": 0.8884304926375346
+        },
+        {
+          "omitted": "pathspec",
+          "median": 0.8884304926375346
+        },
+        {
+          "omitted": "sortedcontainers",
+          "median": 1.0164022879335688
+        }
+      ]
+    }
+  },
+  "arms": {
+    "native": {
+      "quality_pass": 10,
+      "original_wrapper_quality_pass": 9,
+      "full_seconds": {
+        "n": 10,
+        "median": 97.18168285721913,
+        "min": 64.75658123102039,
+        "max": 140.83953990973532
+      },
+      "tokens": {
+        "n": 10,
+        "median": 110829.0,
+        "min": 44390,
+        "max": 274297
+      },
+      "tool_seconds_sum": {
+        "n": 10,
+        "median": 4.764,
+        "min": 1.434,
+        "max": 60.136
+      },
+      "retention_projected": 0,
+      "compactions": 0,
+      "failed_commands": 7
+    },
+    "rust": {
+      "quality_pass": 10,
+      "original_wrapper_quality_pass": 9,
+      "full_seconds": {
+        "n": 10,
+        "median": 95.77079021790996,
+        "min": 66.18129553925246,
+        "max": 118.63159361388534
+      },
+      "tokens": {
+        "n": 10,
+        "median": 91820.0,
+        "min": 54191,
+        "max": 199881
+      },
+      "tool_seconds_sum": {
+        "n": 10,
+        "median": 3.979,
+        "min": 2.418,
+        "max": 31.677000000000003
+      },
+      "retention_projected": 0,
+      "compactions": 0,
+      "failed_commands": 4
+    }
+  },
+  "original_attempts": 12,
+  "continuation_attempts": 8,
+  "paid_reruns": 0,
+  "total_tokens": 2346325,
+  "wall_minutes_from_product_seal_to_last_finish": 33.291026548544565,
+  "all_semantic_quality_pass": true,
+  "original_experiment_had_integrity_failure": true,
+  "post_start_amendment": true,
+  "stable_superiority_established": false,
+  "resource_min_available_MiB": 991.5703125,
+  "maximum_concurrent_attempts": 2,
+  "limitations": [
+    "Only five Python repositories, ten modest one-turn tasks, one run per arm; no broad or repeatability inference.",
+    "Selected canonical upstream tests, not full test suites. One Windows-specific test excluded before execution.",
+    "Original admission raced with author finalization before freeze; boltons-slug-limit expected18 but frozen grader20. Both arms passed actual20. Raw false labels retained; correction supported by frozen output and independent post-stop admission.",
+    "Continuation retains original eight unrun attempts with unchanged task protocols; pause/phase may affect provider timing. No selective retries.",
+    "Original wave6 wrapper timestamps missing after controller stop; exact core timings and separate network durations preserved. No fabricated overlap or wrapper timestamps.",
+    "Tool integration effect, not proof of Rust CPU advantage. No separate ablation or long-turn retention/compaction efficacy claim.",
+    "Normalized OpenCode tokens including cache, not provider billing; hidden retries and remote model changes not attested.",
+    "Concurrent paired runs on shared two-CPU server; remote provider contention uncontrolled."
+  ]
+}
