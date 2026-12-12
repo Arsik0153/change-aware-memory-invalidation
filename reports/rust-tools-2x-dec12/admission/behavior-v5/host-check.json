@@ -1,0 +1,120 @@
+{
+  "schema": "cami-dec12-development-host-check/1",
+  "scope": "private development, host validation only",
+  "seal_sha256": "441f2fb3b72a4c59387823dd68fbed7a9b0e9f2fce16d97afdd2940d8aa2f403",
+  "sealed_at": "2026-12-12T14:19:21.555979+00:00",
+  "sealed_files": 285,
+  "host_verification_sha256": "1adbc0a7b56ddf11a33b67e32782bbe9a95ac93bd47cb0a2ea8c7c178a09b459",
+  "selection_sha256": "c063c1484232a2e79e59af8bc566dbeb7dad0c15e0692040a2edbd4d44d0f7bf",
+  "driver_sha256": "4a8469c26b8ae1a07bffc5d4b7b44e9f6ff7d52d9805e02922e14a64e9435e96",
+  "host_python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "host_pytest": "8.4.2",
+  "controls": [
+    {
+      "task_id": "behavior-v5-01",
+      "control": "base",
+      "checks": 15,
+      "mismatches": 7,
+      "regression": {
+        "collected": 16,
+        "error": 0,
+        "executed": 16,
+        "failed": 0,
+        "passed": 16,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "passed": false
+    },
+    {
+      "task_id": "behavior-v5-01",
+      "control": "reference",
+      "checks": 15,
+      "mismatches": 0,
+      "regression": {
+        "collected": 16,
+        "error": 0,
+        "executed": 16,
+        "failed": 0,
+        "passed": 16,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "passed": true
+    },
+    {
+      "task_id": "behavior-v5-01",
+      "control": "wrong",
+      "checks": 15,
+      "mismatches": 3,
+      "regression": {
+        "collected": 16,
+        "error": 0,
+        "executed": 16,
+        "failed": 0,
+        "passed": 16,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "passed": false
+    },
+    {
+      "task_id": "behavior-v5-02",
+      "control": "base",
+      "checks": 19,
+      "mismatches": 12,
+      "regression": {
+        "collected": 16,
+        "error": 0,
+        "executed": 16,
+        "failed": 0,
+        "passed": 16,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "passed": false
+    },
+    {
+      "task_id": "behavior-v5-02",
+      "control": "reference",
+      "checks": 19,
+      "mismatches": 0,
+      "regression": {
+        "collected": 16,
+        "error": 0,
+        "executed": 16,
+        "failed": 0,
+        "passed": 16,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "passed": true
+    },
+    {
+      "task_id": "behavior-v5-02",
+      "control": "wrong",
+      "checks": 19,
+      "mismatches": 2,
+      "regression": {
+        "collected": 16,
+        "error": 0,
+        "executed": 16,
+        "failed": 0,
+        "passed": 16,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "passed": false
+    }
+  ],
+  "real_model_calls": 0,
+  "docker_runs": 0,
+  "product_builds": 0,
+  "live_ready": false
+}
