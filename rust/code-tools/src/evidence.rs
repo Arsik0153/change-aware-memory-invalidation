@@ -24,6 +24,8 @@ pub struct Unit {
     pub label: String,
     pub blocks: Vec<Block>,
 }
+#[path = "fast_evidence.rs"]
+mod fast_evidence;
 type Files = BTreeSet<(String, String)>;
 type Seen = Vec<(String, String, usize, usize, String)>;
 fn files(units: &[&Unit]) -> Files {
@@ -50,6 +52,9 @@ fn body_format(
     ids: &BTreeMap<(String, String), String>,
     fast: bool,
 ) -> Result<String> {
+    if fast {
+        return fast_evidence::render(units, ids);
+    }
     let mut output = String::new();
     let mut seen: Seen = Vec::new();
     let mut block_id = 0;
@@ -77,31 +82,7 @@ fn body_format(
             let retained_id = retained.map(|b| b.4.clone());
             let shown = !block.omitted && retained_id.is_none();
             let complete = shown || retained_id.is_some();
-            if fast {
-                let complete_kind = if !complete {
-                    "false"
-                } else if block.whole_file {
-                    "file"
-                } else if block.definition {
-                    "definition"
-                } else {
-                    "range"
-                };
-                text.push_str(&format!(
-                    "{prefix} complete={complete_kind} eof={} file_lines={} body_bytes={}{}\n",
-                    u8::from(complete && block.eof),
-                    block.file_lines,
-                    if shown { block.source.len() } else { 0 },
-                    if let Some(prior) = retained_id {
-                        format!(" source_in={prior}")
-                    } else if !shown {
-                        " source_omitted=true reason=budget".into()
-                    } else {
-                        String::new()
-                    }
-                ));
-            } else {
-                text.push_str(&format!(
+            text.push_str(&format!(
                 "{prefix} {key}={complete} complete_file={} eof={} file_lines={} body_bytes={}{}\n",
                 complete && block.whole_file,
                 complete && block.eof,
@@ -122,7 +103,6 @@ fn body_format(
                     String::new()
                 }
             ));
-            }
             if shown {
                 text.push_str(&block.source);
                 if !block.source.ends_with('\n') {
@@ -174,6 +154,9 @@ fn clipped_format(
 }
 pub fn secondary(unit: Unit, budget: usize) -> Option<(Unit, usize)> {
     clipped(unit, budget, 64)
+}
+pub fn secondary_fast(unit: Unit, budget: usize) -> Option<(Unit, usize)> {
+    clipped_format(unit, budget, 64, true)
 }
 pub fn full_size(unit: &Unit) -> usize {
     let (header, ids) = table(&files(&[unit]));
@@ -241,12 +224,33 @@ fn page_format(
         .collect::<Result<_>>()?;
     let units = &bounded;
     let revision = revision(units, readset);
-    let offset = if let Some(cursor) = cursor {
-        let fields: Vec<_> = cursor.split(':').collect();
-        if fields.len() != 3 || fields[0] != key || fields[1] != revision {
-            return Err("stale or mismatched cursor; restart without cursor".into());
+    let cursor_for = |position: usize| {
+        if fast {
+            // Bind the position too, so skipping units by editing a cursor fails.
+            let checksum =
+                crate::workspace::digest(format!("{key}:{revision}:{position}").as_bytes());
+            format!("{checksum}:{position}")
+        } else {
+            format!("{key}:{revision}:{position}")
         }
-        fields[2].parse::<usize>().map_err(|_| "invalid cursor")?
+    };
+    let offset = if let Some(cursor) = cursor {
+        if fast {
+            let position = cursor
+                .rsplit_once(':')
+                .and_then(|(_, n)| n.parse::<usize>().ok())
+                .ok_or("invalid cursor")?;
+            if cursor != cursor_for(position) {
+                return Err("stale or mismatched cursor; restart without cursor".into());
+            }
+            position
+        } else {
+            let fields: Vec<_> = cursor.split(':').collect();
+            if fields.len() != 3 || fields[0] != key || fields[1] != revision {
+                return Err("stale or mismatched cursor; restart without cursor".into());
+            }
+            fields[2].parse::<usize>().map_err(|_| "invalid cursor")?
+        }
     } else {
         0
     };
@@ -257,6 +261,17 @@ fn page_format(
     let mut end = offset;
     let mut text = String::new();
     while end < units.len() {
+        // Long fast listings contain labels only. No path table or body
+        // depends on later entries in such a page.
+        if fast && units[end].blocks.is_empty() {
+            if text.len() + units[end].label.len() > max_bytes {
+                break;
+            }
+            text.push_str(&units[end].label);
+            selected.push(&units[end]);
+            end += 1;
+            continue;
+        }
         let mut next = selected.clone();
         next.push(&units[end]);
         let (header, ids) = table(&files(&next));
@@ -272,6 +287,6 @@ fn page_format(
         return Err("one evidence result exceeds max_bytes; increase budget".into());
     }
     Ok(
-        json!({"text":text,"returned":end-offset,"total":units.len(),"continuation":if end<units.len(){Some(format!("{key}:{revision}:{end}"))}else{None},"details":{"deferred_results":units.len()-end}}),
+        json!({"text":text,"returned":end-offset,"total":units.len(),"continuation":if end<units.len(){Some(cursor_for(end))}else{None},"details":{"deferred_results":units.len()-end}}),
     )
 }

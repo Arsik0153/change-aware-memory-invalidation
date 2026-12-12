@@ -1119,14 +1119,12 @@ pub(crate) fn related_from_physical(
                     continue;
                 }
                 Err(error) => {
-                    return Err(format!(
-                        "literal seed changed or became unreadable: {error}"
-                    ))
+                    return Err(format!("intent seed changed or became unreadable: {error}"))
                 }
             };
             if source.hash != seed.hash {
                 return Err(
-                    "source changed between literal declaration and references; retry".into(),
+                    "source changed between intent declaration and references; retry".into(),
                 );
             }
             if session.insert(&location, source).is_err() {
@@ -1136,7 +1134,7 @@ pub(crate) fn related_from_physical(
         }
         let module = &session.modules[&location.key()];
         if module.source.as_ref().map(|s| &s.hash) != Some(&seed.hash) {
-            return Err("source changed between literal declarations; retry".into());
+            return Err("source changed between intent declarations; retry".into());
         }
         let analysis = match &module.analysis {
             Ok(analysis) => analysis,
@@ -1150,7 +1148,7 @@ pub(crate) fn related_from_physical(
                 && d.start_line == seed.start_line
                 && d.end_line == seed.end_line
         }) else {
-            return Err("literal declaration analysis changed; retry".into());
+            return Err("intent declaration analysis changed; retry".into());
         };
         names.push(seed.qualname.clone());
         outcomes.push(Outcome {
@@ -1165,7 +1163,7 @@ pub(crate) fn related_from_physical(
             audit: json!({"found":0,"deferred":0,"source_blocks_clipped":0,"secondary_charged_bytes":0,"candidate_scan_complete":false,"semantic_closure":false,"reverse_exhaustive":false,"unresolved":{"seed_budget_or_parse":1}}),
         }
     } else {
-        bundle::expand_bounded(&mut session, &outcomes, &names, allowance)
+        bundle::expand_sources(&mut session, &outcomes, &names, allowance, true)
     };
     session.validate()?;
     let identity = digest(

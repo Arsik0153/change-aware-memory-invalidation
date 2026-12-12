@@ -103,173 +103,109 @@ No `code_apply`, `code_history`, `code_context`, `code_find` or `code_read` tool
 listed or callable in this profile. A history archive is not required. With the
 template's server name the tool appears as `cami_code_code_get` in OpenCode.
 
-Combine independent source requests in one bounded call:
+Start with a description of behavior. The model can choose concise concepts in
+the repository's language even when the user speaks another language.
 
 ```json
-{"names":["package.public_name"],"queries":["setting_key","caller_name"],"files":[{"path":"settings.json","start_line":4,"end_line":12}],"paths":["src","tests"],"max_bytes":16000}
+{"intent":"how are blank rows folded and tested"}
 ```
 
-With only `paths`, `code_get` recursively lists normalized workspace-relative
-filenames in those scopes. Use `{"paths":["."]}` for the workspace. Listing
-opens no file bodies, returns no source SHA, and reports ignore/hidden/symlink
-policy and a continuation. Binary and unreadable file contents therefore do not
-prevent listing. Empty scopes produce an explicit empty-listing record. Bare `{}`
-remains invalid. Scopes accept directories or files, not globs; listing excludes
-ignored/hidden paths and symlinks even when a scope names one explicitly.
+`intent` accepts 1–4096 Unicode characters. It can take `paths`, `max_bytes` and
+`cursor` but excludes nonempty `names` and `files`. The ranker uses lexical overlap
+with current files, identifier pieces, modest inflection variants, Unicode
+character pairs and term frequencies in scope. It suppresses common features.
+It has no translator, synonym dictionary, external model or semantic index.
+Paths in prose have no access authority. A missing match or a single candidate
+cannot establish that a behavior has no other implementation.
 
-An explicit `intent` description provides a separate acquisition route:
+The ranker considers up to eight files, 8192 Python definitions across them
+and 8192 matching lines per file. It retains up to three contenders per file
+and four primary results overall. It favors different files before additional
+hits in the same file and gives a modest preference to implementation over
+similarly ranked Python test names. Overlapping declarations and scores below
+one third of the top score are filtered. Near ties are flagged before filtering.
+The vocabulary holds at most 128 features. Input words longer than 128
+characters and excess features contribute to the omission count.
+
+Supported Python definitions share up to `min(10240, 2 * max_bytes / 3)` source
+bytes. A definition that cannot fit has a marked window with its full line
+span when available. Other languages and parse failures get exact physical
+windows ranked by nearby terms. Starting with two lines on either side, the
+window may grow by up to 18 lines each way toward blank-line boundaries
+within a 2048-byte expansion limit. A window conveys no syntax guarantee.
+An unrenderable line has an explicit omission marker.
+
+After primary selection the tool can follow static Python references from
+observed definitions. It uses path, hash, qualified name and physical span.
+When implementation seeds are available, tests are sought as callers so that
+their import and call-site evidence can accompany a test already selected.
+Otherwise tests can seed the search. Supporting evidence follows the first
+two primary units. It gets up to `min(4096, max_bytes / 3)` standalone bytes,
+reserving half for reverse discovery. Allowances under 512 bytes skip this
+step. The tool reports clipped or deferred support and unresolved bindings.
+Test conventions and dynamic receiver candidates do not prove execution,
+runtime bindings or exhaustive caller coverage.
+
+`get.intent` reports lexical ambiguity, scan and selection completeness,
+candidate count, exclusions and bounded reference coverage. A common-only
+description can be ambiguous. A completed eligible scan with no shared terms
+returns `no_match`. Empty features and incomplete scans without usable results
+return `unresolved`. Skipped binary, invalid UTF-8 and oversized files make
+coverage incomplete and have bounded diagnostics. Narrow the scope or use
+native shell when more coverage is needed.
+
+For known files, request one or more exact reads. The range is inclusive
+and one-based. A whole-file raw read pages on UTF-8 boundaries. An optional
+`expected_sha256` guards against intervening edits.
 
 ```json
-{"intent":"where pending connection records are expired and tested","paths":["src","tests"],"max_bytes":16000}
+{"files":[{"path":"src/main.py","start_line":4,"end_line":12},{"path":"notes.txt","raw":true}]}
 ```
 
-`intent` accepts 1–4096 Unicode characters and is exclusive with nonempty
-`names`, `queries` and `files`; `paths`, `max_bytes` and `cursor` remain available.
-It ranks lexical candidates from the current workspace using identifier/camel
-pieces, modest inflection variants, Unicode character features and per-workspace
-term frequencies. Frequent low-signal terms are suppressed; tiny identifiers can
-still match when discriminative. No synonym dictionary, translation, model,
-external index or semantic relevance oracle is involved. A single candidate is
-not proof that other implementations do not exist. Paths mentioned in prose
-are ranking text, never authority to access a path; use `paths` for real scopes.
+Known Python exports can also be requested through `names`, alone or with
+`files`. The first chunk of each targeted range and resolved names are scheduled
+by size before notices, optional named support and remaining reads. Named
+support has a standalone limit of `min(2048, max_bytes / 6)`. Missing items
+and deferred file indexes remain visible. Invalid ranges, path violations,
+stale expectations and excessive rendering fail the request. The experimental
+literal selector has been removed. The compatibility catalog is unchanged.
 
-The first pass reads at most 64 MiB from ignored-aware discovery. At most eight
-ranked files are reread within a separate 16 MiB allowance; Python AST candidates
-use the existing parser limits, at most 8192 considered definitions and 8192
-matching physical lines per file. At most eight candidates survive, with lexical
-scores below one quarter of the strongest candidate and overlapping alternatives
-excluded explicitly. Query features cap at 128; words exceeding 128 characters
-and excess features have an omission count. These are selection bounds, not a
-semantic search guarantee. Empty/no-shared-feature and common-only inputs return
-explicit no-match/ambiguous records rather than guessed source.
+With only `paths`, the tool lists ignore-aware workspace-relative filenames
+without opening file bodies. Use `{"paths":["."]}` for the workspace. Empty
+scopes have an explicit empty record. Bare `{}` is invalid. File or directory
+scopes apply to discovery and references. Hidden and ignored files are
+excluded from discovery but can be read explicitly. Symlinks are excluded.
+The limits are 32 normalized scope inputs, 32 file requests, eight names
+and 20,000 discovered files. Existing parser, module and reference guards apply.
 
-Complete supported definitions receive a shared `min(8192,max_bytes/2)` source
-allowance. Oversize, unsupported or unparseable candidates return exact bounded
-line windows with truthful fallback labels; source that cannot fit one page is
-explicitly omitted. Original intent text is not echoed. Compact candidate labels
-reuse the ordinary page-local path/SHA table, physical ranges and completeness
-headers. Up to three complete Python seeds may add bounded static callers,
-local dependencies and test anchors only after primary evidence is collected,
-using remaining source/scan resources and `min(2048,max_bytes/6)` relation bytes.
-No exhaustive callers/tests or semantic closure is claimed. Narrow scope, use
-literal/name selectors or native shell when lexical candidates are insufficient.
+The default page budget is 16,000 bytes, configurable from 512 to 131,072.
+Each page identifies files by full path and SHA-256. Body headers specify
+half-open byte offsets, inclusive physical lines (zero for raw), file line
+count, EOF and exact `body_bytes`. Display separators are outside the body.
+`complete=file|definition|range|false` means a whole file, a supported syntax
+definition, the stated span or explicitly withheld source. Overlapping ranges
+from the same snapshot share one body on that page. A `source_in=B…` record
+gives the original range and refers to a covering body, possibly later on
+that page. A `union` body joins intersecting spans without adding gap bytes.
+Every explicit request keeps its index. A self-contained page never relies
+on previously returned source. A single-page footer omits redundant page
+counts and keeps the null continuation.
 
-Candidate rereads and admitted reference modules share the 16 MiB source
-allowance; emitted source also remains bounded independently. Reference discovery
-consumes the remaining 64 MiB scan allowance, and revalidation rereads observed
-sources, so 16 MiB is not a bound on total physical I/O. References cannot consume
-the source allowance before primary acquisition.
+Continue by repeating unchanged arguments with `cursor` set to the returned
+continuation. The cursor binds position, arguments, rules, observation set,
+ordering and exact collected evidence. Intent includes negative matches,
+discovered paths and fingerprints of skipped files, using descriptor metadata
+for oversized files. Listing binds filenames only. A stale cursor requires a
+restart. A conflicting source observation fails acquisition. Pagination covers
+only collected evidence. Unscanned files and filtered candidates require a
+new request.
 
-`get.intent` reports lexical ambiguity, candidate count, scan and selection
-completeness, fallback/cap counts and optional nonexhaustive relation coverage.
-Zero candidates after an incomplete scan/selection or without searchable features
-are `status=unresolved`; `no_match` requires a completed eligible lexical scan.
-Skipped binary, non-UTF-8 and oversized files make coverage incomplete; source
-byte/metadata observations for those exclusions participate in cursor freshness.
-Continuation binds arguments, discovered filenames, all ranking observations,
-selection order and exact evidence, including negative matches. A change requires
-restart. Revalidation rereads observed bounded sources; oversized files use
-descriptor metadata observations. Pagination covers collected evidence only;
-unscanned/unselected sources require a new narrowed call.
-
-Otherwise, at least one of `names`, `queries` or `files` must be nonempty.
-`names` retains static Python definition/export resolution. `queries` searches
-case-sensitive single-line literals in any UTF-8 language and preserves merged
-windows with two surrounding physical lines. A matching Python declaration adds
-its exact complete syntax definition when the literal covers the AST's entire
-declared-name byte span and the complete rendering fits. Decorators, async,
-multiline signatures, Unicode names and physical CRLF are preserved. Substrings
-of a longer name, parameter/body hits, and broad keywords such as `def` do not
-establish a declaration-name match. Expansion never discards the original literal
-windows or their neighboring lines: those remain ordinary pageable evidence.
-Only the pinned Python grammar supports declaration expansion; other languages
-remain exact literal windows. No indentation-based definition guesses are made.
-
-Parse/structure/time/file caps, oversized definitions and expansion/source limits
-produce explicit fallback counts. Known declarations not expanded have compact
-`definition_span` records with their full physical span, `expansion=false` and a
-reason. Their source is explicitly incomplete unless another full containing
-block in the same response supplies it through `source_in`. Literal source is
-never silently cut. Unsupported or unparseable syntax cannot acquire a complete
-definition marker merely because a literal window was returned.
-
-Expanded Python declarations can seed bounded local-call/caller/test evidence,
-using the same static binding and lexical-shadowing rules as named context.
-Seeds are identified by observed path/hash/qualname/physical span; there is no
-guessed public-name resolution. Binding statements and reference anchors remain
-present. Dynamic receivers are candidates, not proven calls. Relation collection
-never promises exhaustive callers, test collection, runtime behavior or semantic
-closure. Every explicitly requested file/name/query seed is collected before
-optional literal-reference discovery consumes its remaining resources.
-
-One preferred result per requested file range, resolved name and matched query
-is scheduled before alternatives, with smaller complete results first. This
-improves initial selector coverage; all deferred chunks and alternatives remain
-in continuation. Large requested ranges retain their first chunk before their
-later chunks. Unresolved name/missing-file notices remain explicit, with bounded
-missing/deferred summaries, and cannot monopolize the source selection pass.
-Whole-file/raw requests follow the targeted evidence. A small page still cannot
-promise every selector fits together.
-
-`files` retains inclusive ranges, raw chunks and expected-hash guards, including
-ordinary missing-item recovery. Explicit file paths can read hidden/ignored
-files. Discovery respects ignore files and excludes hidden files and symlinks.
-`paths` scopes names, literals and reference discovery; explicit files stay
-explicit. Omit it for workspace discovery when another selector is present.
-Shell remains available for regex and other advanced operations.
-
-The fast renderer keeps page-local full path/SHA tables, exact physical byte/line
-ranges, `body_bytes` and page-local `source_in` deduplication.
-`complete=file|definition|range|false` means respectively every file byte, a
-complete supported syntax definition, the complete stated literal span, or
-explicitly withheld source. `eof=1` means the complete block reaches EOF.
-Exactly `body_bytes` source bytes follow each header; display newlines are
-separators. Direct ranges/raw source and ordinary literal windows remain exact.
-Budget-limited supporting definitions can omit bodies while retaining their
-anchors and explicit omission markers. Expand a known omitted span with `files`.
-
-The optional `get` footer reports name statuses, relation coverage/deferred
-counts, per-query matched-line counts and scan completeness, original deferred
-file indexes when needed, and declaration expanded/parsed/fallback/extra-byte
-counts. `query_references` reports the bounded supporting-evidence audit for
-literal declarations. A zero-match query is `status=no_match` only when its scan
-completes; incomplete scans remain unresolved. Default zero file/skipped-source
-summaries are omitted. Counts of matching definitions do not imply uniqueness.
-
-Limits remain eight names, eight queries of at most 512 bytes, 32 explicit file
-requests and 32 discovery scopes. Scopes are normalized and deduplicated before
-descriptor checks. Discovery caps at 20,000 files, and literal collection caps
-at 20,000 merged spans/windows. Declaration parsing considers at most 16 matched
-Python files and 64 declaration candidates per call. Cached candidate sizes avoid
-re-rendering source during selection. Additional definition coverage receives a
-shared `min(8192, max_bytes / 2)` source-byte allowance, and original literal
-windows are retained independently. At most `min(2048, max_bytes / 6)` conservative
-standalone bytes are shared by named and literal supporting relations; this
-includes metadata and may exceed the final deduplicated page size. Very small
-allowances abstain from optional relation discovery rather than scan for evidence
-that cannot fit. These limits can leave supported declarations or relations
-unexpanded; the footer makes that visible.
-
-Source work shares the existing 16 MiB allowance across explicit file input,
-retained literal/definition bytes and loaded named/reference modules. Discovery
-reads share 64 MiB; literals receive up to half when names are also requested.
-Regular-file bodies consume scan budget before decoding, including skipped
-binary/non-UTF-8 files. Revalidation rereads observed source. Existing parser,
-module, route and reference-visit caps still apply. Direct rendering is charged
-incrementally and capped at 32 MiB; the combined retained source plan is capped
-at 32 MiB. Physical line counts are cached per observation.
-
-Scan/source limits return explicit incomplete/deferred reasons; source not
-scanned or collected by those limits is not invented as ordinary pagination.
-Unreadable binary/oversized/non-UTF-8 discovered files are reported as skipped,
-with a bounded sample. Narrow scopes or use shell when scan coverage is needed.
-Invalid/security/stale file requests and oversized direct rendering remain fatal.
-Ordinary continuation contains all remaining collected source and metadata and
-binds selectors, first present/missing observations, discovery and rendering
-plans. Listing cursors bind the discovered filename set, not unobserved contents.
-Changes to arguments, relevant observations or server rules invalidate cursors.
-A conflicting observation by another selector fails the call. Existing
-compatibility/context/working-set catalogs and output contracts remain unchanged.
+The 64 MiB scan allowance includes skipped binary and invalid UTF-8 bodies.
+Reference discovery uses the remainder. Candidate rereads and reference
+modules share 16 MiB. Explicit reads and loaded named modules also share
+16 MiB per call. Revalidation rereads observed sources, so these allowances
+do not bound total physical I/O. Direct rendering is charged incrementally
+and capped at 32 MiB. The combined retained source plan is capped at 32 MiB.
 
 This is an opt-in MCP acquisition permission, **not native Read permission or
 instruction-loading equivalence**. OpenCode authorizes the namespaced MCP action

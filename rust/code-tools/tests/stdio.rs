@@ -375,7 +375,7 @@ fn stdio_fast_has_one_schema_combines_selectors_and_rejects_mutation() {
         json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"fast-process","version":"1"}}}),
         json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
         json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}),
-        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code_get","arguments":{"names":["api.work"],"queries":["JAVASCRIPT"],"files":[{"path":"absent"}]}}}),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code_get","arguments":{"names":["api.work"],"files":[{"path":"absent"},{"path":"client.js"}]}}}),
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code_apply","arguments":{"files":[{"path":"api.py","expected_sha256":format!("{:x}",Sha256::digest(python_source.as_bytes())),"replacements":[{"old":"PYTHON","new":"MUTATED"}]}]}}}),
         json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"code_get","arguments":{"queries":["work"],"max_bytes":4096}}}),
         json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"code_get","arguments":{"paths":["."]}}}),
@@ -407,8 +407,8 @@ fn stdio_fast_has_one_schema_combines_selectors_and_rejects_mutation() {
     assert_eq!(rows[3]["result"]["isError"], true);
     assert_eq!(rows[3]["result"]["content"][0]["text"], "unknown tool");
     let declaration = rows[4]["result"]["content"][0]["text"].as_str().unwrap();
-    assert_eq!(rows[4]["result"]["isError"], false);
-    assert!(declaration.contains("definition=work") && declaration.contains("return 'PYTHON'"));
+    assert_eq!(rows[4]["result"]["isError"], true);
+    assert!(declaration.contains("unknown field") && declaration.contains("queries"));
     let listing = rows[5]["result"]["content"][0]["text"].as_str().unwrap();
     assert_eq!(rows[5]["result"]["isError"], false);
     assert!(listing.contains("path=\"api.py\"") && listing.contains("\"source_read\":false"));

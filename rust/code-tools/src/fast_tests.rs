@@ -47,7 +47,7 @@ fn bodies(text: &str) -> Vec<(usize, usize, String)> {
     output
 }
 #[test]
-fn fast_combines_python_seed_callers_tests_nonpython_literals_and_direct_ranges() {
+fn fast_combines_python_seed_callers_tests_nonpython_files_and_direct_ranges() {
     let d = tempdir().unwrap();
     put(d.path(),"api.py","def seed(value):\n    first = value\n    middle = helper(first)\n    last = middle\n    return last\n\ndef helper(value):\n    return value + 1\n");
     put(
@@ -64,7 +64,7 @@ fn fast_combines_python_seed_callers_tests_nonpython_literals_and_direct_ranges(
     let w = Workspace::new(d.path()).unwrap();
     let r = get(
         &w,
-        json!({"names":["api.seed"],"queries":["middle = helper","MARKER"],"files":[{"path":"notes.txt","start_line":2,"end_line":2},{"path":"absent"}]}),
+        json!({"names":["api.seed"],"files":[{"path":"client.js"},{"path":"notes.txt","start_line":2,"end_line":2},{"path":"absent"}]}),
     );
     let text = r["text"].as_str().unwrap();
     assert!(text.contains("definition=seed"), "{text}");
@@ -76,11 +76,11 @@ fn fast_combines_python_seed_callers_tests_nonpython_literals_and_direct_ranges(
     assert_eq!(text.matches("def seed(value)").count(), 1, "{text}");
     assert!(text.contains("source_in="));
     assert_eq!(r["get"]["files"]["missing"], 1);
-    assert_eq!(r["get"]["queries"]["scan_complete"], true);
+
     assert!(r["continuation"].is_null(), "{r}");
 }
 #[test]
-fn fast_unresolved_names_do_not_displace_literal_evidence() {
+fn fast_unresolved_names_do_not_displace_direct_ranges() {
     let d = tempdir().unwrap();
     put(d.path(), "client.js", "const value = 'LITERAL';\n");
     let w = Workspace::new(d.path()).unwrap();
@@ -89,7 +89,7 @@ fn fast_unresolved_names_do_not_displace_literal_evidence() {
         .collect();
     let r = get(
         &w,
-        json!({"names":names,"queries":["LITERAL"],"max_bytes":512}),
+        json!({"names":names,"files":[{"path":"client.js","end_line":1}],"max_bytes":512}),
     );
     assert!(
         r["text"]
@@ -100,12 +100,12 @@ fn fast_unresolved_names_do_not_displace_literal_evidence() {
     );
     assert_eq!(r["get"]["names"]["unresolved"], 8);
     assert!(!r["continuation"].is_null());
-    let no_match = get(&w, json!({"queries":["not found"]}));
+    let no_match = get(&w, json!({"intent":"absent words"}));
     assert!(no_match["text"]
         .as_str()
         .unwrap()
         .contains("status=no_match"));
-    assert_eq!(no_match["get"]["queries"]["scan_complete"], true);
+    assert_eq!(no_match["get"]["intent"]["scan_complete"], true);
 }
 #[test]
 fn fast_raw_pages_reconstruct_exact_utf8_crlf_and_bind_missing_and_arguments() {
@@ -138,16 +138,17 @@ fn fast_raw_pages_reconstruct_exact_utf8_crlf_and_bind_missing_and_arguments() {
     put(d.path(), "absent", "created\n");
     assert!(fast::run(&w, next.clone()).unwrap_err().contains("stale"));
     fs::remove_file(d.path().join("absent")).unwrap();
-    next["queries"] = json!(["λ"]);
+    next["max_bytes"] = json!(513);
     assert!(fast::run(&w, next).unwrap_err().contains("mismatched"));
 }
 #[test]
-fn fast_cursor_binds_query_negative_source_and_named_related_sources() {
+fn fast_cursor_binds_intent_negative_source_and_named_related_sources() {
     let d = tempdir().unwrap();
     put(d.path(), "a.txt", &"match\n".repeat(160));
     put(d.path(), "z.txt", "negative\n");
+    put(d.path(), "b.txt", &"match\n".repeat(160));
     let w = Workspace::new(d.path()).unwrap();
-    let mut args = json!({"queries":["match"],"max_bytes":512});
+    let mut args = json!({"intent":"matching text","max_bytes":512});
     let first = get(&w, args.clone());
     args["cursor"] = first["continuation"].clone();
     assert!(!args["cursor"].is_null());
@@ -158,7 +159,7 @@ fn fast_cursor_binds_query_negative_source_and_named_related_sources() {
         "api.py",
         "def work():\n    return helper()\ndef helper():\n    return 1\n",
     );
-    let mut args = json!({"names":["api.work"],"queries":["match"],"max_bytes":512});
+    let mut args = json!({"names":["api.work"],"files":[{"path":"a.txt"}],"max_bytes":512});
     let first = get(&w, args.clone());
     args["cursor"] = first["continuation"].clone();
     put(
@@ -184,19 +185,17 @@ fn fast_ranges_missing_guards_and_scope_limits_are_strict() {
         json!({"path":"good","expected_sha256":"stale"}),
         json!({"path":"absent","start_line":2,"raw":true}),
     ] {
-        assert!(fast::run(&w, json!({"queries":["one"],"files":[spec]})).is_err());
+        assert!(fast::run(&w, json!({"files":[spec]})).is_err());
     }
-    assert!(fast::run(&w, json!({"queries":["one"],"paths":["../escape"]})).is_err());
-    assert!(
-        fast::run(&w, json!({"queries":["one"],"paths":vec![".";33]}))
-            .unwrap_err()
-            .contains("32 scopes")
-    );
+    assert!(fast::run(&w, json!({"intent":"one","paths":["../escape"]})).is_err());
+    assert!(fast::run(&w, json!({"intent":"one","paths":vec![".";33]}))
+        .unwrap_err()
+        .contains("32 scopes"));
     assert!(fast::run(&w, json!({"queries":["one\ntwo"]})).is_err());
     assert!(fast::run(&w, json!({"queries":["one"],"regex":true})).is_err());
     assert!(fast::run(&w, json!({})).is_err());
-    let scoped = get(&w, json!({"queries":["two"],"paths":["good","./good"]}));
-    assert_eq!(scoped["get"]["queries"]["matched_lines"], json!([1]));
+    let scoped = get(&w, json!({"intent":"two","paths":["good","./good"]}));
+    assert_eq!(scoped["get"]["intent"]["candidates"], 1);
 }
 #[test]
 fn fast_catalog_has_one_small_schema_and_mutation_cannot_bypass_it() {
@@ -224,14 +223,6 @@ fn fast_catalog_has_one_small_schema_and_mutation_cannot_bypass_it() {
         .unwrap();
     assert_eq!(
         properties.keys().map(String::as_str).collect::<Vec<_>>(),
-        [
-            "cursor",
-            "files",
-            "intent",
-            "max_bytes",
-            "names",
-            "paths",
-            "queries"
-        ]
+        ["cursor", "files", "intent", "max_bytes", "names", "paths"]
     );
 }

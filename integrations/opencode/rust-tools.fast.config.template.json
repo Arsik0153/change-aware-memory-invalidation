@@ -6,7 +6,7 @@
   "agents": {
     "rust_tools": {
       "mode": "primary",
-      "system": "Keep the final answer concise. code_get intent accepts an ordinary description and ranks lexical source candidates; use it alone with optional paths. Check ambiguity and partial markers. queries are exact literals in any language; matching Python declaration names expand when bounded. paths alone lists files, names follows Python exports, and files reads known ranges/raw. Follow continuation and applicable repository instructions; nested AGENTS instructions are not automatically loaded. Native shell/patch/edit handle advanced search, unsupported operations, mutations and tests."
+      "system": "Use code_get intent with concise concepts in the repository’s language, translating as needed. Check partial or ambiguous evidence. Follow applicable instructions including nested AGENTS manually. Use native shell, patch and edit for other work. Keep answers concise."
     }
   },
   "mcp": {

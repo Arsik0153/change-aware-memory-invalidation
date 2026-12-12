@@ -14,6 +14,7 @@ pub(super) struct Expansion {
 }
 #[derive(Default)]
 struct Audit {
+    intent: bool,
     found: usize,
     deferred: usize,
     clipped: usize,
@@ -156,7 +157,12 @@ fn offer(unit: Unit, units: &mut Vec<Unit>, remaining: &mut usize, audit: &mut A
         audit.reason("relation_count_budget");
         return false;
     }
-    if let Some((unit, cost)) = crate::evidence::secondary(unit, *remaining) {
+    let charged = if audit.intent {
+        crate::evidence::secondary_fast(unit, *remaining)
+    } else {
+        crate::evidence::secondary(unit, *remaining)
+    };
+    if let Some((unit, cost)) = charged {
         audit.clipped += unit.blocks.iter().filter(|b| b.omitted).count();
         *remaining -= cost;
         units.push(unit);
@@ -185,6 +191,15 @@ pub(super) fn expand_bounded(
     names: &[String],
     allowance: usize,
 ) -> Expansion {
+    expand_sources(session, outcomes, names, allowance, false)
+}
+pub(super) fn expand_sources(
+    session: &mut Session,
+    outcomes: &[Outcome],
+    names: &[String],
+    allowance: usize,
+    intent: bool,
+) -> Expansion {
     let seeds: BTreeSet<_> = outcomes
         .iter()
         .flat_map(|o| o.targets.iter().cloned())
@@ -195,8 +210,12 @@ pub(super) fn expand_bounded(
     let mut targets = seeds.clone();
     let mut units = Vec::new();
     let allowance = allowance.min(SECONDARY_BYTES);
-    let mut remaining = allowance;
+    // Intent also needs callers. A fan-out of helpers must not consume
+    // the whole byte allowance before reverse discovery gets a turn.
+    let reserve = if intent { allowance / 2 } else { 0 };
+    let mut remaining = allowance - reserve;
     let mut audit = Audit {
+        intent,
         scan_complete: true,
         ..Default::default()
     };
@@ -342,6 +361,7 @@ pub(super) fn expand_bounded(
             }
         }
     }
+    remaining += reserve;
     // Reverse discovery scans a lexical superset of known names, not an alias graph.
     // Even a completed scan never claims exhaustive Python callers/tests.
     let mut tokens: BTreeSet<String> = names

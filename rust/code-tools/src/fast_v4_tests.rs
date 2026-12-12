@@ -12,6 +12,8 @@ fn exact_bodies(root: &Path, text: &str) -> usize {
     let mut at = 0;
     let mut files = BTreeMap::<String, String>::new();
     let mut count = 0;
+    let mut bodies = BTreeMap::<&str, (&str, usize, usize)>::new();
+    let mut aliases = Vec::new();
     while at < text.len() {
         let end = at + text[at..].find('\n').unwrap_or(text.len() - at);
         let line = &text[at..end];
@@ -26,7 +28,9 @@ fn exact_bodies(root: &Path, text: &str) -> usize {
             );
             files.insert(id.into(), path);
         }
-        if !line.starts_with('B') || !line.contains(" body_bytes=") {
+        let alias =
+            line.starts_with('F') && !line.contains(" path=") && line.contains(" source_in=");
+        if !alias && (!line.starts_with('B') || !line.contains(" body_bytes=")) {
             continue;
         }
         let field = |key: &str| {
@@ -37,18 +41,36 @@ fn exact_bodies(root: &Path, text: &str) -> usize {
                 .next()
                 .unwrap()
         };
-        let n: usize = field(" body_bytes=").parse().unwrap();
+
         let (start, end) = field(" bytes=").split_once("..").unwrap();
         let start: usize = start.parse().unwrap();
         let end: usize = end.parse().unwrap();
+        let id = line.split_whitespace().next().unwrap();
+        if alias {
+            aliases.push((field(" source_in="), id, start, end));
+            continue;
+        }
+        let n: usize = field(" body_bytes=").parse().unwrap();
         if !line.contains(" source_in=") && !line.contains("source_omitted=true") {
             let file = line.split_whitespace().nth(1).unwrap();
             let source = fs::read(root.join(&files[file])).unwrap();
             assert_eq!(text[at..at + n].as_bytes(), &source[start..end], "{line}");
             assert_eq!(n, end - start);
+            for &(other, a, b) in bodies.values() {
+                assert!(
+                    other != file || start >= b || end <= a,
+                    "repeated bytes: {line}"
+                );
+            }
+            assert!(bodies.insert(id, (file, start, end)).is_none());
             count += 1;
         }
         at += n;
+    }
+    for (id, file, start, end) in aliases {
+        let (actual, a, b) = bodies[id];
+        assert_eq!(actual, file);
+        assert!(a <= start && end <= b);
     }
     count
 }
@@ -137,7 +159,6 @@ fn intent_no_match_common_tiny_and_generous_unicode_inputs_are_explicit() {
     assert!(fast::run(&w, json!({"intent":"λ".repeat(4097)})).is_err());
     for extra in [
         json!({"names":["id"]}),
-        json!({"queries":["id"]}),
         json!({"files":[{"path":"id.txt"}]}),
     ] {
         let mut args = extra;
@@ -307,4 +328,139 @@ fn intent_primary_input_budget_precedes_optional_modules_and_selection_caps_are_
     assert!(r["get"]["intent"]["candidates"].as_u64().unwrap() <= 8);
     assert_eq!(r["get"]["intent"]["selection_complete"], false);
     exact_bodies(d.path(), r["text"].as_str().unwrap());
+}
+
+#[test]
+fn intent_balances_repeated_matches_with_implementation_and_test_in_one_page() {
+    let d = tempdir().unwrap();
+    let implementation =
+        "def fold_blank_rows(items):\n    return [item for item in items if item.strip()]\n";
+    let tests = (0..12).map(|i|format!("def test_fold_blank_rows_{i}():\n    assert fold_blank_rows([' ', '{i}']) == ['{i}']\n")).collect::<String>();
+    put(d.path(), "formatting.py", implementation);
+    put(
+        d.path(),
+        "checks.py",
+        &format!("from formatting import fold_blank_rows\n{tests}"),
+    );
+    let w = Workspace::new(d.path()).unwrap();
+    let page = fast::run(&w, json!({"intent":"how are blank rows folded?"})).unwrap();
+    let text = page["text"].as_str().unwrap();
+    exact_bodies(d.path(), text);
+    assert!(text.contains(implementation), "{text}");
+    assert!(text.contains("def test_fold_blank_rows_"), "{text}");
+    assert!(
+        text.contains("from formatting import fold_blank_rows"),
+        "{text}"
+    );
+    assert_eq!(text.matches(implementation).count(), 1);
+    assert_eq!(
+        text.matches("from formatting import fold_blank_rows")
+            .count(),
+        1
+    );
+    let audit = &page["get"]["intent"];
+    assert_eq!(audit["selection_complete"], false);
+    assert!(audit["fallbacks"]["per_file_budget"].as_u64().unwrap() >= 9);
+    assert!(audit["candidates"].as_u64().unwrap() <= 4);
+    assert!(audit["references"]["deferred"].as_u64().unwrap() > 0);
+}
+
+#[test]
+fn intent_caller_budget_survives_helper_fanout_and_records_static_limits() {
+    let d = tempdir().unwrap();
+    let helpers = (0..12)
+        .map(|i| format!("def stage_{i}():\n    return {i}\n"))
+        .collect::<String>();
+    let calls = (0..12)
+        .map(|i| format!("    stage_{i}()\n"))
+        .collect::<String>();
+    put(
+        d.path(),
+        "paint.py",
+        &format!("{helpers}def blend_pigments():\n{calls}"),
+    );
+    let caller = "def check():\n    assert mix() is None\n";
+    put(
+        d.path(),
+        "client.py",
+        &format!("from paint import blend_pigments as mix\n{caller}"),
+    );
+    let w = Workspace::new(d.path()).unwrap();
+    let page = fast::run(&w, json!({"intent":"blending pigments"})).unwrap();
+    let text = page["text"].as_str().unwrap();
+    exact_bodies(d.path(), text);
+    assert!(text.contains(&calls) && text.contains(caller), "{text}");
+    assert!(
+        text.contains("relation=local_caller") && text.contains("binding=from"),
+        "{text}"
+    );
+    let refs = &page["get"]["intent"]["references"];
+    assert_eq!(refs["exhaustive"], false);
+    assert!(
+        refs["unresolved"]["related_evidence_budget"]
+            .as_u64()
+            .unwrap()
+            > 0
+    );
+}
+
+#[test]
+fn intent_unparsed_paragraph_keeps_tail_and_stops_before_next_section() {
+    let d = tempdir().unwrap();
+    let source="export function packTiles(items) {\r\n  const out = [];\r\n  for (const tile of items) {\r\n    out.push(tile);\r\n  }\r\n  return out;\r\n}\r\n";
+    put(
+        d.path(),
+        "main.js",
+        &format!("{source}\r\nconst unrelated = 1;\r\n"),
+    );
+    let w = Workspace::new(d.path()).unwrap();
+    let result = fast::run(&w, json!({"intent":"packing tiles"})).unwrap();
+    let text = result["text"].as_str().unwrap();
+    assert_eq!(exact_bodies(d.path(), text), 1);
+    assert!(text.contains(source), "{text}");
+    assert!(!text.contains("unrelated") && !text.contains("complete=definition"));
+    assert!(text.contains("complete=range") && text.contains("reason=unsupported_language"));
+}
+
+#[test]
+fn overlapping_explicit_reads_preserve_each_index_and_one_physical_copy() {
+    let d = tempdir().unwrap();
+    let source = "red\r\n青\r\nλ\r\ngreen\r\nblack";
+    put(d.path(), "colors", source);
+    let w = Workspace::new(d.path()).unwrap();
+    let page=fast::run(&w,json!({"files":[{"path":"colors","start_line":3,"end_line":5},{"path":"colors","end_line":3},{"path":"colors","start_line":2,"end_line":4}]})).unwrap();
+    let text = page["text"].as_str().unwrap();
+    assert_eq!(exact_bodies(d.path(), text), 1);
+    assert_eq!(text.matches(source).count(), 1);
+    for marker in [
+        "file=0",
+        "file=1",
+        "file=2",
+        "lines=3..5",
+        "lines=1..3",
+        "lines=2..4",
+        "complete=file",
+        "eof=1",
+    ] {
+        assert!(text.contains(marker), "{marker} missing: {text}");
+    }
+    assert_eq!(text.matches("source_in=").count(), 3);
+    assert!(page["continuation"].is_null());
+}
+
+#[test]
+fn fast_cursor_rejects_offset_edit_and_cross_selector_replay() {
+    let d = tempdir().unwrap();
+    put(d.path(), "input", &"αβγ\n".repeat(300));
+    let w = Workspace::new(d.path()).unwrap();
+    let mut args = json!({"files":[{"path":"input","raw":true}],"max_bytes":512});
+    let first = fast::run(&w, args.clone()).unwrap();
+    let cursor = first["continuation"].as_str().unwrap();
+    args["cursor"] = json!(format!("{}:0", cursor.split_once(':').unwrap().0));
+    assert!(fast::run(&w, args).unwrap_err().contains("mismatched"));
+    assert!(
+        fast::run(&w, json!({"paths":["."],"max_bytes":512,"cursor":cursor}))
+            .unwrap_err()
+            .contains("mismatched")
+    );
 }

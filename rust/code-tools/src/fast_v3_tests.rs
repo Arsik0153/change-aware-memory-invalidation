@@ -85,7 +85,7 @@ fn pages(w: &Workspace, mut args: Value) -> Vec<Value> {
     }
     result
 }
-fn assert_literal_coverage(all: &[Value], path: &str, source: &str, first: usize, last: usize) {
+fn assert_range_coverage(all: &[Value], path: &str, source: &str, first: usize, last: usize) {
     let ranges = tools::line_ranges(source);
     let shown: Vec<_> = all
         .iter()
@@ -102,48 +102,22 @@ fn assert_literal_coverage(all: &[Value], path: &str, source: &str, first: usize
     }
 }
 #[test]
-fn fast_v3_declaration_expands_exact_async_body_and_keeps_literal_neighbors() {
+fn fast_intent_preserves_exact_async_body() {
     let d = tempdir().unwrap();
     let source=format!("BEFORE = 1\r\n@wrap\r\nasync def target(\r\n    value,\r\n):\r\n{}    return value\r\nAFTER = 2", "    value += 1\r\n".repeat(16));
     put(d.path(), "api.py", &source);
     let w = Workspace::new(d.path()).unwrap();
-    let all = pages(&w, json!({"queries":["target"],"max_bytes":4096}));
+    let all = pages(&w, json!({"intent":"target value","max_bytes":4096}));
     let first = all[0]["text"].as_str().unwrap();
-    assert!(
-        first.contains("definition=target kind=async_function"),
-        "{first}"
-    );
+    assert!(first.contains("complete=definition"), "{first}");
     assert!(first.contains("return value"));
-    assert!(first.contains("BEFORE = 1"));
-    assert_eq!(all[0]["get"]["queries"]["declarations"]["expanded"], 1);
-    assert_literal_coverage(&all, "api.py", &source, 0, 5);
     assert!(all
         .iter()
         .flat_map(|v| bodies(v["text"].as_str().unwrap()))
         .any(|b| b.text.starts_with("@wrap\r\nasync") && b.text.ends_with("return value\r\n")));
 }
 #[test]
-fn fast_v3_ast_name_span_rejects_substrings_parameters_and_body_only_hits() {
-    let d = tempdir().unwrap();
-    put(
-        d.path(),
-        "api.py",
-        "def target(payload):\n    word = 'needle'\n    return payload\n",
-    );
-    let w = Workspace::new(d.path()).unwrap();
-    for q in ["targ", "payload", "needle", "def"] {
-        let r = fast::run(&w, json!({"queries":[q]})).unwrap();
-        assert!(
-            !r["text"].as_str().unwrap().contains("definition=target"),
-            "query {q}: {r}"
-        );
-        assert_eq!(r["get"]["queries"]["declarations"]["expanded"], 0);
-    }
-    let r = fast::run(&w, json!({"queries":["def target"]})).unwrap();
-    assert!(r["text"].as_str().unwrap().contains("definition=target"));
-}
-#[test]
-fn fast_v3_valid_python_whitespace_and_unicode_names_expand_without_empty_file_quota() {
+fn fast_valid_python_whitespace_and_unicode_names_expand_without_empty_file_quota() {
     for separator in [" ", "\t", "\x0c"] {
         let d = tempdir().unwrap();
         for i in 0..20 {
@@ -159,16 +133,19 @@ fn fast_v3_valid_python_whitespace_and_unicode_names_expand_without_empty_file_q
             &format!("def{separator}λ(value):\n    return value\n"),
         );
         let w = Workspace::new(d.path()).unwrap();
-        let r = fast::run(&w, json!({"queries":["λ"]})).unwrap();
+        let r = fast::run(&w, json!({"intent":"λ"})).unwrap();
         assert!(
-            r["text"].as_str().unwrap().contains("definition=λ"),
+            r["text"]
+                .as_str()
+                .unwrap()
+                .contains(&format!("def{separator}λ")),
             "{separator:?}: {r}"
         );
-        assert_eq!(r["get"]["queries"]["declarations"]["parsed_files"], 1);
+        assert_eq!(r["get"]["intent"]["candidates"], 1);
     }
 }
 #[test]
-fn fast_v3_oversize_parse_and_unsupported_fallbacks_preserve_literal_source() {
+fn fast_oversize_parse_and_unsupported_fallbacks_preserve_physical_source() {
     let d = tempdir().unwrap();
     let source = format!(
         "BEFORE = 1\ndef target():\n{}    return 3\nAFTER = 2\n",
@@ -178,24 +155,18 @@ fn fast_v3_oversize_parse_and_unsupported_fallbacks_preserve_literal_source() {
     put(d.path(), "broken.py", "def broken(:\n    return 1\n");
     put(d.path(), "client.js", "function target() { return 1; }\n");
     let w = Workspace::new(d.path()).unwrap();
-    let all = pages(&w, json!({"queries":["target","broken"],"max_bytes":512}));
+    let all = pages(&w, json!({"intent":"target broken","max_bytes":512}));
     let text = all
         .iter()
         .map(|r| r["text"].as_str().unwrap())
         .collect::<String>();
-    assert!(
-        text.contains("expansion=false reason=definition_budget"),
-        "{text}"
-    );
-    assert!(text.contains("definition_span") && text.contains("complete=false"));
+    assert!(text.contains("reason=definition_budget"), "{text}");
+    assert!(text.contains("full_lines=") && text.contains("definition_complete=false"));
     assert!(!text.contains("definition=target kind="));
-    assert_literal_coverage(&all, "large.py", &source, 0, 4);
+    assert_range_coverage(&all, "large.py", &source, 0, 3);
+    assert_eq!(all[0]["get"]["intent"]["fallbacks"]["parse_error"], 1);
     assert_eq!(
-        all[0]["get"]["queries"]["declarations"]["fallbacks"]["parse_error"],
-        1
-    );
-    assert_eq!(
-        all[0]["get"]["queries"]["declarations"]["fallbacks"]["unsupported_language"],
+        all[0]["get"]["intent"]["fallbacks"]["unsupported_language"],
         1
     );
     for body in all.iter().flat_map(|r| bodies(r["text"].as_str().unwrap())) {
@@ -205,7 +176,7 @@ fn fast_v3_oversize_parse_and_unsupported_fallbacks_preserve_literal_source() {
     }
 }
 #[test]
-fn fast_v3_literal_declaration_seeds_have_static_call_and_test_reference_anchors() {
+fn fast_intent_seeds_have_static_call_and_test_reference_anchors() {
     let d = tempdir().unwrap();
     put(
         d.path(),
@@ -218,21 +189,15 @@ fn fast_v3_literal_declaration_seeds_have_static_call_and_test_reference_anchors
         "from api import target as invoke\ndef test_target():\n    return invoke(1)\n",
     );
     let w = Workspace::new(d.path()).unwrap();
-    let r = fast::run(&w, json!({"queries":["target"]})).unwrap();
+    let r = fast::run(&w, json!({"intent":"target value"})).unwrap();
     let text = r["text"].as_str().unwrap();
     assert!(text.contains("relation=local_call"), "{text}");
     assert!(text.contains("relation=test_reference"), "{text}");
     assert!(text.contains("binding=from"), "{text}");
-    assert_eq!(r["get"]["query_references"]["semantic_closure"], false);
-    assert!(
-        r["get"]["query_references"]["secondary_charged_bytes"]
-            .as_u64()
-            .unwrap()
-            <= 2048
-    );
+    assert_eq!(r["get"]["intent"]["references"]["exhaustive"], false);
 }
 #[test]
-fn fast_v3_first_page_covers_queries_before_large_range_and_preserves_every_range_byte() {
+fn fast_first_page_covers_names_before_large_range_and_preserves_every_range_byte() {
     let d = tempdir().unwrap();
     let large = "range payload\n".repeat(500);
     put(d.path(), "large.txt", &large);
@@ -241,17 +206,17 @@ fn fast_v3_first_page_covers_queries_before_large_range_and_preserves_every_rang
     let w = Workspace::new(d.path()).unwrap();
     let all = pages(
         &w,
-        json!({"files":[{"path":"large.txt","start_line":1,"end_line":500}],"queries":["alpha","beta"],"max_bytes":2048}),
+        json!({"files":[{"path":"large.txt","start_line":1,"end_line":500}],"names":["a.alpha","b.beta"],"max_bytes":2048}),
     );
     let first = all[0]["text"].as_str().unwrap();
     assert!(
         first.contains("def alpha()") && first.contains("def beta()"),
         "{first}"
     );
-    assert_literal_coverage(&all, "large.txt", &large, 0, 500);
+    assert_range_coverage(&all, "large.txt", &large, 0, 500);
 }
 #[test]
-fn fast_v3_explicit_named_seed_is_resolved_before_optional_literal_reference_scan() {
+fn fast_explicit_named_seed_is_resolved_before_optional_reference_scan() {
     let d = tempdir().unwrap();
     put(d.path(), "aaa.py", "def query_target():\n    return 1\n");
     for i in 0..20 {
@@ -265,7 +230,7 @@ fn fast_v3_explicit_named_seed_is_resolved_before_optional_literal_reference_sca
     let w = Workspace::new(d.path()).unwrap();
     let r = fast::run_with_limits(
         &w,
-        json!({"names":["zzz.requested"],"queries":["query_target"],"max_bytes":4096}),
+        json!({"names":["zzz.requested"],"max_bytes":4096}),
         2048,
         1024,
     )
@@ -274,7 +239,7 @@ fn fast_v3_explicit_named_seed_is_resolved_before_optional_literal_reference_sca
     assert!(r["text"].as_str().unwrap().contains("definition=requested"));
 }
 #[test]
-fn fast_v3_paths_only_listing_is_bounded_ignored_rooted_and_never_reads_bodies() {
+fn fast_paths_only_listing_is_bounded_ignored_rooted_and_never_reads_bodies() {
     let d = tempdir().unwrap();
     put(d.path(), ".ignore", "ignored\n");
     put(d.path(), "ignored/a.py", "hidden by policy\n");
@@ -315,7 +280,7 @@ fn fast_v3_paths_only_listing_is_bounded_ignored_rooted_and_never_reads_bodies()
     assert!(fast::run(&w, json!({"paths":["scope/link"]})).is_err());
 }
 #[test]
-fn fast_v3_reference_changes_invalidate_query_cursor_and_mutation_stays_hidden() {
+fn fast_reference_changes_invalidate_named_cursor_and_mutation_stays_hidden() {
     let d = tempdir().unwrap();
     put(d.path(), "api.py", "def target():\n    return 1\n");
     put(
@@ -326,7 +291,7 @@ fn fast_v3_reference_changes_invalidate_query_cursor_and_mutation_stays_hidden()
     put(d.path(), "long.txt", &"x\n".repeat(5000));
     let w = Workspace::new(d.path()).unwrap();
     let mut args =
-        json!({"queries":["target"],"files":[{"path":"long.txt","raw":true}],"max_bytes":8192});
+        json!({"names":["api.target"],"files":[{"path":"long.txt","raw":true}],"max_bytes":8192});
     let first = fast::run(&w, args.clone()).unwrap();
     assert!(!first["continuation"].is_null());
     args["cursor"] = first["continuation"].clone();
@@ -342,20 +307,28 @@ fn fast_v3_reference_changes_invalidate_query_cursor_and_mutation_stays_hidden()
 }
 
 #[test]
-fn fast_v3_class_and_method_queries_keep_exact_decorated_physical_spans() {
+fn fast_class_and_method_names_keep_exact_decorated_physical_spans() {
     let d = tempdir().unwrap();
     let source="BEFORE = 0\nclass Box:\n    @staticmethod\n    def run(value):\n        return value\nAFTER = 1\n";
     put(d.path(), "api.py", source);
     let w = Workspace::new(d.path()).unwrap();
-    let all = pages(&w, json!({"queries":["Box","run"],"max_bytes":4096}));
-    assert_eq!(all[0]["get"]["queries"]["declarations"]["expanded"], 2);
+    let all = pages(
+        &w,
+        json!({"names":["api.Box","api.Box.run"],"max_bytes":4096}),
+    );
+    assert_eq!(all[0]["get"]["names"]["resolved_static"], 2);
     let shown: Vec<_> = all
         .iter()
         .flat_map(|r| bodies(r["text"].as_str().unwrap()))
         .collect();
     assert!(shown
         .iter()
-        .any(|b| b.label.contains("definition=Box.run kind=method")
-            && b.text == "    @staticmethod\n    def run(value):\n        return value\n"));
-    assert_literal_coverage(&all, "api.py", source, 0, 6);
+        .any(|b| b.label.contains("definition=Box kind=class")
+            && b.text
+                .contains("    @staticmethod\n    def run(value):\n        return value\n")));
+    assert!(all[0]["text"]
+        .as_str()
+        .unwrap()
+        .contains("definition=Box.run kind=method"));
+    assert_range_coverage(&all, "api.py", source, 1, 5);
 }

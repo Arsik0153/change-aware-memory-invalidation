@@ -20,9 +20,6 @@ pub struct Definition {
     pub start_line: usize,
     pub end_line: usize,
     pub header_end: usize,
-    pub name_start: usize,
-    pub name_end: usize,
-    pub name_line: usize,
     pub start_byte: usize,
     pub end_byte: usize,
 }
@@ -210,9 +207,6 @@ fn collect(
             start_line,
             end_line,
             header_end,
-            name_start: name_node.start_byte(),
-            name_end: name_node.end_byte(),
-            name_line: name_node.start_position().row,
             start_byte: lines[start_line],
             end_byte: lines.get(end_line).copied().unwrap_or(text.len()),
         });

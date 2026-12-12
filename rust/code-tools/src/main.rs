@@ -31,11 +31,10 @@ fn catalog(profile: Profile) -> Value {
     let cursor = json!({"type":"string","description":"Exact continuation returned by prior call; repeat other arguments unchanged. Stale source requires restart."});
     if profile == Profile::Fast {
         return json!({"tools":[tool_schema("code_get",
-            "Get source: intent ranks lexical candidates for a description, exclusive with names/queries/files. queries are literal in any language; matching Python declaration names expand when bounded, with references. names resolves Python exports; files reads ranges/raw. paths alone lists files. Continue unchanged args with cursor. Partial evidence is explicit; native shell/edit/patch handle other work.",
+            "Describe behavior in intent to rank lexical source and Python references. Or use paths alone to list, files for exact reads (inclusive lines or raw), names for Python exports. Repeat args with cursor to continue.",
             json!({
                 "intent":{"type":"string","minLength":1,"maxLength":4096},
                 "names":{"type":"array","maxItems":8,"items":{"type":"string"}},
-                "queries":{"type":"array","maxItems":8,"items":{"type":"string"}},
                 "files":{"type":"array","maxItems":32,"items":{"type":"object","properties":{
                     "path":{"type":"string"},"start_line":{"type":"integer","minimum":1},"end_line":{"type":"integer","minimum":1},"raw":{"type":"boolean"},"expected_sha256":{"type":"string"}
                 },"required":["path"],"additionalProperties":false}},
@@ -217,7 +216,19 @@ fn dispatch_archived(
                 _ => Err("unknown tool".into()),
             };
             Ok(match result {
-                Ok(value) => {
+                Ok(mut value) => {
+                    // A final fast page already states completeness and carries
+                    // its selector audit. Keep the explicit null continuation.
+                    if profile == Profile::Fast
+                        && value["continuation"].is_null()
+                        && value["returned"] == value["total"]
+                    {
+                        if let Some(page) = value.as_object_mut() {
+                            page.remove("returned");
+                            page.remove("total");
+                            page.remove("details");
+                        }
+                    }
                     json!({"content":[{"type":"text","text":display_result(&value)}],"isError":false})
                 }
                 Err(error) => json!({"content":[{"type":"text","text":error}],"isError":true}),
