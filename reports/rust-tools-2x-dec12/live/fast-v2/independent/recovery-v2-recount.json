@@ -1,0 +1,521 @@
+{
+  "schema": "cami-dec12-independent-completed-recount/1",
+  "audit_script_sha256": "21feddc0a29c29191c2dd02481743639d29eeb98dd6e3e6a099562f167d369b6",
+  "protocol_sha256": "23905874f8c5931afe857d5a77e1c3dced768fce40a7ffcf4ca13eecb51bea83",
+  "amendment_sha256": "68e1b955c25997e832b321423604fd24d0c2b9fa72d493b9a5b73f76b6bae8cd",
+  "original_pins_and_task_assets_unchanged": true,
+  "run": "/root/apps/change-aware-memory-invalidation/runs/dec12-live-fast-recovery-v2-execution",
+  "attempts": [
+    {
+      "id": "01-realdev-click-color-route-v1-native",
+      "arm": "native",
+      "task": "realdev-click-color-route-v1",
+      "status": "complete",
+      "operational": true,
+      "original_quality": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.09343549981713295,
+        "container_launch_seconds": 0.237849491648376,
+        "credential_transfer_seconds": 0.7956567229703069,
+        "worker_inclusive_seconds": 27.013198118656874,
+        "container_cleanup_seconds": 0.1624014936387539,
+        "startup_seconds": 2.432803811505437,
+        "agent_interval_seconds": 24.029532839544117,
+        "server_cleanup_seconds": 0.14281725231558084,
+        "offline_grading_seconds": 1.4303151089698076
+      },
+      "full_seconds": 29.90080118738115,
+      "result_sha256": "f4adddfdfccf35a9ef205ea956acaebd1e1b878ad4d3dd8764f762ddd15a06e5",
+      "usage_complete": true,
+      "container_cleanup": true,
+      "private_state_removed": true,
+      "extended_timing": {
+        "full_elapsed_including_inventory_verification_seconds": 29.90379457268864,
+        "first_request_hook_to_graded_result_seconds": 25.820803466796875,
+        "start_ns": 1797079978369006302,
+        "finished_ns": 1797080008272810844,
+        "scope": "Before source copy through original full workflow/grading/cleanup and aggregate inventory validation; final extended-timing receipt write excluded"
+      },
+      "quality": true,
+      "semantic_checks": 17,
+      "regression_counts": {
+        "collected": 2,
+        "error": 0,
+        "executed": 2,
+        "failed": 0,
+        "passed": 2,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "grade_sha256": "6bbe3a804b679427c6f9fccf7da4e7e2b99610d57da1579a69772103aaceda58",
+      "message_export_available": true,
+      "messages_sha256": "08acc0c5bdb2dab5e9ac70e294689e3b85497c076d113cdd2d2ec2a21c00ed2f",
+      "model_rounds": 5,
+      "normalized_tokens": 26998,
+      "token_components": {
+        "input": 11675,
+        "output": 708,
+        "reasoning": 23,
+        "cache_read": 14592,
+        "cache_write": 0
+      },
+      "usage_session_reconciled": true,
+      "tools_by_name": {
+        "read": 6,
+        "grep": 2,
+        "shell": 1
+      },
+      "tools_by_category": {
+        "acquisition": 8,
+        "shell_other": 1
+      },
+      "rounds_by_category": {
+        "shell_other": 1,
+        "acquisition": 4
+      },
+      "tool_execution_union_seconds": 0.38,
+      "tool_execution_sum_seconds": 0.572,
+      "category_union_seconds": {
+        "shell_other": 0.257,
+        "acquisition": 0.17
+      },
+      "tool_time_unknown_count": 0,
+      "fatal_tool_errors": 0,
+      "failed_shell_commands": 0,
+      "missing_item_records": 0,
+      "explicit_read_paths_or_returned_table_observations_proxy": {
+        "/workspace": 1,
+        "src/click/_compat.py": 2,
+        "src/click/core.py": 1,
+        "src/click/globals.py": 1,
+        "src/click/utils.py": 1
+      },
+      "repeated_read_path_observations_including_continuations_proxy": 1,
+      "tool_argument_json_bytes": 1490,
+      "tool_output_text_bytes": 16457,
+      "first_mutation_attempt_seconds_from_user": null,
+      "first_mutation_round": null,
+      "normalized_tokens_before_mutation_round_lower": null,
+      "normalized_tokens_through_mutation_round_upper": null,
+      "user_to_idle_seconds": 23.851,
+      "compaction_records": 0,
+      "outside_tool_execution_user_wait_seconds": 23.471,
+      "wire": {
+        "requests": 5,
+        "sha256": "f36c3c0879b931c718a823087b4a26154f1d88d81da088dfda5feee75ad7d3ea",
+        "all_inventories_match": true,
+        "full_raw_body_tokens_proxy": 34019,
+        "tool_fields_repeated_tokens_proxy": 19933,
+        "first_seen_transmitted_call_tokens_proxy": 1064,
+        "hook_pre_record_seconds": 0.14145978099999912,
+        "categories_tokens_proxy": {
+          "instructions": 9640,
+          "tool_definitions": 7865,
+          "function_calls": 1899,
+          "function_outputs": 10166,
+          "remaining_input": 4140
+        }
+      }
+    },
+    {
+      "id": "01-realdev-click-color-route-v1-rust",
+      "arm": "rust",
+      "task": "realdev-click-color-route-v1",
+      "status": "complete",
+      "operational": true,
+      "original_quality": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.10783993266522884,
+        "container_launch_seconds": 0.212765091098845,
+        "credential_transfer_seconds": 0.7753267297521234,
+        "worker_inclusive_seconds": 32.61300675570965,
+        "container_cleanup_seconds": 0.1454169312492013,
+        "startup_seconds": 3.5721302377060056,
+        "agent_interval_seconds": 28.580035522580147,
+        "server_cleanup_seconds": 0.11704514175653458,
+        "offline_grading_seconds": 1.5241396157070994
+      },
+      "full_seconds": 35.51455483585596,
+      "result_sha256": "28133c349164694a05d2e1c8906bd7cf3075458668e50f1080f0485a0d3a123c",
+      "usage_complete": true,
+      "container_cleanup": true,
+      "private_state_removed": true,
+      "extended_timing": {
+        "full_elapsed_including_inventory_verification_seconds": 35.51686797197908,
+        "first_request_hook_to_graded_result_seconds": 30.4395908203125,
+        "start_ns": 1797080008962721351,
+        "finished_ns": 1797080044479593103,
+        "scope": "Before source copy through original full workflow/grading/cleanup and aggregate inventory validation; final extended-timing receipt write excluded"
+      },
+      "quality": true,
+      "semantic_checks": 17,
+      "regression_counts": {
+        "collected": 2,
+        "error": 0,
+        "executed": 2,
+        "failed": 0,
+        "passed": 2,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "grade_sha256": "6bbe3a804b679427c6f9fccf7da4e7e2b99610d57da1579a69772103aaceda58",
+      "message_export_available": true,
+      "messages_sha256": "9b642a9693d2f2572e3cb37bb0de888d9ca6911633e1e212368ac6f1d65a76b6",
+      "model_rounds": 6,
+      "normalized_tokens": 35848,
+      "token_components": {
+        "input": 9224,
+        "output": 738,
+        "reasoning": 30,
+        "cache_read": 25856,
+        "cache_write": 0
+      },
+      "usage_session_reconciled": true,
+      "tools_by_name": {
+        "shell": 2,
+        "code_tools_code_get": 3
+      },
+      "tools_by_category": {
+        "shell_inspection": 1,
+        "acquisition": 3,
+        "shell_other": 1
+      },
+      "rounds_by_category": {
+        "shell_inspection": 1,
+        "shell_other": 1,
+        "acquisition": 3
+      },
+      "tool_execution_union_seconds": 0.335,
+      "tool_execution_sum_seconds": 0.335,
+      "category_union_seconds": {
+        "shell_inspection": 0.046,
+        "shell_other": 0.231,
+        "acquisition": 0.058
+      },
+      "tool_time_unknown_count": 0,
+      "fatal_tool_errors": 0,
+      "failed_shell_commands": 0,
+      "missing_item_records": 0,
+      "explicit_read_paths_or_returned_table_observations_proxy": {
+        "src/click/__init__.py": 1,
+        "src/click/_compat.py": 3,
+        "src/click/core.py": 2,
+        "src/click/globals.py": 2,
+        "src/click/termui.py": 2,
+        "src/click/testing.py": 1,
+        "src/click/utils.py": 2
+      },
+      "repeated_read_path_observations_including_continuations_proxy": 6,
+      "tool_argument_json_bytes": 1760,
+      "tool_output_text_bytes": 20388,
+      "first_mutation_attempt_seconds_from_user": null,
+      "first_mutation_round": null,
+      "normalized_tokens_before_mutation_round_lower": null,
+      "normalized_tokens_through_mutation_round_upper": null,
+      "user_to_idle_seconds": 28.496,
+      "compaction_records": 0,
+      "outside_tool_execution_user_wait_seconds": 28.160999999999998,
+      "wire": {
+        "requests": 6,
+        "sha256": "87ee93709d71c545c09fe88165892020c1c83d2e12bc17dc27e53ede69ae76a3",
+        "all_inventories_match": true,
+        "full_raw_body_tokens_proxy": 45649,
+        "tool_fields_repeated_tokens_proxy": 27010,
+        "first_seen_transmitted_call_tokens_proxy": 930,
+        "hook_pre_record_seconds": 0.2092222339999962,
+        "categories_tokens_proxy": {
+          "instructions": 11568,
+          "tool_definitions": 7458,
+          "function_calls": 2178,
+          "function_outputs": 17371,
+          "remaining_input": 6686
+        }
+      }
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-rust",
+      "arm": "rust",
+      "task": "realdev-requests-proxy-isolation-v1",
+      "status": "complete",
+      "operational": true,
+      "original_quality": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.18301314115524292,
+        "container_launch_seconds": 0.24104479141533375,
+        "credential_transfer_seconds": 0.8191449269652367,
+        "worker_inclusive_seconds": 107.02591187134385,
+        "container_cleanup_seconds": 0.15224588569253683,
+        "startup_seconds": 3.7489322433248162,
+        "agent_interval_seconds": 102.79655338637531,
+        "server_cleanup_seconds": 0.11573698557913303,
+        "offline_grading_seconds": 1.6229211715981364
+      },
+      "full_seconds": 110.20910947117954,
+      "result_sha256": "4755054b38d708a389daf468a966229d6d67c386f270cc1b23448590ebd9f9cc",
+      "usage_complete": true,
+      "container_cleanup": true,
+      "private_state_removed": true,
+      "extended_timing": {
+        "full_elapsed_including_inventory_verification_seconds": 110.2126013180241,
+        "first_request_hook_to_graded_result_seconds": 104.78575659179687,
+        "start_ns": 1797080045184153587,
+        "finished_ns": 1797080155396758375,
+        "scope": "Before source copy through original full workflow/grading/cleanup and aggregate inventory validation; final extended-timing receipt write excluded"
+      },
+      "quality": true,
+      "semantic_checks": 9,
+      "regression_counts": {
+        "collected": 4,
+        "error": 0,
+        "executed": 4,
+        "failed": 0,
+        "passed": 4,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "grade_sha256": "30d1d97108c031ecc81af7ed5b81336eb37c606d7d0ee84accabc694250be43d",
+      "message_export_available": true,
+      "messages_sha256": "dfd2a5e0c95b22d9a2405d0cf85366594d607242aa60edc2f9d06c42d197141e",
+      "model_rounds": 10,
+      "normalized_tokens": 110303,
+      "token_components": {
+        "input": 28959,
+        "output": 2097,
+        "reasoning": 1039,
+        "cache_read": 78208,
+        "cache_write": 0
+      },
+      "usage_session_reconciled": true,
+      "tools_by_name": {
+        "code_tools_code_get": 1,
+        "shell": 6,
+        "patch": 2
+      },
+      "tools_by_category": {
+        "acquisition": 1,
+        "shell_inspection": 3,
+        "mutation": 2,
+        "shell_test": 2,
+        "shell_possible_write": 1
+      },
+      "rounds_by_category": {
+        "shell_test": 2,
+        "shell_possible_write": 1,
+        "mutation": 2,
+        "acquisition": 1,
+        "shell_inspection": 3
+      },
+      "tool_execution_union_seconds": 3.854,
+      "tool_execution_sum_seconds": 3.854,
+      "category_union_seconds": {
+        "shell_test": 3.581,
+        "shell_possible_write": 0.029,
+        "mutation": 0.039,
+        "acquisition": 0.033,
+        "shell_inspection": 0.172
+      },
+      "tool_time_unknown_count": 0,
+      "fatal_tool_errors": 0,
+      "failed_shell_commands": 0,
+      "missing_item_records": 0,
+      "explicit_read_paths_or_returned_table_observations_proxy": {
+        "src/requests/sessions.py": 1
+      },
+      "repeated_read_path_observations_including_continuations_proxy": 0,
+      "tool_argument_json_bytes": 7107,
+      "tool_output_text_bytes": 38306,
+      "first_mutation_attempt_seconds_from_user": 52.712,
+      "first_mutation_round": 5,
+      "normalized_tokens_before_mutation_round_lower": 21783,
+      "normalized_tokens_through_mutation_round_upper": 35702,
+      "user_to_idle_seconds": 102.635,
+      "compaction_records": 0,
+      "outside_tool_execution_user_wait_seconds": 98.781,
+      "wire": {
+        "requests": 10,
+        "sha256": "2ce6068f391d5f8ec68460bde31288ccfd08e7830a1bcd38e7f21eaadb5696f3",
+        "all_inventories_match": true,
+        "full_raw_body_tokens_proxy": 227573,
+        "tool_fields_repeated_tokens_proxy": 99400,
+        "first_seen_transmitted_call_tokens_proxy": 2819,
+        "hook_pre_record_seconds": 0.5894890739999946,
+        "categories_tokens_proxy": {
+          "instructions": 19280,
+          "tool_definitions": 12430,
+          "function_calls": 13117,
+          "function_outputs": 73850,
+          "remaining_input": 108245
+        }
+      }
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-native",
+      "arm": "native",
+      "task": "realdev-requests-proxy-isolation-v1",
+      "status": "complete",
+      "operational": true,
+      "original_quality": true,
+      "phases": {
+        "source_copy_and_git_seconds": 0.18426607456058264,
+        "container_launch_seconds": 0.2884502736851573,
+        "credential_transfer_seconds": 1.4212604779750109,
+        "worker_inclusive_seconds": 97.80564474221319,
+        "container_cleanup_seconds": 0.36379464715719223,
+        "startup_seconds": 2.7213586485013366,
+        "agent_interval_seconds": 94.53073431085795,
+        "server_cleanup_seconds": 0.13526224624365568,
+        "offline_grading_seconds": 1.7581283003091812
+      },
+      "full_seconds": 101.97778469603509,
+      "result_sha256": "6a9dfe59bf9a9f499460c61eac034c90fcecd33b7df1428f2136011e7ef50546",
+      "usage_complete": true,
+      "container_cleanup": true,
+      "private_state_removed": true,
+      "extended_timing": {
+        "full_elapsed_including_inventory_verification_seconds": 101.98023048508912,
+        "first_request_hook_to_graded_result_seconds": 96.91617065429688,
+        "start_ns": 1797080156106938583,
+        "finished_ns": 1797080258087172878,
+        "scope": "Before source copy through original full workflow/grading/cleanup and aggregate inventory validation; final extended-timing receipt write excluded"
+      },
+      "quality": true,
+      "semantic_checks": 9,
+      "regression_counts": {
+        "collected": 4,
+        "error": 0,
+        "executed": 4,
+        "failed": 0,
+        "passed": 4,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "grade_sha256": "114782ced168a942008cbe47585257ecb7c67933704d1bc7a7d0b9dcf3e2102b",
+      "message_export_available": true,
+      "messages_sha256": "10895191ab115e3dbb46a99f6cd7a9f4d25c7f02db39f8f175d88333d9fc904e",
+      "model_rounds": 10,
+      "normalized_tokens": 111926,
+      "token_components": {
+        "input": 14957,
+        "output": 2137,
+        "reasoning": 368,
+        "cache_read": 94464,
+        "cache_write": 0
+      },
+      "usage_session_reconciled": true,
+      "tools_by_name": {
+        "read": 10,
+        "grep": 4,
+        "shell": 4,
+        "glob": 1,
+        "patch": 2
+      },
+      "tools_by_category": {
+        "acquisition": 15,
+        "shell_other": 1,
+        "mutation": 2,
+        "shell_test": 2,
+        "shell_inspection": 1
+      },
+      "rounds_by_category": {
+        "shell_test": 2,
+        "mutation": 2,
+        "acquisition": 6,
+        "shell_inspection": 1,
+        "shell_other": 1
+      },
+      "tool_execution_union_seconds": 3.67,
+      "tool_execution_sum_seconds": 4.294,
+      "category_union_seconds": {
+        "shell_test": 3.283,
+        "mutation": 0.049,
+        "acquisition": 0.378,
+        "shell_inspection": 0.083,
+        "shell_other": 0.069
+      },
+      "tool_time_unknown_count": 0,
+      "fatal_tool_errors": 0,
+      "failed_shell_commands": 0,
+      "missing_item_records": 0,
+      "explicit_read_paths_or_returned_table_observations_proxy": {
+        "/workspace": 1,
+        "pyproject.toml": 1,
+        "src/requests/sessions.py": 3,
+        "tests/conftest.py": 1,
+        "tests/test_requests.py": 3,
+        "tests/test_utils.py": 1
+      },
+      "repeated_read_path_observations_including_continuations_proxy": 4,
+      "tool_argument_json_bytes": 6700,
+      "tool_output_text_bytes": 38729,
+      "first_mutation_attempt_seconds_from_user": 56.391,
+      "first_mutation_round": 6,
+      "normalized_tokens_before_mutation_round_lower": 34678,
+      "normalized_tokens_through_mutation_round_upper": 49316,
+      "user_to_idle_seconds": 94.339,
+      "compaction_records": 0,
+      "outside_tool_execution_user_wait_seconds": 90.669,
+      "wire": {
+        "requests": 10,
+        "sha256": "f514efcdc6b58ef0a90c9c2be798e6570e8725923f8bdbe60d08c23e1f6ffdb6",
+        "all_inventories_match": true,
+        "full_raw_body_tokens_proxy": 191423,
+        "tool_fields_repeated_tokens_proxy": 110140,
+        "first_seen_transmitted_call_tokens_proxy": 3551,
+        "hook_pre_record_seconds": 0.5449250980000157,
+        "categories_tokens_proxy": {
+          "instructions": 19280,
+          "tool_definitions": 15730,
+          "function_calls": 16821,
+          "function_outputs": 77586,
+          "remaining_input": 61366
+        }
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "task": "realdev-click-color-route-v1",
+      "quality_native": true,
+      "quality_rust": true,
+      "full_ratio_rust_native": 1.1877459273848472,
+      "tokens_ratio_rust_native": 1.3278020594118083,
+      "client_ratio_rust_native": 1.1893712505116834
+    },
+    {
+      "task": "realdev-requests-proxy-isolation-v1",
+      "quality_native": true,
+      "quality_rust": true,
+      "full_ratio_rust_native": 1.0807168423954252,
+      "tokens_ratio_rust_native": 0.9854993477833569,
+      "client_ratio_rust_native": 1.0874405465669585
+    }
+  ],
+  "total_normalized_tokens": 285075,
+  "invocation_workflow": {
+    "seconds": 282.0599420564249,
+    "preflight": false,
+    "scope": "whole invocation incl network setup/cleanup/all attempts; per-attempt full and client clocks retained"
+  },
+  "resources": {
+    "samples": 269,
+    "minimum_available_MiB": 1253.1328125,
+    "minimum_free_disk_GiB": 21.25100326538086,
+    "maximum_memory_PSI_full_avg10": 0.54,
+    "telemetry_complete": true,
+    "stopped": false
+  },
+  "network_cleanup_receipt_passed": true,
+  "strict_tool_provider_tokens": null,
+  "limits": [
+    "Two disclosed tasks and one session per arm do not establish stable 2x; all attempts retained.",
+    "Tool category unions may overlap and must not be added; outside-tool time includes inference/transport/queue/runtime, not pure model CPU.",
+    "Wire values use o200k_base proxy. Independently summable saved counters cannot be independently re-tokenized without live bodies; categories are not additive.",
+    "First mutation covers direct mutation-tool attempts, not proof of durable production change; shell writes require separate manual review. Shell categories are command-syntax heuristics. Within-round token attribution is bounded only.",
+    "Read-path repeats are explicit requested paths plus leading fast file tables; they can include directories, errors, deferred requests and valid continuation/freshness, and exclude unparsed shell reads. They are not source-byte loads or unnecessary-reread counts.",
+    "Original provider raw missing fields may normalize to zero in OpenCode. Hidden retries, immutable remote weights and provider billing remain unknown."
+  ]
+}
