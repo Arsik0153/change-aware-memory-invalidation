@@ -43,7 +43,10 @@ impl Focus {
         let imported = if base.is_empty() {
             item.to_owned()
         } else {
-            format!("{}.{item}", session.relative(location, base).ok()?.join("."))
+            format!(
+                "{}.{item}",
+                session.relative(location, base).ok()?.join(".")
+            )
         };
         if let Some(tail) = self.qualified.strip_prefix(&imported) {
             if tail.is_empty() || tail.starts_with('.') {

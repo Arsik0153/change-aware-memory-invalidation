@@ -308,7 +308,8 @@ fn intent_page(w: &Workspace) -> Value {
     fast::run(w, json!({"intent":"restore missing delimiters"})).unwrap()
 }
 
-const IMPLEMENTATION: &str = "def rebuild(data):\n    # restore missing delimiters\n    return data\n";
+const IMPLEMENTATION: &str =
+    "def rebuild(data):\n    # restore missing delimiters\n    return data\n";
 
 #[test]
 fn intent_discovery_proves_late_alias_and_keeps_caller_under_module_pressure() {
@@ -337,10 +338,15 @@ fn intent_discovery_proves_late_alias_and_keeps_caller_under_module_pressure() {
         let d = tempdir().unwrap();
         let root = d.path();
         put(root, "src/parcel/codec.py", IMPLEMENTATION);
-        put(root, "src/parcel/__init__.py", "from .codec import rebuild\n");
+        put(
+            root,
+            "src/parcel/__init__.py",
+            "from .codec import rebuild\n",
+        );
         let caller = "from parcel.codec import rebuild as run\ndef consume(): return run(3)\n";
         put(root, "zz/client.py", caller);
-        let decoy = "from absent.codec import rebuild as apply\ndef test_other(): return apply(0)\n";
+        let decoy =
+            "from absent.codec import rebuild as apply\ndef test_other(): return apply(0)\n";
         for i in 0..32 {
             put(root, &format!("a/{i:02}.py"), "# rebuild\n");
             put(root, &format!("a/tests/test_{i:02}.py"), decoy);

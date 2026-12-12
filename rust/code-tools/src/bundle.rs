@@ -608,7 +608,10 @@ pub(super) fn expand_sources(
             }
             let analysis = session.modules[&location.key()].analysis.as_ref().unwrap();
             audit.omissions(analysis);
-            (location, (0..analysis.references.references.len()).collect())
+            (
+                location,
+                (0..analysis.references.references.len()).collect(),
+            )
         };
         let key = location.key();
         for index in indices {
