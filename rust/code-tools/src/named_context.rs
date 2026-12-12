@@ -98,6 +98,9 @@ struct Session<'a> {
     observed: BTreeMap<String, String>,
     read_bytes: usize,
     scan_bytes: usize,
+    read_limit: usize,
+    scan_limit: usize,
+    scan_remaining: Option<usize>,
     drifted: bool,
 }
 fn identifier(s: &str) -> bool {
@@ -189,6 +192,9 @@ impl<'a> Session<'a> {
             observed: BTreeMap::new(),
             read_bytes: 0,
             scan_bytes: 0,
+            read_limit: MAX_READ_BYTES,
+            scan_limit: MAX_SCAN_BYTES,
+            scan_remaining: None,
             drifted: false,
         })
     }
@@ -256,6 +262,16 @@ impl<'a> Session<'a> {
             .flat_map(|r| self.candidates(r, &[name.into()]))
             .collect()
     }
+    fn read_source(&mut self, path: &str) -> Result<Source> {
+        if let Some(remaining) = &mut self.scan_remaining {
+            let before = *remaining;
+            let source = self.workspace.read_budgeted(path, remaining);
+            self.scan_bytes += before - *remaining;
+            source
+        } else {
+            self.workspace.read(path)
+        }
+    }
     fn insert(&mut self, location: &Location, source: Source) -> std::result::Result<(), String> {
         self.observe(location.path.as_ref().unwrap(), &source.hash)?;
         if self.modules.contains_key(&location.key()) {
@@ -264,7 +280,7 @@ impl<'a> Session<'a> {
         if self.modules.len() >= MAX_MODULES {
             return Err("module_budget".into());
         }
-        if self.read_bytes + source.text.len() > MAX_READ_BYTES {
+        if self.read_bytes + source.text.len() > self.read_limit {
             return Err("source_byte_budget".into());
         }
         self.read_bytes += source.text.len();
@@ -288,7 +304,7 @@ impl<'a> Session<'a> {
                 return Err("module_budget".into());
             }
             if let Some(path) = &location.path {
-                let source = self.workspace.read(path)?;
+                let source = self.read_source(path)?;
                 self.insert(location, source)?;
             } else {
                 self.modules.insert(
@@ -713,19 +729,26 @@ impl<'a> Session<'a> {
         for path in files {
             let location = self.location_for_file(&path);
             if !self.modules.contains_key(&location.key()) {
-                let source = match self.workspace.read(&path) {
+                let source = match self.read_source(&path) {
                     Ok(s) => s,
-                    Err(_) => {
+                    Err(error) => {
                         incomplete = true;
+                        if self.scan_remaining == Some(0)
+                            || error.ends_with(": scan byte budget exhausted")
+                        {
+                            break;
+                        }
                         continue;
                     }
                 };
-                self.scan_bytes += source.text.len();
+                if self.scan_remaining.is_none() {
+                    self.scan_bytes += source.text.len();
+                }
                 if self.observe(&path, &source.hash).is_err() {
                     incomplete = true;
                     break;
                 }
-                if self.scan_bytes > MAX_SCAN_BYTES {
+                if self.scan_bytes > self.scan_limit {
                     incomplete = true;
                     break;
                 }
@@ -877,6 +900,13 @@ impl<'a> Session<'a> {
         }
     }
 }
+pub(crate) struct Collected {
+    pub seeds: Vec<crate::evidence::Unit>,
+    pub related: Vec<crate::evidence::Unit>,
+    pub observed: BTreeMap<String, Option<String>>,
+    pub identity: String,
+    pub context: Value,
+}
 pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
     let mut key_args = args.clone();
     key_args
@@ -884,19 +914,69 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
         .ok_or("arguments must be object")?
         .remove("cursor");
     let a: Args = serde_json::from_value(args).map_err(|e| e.to_string())?;
-    if a.names.is_empty() || a.names.len() > 8 {
+    let collected = collect(workspace, &a.names, &a.paths, a.max_bytes)?;
+    let key=digest(format!("{}:{RULE}:{MAX_MODULES}:{MAX_LINKS}:{MAX_HOPS}:{MAX_READ_BYTES}:{MAX_SCAN_BYTES}:{key_args}",env!("CARGO_PKG_VERSION")).as_bytes());
+    let mut units = collected.seeds;
+    units.extend(collected.related);
+    let mut result = crate::evidence::page(
+        &units,
+        a.cursor.as_deref(),
+        a.max_bytes,
+        &key,
+        &collected.identity,
+    )?;
+    result["context"] = collected.context;
+    Ok(result)
+}
+pub(crate) fn collect(
+    workspace: &Workspace,
+    names: &[String],
+    paths: &[String],
+    max_bytes: usize,
+) -> Result<Collected> {
+    collect_inner(
+        workspace,
+        names,
+        paths,
+        max_bytes,
+        MAX_READ_BYTES,
+        MAX_SCAN_BYTES,
+        false,
+    )
+}
+pub(crate) fn collect_with_limits(
+    workspace: &Workspace,
+    names: &[String],
+    paths: &[String],
+    max_bytes: usize,
+    read_limit: usize,
+    scan_limit: usize,
+) -> Result<Collected> {
+    collect_inner(
+        workspace, names, paths, max_bytes, read_limit, scan_limit, true,
+    )
+}
+fn collect_inner(
+    workspace: &Workspace,
+    names: &[String],
+    paths: &[String],
+    max_bytes: usize,
+    read_limit: usize,
+    scan_limit: usize,
+    strict_scan: bool,
+) -> Result<Collected> {
+    if names.is_empty() || names.len() > 8 {
         return Err("names must contain 1..8 Python source names".into());
     }
-    for name in &a.names {
+    for name in names {
         if name.len() > 256 || name.split('.').count() > 16 || !name.split('.').all(identifier) {
             return Err(format!("invalid Python source name: {name}"));
         }
     }
-    if !(512..=131072).contains(&a.max_bytes) {
+    if !(512..=131072).contains(&max_bytes) {
         return Err("max_bytes must be 512..131072".into());
     }
-    let paths = a
-        .paths
+    let paths = paths
         .iter()
         .map(|p| workspace.normalize(p, true))
         .collect::<Result<Vec<_>>>()?;
@@ -905,35 +985,39 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
     }
     workspace.check_root()?;
     let mut session = Session::new(workspace, &paths)?;
+    session.read_limit = read_limit.min(MAX_READ_BYTES);
+    session.scan_limit = scan_limit.min(MAX_SCAN_BYTES);
+    if strict_scan {
+        session.scan_remaining = Some(session.scan_limit);
+    }
     let mut outcomes = Vec::new();
     let mut statuses = BTreeMap::new();
     // Secondary discovery must not consume resources before any requested seed.
-    for name in &a.names {
+    for name in names {
         let outcome = session.lookup(name);
         *statuses.entry(outcome.status).or_insert(0usize) += 1;
         outcomes.push(outcome);
     }
-    let mut units: Vec<_> = a
-        .names
+    let seeds: Vec<_> = names
         .iter()
         .zip(&outcomes)
         .map(|(name, outcome)| session.unit(name, outcome))
         .collect();
-    let related = bundle::expand(&mut session, &outcomes, &a.names, a.max_bytes);
-    units.extend(related.units);
+    let related = bundle::expand(&mut session, &outcomes, names, max_bytes);
     // Static routes depend on several files. Revalidate the observed readset.
     session.validate()?;
     let source_identity = digest(format!("{:?}:{:?}", session.files, session.observed).as_bytes());
-    let key=digest(format!("{}:{RULE}:{MAX_MODULES}:{MAX_LINKS}:{MAX_HOPS}:{MAX_READ_BYTES}:{MAX_SCAN_BYTES}:{key_args}",env!("CARGO_PKG_VERSION")).as_bytes());
-    let mut result = crate::evidence::page(
-        &units,
-        a.cursor.as_deref(),
-        a.max_bytes,
-        &key,
-        &source_identity,
-    )?;
-    result["context"] = json!({"requested_names":a.names.len(),"statuses":statuses,"source_roots":session.roots.iter().map(|r|if r.is_empty(){"."}else{r}).collect::<Vec<_>>(),"loaded_modules":session.modules.len(),"followed_bindings":session.edges.len(),"runtime_verified":false,"relations":related.audit});
-    Ok(result)
+    Ok(Collected {
+        seeds,
+        related: related.units,
+        observed: session
+            .observed
+            .iter()
+            .map(|(p, h)| (p.clone(), Some(h.clone())))
+            .collect(),
+        identity: source_identity,
+        context: json!({"requested_names":names.len(),"statuses":statuses,"source_roots":session.roots.iter().map(|r|if r.is_empty(){"."}else{r}).collect::<Vec<_>>(),"loaded_modules":session.modules.len(),"followed_bindings":session.edges.len(),"runtime_verified":false,"relations":related.audit}),
+    })
 }
 
 #[cfg(test)]

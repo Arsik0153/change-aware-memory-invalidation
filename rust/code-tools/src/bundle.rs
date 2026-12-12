@@ -358,10 +358,16 @@ pub(super) fn expand(
         }
         let location = session.location_for_file(&path);
         if !session.modules.contains_key(&location.key()) {
-            let source = match session.workspace.read(&path) {
+            let source = match session.read_source(&path) {
                 Ok(source) => source,
-                Err(_) => {
+                Err(error) => {
                     audit.scan_complete = false;
+                    if session.scan_remaining == Some(0)
+                        || error.ends_with(": scan byte budget exhausted")
+                    {
+                        audit.reason("scan_byte_budget");
+                        break;
+                    }
                     audit.reason("unreadable_candidate_source");
                     continue;
                 }
@@ -371,8 +377,10 @@ pub(super) fn expand(
                 audit.reason(reason);
                 break;
             }
-            session.scan_bytes += source.text.len();
-            if session.scan_bytes > MAX_SCAN_BYTES {
+            if session.scan_remaining.is_none() {
+                session.scan_bytes += source.text.len();
+            }
+            if session.scan_bytes > session.scan_limit {
                 audit.scan_complete = false;
                 audit.reason("scan_byte_budget");
                 break;

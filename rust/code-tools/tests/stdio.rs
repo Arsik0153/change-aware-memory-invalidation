@@ -347,3 +347,59 @@ fn stdio_working_set_archive_restores_original_exchange_after_restart() {
     );
     assert_eq!(rows[3]["result"]["isError"], true);
 }
+
+#[test]
+fn stdio_fast_has_one_schema_combines_selectors_and_rejects_mutation() {
+    let d = tempfile::tempdir().unwrap();
+    fs::write(
+        d.path().join("api.py"),
+        "def work():\n    return 'PYTHON'\n",
+    )
+    .unwrap();
+    fs::write(
+        d.path().join("client.js"),
+        "export const value = 'JAVASCRIPT';\n",
+    )
+    .unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_cami-code-tools"))
+        .args(["--profile", "fast", "--root"])
+        .arg(d.path())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let messages = [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"fast-process","version":"1"}}}),
+        json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}),
+        json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code_get","arguments":{"names":["api.work"],"queries":["JAVASCRIPT"],"files":[{"path":"absent"}]}}}),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code_apply","arguments":{"files":[{"path":"api.py","expected_sha256":format!("{:x}",Sha256::digest(b"def work():\n    return 'PYTHON'\n")),"replacements":[{"old":"PYTHON","new":"MUTATED"}]}]}}}),
+    ];
+    let mut stdin = child.stdin.take().unwrap();
+    for message in messages {
+        writeln!(stdin, "{message}").unwrap();
+    }
+    drop(stdin);
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    let rows: Vec<Value> = String::from_utf8(out.stdout)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(rows.len(), 4);
+    let tools = rows[1]["result"]["tools"].as_array().unwrap();
+    assert_eq!(tools.len(), 1);
+    assert_eq!(tools[0]["name"], "code_get");
+    assert_eq!(rows[2]["result"]["isError"], false, "{}", rows[2]);
+    let text = rows[2]["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(text.contains("PYTHON"));
+    assert!(text.contains("JAVASCRIPT"));
+    assert!(text.contains("status=not_found"));
+    assert!(text.contains("complete=file") || text.contains("complete=definition"));
+    assert!(text.contains("\"get\":"));
+    assert_eq!(rows[3]["result"]["isError"], true);
+    assert!(fs::read_to_string(d.path().join("api.py"))
+        .unwrap()
+        .contains("PYTHON"));
+}

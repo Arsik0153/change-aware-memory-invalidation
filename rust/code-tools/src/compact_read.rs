@@ -19,7 +19,7 @@ fn block(
         end,
         first_line: first,
         last_line: last,
-        file_lines: source.text.split_inclusive('\n').count(),
+        file_lines: source.line_count,
         whole_file: start == 0 && end == source.text.len(),
         eof: end == source.text.len(),
         label: if raw { "raw" } else { "source" }.into(),
@@ -42,15 +42,19 @@ struct Plan {
     max_bytes: usize,
     charged: usize,
     packing: bool,
+    rendered: usize,
+    render_limit: usize,
 }
 impl Plan {
-    fn new(max_bytes: usize, packing: bool) -> Self {
+    fn new(max_bytes: usize, packing: bool, render_limit: usize) -> Self {
         Self {
             units: Vec::new(),
             owners: Vec::new(),
             max_bytes,
             charged: 0,
             packing,
+            rendered: 0,
+            render_limit,
         }
     }
     fn remaining(&self) -> usize {
@@ -65,6 +69,10 @@ impl Plan {
         if size > self.max_bytes {
             return Err("read metadata exceeds max_bytes; increase budget".into());
         }
+        if size > self.render_limit.saturating_sub(self.rendered) {
+            return Err("read rendering exceeds call budget; narrow files/ranges".into());
+        }
+        self.rendered += size;
         if size > self.max_bytes - self.charged {
             self.charged = 0;
         }
@@ -74,12 +82,67 @@ impl Plan {
         Ok(())
     }
 }
+pub(crate) struct Collected {
+    pub units: Vec<Unit>,
+    pub owners: Vec<usize>,
+    pub observed: BTreeMap<String, Option<String>>,
+    pub identity: String,
+    pub read_bytes: usize,
+    pub missing_requests: std::collections::BTreeSet<usize>,
+    batch: bool,
+}
+impl Collected {
+    fn decorate(&self, result: &mut Value) -> Result<()> {
+        if self.batch || !self.missing_requests.is_empty() {
+            let deferred_results = result["details"]["deferred_results"]
+                .as_u64()
+                .ok_or("invalid internal page counts")? as usize;
+            let end = self.units.len() - deferred_results;
+            let deferred: std::collections::BTreeSet<_> =
+                self.owners[end..].iter().copied().collect();
+            let deferred_missing = deferred.intersection(&self.missing_requests).count();
+            result["details"]["read"] = json!({
+                "missing_files": self.missing_requests.len(),
+                "deferred_missing_files":deferred_missing,
+                "deferred_requests":deferred,
+            });
+        }
+        Ok(())
+    }
+}
 pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
     let mut key_args = args.clone();
     key_args
         .as_object_mut()
         .ok_or("arguments must be object")?
         .remove("cursor");
+    let a: Read = parse(args.clone())?;
+    let collected = collect(workspace, args)?;
+    let key = digest(
+        format!(
+            "{}:compact-read/2:{READ_BYTES}:{key_args}",
+            env!("CARGO_PKG_VERSION")
+        )
+        .as_bytes(),
+    );
+    let mut result = crate::evidence::page(
+        &collected.units,
+        a.cursor.as_deref(),
+        a.max_bytes,
+        &key,
+        &collected.identity,
+    )?;
+    collected.decorate(&mut result)?;
+    Ok(result)
+}
+pub(crate) fn collect(workspace: &Workspace, args: Value) -> Result<Collected> {
+    collect_bounded(workspace, args, usize::MAX)
+}
+pub(crate) fn collect_bounded(
+    workspace: &Workspace,
+    args: Value,
+    render_limit: usize,
+) -> Result<Collected> {
     let a: Read = parse(args)?;
     limit(a.max_bytes)?;
     if a.view != View::Lines {
@@ -137,8 +200,8 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
             2
         }
     });
-    let mut plan = Plan::new(a.max_bytes, mixed);
-    let mut missing = 0;
+    let mut plan = Plan::new(a.max_bytes, mixed, render_limit);
+    let mut missing_requests = std::collections::BTreeSet::new();
     for (index, spec) in &requests {
         let prefix = if batch {
             format!("read request={index}\n")
@@ -146,7 +209,7 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
             String::new()
         };
         let Some(source) = &sources[&spec.path] else {
-            missing += 1;
+            missing_requests.insert(*index);
             plan.push(
                 *index,
                 Unit {
@@ -312,35 +375,16 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
             source.as_ref().map_or("missing", |s| s.hash.as_str())
         ));
     }
-    let key = digest(
-        format!(
-            "{}:compact-read/2:{READ_BYTES}:{key_args}",
-            env!("CARGO_PKG_VERSION")
-        )
-        .as_bytes(),
-    );
-    let mut result = crate::evidence::page(
-        &plan.units,
-        a.cursor.as_deref(),
-        a.max_bytes,
-        &key,
-        &digest(readset.as_bytes()),
-    )?;
-    if batch || missing > 0 {
-        let deferred_results = result["details"]["deferred_results"]
-            .as_u64()
-            .ok_or("invalid internal page counts")? as usize;
-        let end = plan.units.len() - deferred_results;
-        let deferred: std::collections::BTreeSet<_> = plan.owners[end..].iter().copied().collect();
-        let deferred_missing = requests
-            .iter()
-            .filter(|(i, s)| deferred.contains(i) && sources[&s.path].is_none())
-            .count();
-        result["details"]["read"] = json!({
-            "missing_files":missing,
-            "deferred_missing_files":deferred_missing,
-            "deferred_requests":deferred,
-        });
-    }
-    Ok(result)
+    Ok(Collected {
+        units: plan.units,
+        owners: plan.owners,
+        observed: sources
+            .into_iter()
+            .map(|(p, s)| (p, s.map(|s| s.hash)))
+            .collect(),
+        identity: digest(readset.as_bytes()),
+        read_bytes: size,
+        missing_requests,
+        batch,
+    })
 }

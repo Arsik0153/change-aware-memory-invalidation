@@ -1,6 +1,7 @@
 mod bindings;
 mod context;
 mod evidence;
+mod fast;
 mod history;
 mod named_context;
 mod relations;
@@ -23,10 +24,23 @@ enum Profile {
     Compatibility,
     Context,
     WorkingSet,
+    Fast,
 }
 fn catalog(profile: Profile) -> Value {
     let page = json!({"type":"integer","minimum":512,"maximum":131072,"default":16000});
     let cursor = json!({"type":"string","description":"Exact continuation returned by prior call; repeat other arguments unchanged. Stale source requires restart."});
+    if profile == Profile::Fast {
+        return json!({"tools":[tool_schema("code_get",
+            "Get current source in one batch: Python names with static callers/tests, literal queries in any language, and files/inclusive ranges. Selectors combine independently. Missing/partial/deferred evidence is explicit; repeat unchanged arguments with cursor. Raw files use byte chunks. Native shell/edit/patch handle other operations.",
+            json!({
+                "names":{"type":"array","maxItems":8,"items":{"type":"string"}},
+                "queries":{"type":"array","maxItems":8,"items":{"type":"string"}},
+                "files":{"type":"array","maxItems":32,"items":{"type":"object","properties":{
+                    "path":{"type":"string"},"start_line":{"type":"integer","minimum":1},"end_line":{"type":"integer","minimum":1},"raw":{"type":"boolean"},"expected_sha256":{"type":"string"}
+                },"required":["path"],"additionalProperties":false}},
+                "paths":{"type":"array","maxItems":32,"items":{"type":"string"}},"max_bytes":page,"cursor":{"type":"string"}
+            }),json!([]))]});
+    }
     let mut catalog = json!({"tools":[
         tool_schema("code_find","Search literal/regex queries. Python declaration hits return complete syntax definitions by default, including decorators and method bodies; exact declaration-name hits rank first. Full definitions avoid a follow-up body read. Other hits remain behind explicit continuation. Every result is exact current source with SHA and completeness metadata; errors/oversize/unsupported syntax fall back to marked partial line context. Empty queries lists filenames only. Gitignore/.ignore honored; hidden/symlinks excluded.",json!({
             "view":{"type":"string","enum":["auto","lines","definition"],"default":"auto","description":"auto: Python declaration/decorator hits return complete syntax definitions when they fit. lines preserves literal windows. definition expands enclosing Python definitions for body hits too. Lower-priority matches remain in continuation."},
@@ -79,6 +93,7 @@ fn display_result(value: &Value) -> String {
         "preview",
         "context",
         "history",
+        "get",
     ] {
         if let Some(value) = value.get(key) {
             metadata.insert(key.into(), value.clone());
@@ -176,10 +191,11 @@ fn dispatch_archived(
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
             let result = match name {
                 "code_find" if profile == Profile::Compatibility => tools::find(workspace, args),
-                "code_context" if profile != Profile::Compatibility => {
+                "code_get" if profile == Profile::Fast => fast::run(workspace, args),
+                "code_context" if matches!(profile, Profile::Context | Profile::WorkingSet) => {
                     named_context::run(workspace, args)
                 }
-                "code_read" => {
+                "code_read" if profile != Profile::Fast => {
                     if profile != Profile::Compatibility
                         && args
                             .get("view")
@@ -193,7 +209,7 @@ fn dispatch_archived(
                         tools::read(workspace, args)
                     }
                 }
-                "code_apply" => tools::apply(workspace, args),
+                "code_apply" if profile != Profile::Fast => tools::apply(workspace, args),
                 "code_history" if profile == Profile::WorkingSet => archive
                     .ok_or("history archive unavailable".to_owned())
                     .and_then(|store| store.read(args)),
@@ -220,11 +236,11 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     while let Some(flag) = args.next() {
         match flag.to_str() {
             Some("--root") if root.is_none()=>root=Some(PathBuf::from(args.next().ok_or("missing --root value")?)),
-            Some("--profile") if !profile_seen=>{profile_seen=true;profile=match args.next().and_then(|v|v.to_str().map(str::to_owned)).as_deref(){Some("context")=>Profile::Context,Some("working-set")=>Profile::WorkingSet,Some("compatibility")=>Profile::Compatibility,_=>return Err("--profile must be context, working-set or compatibility".into())};},
+            Some("--profile") if !profile_seen=>{profile_seen=true;profile=match args.next().and_then(|v|v.to_str().map(str::to_owned)).as_deref(){Some("context")=>Profile::Context,Some("working-set")=>Profile::WorkingSet,Some("compatibility")=>Profile::Compatibility,Some("fast")=>Profile::Fast,_=>return Err("--profile must be context, working-set, compatibility or fast".into())};},
             Some("--history-root") if history_root.is_none()=>history_root=Some(PathBuf::from(args.next().ok_or("missing history root")?)),
             Some("--retention-stdio") if !retention_stdio=>retention_stdio=true,
             Some("--tool-prefix")=>tool_prefix=args.next().and_then(|s|s.to_str().map(str::to_owned)).ok_or("missing tool prefix")?,
-            _=>return Err("usage: cami-code-tools --root ABSOLUTE_WORKSPACE [--profile context|compatibility]".into()),
+            _=>return Err("usage: cami-code-tools --root ABSOLUTE_WORKSPACE [--profile context|working-set|compatibility|fast]".into()),
         }
     }
     let root = root.ok_or("--root is required")?;
@@ -363,6 +379,9 @@ mod bundle_tests;
 
 #[cfg(test)]
 mod compact_read_tests;
+
+#[cfg(test)]
+mod fast_tests;
 
 #[cfg(test)]
 mod retention_tests;

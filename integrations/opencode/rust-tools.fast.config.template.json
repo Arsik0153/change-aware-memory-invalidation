@@ -1,0 +1,38 @@
+{
+  "model": "openai/gpt-6.1-sol#high",
+  "warming": false,
+  "update": "disable",
+  "share": "disabled",
+  "agents": {
+    "rust_tools": {
+      "mode": "primary",
+      "system": "Keep the final answer concise. code_get combines Python names with static supporting evidence, literal queries in any language, and known files/ranges in one bounded call. Follow continuation when needed. Native shell/patch/edit handle advanced search, unsupported operations, mutations and tests."
+    }
+  },
+  "mcp": {
+    "servers": {
+      "cami_code": {
+        "type": "local",
+        "command": [
+          "/ABS/CAMI/rust/code-tools/target/release/cami-code-tools",
+          "--root",
+          "/ABS/TARGET_REPO",
+          "--profile",
+          "fast"
+        ],
+        "cwd": "/ABS/TARGET_REPO",
+        "codemode": false,
+        "timeout": {
+          "startup": 10000,
+          "catalog": 10000,
+          "execution": 30000
+        }
+      }
+    }
+  },
+  "plugins": [
+    "-opencode.tool.read",
+    "-opencode.tool.grep",
+    "-opencode.tool.glob"
+  ]
+}

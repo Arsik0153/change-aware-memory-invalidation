@@ -58,6 +58,7 @@ pub struct Workspace {
 }
 pub struct Source {
     pub text: String,
+    pub line_count: usize,
     pub hash: String,
     pub mode: u32,
     pub links: u64,
@@ -157,6 +158,18 @@ impl Workspace {
     }
     /// Only descriptor-relative ENOENT is recoverable; all security and content checks stay fatal.
     pub fn read_optional(&self, path: &str) -> Result<Option<Source>> {
+        self.read_optional_inner(path, None)
+    }
+    /// Charge regular-file bytes before reading, including invalid UTF-8/binary bodies.
+    pub fn read_budgeted(&self, path: &str, remaining: &mut usize) -> Result<Source> {
+        self.read_optional_inner(path, Some(remaining))?
+            .ok_or_else(|| format!("{path}: No such file or directory"))
+    }
+    fn read_optional_inner(
+        &self,
+        path: &str,
+        budget: Option<&mut usize>,
+    ) -> Result<Option<Source>> {
         let Some((dir, name)) = self.optional_parent(path)? else {
             return Ok(None);
         };
@@ -168,6 +181,13 @@ impl Workspace {
         let before = io(file.metadata())?;
         if !before.is_file() || before.len() > MAX_FILE {
             return Err(format!("{path}: requires regular file <= {MAX_FILE} bytes"));
+        }
+        if let Some(remaining) = budget {
+            let size = before.len() as usize;
+            if size > *remaining {
+                return Err(format!("{path}: scan byte budget exhausted"));
+            }
+            *remaining -= size;
         }
         let mut bytes = Vec::new();
         io((&mut file).take(MAX_FILE + 1).read_to_end(&mut bytes))?;
@@ -201,8 +221,10 @@ impl Workspace {
         if text.contains('\0') {
             return Err(format!("{path}: binary NUL content"));
         }
+        let line_count = text.split_inclusive('\n').count();
         Ok(Some(Source {
             text,
+            line_count,
             hash,
             mode: before.mode() & 0o777,
             links: before.nlink(),

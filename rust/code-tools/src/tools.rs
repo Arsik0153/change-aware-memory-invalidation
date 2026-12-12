@@ -389,7 +389,7 @@ pub fn read(workspace: &Workspace, args: Value) -> Result<Value> {
             if chunk_size < 4 {
                 return Err("path header exceeds raw chunk budget; increase max_bytes".into());
             }
-            let total_lines = source.text.split_inclusive('\n').count();
+            let total_lines = source.line_count;
             let mut start = 0;
             while start < source.text.len() {
                 let mut end = (start + chunk_size).min(source.text.len());
@@ -671,7 +671,7 @@ pub fn apply(workspace: &Workspace, args: Value) -> Result<Value> {
 }
 
 #[path = "compact_read.rs"]
-mod compact_read;
+pub(crate) mod compact_read;
 pub fn read_compact(workspace: &Workspace, args: Value) -> Result<Value> {
     compact_read::run(workspace, args)
 }

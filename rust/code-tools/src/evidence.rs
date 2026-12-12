@@ -43,6 +43,13 @@ fn table(files: &Files) -> (String, BTreeMap<(String, String), String>) {
     (text, ids)
 }
 fn body(units: &[&Unit], ids: &BTreeMap<(String, String), String>) -> Result<String> {
+    body_format(units, ids, false)
+}
+fn body_format(
+    units: &[&Unit],
+    ids: &BTreeMap<(String, String), String>,
+    fast: bool,
+) -> Result<String> {
     let mut output = String::new();
     let mut seen: Seen = Vec::new();
     let mut block_id = 0;
@@ -70,7 +77,31 @@ fn body(units: &[&Unit], ids: &BTreeMap<(String, String), String>) -> Result<Str
             let retained_id = retained.map(|b| b.4.clone());
             let shown = !block.omitted && retained_id.is_none();
             let complete = shown || retained_id.is_some();
-            text.push_str(&format!(
+            if fast {
+                let complete_kind = if !complete {
+                    "false"
+                } else if block.whole_file {
+                    "file"
+                } else if block.definition {
+                    "definition"
+                } else {
+                    "range"
+                };
+                text.push_str(&format!(
+                    "{prefix} complete={complete_kind} eof={} file_lines={} body_bytes={}{}\n",
+                    u8::from(complete && block.eof),
+                    block.file_lines,
+                    if shown { block.source.len() } else { 0 },
+                    if let Some(prior) = retained_id {
+                        format!(" source_in={prior}")
+                    } else if !shown {
+                        " source_omitted=true reason=budget".into()
+                    } else {
+                        String::new()
+                    }
+                ));
+            } else {
+                text.push_str(&format!(
                 "{prefix} {key}={complete} complete_file={} eof={} file_lines={} body_bytes={}{}\n",
                 complete && block.whole_file,
                 complete && block.eof,
@@ -91,6 +122,7 @@ fn body(units: &[&Unit], ids: &BTreeMap<(String, String), String>) -> Result<Str
                     String::new()
                 }
             ));
+            }
             if shown {
                 text.push_str(&block.source);
                 if !block.source.ends_with('\n') {
@@ -110,10 +142,18 @@ fn body(units: &[&Unit], ids: &BTreeMap<(String, String), String>) -> Result<Str
     Ok(output)
 }
 /// Charge a conservative full standalone rendering, including file hashes and IDs.
-fn clipped(mut unit: Unit, budget: usize, padding: usize) -> Option<(Unit, usize)> {
+fn clipped(unit: Unit, budget: usize, padding: usize) -> Option<(Unit, usize)> {
+    clipped_format(unit, budget, padding, false)
+}
+fn clipped_format(
+    mut unit: Unit,
+    budget: usize,
+    padding: usize,
+    fast: bool,
+) -> Option<(Unit, usize)> {
     loop {
         let (header, ids) = table(&files(&[&unit]));
-        let size = header.len() + body(&[&unit], &ids).ok()?.len() + padding;
+        let size = header.len() + body_format(&[&unit], &ids, fast).ok()?.len() + padding;
         if size <= budget {
             return Some((unit, size));
         }
@@ -165,10 +205,33 @@ pub fn page(
     key: &str,
     readset: &str,
 ) -> Result<Value> {
+    page_format(units, cursor, max_bytes, key, readset, false)
+}
+pub fn page_fast(
+    units: &[Unit],
+    cursor: Option<&str>,
+    max_bytes: usize,
+    key: &str,
+    readset: &str,
+) -> Result<Value> {
+    page_format(units, cursor, max_bytes, key, readset, true)
+}
+pub fn full_size_fast(unit: &Unit) -> usize {
+    let (header, ids) = table(&files(&[unit]));
+    header.len() + body_format(&[unit], &ids, true).unwrap().len()
+}
+fn page_format(
+    units: &[Unit],
+    cursor: Option<&str>,
+    max_bytes: usize,
+    key: &str,
+    readset: &str,
+    fast: bool,
+) -> Result<Value> {
     let bounded: Vec<_> = units
         .iter()
         .map(|u| {
-            clipped(u.clone(), max_bytes, 0)
+            clipped_format(u.clone(), max_bytes, 0, fast)
                 .map(|p| p.0)
                 .ok_or_else(|| {
                     "evidence metadata exceeds max_bytes; increase budget or narrow names/paths"
@@ -197,7 +260,7 @@ pub fn page(
         let mut next = selected.clone();
         next.push(&units[end]);
         let (header, ids) = table(&files(&next));
-        let content = body(&next, &ids)?;
+        let content = body_format(&next, &ids, fast)?;
         if header.len() + content.len() > max_bytes {
             break;
         }

@@ -1,6 +1,6 @@
 # Rust code tools for OpenCode
 
-This opt-in v0.7.0 path provides a long-lived Rust stdio MCP server. The named
+This opt-in v0.8.0 path provides a long-lived Rust stdio MCP server. The named
 Python context profile builds bounded source/test evidence and exposes `code_context`, `code_read`, and `code_apply`.
 The compatibility profile exposes `code_find`, `code_read`, and `code_apply`.
 It reads the live worktree, including uncommitted and untracked files. It does not
@@ -69,7 +69,9 @@ The process entry point is:
 ```
 
 Omitting `--profile` selects `compatibility`; `--profile compatibility` is also
-accepted. Only the selected profile's three tools are listed and callable.
+accepted. Compatibility and context list their three tools; working-set adds
+`code_history`, and the opt-in fast profile lists only `code_get`. Unlisted tools
+are also rejected when called directly.
 The context profile does not expose a `view` selector: `code_read` preserves known
 file ranges, and `code_context` retrieves named definitions. The compatibility
 profile retains all existing explicit `view: "lines"` semantics unchanged.
@@ -91,6 +93,91 @@ headers and successful edit receipts retain full hashes. Filename-only listings
 omit them.
 All schemas, wrappers, metadata, and continuation calls are model-visible and must
 be charged in measurements.
+
+### Fast acquisition profile
+
+The opt-in [fast template](rust-tools.fast.config.template.json) selects
+`--profile fast`. It exposes one MCP tool, `code_get`, and keeps native
+shell/patch/edit for mutations, tests, advanced searches and unsupported work.
+No `code_apply`, `code_history`, `code_context`, `code_find` or `code_read` tool is
+listed or callable in this profile. A history archive is not required. With the
+template's server name the tool appears as `cami_code_code_get` in OpenCode.
+
+Combine independent source requests in one bounded call:
+
+```json
+{"names":["package.public_name"],"queries":["setting_key","caller_name"],"files":[{"path":"settings.json","start_line":4,"end_line":12}],"paths":["src","tests"],"max_bytes":16000}
+```
+
+All selectors are optional, but at least one must be nonempty. `names` uses the
+same static Python definition/export/related-evidence rules as `code_context`.
+`queries` searches case-sensitive single-line literal strings in any UTF-8
+language, returning merged windows with two surrounding physical lines. It does
+not imply a semantic relation or a complete definition. Each window's `queries`
+indexes identify literals physically present in that exact chunk; an empty list
+marks intervening context in a split merged window. There is no automatic
+whole-file expansion. `files` uses the existing inclusive ranges, raw chunks and
+expected-hash guards, including ordinary missing-item recovery. Explicit file
+paths may read hidden/ignored files; discovery respects ignore files and excludes
+hidden files and symlinks. `paths` scopes names and queries, while explicit files
+remain explicit. It accepts directories or files, not globs. Omit it for the
+workspace. Shell remains available for regex, listing and other searches.
+
+Explicit file ranges/missing records and resolved name seeds precede literal
+windows. Unresolved name notices follow literal evidence, so a failed name does
+not displace a useful literal result. Bounded supporting relations follow, then
+unbounded whole-file chunks. Literal discovery gets scan capacity before bare-name
+Python discovery. This permits names, usages, callers/test anchors and direct
+ranges together without an intervening model request. It does not promise that
+all requested evidence fits one page.
+
+The fast renderer keeps page-local full path/SHA tables, exact physical byte/line
+ranges, `body_bytes` and page-local `source_in` deduplication. Shorter
+`complete=file|definition|range|false` replaces the longer completeness flags:
+`file` includes every file byte, `definition` includes a complete Python syntax
+definition, `range` includes the stated literal span, and `false` explicitly
+withholds source. `eof=1` means the complete block reaches EOF. Definitions can
+be omitted under display budgets, with `source_omitted=true` and a reason; direct
+file/range/raw source is never clipped. Expand omitted definitions with explicit
+`files` requests. Exactly `body_bytes` source bytes follow each header; display
+newlines are separators. Source shared by selectors can appear once, with every
+request and relation retaining its provenance.
+
+The footer's optional `get` summary reports name statuses, relation
+found/deferred/clipped counts and non-exhaustiveness, per-query matched-line
+counts and scan completeness, plus original deferred/missing file indexes when
+needed. A zero-match query is an explicit `status=no_match` record only when the
+scan completes; incomplete scans remain unresolved. Default zero-valued file and
+skipped-source summaries are omitted to avoid repeated metadata. Relation
+`exhaustive=false` never establishes semantic closure or all runtime callers.
+
+Limits are eight names, eight queries of at most 512 bytes, 32 explicit file
+requests and 32 discovery scopes. Scopes are normalized and deduplicated before
+descriptor checks. Discovery caps at 20,000 files, and literal collection caps
+at 20,000 merged spans/windows. Source work shares a 16 MiB allowance across
+explicit unique file input, retained literal bytes and loaded named modules.
+Discovery reads have a 64 MiB budget; literals receive up to half when names are
+also requested. Regular-file bodies consume scan budget before decoding, so
+skipped binary/non-UTF-8 files cannot bypass it. Revalidation rereads observed
+source. The existing parser, module, route and related-evidence caps still apply.
+Direct rendering is charged incrementally, capped at 32 MiB before accumulating
+duplicate requests; the combined retained source plan is also capped at 32 MiB.
+Physical line counts are cached per observation, avoiding a file scan per chunk.
+
+Literal scan/source limits return explicit incomplete/deferred reasons; source
+not scanned or collected by those limits is not invented as ordinary pagination.
+Unreadable binary/oversized/non-UTF-8 discovered files are reported as skipped,
+with a bounded sample. Narrow scopes or use shell when scan coverage is needed.
+Invalid/security/stale file requests and oversized direct rendering remain fatal.
+Ordinary continuation contains all remaining collected source and metadata, binds
+all selectors and first present/missing observations, and rejects changed
+arguments, source, discovery/rendering plans or server rules. A conflicting
+observation by another selector fails the call. Existing profiles keep their
+catalogs and output contracts.
+
+Behavior and schema-size tests do not establish OpenCode speed, token savings or
+matched repair quality. Charge schema, outputs, model requests, native mutation
+and validation, and all continuation/fallback calls in paired measurements.
 
 ### Named Python context profile
 
