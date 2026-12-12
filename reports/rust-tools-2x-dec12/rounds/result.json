@@ -1,0 +1,1168 @@
+{
+  "schema": "cami-dec11-round-ceilings/1",
+  "classification": "Historical conditional envelope bounds, never simulated wins",
+  "scope": "Only the 20 Dec11 parent-final sessions; no Dec12 tasks/results, holdouts, model calls, builds or Docker",
+  "receipt_sha256": "b4cffb6c4703b427273f74e723d43ff9285c8dbcbec5db141f64cfc980e70501",
+  "analysis_sha256": "2934b1af3d0e332d20989375640799a7b8a70be7aa9e21a48cb7268992a0a3b7",
+  "message_sha256s": [
+    "05a543d34865dd01c3f94d5d92af0462dddc863809c11de9ef6e8ea4caea4597",
+    "06673e172d3eb43715310fddfda4e2c9a7a720af11cafa31477abd64cab3cca1",
+    "0c2ecc11534ffd62faeb46f416fbbac540df992553a7deebf70fc9586e1941ae",
+    "0d07bb97951c6bfb4e1b95e97e496776d5be0f0f536eac04388bb71e155be6a9",
+    "24238c4771b9381e38c0c9de5763b5dadb8634c086d72da107d93037002a85bc",
+    "261241b95c1977d1e9b98d5133c711276668f14816a6b0aea765a076c926cf2f",
+    "44db281d3352f4eb3969c15fe96bd256a86e5725bdb2d1a89908228dc5306bc4",
+    "52deabe0cc279d6583de61a285fb1fcc4c1595e9b6fabb0c00c1e7dc3322dbd2",
+    "5b35157e28b26f06792ba2c5530e0179300d2bf51e0454a819c01e47fbf0f3d5",
+    "5e0f3424ad255881d15b74bfcc9b8201da7a801d58b5f838c98072bcbad0052b",
+    "8c4778202fb8fd71a7651d73a1219086f79c47a8a513c473671831623ee559c4",
+    "97cf55f1027649d728bf380d1db7d0874acf49094d823d7357280b82f56b539d",
+    "b2e30ba7d72959ef5439be13bfa9ef8ef0cf152e7800481267415cb53c846c21",
+    "c0aaa1341a725ad63e7b760a764bdf24478ea25e0a438bdb15d54fe484b4088b",
+    "c3a0b8c22661a0e18d046fa75d0bfd6d75dec5e99a1821b4591062169b55cc49",
+    "c62d0e78ab4ff0ca82322d17d91c1fbc3c74f529d20ec9c8aab95050987990a1",
+    "c91ee9360f3b3714cf575d60d6b9c508fe02d91127e0acf2601b8d0b27f99ade",
+    "de1467dfdcc9794617a9c9cf349fd411b212b04ba709e0aed96c6056f283c940",
+    "e77502e6360cc6ff634357518c46bd70f2a24d2c4d684f48569a2eb0407de4ae",
+    "f1a4fb5c8210dfc729157c37bf3245cec11ef27a1da561f273e7cdbaecc27a1e"
+  ],
+  "session_metadata_sha256s": [
+    "0530c6ac3f7273db049d9b5a358459728a8d6d737932360c800d5e89d139be5d",
+    "1070fe84977ce48db40faa5329beaa88bda1a5cf85c27afbe3e73d384e791769",
+    "12d743a797e635284f023569ca7bee1eaf3a407b36c4b2d9059da05369670069",
+    "1bedeb36ba6f95da145c6c54caec07e54a2f4ac730b2963a73fca60dad737f80",
+    "3eefcddd93a9d1e2b170d44f33ca1b99c00791947277f7fce00760b6811fdda3",
+    "519f2f3a13a89655653949342f6a0c47d488e234c32968914f2e0c0f8fb50da4",
+    "5f71681e301f074b3ec64f310ef0f158c5a25a4c6485e309e5321bf63ae9e797",
+    "6d27a5bd3a393a2f63a8d9606d90b0d08be81f7c36b8e501d06c44bd66e2d435",
+    "73001505a4230476e33be6f6ad0bb33ff1a37481c47613a05e7ae65c23ff07f2",
+    "7c6cb0c29bee7c898fb0fbbef26ecb921f4391efaea62455f1ca974ba46b4333",
+    "81139fda62e3f1c611ff002b23156b67f8d7c2c0e79d31ad7c9e0127de20a41a",
+    "835286cfaed98a7c9ad0c74466e9bc5c9c90e9671062ac4f77a28431885e3274",
+    "a001ed9cce1d500c7975902238f2ddaa2899a3eb29f2f2b9943abbcc2a63027a",
+    "a0ecad7c7cff4cee533e113f7be030bcf72bf03de8c47d39b88c785ca61fd3e0",
+    "ac4cbd0a3cdfd6ea0de1ea3fd9c359933861c8dedb06eba62051c10561b40212",
+    "bf1a2afc00d2c0ac23881699d79647b4abc3ec4d511916bc723b109852fa2f45",
+    "e8d5d7d1808e8a32f084fc96022e2c57cb8e8f02d36462aadca61e5e58c96a29",
+    "edc5928f5dd5a850f97200e9c8233fedf173e195f08c3c74fa1b313c224cd638",
+    "f1cb17cf2cc5aef7a4a5d569063e44e31c188804973dd062373d5bef5ec13a1f",
+    "f74ab9cfbd770dd6f0d9fe52ba60f79c0cee05cf7cb828708a1069d03f95c681"
+  ],
+  "arms": {
+    "native": {
+      "sessions": 10,
+      "counts": {
+        "discovery_calls": 36,
+        "source_calls_with_attributed_lines": 66,
+        "read_calls": 65,
+        "status_calls": 20,
+        "mutation_calls": 18,
+        "validation_calls": 23,
+        "mixed_calls": 2,
+        "preedit_acquisition_only_rounds": 25,
+        "all_rounds_before_first_mutation": 35,
+        "patch_argument_bytes": 56980,
+        "patch_added_payload_bytes": 47430,
+        "patch_context_deleted_payload_bytes": 5917,
+        "assistant_rounds": 90,
+        "patch_rounds": 18,
+        "delivered_read_calls": 64,
+        "displayed_source_lines": 11018,
+        "displayed_source_bytes_proxy": 330665,
+        "serial_discovery_to_read_locations": 41,
+        "serial_listing_path_links": 32,
+        "serial_linked_read_calls": 41,
+        "validation_success_calls": 16,
+        "validation_failed_calls": 7,
+        "serial_read_only_round_candidates": 4,
+        "adjacent_edit_validation_round_candidates": 9,
+        "failed_validation_then_edit_then_validation_sequences": 5,
+        "discovery_calls_with_python_declaration_hits": 4,
+        "serial_read_locations_overlapping_declaration_hit": 5,
+        "serial_physical_range_overlap_locations": 9,
+        "serial_declaration_linked_read_calls": 5,
+        "postedit_reread_locations": 1,
+        "postedit_only_read_calls": 1,
+        "postedit_reread_calls": 1,
+        "postedit_read_only_round_candidates": 1,
+        "shell_source_location_calls_parsed": 2,
+        "git_diff_source_calls": 2,
+        "postedit_git_diff_source_calls": 2,
+        "postedit_git_diff_source_locations": 2,
+        "repeated_physical_line_observations": 76,
+        "identical_displayed_line_copies": 6,
+        "identical_displayed_line_bytes_proxy": 175,
+        "identical_line_copies_involving_shell": 6,
+        "other_calls": 1
+      },
+      "time": {
+        "user_wait_seconds": {
+          "sum": 923.438,
+          "median": 89.935,
+          "min": 58.488,
+          "max": 134.268
+        },
+        "tool_union_seconds": {
+          "sum": 110.648,
+          "median": 3.8265000000000002,
+          "min": 1.308,
+          "max": 56.72
+        },
+        "non_tool_wait_seconds": {
+          "sum": 812.79,
+          "median": 81.6005,
+          "min": 55.900999999999996,
+          "max": 117.872
+        },
+        "patch_argument_emission_dispatch_seconds": {
+          "sum": 293.759,
+          "median": 28.088,
+          "min": 21.329,
+          "max": 37.586
+        },
+        "patch_execution_seconds": {
+          "sum": 0.591,
+          "median": 0.0465,
+          "min": 0.015,
+          "max": 0.13
+        },
+        "validation_only_non_tool_envelope_seconds": {
+          "sum": 79.403,
+          "median": 6.0840000000000005,
+          "min": 1.951,
+          "max": 26.314
+        },
+        "adjacent_edit_validation_non_tool_seconds": {
+          "sum": 43.153,
+          "median": 2.201,
+          "min": 0.0,
+          "max": 11.828000000000001
+        },
+        "patch_argument_dispatch_share_wait": {
+          "sum": 3.3671929988923948,
+          "median": 0.33413597698438324,
+          "min": 0.19149760181130276,
+          "max": 0.5412650509654174
+        },
+        "patch_round_non_tool_envelope_seconds": {
+          "sum": 438.964,
+          "median": 42.2235,
+          "min": 34.839,
+          "max": 59.187
+        },
+        "seconds_until_first_mutation": {
+          "sum": 537.084,
+          "median": 52.0025,
+          "min": 43.973,
+          "max": 81.178
+        }
+      },
+      "ceilings": {
+        "preedit_all_rounds_oracle": {
+          "candidate_rounds": {
+            "sum": 35,
+            "median": 3.0,
+            "min": 3,
+            "max": 6
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 170.688,
+            "median": 14.2325,
+            "min": 9.081,
+            "max": 44.981
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 829.2594342539907,
+            "median": 81.26718220775948,
+            "min": 54.39508411914855,
+            "max": 130.88853990973533
+          },
+          "conditional_speedup": {
+            "sum": 12.150437834567748,
+            "median": 1.1928158834380698,
+            "min": 1.0760265184932347,
+            "max": 1.5006254539436406
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 248885,
+            "median": 16705.5,
+            "min": 10569,
+            "max": 96656
+          },
+          "sessions_with_candidates": 10,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.19407599753588947
+        },
+        "preedit_acquisition_oracle": {
+          "candidate_rounds": {
+            "sum": 25,
+            "median": 2.0,
+            "min": 2,
+            "max": 5
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 124.889,
+            "median": 10.152,
+            "min": 4.438,
+            "max": 40.802
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 875.0584342539906,
+            "median": 86.37068285721914,
+            "min": 58.02908411914855,
+            "max": 134.84753990973533
+          },
+          "conditional_speedup": {
+            "sum": 11.475860087742898,
+            "median": 1.1112119937973461,
+            "min": 1.0444353675566564,
+            "max": 1.433931774106375
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 202123,
+            "median": 12475.0,
+            "min": 6700,
+            "max": 93033
+          },
+          "sessions_with_candidates": 10,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.15761184020711005
+        },
+        "serial_discovery_read_collapse": {
+          "candidate_rounds": {
+            "sum": 4,
+            "median": 0.0,
+            "min": 0,
+            "max": 1
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 24.195,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 11.19
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 975.7524342539907,
+            "median": 97.18168285721913,
+            "min": 59.908084119148555,
+            "max": 140.83953990973532
+          },
+          "conditional_speedup": {
+            "sum": 10.308691368994749,
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.1867861435485851
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 46802,
+            "median": 0.0,
+            "min": 0,
+            "max": 27269
+          },
+          "sessions_with_candidates": 4,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.03649534860146131
+        },
+        "declaration_hit_read_collapse": {
+          "candidate_rounds": {
+            "sum": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 0.0,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 999.9474342539907,
+            "median": 97.18168285721913,
+            "min": 64.75658123102039,
+            "max": 140.83953990973532
+          },
+          "conditional_speedup": {
+            "sum": 10.0,
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "sessions_with_candidates": 0,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.0
+        },
+        "postedit_source_receipts": {
+          "candidate_rounds": {
+            "sum": 1,
+            "median": 0.0,
+            "min": 0,
+            "max": 1
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 5.518,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 5.518
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 994.4294342539906,
+            "median": 97.18168285721913,
+            "min": 64.75658123102039,
+            "max": 140.83953990973532
+          },
+          "conditional_speedup": {
+            "sum": 10.075626074628639,
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0756260746286392
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 12664,
+            "median": 0.0,
+            "min": 0,
+            "max": 12664
+          },
+          "sessions_with_candidates": 1,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.009875156931090682
+        },
+        "identical_validation_no_known_edit": {
+          "candidate_rounds": {
+            "sum": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 0.0,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 999.9474342539907,
+            "median": 97.18168285721913,
+            "min": 64.75658123102039,
+            "max": 140.83953990973532
+          },
+          "conditional_speedup": {
+            "sum": 10.0,
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "sessions_with_candidates": 0,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.0
+        },
+        "serial_plus_postedit": {
+          "candidate_rounds": {
+            "sum": 5,
+            "median": 0.5,
+            "min": 0,
+            "max": 1
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 29.713,
+            "median": 1.3115,
+            "min": 0.0,
+            "max": 11.19
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 970.2344342539907,
+            "median": 97.18168285721913,
+            "min": 59.908084119148555,
+            "max": 140.83953990973532
+          },
+          "conditional_speedup": {
+            "sum": 10.384317443623388,
+            "median": 1.009920004117213,
+            "min": 1.0,
+            "max": 1.1867861435485851
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 59466,
+            "median": 2105.5,
+            "min": 0,
+            "max": 27269
+          },
+          "sessions_with_candidates": 5,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.046370505532551995
+        },
+        "preedit_oracle_plus_postedit": {
+          "candidate_rounds": {
+            "sum": 26,
+            "median": 2.0,
+            "min": 2,
+            "max": 5
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 130.407,
+            "median": 11.953,
+            "min": 4.438,
+            "max": 40.802
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 869.5404342539907,
+            "median": 86.37068285721914,
+            "min": 58.02908411914855,
+            "max": 134.84753990973533
+          },
+          "conditional_speedup": {
+            "sum": 11.563918376224533,
+            "median": 1.1516000086557245,
+            "min": 1.0444353675566564,
+            "max": 1.433931774106375
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 214787,
+            "median": 13221.5,
+            "min": 6700,
+            "max": 93033
+          },
+          "sessions_with_candidates": 10,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.16748699713820073
+        },
+        "edit_validation_composition": {
+          "candidate_rounds": {
+            "sum": 9,
+            "median": 1.0,
+            "min": 0,
+            "max": 3
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 43.153,
+            "median": 2.201,
+            "min": 0.0,
+            "max": 11.828000000000001
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 956.7944342539906,
+            "median": 97.05076050252467,
+            "min": 62.77758123102039,
+            "max": 140.83953990973532
+          },
+          "conditional_speedup": {
+            "sum": 10.45551380699699,
+            "median": 1.0316903673718714,
+            "min": 1.0,
+            "max": 1.1158775954529
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 165914,
+            "median": 14728.0,
+            "min": 0,
+            "max": 61464
+          },
+          "sessions_with_candidates": 7,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.12937672039363385
+        },
+        "preedit_oracle_plus_edit_validation_composition": {
+          "candidate_rounds": {
+            "sum": 34,
+            "median": 3.0,
+            "min": 2,
+            "max": 6
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 168.042,
+            "median": 14.592500000000001,
+            "min": 5.992,
+            "max": 48.739
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 831.9054342539906,
+            "median": 83.69318220775948,
+            "min": 56.07808411914855,
+            "max": 134.84753990973533
+          },
+          "conditional_speedup": {
+            "sum": 12.106931962655539,
+            "median": 1.1829479565094732,
+            "min": 1.0444353675566564,
+            "max": 1.5661295221160494
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 368037,
+            "median": 25282.5,
+            "min": 12438,
+            "max": 122309
+          },
+          "sessions_with_candidates": 10,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.2869885606007439
+        },
+        "preedit_oracle_plus_zero_patch_argument_lag": {
+          "candidate_rounds": {
+            "sum": 25,
+            "median": 2.0,
+            "min": 2,
+            "max": 5
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 418.648,
+            "median": 37.7455,
+            "min": 25.767,
+            "max": 72.333
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 581.2994342539906,
+            "median": 56.189389164686204,
+            "min": 22.87608411914855,
+            "max": 109.13553990973531
+          },
+          "conditional_speedup": {
+            "sum": 18.610226727110312,
+            "median": 1.757581210758575,
+            "min": 1.2905011513776539,
+            "max": 3.107965670559653
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 202123,
+            "median": 12475.0,
+            "min": 6700,
+            "max": 93033
+          },
+          "sessions_with_candidates": 10,
+          "conditional_floor_at_most_half_own_full_sessions": 3,
+          "candidate_usage_upper_share_total": 0.15761184020711005
+        }
+      },
+      "identical_displayed_line_byte_proxy_share": 0.0005292365384906174
+    },
+    "rust": {
+      "sessions": 10,
+      "counts": {
+        "discovery_calls": 19,
+        "source_calls_with_attributed_lines": 21,
+        "shell_source_location_calls_parsed": 22,
+        "git_diff_source_calls": 4,
+        "discovery_calls_with_python_declaration_hits": 11,
+        "read_calls": 15,
+        "mutation_calls": 22,
+        "validation_calls": 20,
+        "status_calls": 1,
+        "preedit_acquisition_only_rounds": 37,
+        "all_rounds_before_first_mutation": 38,
+        "patch_argument_bytes": 54120,
+        "patch_added_payload_bytes": 43930,
+        "patch_context_deleted_payload_bytes": 6176,
+        "assistant_rounds": 96,
+        "patch_rounds": 22,
+        "delivered_read_calls": 13,
+        "serial_read_locations_overlapping_declaration_hit": 12,
+        "serial_discovery_to_read_locations": 25,
+        "serial_physical_range_overlap_locations": 16,
+        "serial_listing_path_links": 9,
+        "serial_links_involving_shell": 25,
+        "displayed_source_lines": 6486,
+        "displayed_source_bytes_proxy": 197366,
+        "repeated_physical_line_observations": 143,
+        "identical_displayed_line_copies": 43,
+        "identical_displayed_line_bytes_proxy": 1317,
+        "same_file_sha_identical_line_copies": 25,
+        "validation_success_calls": 17,
+        "postedit_git_diff_source_calls": 4,
+        "postedit_git_diff_source_locations": 5,
+        "identical_line_copies_involving_shell": 18,
+        "adjacent_edit_validation_round_candidates": 14,
+        "discovery_source_calls": 4,
+        "serial_linked_read_calls": 6,
+        "serial_declaration_linked_read_calls": 2,
+        "serial_declaration_read_only_round_candidates": 2,
+        "serial_read_only_round_candidates": 6,
+        "validation_failed_calls": 3,
+        "failed_validation_then_edit_then_validation_sequences": 3,
+        "inspection_calls": 2,
+        "mixed_calls": 2,
+        "other_calls": 1
+      },
+      "time": {
+        "user_wait_seconds": {
+          "sum": 846.742,
+          "median": 89.311,
+          "min": 57.861,
+          "max": 111.315
+        },
+        "tool_union_seconds": {
+          "sum": 88.479,
+          "median": 3.979,
+          "min": 2.418,
+          "max": 31.677
+        },
+        "non_tool_wait_seconds": {
+          "sum": 758.263,
+          "median": 73.863,
+          "min": 53.309999999999995,
+          "max": 108.089
+        },
+        "patch_argument_emission_dispatch_seconds": {
+          "sum": 277.325,
+          "median": 27.686500000000002,
+          "min": 18.419,
+          "max": 36.548
+        },
+        "patch_execution_seconds": {
+          "sum": 0.728,
+          "median": 0.0655,
+          "min": 0.02,
+          "max": 0.159
+        },
+        "validation_only_non_tool_envelope_seconds": {
+          "sum": 96.89399999999999,
+          "median": 9.329999999999998,
+          "min": 3.4379999999999997,
+          "max": 15.222000000000001
+        },
+        "adjacent_edit_validation_non_tool_seconds": {
+          "sum": 61.504,
+          "median": 5.083,
+          "min": 0.0,
+          "max": 14.697000000000001
+        },
+        "patch_argument_dispatch_share_wait": {
+          "sum": 3.4076491417883448,
+          "median": 0.322844829230739,
+          "min": 0.21047639725291678,
+          "max": 0.47249262030617156
+        },
+        "patch_round_non_tool_envelope_seconds": {
+          "sum": 429.911,
+          "median": 40.33500000000001,
+          "min": 29.200999999999997,
+          "max": 64.112
+        },
+        "seconds_until_first_mutation": {
+          "sum": 468.916,
+          "median": 45.5185,
+          "min": 36.11,
+          "max": 60.772
+        }
+      },
+      "ceilings": {
+        "preedit_all_rounds_oracle": {
+          "candidate_rounds": {
+            "sum": 38,
+            "median": 3.5,
+            "min": 2,
+            "max": 7
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 155.298,
+            "median": 15.4295,
+            "min": 6.378,
+            "max": 25.571
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 761.9971797507703,
+            "median": 74.7458908381015,
+            "min": 56.003580225721,
+            "max": 98.34492655984312
+          },
+          "conditional_speedup": {
+            "sum": 12.046579681172327,
+            "median": 1.2112533529109093,
+            "min": 1.0833402202648712,
+            "max": 1.348550746584425
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 222830,
+            "median": 18343.5,
+            "min": 7429,
+            "max": 47273
+          },
+          "sessions_with_candidates": 10,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.2094434235817711
+        },
+        "preedit_acquisition_oracle": {
+          "candidate_rounds": {
+            "sum": 37,
+            "median": 3.0,
+            "min": 2,
+            "max": 7
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 146.907,
+            "median": 13.1235,
+            "min": 6.378,
+            "max": 25.571
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 770.3881797507703,
+            "median": 74.7458908381015,
+            "min": 56.003580225721,
+            "max": 106.73592655984312
+          },
+          "conditional_speedup": {
+            "sum": 11.953147067548558,
+            "median": 1.2112533529109093,
+            "min": 1.0833402202648712,
+            "max": 1.348550746584425
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 210481,
+            "median": 16748.5,
+            "min": 7429,
+            "max": 47273
+          },
+          "sessions_with_candidates": 10,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.19783629331290564
+        },
+        "serial_discovery_read_collapse": {
+          "candidate_rounds": {
+            "sum": 6,
+            "median": 0.5,
+            "min": 0,
+            "max": 2
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 23.612000000000002,
+            "median": 1.575,
+            "min": 0.0,
+            "max": 7.87
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 893.6831797507704,
+            "median": 92.62564711181447,
+            "min": 66.18129553925246,
+            "max": 118.63159361388534
+          },
+          "conditional_speedup": {
+            "sum": 10.260158798570172,
+            "median": 1.0214382175333006,
+            "min": 1.0,
+            "max": 1.072193935547774
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 35077,
+            "median": 1895.5,
+            "min": 0,
+            "max": 13798
+          },
+          "sessions_with_candidates": 5,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.032969739123896176
+        },
+        "declaration_hit_read_collapse": {
+          "candidate_rounds": {
+            "sum": 2,
+            "median": 0.0,
+            "min": 0,
+            "max": 1
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 7.7509999999999994,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 4.601
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 909.5441797507704,
+            "median": 94.65764711181447,
+            "min": 66.18129553925246,
+            "max": 118.63159361388534
+          },
+          "conditional_speedup": {
+            "sum": 10.090994767752024,
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0481183326854233
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 13604,
+            "median": 0.0,
+            "min": 0,
+            "max": 9716
+          },
+          "sessions_with_candidates": 2,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.012786735782463825
+        },
+        "postedit_source_receipts": {
+          "candidate_rounds": {
+            "sum": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 0.0,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 917.2951797507703,
+            "median": 95.77079021790996,
+            "min": 66.18129553925246,
+            "max": 118.63159361388534
+          },
+          "conditional_speedup": {
+            "sum": 10.0,
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "sessions_with_candidates": 0,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.0
+        },
+        "identical_validation_no_known_edit": {
+          "candidate_rounds": {
+            "sum": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 0.0,
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 917.2951797507703,
+            "median": 95.77079021790996,
+            "min": 66.18129553925246,
+            "max": 118.63159361388534
+          },
+          "conditional_speedup": {
+            "sum": 10.0,
+            "median": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 0,
+            "median": 0.0,
+            "min": 0,
+            "max": 0
+          },
+          "sessions_with_candidates": 0,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.0
+        },
+        "serial_plus_postedit": {
+          "candidate_rounds": {
+            "sum": 6,
+            "median": 0.5,
+            "min": 0,
+            "max": 2
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 23.612000000000002,
+            "median": 1.575,
+            "min": 0.0,
+            "max": 7.87
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 893.6831797507704,
+            "median": 92.62564711181447,
+            "min": 66.18129553925246,
+            "max": 118.63159361388534
+          },
+          "conditional_speedup": {
+            "sum": 10.260158798570172,
+            "median": 1.0214382175333006,
+            "min": 1.0,
+            "max": 1.072193935547774
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 35077,
+            "median": 1895.5,
+            "min": 0,
+            "max": 13798
+          },
+          "sessions_with_candidates": 5,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.032969739123896176
+        },
+        "preedit_oracle_plus_postedit": {
+          "candidate_rounds": {
+            "sum": 37,
+            "median": 3.0,
+            "min": 2,
+            "max": 7
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 146.907,
+            "median": 13.1235,
+            "min": 6.378,
+            "max": 25.571
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 770.3881797507703,
+            "median": 74.7458908381015,
+            "min": 56.003580225721,
+            "max": 106.73592655984312
+          },
+          "conditional_speedup": {
+            "sum": 11.953147067548558,
+            "median": 1.2112533529109093,
+            "min": 1.0833402202648712,
+            "max": 1.348550746584425
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 210481,
+            "median": 16748.5,
+            "min": 7429,
+            "max": 47273
+          },
+          "sessions_with_candidates": 10,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.19783629331290564
+        },
+        "edit_validation_composition": {
+          "candidate_rounds": {
+            "sum": 14,
+            "median": 1.0,
+            "min": 0,
+            "max": 3
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 61.504,
+            "median": 5.083,
+            "min": 0.0,
+            "max": 14.697000000000001
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 855.7911797507703,
+            "median": 83.79781572536379,
+            "min": 60.953580225721005,
+            "max": 118.63159361388534
+          },
+          "conditional_speedup": {
+            "sum": 10.813650284889658,
+            "median": 1.080602613702177,
+            "min": 1.0,
+            "max": 1.1860383225367135
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 193386,
+            "median": 16723.0,
+            "min": 0,
+            "max": 49897
+          },
+          "sessions_with_candidates": 9,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.1817682803607431
+        },
+        "preedit_oracle_plus_edit_validation_composition": {
+          "candidate_rounds": {
+            "sum": 51,
+            "median": 5.0,
+            "min": 4,
+            "max": 7
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 208.411,
+            "median": 20.7735,
+            "min": 11.924,
+            "max": 35.910000000000004
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 708.8841797507703,
+            "median": 67.97145290653779,
+            "min": 48.657580225721006,
+            "max": 104.28992655984312
+          },
+          "conditional_speedup": {
+            "sum": 13.121567766873817,
+            "median": 1.2759943240866836,
+            "min": 1.1207403285759774,
+            "max": 1.5697758957050765
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 403867,
+            "median": 40236.5,
+            "min": 22433,
+            "max": 57429
+          },
+          "sessions_with_candidates": 10,
+          "conditional_floor_at_most_half_own_full_sessions": 0,
+          "candidate_usage_upper_share_total": 0.37960457367364875
+        },
+        "preedit_oracle_plus_zero_patch_argument_lag": {
+          "candidate_rounds": {
+            "sum": 37,
+            "median": 3.0,
+            "min": 2,
+            "max": 7
+          },
+          "credited_assistant_envelope_seconds": {
+            "sum": 424.232,
+            "median": 40.900000000000006,
+            "min": 25.627,
+            "max": 59.93
+          },
+          "conditional_full_floor_seconds": {
+            "sum": 493.06317975077036,
+            "median": 46.9792536569275,
+            "min": 28.409580225721,
+            "max": 78.95692655984313
+          },
+          "conditional_speedup": {
+            "sum": 19.48919500227577,
+            "median": 2.043465376780146,
+            "min": 1.3764809109941372,
+            "max": 2.40410381579257
+          },
+          "candidate_round_usage_upper_tokens": {
+            "sum": 210481,
+            "median": 16748.5,
+            "min": 7429,
+            "max": 47273
+          },
+          "sessions_with_candidates": 10,
+          "conditional_floor_at_most_half_own_full_sessions": 7,
+          "candidate_usage_upper_share_total": 0.19783629331290564
+        }
+      },
+      "identical_displayed_line_byte_proxy_share": 0.006672881854017409
+    }
+  },
+  "paired_conditional_floors": {
+    "preedit_all_rounds_oracle": {
+      "rust_floor_over_frozen_native_full": {
+        "sum": 7.928058854650869,
+        "median": 0.8316524316782967,
+        "min": 0.5427958469681414,
+        "max": 1.0353310421610118
+      },
+      "pairs_at_most_half_native": 0
+    },
+    "preedit_acquisition_oracle": {
+      "rust_floor_over_frozen_native_full": {
+        "sum": 8.014534356972254,
+        "median": 0.8316524316782967,
+        "min": 0.5427958469681414,
+        "max": 1.0999931909189509
+      },
+      "pairs_at_most_half_native": 0
+    },
+    "serial_discovery_read_collapse": {
+      "rust_floor_over_frozen_native_full": {
+        "sum": 9.234130078331289,
+        "median": 0.9323634256717033,
+        "min": 0.6293734141796008,
+        "max": 1.2188581749417815
+      },
+      "pairs_at_most_half_native": 0
+    },
+    "declaration_hit_read_collapse": {
+      "rust_floor_over_frozen_native_full": {
+        "sum": 9.412574444362065,
+        "median": 0.9534157260506988,
+        "min": 0.6293734141796008,
+        "max": 1.2188581749417815
+      },
+      "pairs_at_most_half_native": 0
+    },
+    "postedit_source_receipts": {
+      "rust_floor_over_frozen_native_full": {
+        "sum": 9.4853792898711,
+        "median": 0.973483957416389,
+        "min": 0.6293734141796008,
+        "max": 1.2188581749417815
+      },
+      "pairs_at_most_half_native": 0
+    },
+    "identical_validation_no_known_edit": {
+      "rust_floor_over_frozen_native_full": {
+        "sum": 9.4853792898711,
+        "median": 0.973483957416389,
+        "min": 0.6293734141796008,
+        "max": 1.2188581749417815
+      },
+      "pairs_at_most_half_native": 0
+    },
+    "serial_plus_postedit": {
+      "rust_floor_over_frozen_native_full": {
+        "sum": 9.234130078331289,
+        "median": 0.9323634256717033,
+        "min": 0.6293734141796008,
+        "max": 1.2188581749417815
+      },
+      "pairs_at_most_half_native": 0
+    },
+    "preedit_oracle_plus_postedit": {
+      "rust_floor_over_frozen_native_full": {
+        "sum": 8.014534356972254,
+        "median": 0.8316524316782967,
+        "min": 0.5427958469681414,
+        "max": 1.0999931909189509
+      },
+      "pairs_at_most_half_native": 0
+    },
+    "edit_validation_composition": {
+      "rust_floor_over_frozen_native_full": {
+        "sum": 8.78885056341175,
+        "median": 0.8387323270741975,
+        "min": 0.6025556703816751,
+        "max": 1.2188581749417815
+      },
+      "pairs_at_most_half_native": 0
+    },
+    "preedit_oracle_plus_edit_validation_composition": {
+      "rust_floor_over_frozen_native_full": {
+        "sum": 7.318005630512904,
+        "median": 0.7125135360616487,
+        "min": 0.5159781031702158,
+        "max": 1.0747853398072706
+      },
+      "pairs_at_most_half_native": 0
+    },
+    "preedit_oracle_plus_zero_patch_argument_lag": {
+      "rust_floor_over_frozen_native_full": {
+        "sum": 5.036939546988059,
+        "median": 0.43734183709097574,
+        "min": 0.30757950828094505,
+        "max": 0.8137099137188841
+      },
+      "pairs_at_most_half_native": 6
+    }
+  },
+  "definitions": {
+    "round": "One observed assistant message; parallel tools share a round and are not separate model round trips.",
+    "serial": "Declaration edges recognize Python def/class in returned hit text, not an exact literal-query-name guarantee. Later source read has a prior completed search/listing/name-resolution location in an earlier round; whole-round credit requires every tool in that later round to be a linked read.",
+    "postedit": "Explicit Read/code_read calls only; git diff source observations are separate and do not authorize deleting verification commands. A later delivered read targets a path from an earlier completed native mutation; edit-hunk containment is counted separately.",
+    "duplicate": "Attributed Read/context/simple-reader/current-git-diff lines only, excluding grep text. Same normalized path, physical line and displayed line text; comparison hashes remain in memory. Not a provider-request/token or full-source freshness proof.",
+    "patch_lag": "Observed tool created-to-ran envelope: argument emission plus dispatch/queue; never pure model CPU or pure reasoning time.",
+    "ceiling": "For validation composition, delete only assistant-envelope time outside retained tool execution. For other round scenarios, delete selected observed assistant envelopes at zero replacement cost, holding other elapsed gaps/behavior fixed. Oracle pre-edit deletion assumes all acquisition evidence was available without those generations.",
+    "usage_upper": "Entire usage of candidate rounds, including cache and all prior context; NOT causal token savings. Added prefetch/receipt tokens and later replay changes are unmeasured."
+  },
+  "limitations": [
+    "One old authored observation per arm/task; no prospective efficacy or causal attribution.",
+    "Only tool parts, timestamps, usage counters and location/source-line metadata are analyzed; no prompts, reasoning or raw bodies are emitted.",
+    "Unknown/mixed shell commands remain outside strict removable-round credit. Directory/grep/rg output parsing is conservative; unmatched discovery edges are missed.",
+    "Native and simple-shell lines are compared as displayed text after line-ending normalization, not certified original physical bytes. Source-line bytes are a proxy, not wire bytes or tokens.",
+    "No final serialized provider bodies: source-history replay, true prefix-cache effects and billable savings cannot be established.",
+    "Post-edit reads may be necessary for verification; validation can reveal real defects. Identical tests can depend on external state. Candidate counts do not authorize deleting work.",
+    "Timing is saved wall-clock trace time, not isolated inference/CPU/queue measurement; patch generation and waiting cannot be separated further.",
+    "Bounds ignore acquisition replacement cost and possible downstream changes; not predictions or a route-specific 2x guarantee."
+  ]
+}
