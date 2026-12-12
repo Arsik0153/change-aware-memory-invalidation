@@ -501,10 +501,28 @@ fn bounded_discovery(
     scan_limit: usize,
     allowance: usize,
 ) -> named_context::PhysicalRelated {
-    let source = w.read("codec.py").unwrap();
+    discover_seed(
+        w,
+        w.read("codec.py").unwrap().hash,
+        syntax::Resolver::default(),
+        read_limit,
+        scan_limit,
+        allowance,
+    )
+    .unwrap()
+}
+
+fn discover_seed(
+    w: &Workspace,
+    hash: String,
+    parser: syntax::Resolver,
+    read_limit: usize,
+    scan_limit: usize,
+    allowance: usize,
+) -> workspace::Result<named_context::PhysicalRelated> {
     let seed = named_context::PhysicalSeed {
         path: "codec.py".into(),
-        hash: source.hash,
+        hash,
         qualname: "rebuild".into(),
         start_line: 0,
         signature_end: 1,
@@ -514,6 +532,7 @@ fn bounded_discovery(
         w,
         &[],
         &[seed],
+        parser,
         named_context::IntentPlan {
             first_is_leader: true,
             primary: &[evidence::Unit::default()],
@@ -525,7 +544,32 @@ fn bounded_discovery(
         read_limit,
         scan_limit,
     )
-    .unwrap()
+}
+
+#[test]
+fn intent_reuse_requires_a_fresh_accepted_seed_read() {
+    let d = tempdir().unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    let size = IMPLEMENTATION.len();
+    for (byte, reason) in [
+        (b'X', "source changed between intent declaration and references"),
+        (0xff, "not UTF-8"),
+        (0, "binary NUL content"),
+    ] {
+        put(d.path(), "codec.py", IMPLEMENTATION);
+        let source = w.read("codec.py").unwrap();
+        let mut parser = syntax::Resolver::default();
+        let defs = parser.resolve_ranked("codec.py", &source, true).unwrap();
+        assert_eq!(defs[0].name, "rebuild");
+        let mut changed = IMPLEMENTATION.as_bytes().to_vec();
+        changed[0] = byte;
+        fs::write(d.path().join("codec.py"), changed).unwrap();
+        let (result, attempts, hits) = syntax::reuse_tests::trace(None, || {
+            discover_seed(&w, source.hash, parser, size, size, 4096)
+        });
+        assert!(result.err().unwrap().contains(reason));
+        assert_eq!((attempts, hits), (0, 0));
+    }
 }
 
 #[test]

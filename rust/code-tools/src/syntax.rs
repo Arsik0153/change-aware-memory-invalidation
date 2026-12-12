@@ -1,4 +1,6 @@
 //! On-demand syntax only. No imports, execution, or whole-repository AST state.
+use crate::workspace::Source;
+use std::borrow::Cow;
 use tree_sitter::{Node, Parser, Tree};
 
 pub struct Analysis {
@@ -43,9 +45,26 @@ pub enum Resolution {
     Parsed(Vec<Definition>),
     Fallback(&'static str),
 }
+
+// Intent may hand off a bounded set of successful parses to its reference
+// planner. Bound both tree inputs and owned definition metadata. No source
+// strings or binding/reference tables are retained here.
+const MAX_RANKED_TREES: usize = 8;
+const MAX_RANKED_BYTES: usize = 32 * 1024;
+const MAX_RANKED_DEFINITIONS: usize = 256;
+
+struct RankedParse {
+    path: String,
+    hash: String,
+    bytes: usize,
+    tree: Tree,
+    definitions: Vec<Definition>,
+}
+
 #[derive(Default)]
 pub struct Resolver {
     parser: Option<Parser>,
+    ranked: Vec<RankedParse>,
 }
 impl Resolver {
     #[cfg(test)]
@@ -55,6 +74,7 @@ impl Resolver {
         parser.set_timeout_micros(micros);
         Self {
             parser: Some(parser),
+            ..Self::default()
         }
     }
     fn tree(&mut self, path: &str, text: &str) -> Result<Tree, &'static str> {
@@ -74,7 +94,11 @@ impl Resolver {
         }
         let parser = self.parser.as_mut().unwrap();
         parser.reset();
-        let tree = parser.parse(text, None).ok_or("parser_time_limit")?;
+        #[cfg(test)]
+        let parsed = reuse_tests::parse(parser, text);
+        #[cfg(not(test))]
+        let parsed = parser.parse(text, None);
+        let tree = parsed.ok_or("parser_time_limit")?;
         if tree.root_node().has_error() {
             return Err("parse_error");
         }
@@ -101,18 +125,60 @@ impl Resolver {
         )?;
         Ok(result)
     }
+    fn parse(&mut self, path: &str, text: &str) -> Result<(Tree, Vec<Definition>), &'static str> {
+        let tree = self.tree(path, text)?;
+        let definitions = Self::definitions(&tree, text)?;
+        Ok((tree, definitions))
+    }
     pub fn resolve(&mut self, path: &str, text: &str) -> Resolution {
-        match self
-            .tree(path, text)
-            .and_then(|tree| Self::definitions(&tree, text))
-        {
-            Ok(definitions) => Resolution::Parsed(definitions),
+        match self.parse(path, text) {
+            Ok((_, definitions)) => Resolution::Parsed(definitions),
             Err(reason) => Resolution::Fallback(reason),
         }
     }
-    pub fn analyze(&mut self, path: &str, text: &str) -> Result<Analysis, &'static str> {
-        let tree = self.tree(path, text)?;
-        let definitions = Self::definitions(&tree, text)?;
+    pub(crate) fn resolve_ranked(
+        &mut self,
+        path: &str,
+        source: &Source,
+        retain: bool,
+    ) -> Result<Cow<'_, [Definition]>, &'static str> {
+        let (tree, definitions) = self.parse(path, &source.text)?;
+        if !retain
+            || self.ranked.len() >= MAX_RANKED_TREES
+            || source.text.len() + self.ranked.iter().map(|p| p.bytes).sum::<usize>()
+                > MAX_RANKED_BYTES
+            || definitions.len() + self.ranked.iter().map(|p| p.definitions.len()).sum::<usize>()
+                > MAX_RANKED_DEFINITIONS
+        {
+            return Ok(Cow::Owned(definitions));
+        }
+        self.ranked.push(RankedParse {
+            path: path.into(),
+            hash: source.hash.clone(),
+            bytes: source.text.len(),
+            tree,
+            definitions,
+        });
+        Ok(Cow::Borrowed(&self.ranked.last().unwrap().definitions))
+    }
+
+    pub fn analyze(&mut self, path: &str, source: &Source) -> Result<Analysis, &'static str> {
+        let text = source.text.as_str();
+        // Session inserts only freshly read, observed and charged sources.
+        // Consume once, after matching the physical path and raw-byte SHA-256.
+        let hit = self
+            .ranked
+            .iter()
+            .position(|p| p.path == path && p.hash == source.hash && p.bytes == text.len());
+        let (tree, definitions) = match hit {
+            Some(index) => {
+                let parsed = self.ranked.swap_remove(index);
+                #[cfg(test)]
+                reuse_tests::record_reuse();
+                (parsed.tree, parsed.definitions)
+            }
+            None => self.parse(path, text)?,
+        };
         let bindings = crate::bindings::analyze(tree.root_node(), text, &definitions)?;
         let references = crate::relations::analyze(tree.root_node(), text, &definitions)
             .unwrap_or_else(|reason| {
@@ -234,3 +300,7 @@ fn collect(
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "syntax_reuse_tests.rs"]
+pub(crate) mod reuse_tests;

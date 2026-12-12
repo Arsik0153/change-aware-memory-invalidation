@@ -314,10 +314,7 @@ impl<'a> Session<'a> {
         }
         self.read_bytes += source.text.len();
         let path = location.path.as_ref().unwrap();
-        let analysis = self
-            .parser
-            .analyze(path, &source.text)
-            .map_err(str::to_owned);
+        let analysis = self.parser.analyze(path, &source).map_err(str::to_owned);
         self.modules.insert(
             location.key(),
             Module {
@@ -1150,12 +1147,14 @@ pub(crate) fn related_from_physical(
     workspace: &Workspace,
     paths: &[String],
     seeds: &[PhysicalSeed],
+    parser: Resolver,
     plan: IntentPlan,
     allowance: usize,
     read_limit: usize,
     scan_limit: usize,
 ) -> Result<PhysicalRelated> {
     let mut session = Session::new(workspace, paths)?;
+    session.parser = parser;
     session.read_limit = read_limit.min(MAX_READ_BYTES);
     session.scan_limit = scan_limit.min(MAX_SCAN_BYTES);
     session.scan_remaining = Some(session.scan_limit);

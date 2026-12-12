@@ -1,4 +1,5 @@
 use super::*;
+use crate::syntax::reuse_tests::trace;
 use std::cell::Cell;
 
 // The original lexical rules are an independent oracle for events and full pages.
@@ -255,8 +256,16 @@ fn intent_retrieval_matches_original_scores_order_audits_and_continuations() {
         "from codec import transform as run\ndef test_plain(): assert run(1)\ndef test_other():\n    # grouped\n    assert run(2)\n",
     );
     let pair = json!({"intent":"transform grouped addresses 处理记录","max_bytes":8192});
+    let acquire = || crate::fast::run(&workspace, pair.clone()).unwrap();
+    // Both the declaration and its caller rank. A cold request parses each
+    // once, then consumes both trees during ordinary reference admission.
+    let (first, attempts, reused) = trace(None, acquire);
+    assert_eq!((attempts, reused), (2, 2));
+    let (ordinary, attempts, reused) = trace(None, || reference(acquire));
+    assert_eq!((attempts, reused), (4, 0));
+    assert_eq!(first, ordinary);
+    assert_eq!(trace(None, acquire), (first.clone(), 2, 2));
     compare_pages(&workspace, pair.clone(), READ_BYTES, SCAN_BYTES);
-    let first = crate::fast::run(&workspace, pair).unwrap();
     assert_eq!(
         first["get"]["intent"]["first_page"], "implementation_and_test",
         "{first}"
@@ -323,6 +332,7 @@ fn intent_reverse_only_rejected_bodies_bind_cursor_after_lexical_cutoff() {
             crate::fast::run_with_limits(&workspace, args, READ_BYTES, 2 * size + remaining)
         };
         let first = acquire(args.clone(), 3).unwrap();
+        assert_eq!(first, reference(|| acquire(args.clone(), 3)).unwrap());
         let audit = &first["get"]["intent"];
         assert_eq!(audit["reason"], "scan_budget", "{first}");
         assert_eq!(audit["scanned_files"], 4);
@@ -343,7 +353,10 @@ fn intent_reverse_only_rejected_bodies_bind_cursor_after_lexical_cutoff() {
         let mut unread = args;
         unread["cursor"] = limited["continuation"].clone();
         std::fs::write(&rejected, [bad, b'b']).unwrap();
-        assert!(acquire(next, 3).unwrap_err().contains("stale"));
+        let ordinary = reference(|| acquire(next.clone(), 3)).unwrap_err();
+        let error = acquire(next, 3).unwrap_err();
+        assert!(error.contains("stale"));
+        assert_eq!(error, ordinary);
         acquire(unread, 1).unwrap();
     }
 }
@@ -435,4 +448,92 @@ fn intent_file_scores_and_top_cutoff_match_dense_full_sort() {
         };
         assert_eq!(scores(actual), scores(expected));
     }
+}
+
+#[test]
+fn intent_reuse_preserves_balanced_candidates_and_exact_budget_boundaries() {
+    let dir = tempfile::tempdir().unwrap();
+    let w = Workspace::new(dir.path()).unwrap();
+    let mut bytes = 0;
+    for i in 0..4 {
+        let text = format!("def split_grains_{i}():\n    return '{}'\n", "x".repeat(380));
+        bytes += text.len();
+        std::fs::write(dir.path().join(format!("part{i}.py")), text).unwrap();
+    }
+    let args = json!({"intent":"split grains","max_bytes":1536});
+    let acquire = |read, scan| {
+        trace(None, || {
+            crate::fast::run_with_limits(&w, args.clone(), read, scan).unwrap()
+        })
+    };
+    let (page, attempts, reused) = acquire(2 * bytes, 2 * bytes);
+    assert_eq!((attempts, reused), (4, 4));
+    assert_eq!(page["get"]["intent"]["ambiguous"], true);
+    for (read, scan, hits) in [
+        (2 * bytes, 2 * bytes, 4),
+        (2 * bytes - 1, 2 * bytes, 3),
+        (2 * bytes, 2 * bytes - 1, 3),
+        (bytes, 2 * bytes, 0),
+        (2 * bytes, bytes, 0),
+    ] {
+        assert_eq!(acquire(read, scan).2, hits);
+        assert!(compare_pages(&w, args.clone(), read, scan) > 1);
+    }
+    compare_pages(
+        &w,
+        json!({"intent":"split grains","max_bytes":1535}),
+        READ_BYTES,
+        SCAN_BYTES,
+    );
+}
+
+#[test]
+fn intent_reuse_preserves_timeout_windows_and_avoids_a_second_seed_deadline() {
+    let dir = tempfile::tempdir().unwrap();
+    let w = Workspace::new(dir.path()).unwrap();
+    let source = format!(
+        "@decorate\r\nasync def gather(data):\r\n{}    # orchard harvest\r\n    return helper(data)\r\ndef helper(x): return x\r\n",
+        "    # padding\r\n".repeat(800)
+    );
+    let path = dir.path().join("fruit.py");
+    std::fs::write(&path, &source).unwrap();
+    std::fs::write(
+        dir.path().join("checks.py"),
+        "from fruit import gather as run\nasync def test_empty(): assert await run([]) == []\n",
+    )
+    .unwrap();
+    let args = json!({"intent":"orchard harvest"});
+    let acquire = || crate::fast::run(&w, args.clone()).unwrap();
+    let (window, _, hits) = trace(Some(1), acquire);
+    assert_eq!(hits, 0);
+    assert_eq!(window["get"]["intent"]["fallbacks"]["parser_time_limit"], 1);
+    assert_eq!(window, trace(Some(1), || reference(acquire)).0);
+
+    let (page, attempts, hits) = trace(None, acquire);
+    assert_eq!((attempts, hits), (2, 1));
+    assert_eq!(page, reference(acquire));
+    assert_eq!(page["get"]["intent"]["first_page"], "implementation_and_test");
+    assert!(page["continuation"].is_string(), "{page}");
+    let mut next = args.clone();
+    next["cursor"] = page["continuation"].clone();
+    let resume = || crate::fast::run(&w, next.clone());
+    let tail = resume().unwrap();
+    assert_eq!(tail, reference(resume).unwrap());
+
+    // In the ordinary two-pass plan the second deadline is the seed again.
+    // With reuse the next fresh parse is the unranked caller. Either timeout
+    // changes the plan and invalidates the cursor even for unchanged bytes.
+    let deferred = trace(Some(2), || reference(acquire)).0;
+    assert_eq!(deferred["get"]["intent"]["references"]["seed_deferred"], 1);
+    let seed_error = trace(Some(2), || reference(resume)).0.unwrap_err();
+    assert!(seed_error.contains("stale"));
+    let caller_timeout = trace(Some(2), acquire).0;
+    assert_eq!(caller_timeout, trace(Some(3), || reference(acquire)).0);
+    assert!(trace(Some(2), resume).0.unwrap_err().contains("stale"));
+    std::fs::write(&path, source.replacen("padding", "PADDING", 1)).unwrap();
+    let stale = resume().unwrap_err();
+    assert!(stale.contains("stale"));
+    assert_eq!(stale, reference(resume).unwrap_err());
+    std::fs::write(&path, source).unwrap();
+    assert_eq!(resume().unwrap(), tail);
 }

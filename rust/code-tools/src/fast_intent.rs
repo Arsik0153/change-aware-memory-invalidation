@@ -1,6 +1,6 @@
 //! Bounded lexical candidates for an explicit description. No semantic oracle or external index.
 use super::*;
-use crate::syntax::{Definition, Resolution, Resolver};
+use crate::syntax::{Definition, Resolver};
 #[path = "fast_features.rs"]
 mod features;
 use features::Scanner;
@@ -781,6 +781,10 @@ pub(super) fn run(
     let common_only = active.count() == 0 && df.iter().any(|n| *n > 0);
     let ranked_files = rank_files(&mut ranked, &weights, active);
     let mut primary_remaining = read_limit;
+    let reference_allowance = 4096usize.min(max_bytes / 3);
+    let retain = reference_allowance >= 512;
+    #[cfg(test)]
+    let retain = retain && !oracle::REFERENCE.with(|flag| flag.get());
     let mut parser = Resolver::default();
     let mut pool = Vec::new();
     let mut definition_budget = 10240usize.min(max_bytes * 2 / 3);
@@ -822,16 +826,16 @@ pub(super) fn run(
         }
         let mut candidates = Vec::new();
         let mut file_fallback = None;
-        let definitions = match parser.resolve(&file.path, &source.text) {
-            Resolution::Parsed(d) => Some(d),
-            Resolution::Fallback(r) => {
+        let definitions = match parser.resolve_ranked(&file.path, &source, retain) {
+            Ok(d) => Some(d),
+            Err(r) => {
                 parse_failed |= r != "unsupported_language";
                 file_fallback = Some(r);
                 None
             }
         };
         if let Some(definitions) = definitions {
-            for d in definitions {
+            for d in definitions.iter() {
                 if considered == MAX_DEFINITIONS {
                     partial = true;
                     *fallbacks
@@ -898,7 +902,7 @@ pub(super) fn run(
                     &source.text,
                     &lines,
                     at,
-                    Some(&d),
+                    Some(d),
                     window_reason,
                     max_bytes,
                 );
@@ -1063,7 +1067,6 @@ pub(super) fn run(
     let mut pointers = None;
     let mut references = None;
     let mut reference_identity = None;
-    let reference_allowance = 4096usize.min(max_bytes / 3);
     let scan_complete = reason.is_none() && skipped.is_empty() && !vocab.lookup.is_empty();
     // A fully traversed pool can still lose candidates to deliberate
     // selection limits. Pointers describe only the units actually collected.
@@ -1081,6 +1084,7 @@ pub(super) fn run(
             workspace,
             paths,
             &seeds,
+            parser,
             crate::named_context::IntentPlan {
                 first_is_leader,
                 primary: &units,
@@ -1265,7 +1269,7 @@ pub(super) fn run(
 fn parser_timeout_keeps_a_marked_window_without_claiming_a_definition() {
     let source = format!("def example():\n{}", "    value = 1\n".repeat(1000));
     let mut parser = Resolver::with_test_timeout(1);
-    let Resolution::Fallback(reason) = parser.resolve("api.py", &source) else {
+    let crate::syntax::Resolution::Fallback(reason) = parser.resolve("api.py", &source) else {
         panic!("expected the forced timeout");
     };
     assert_eq!(reason, "parser_time_limit");
