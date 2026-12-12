@@ -1,6 +1,13 @@
 //! Bounded lexical candidates for an explicit description. No semantic oracle or external index.
 use super::*;
 use crate::syntax::{Definition, Resolution, Resolver};
+#[path = "fast_features.rs"]
+mod features;
+use features::Scanner;
+#[cfg(test)]
+#[path = "fast_intent_tests.rs"]
+mod oracle;
+
 const RULE: &str = "intent-lexical/7";
 const MAX_TERMS: usize = 128;
 const MAX_WORD: usize = 128;
@@ -15,15 +22,19 @@ const MAX_HIT_LINES: usize = 8192;
 struct Snapshot(BTreeMap<String, String>);
 impl Snapshot {
     fn add(&mut self, path: String, fingerprint: String) -> Result<()> {
-        if self
-            .0
-            .get(&path)
-            .map(|old| old != &fingerprint)
-            .unwrap_or(false)
-        {
-            return Err(format!("{path}: changed during intent acquisition; retry"));
+        use std::collections::btree_map::Entry;
+        match self.0.entry(path) {
+            Entry::Vacant(slot) => {
+                slot.insert(fingerprint);
+            }
+            Entry::Occupied(slot) if slot.get() != &fingerprint => {
+                return Err(format!(
+                    "{}: changed during intent acquisition; retry",
+                    slot.key()
+                ));
+            }
+            Entry::Occupied(_) => {}
         }
-        self.0.insert(path, fingerprint);
         Ok(())
     }
     fn extend(&mut self, observations: BTreeMap<String, Option<String>>) -> Result<()> {
@@ -62,6 +73,7 @@ impl Mask {
     fn set(&mut self, bit: usize) {
         self.0[bit / 64] |= 1u64 << (bit % 64);
     }
+    #[cfg(test)]
     fn has(self, bit: usize) -> bool {
         self.0[bit / 64] & (1u64 << (bit % 64)) != 0
     }
@@ -74,97 +86,36 @@ impl Mask {
     fn count(self) -> u32 {
         self.0.iter().map(|n| n.count_ones()).sum()
     }
+    fn indices(self) -> impl Iterator<Item = usize> {
+        self.0.into_iter().enumerate().flat_map(|(lane, mut bits)| {
+            std::iter::from_fn(move || {
+                if bits == 0 {
+                    return None;
+                }
+                let index = lane * 64 + bits.trailing_zeros() as usize;
+                bits &= bits - 1;
+                Some(index)
+            })
+        })
+    }
     fn score(self, weights: &[u32]) -> u64 {
-        weights
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| self.has(*i))
-            .map(|(_, w)| *w as u64)
-            .sum()
-    }
-}
-/// Emit bounded words, identifier pieces, modest inflection variants, and Unicode bigrams.
-/// These are lexical features, not a task-specific synonym dictionary.
-fn features(text: &str, mut emit: impl FnMut(&str, u8)) -> usize {
-    fn variants(full: &str, emit: &mut impl FnMut(&str, u8)) {
-        if full.is_ascii() && full.len() >= 5 {
-            for suffix in ["ing", "ed", "es", "s"] {
-                if let Some(base) = full.strip_suffix(suffix).filter(|s| s.len() >= 3) {
-                    emit(base, 2);
-                }
-            }
-            if let Some(base) = full.strip_suffix('e').filter(|s| s.len() >= 3) {
-                emit(base, 2);
-            }
-        }
-    }
-    fn word(chars: &[char], emit: &mut impl FnMut(&str, u8)) {
-        let full: String = chars.iter().flat_map(|c| c.to_lowercase()).collect();
-        emit(&full, 0);
-        let mut first = 0;
-        for i in 1..chars.len() {
-            let a = chars[i - 1];
-            let b = chars[i];
-            let next = chars.get(i + 1);
-            if (a.is_lowercase() && b.is_uppercase())
-                || (a.is_uppercase()
-                    && b.is_uppercase()
-                    && next.map(|c| c.is_lowercase()).unwrap_or(false))
-                || a.is_ascii_digit() != b.is_ascii_digit()
-            {
-                if first < i {
-                    let piece: String = chars[first..i]
-                        .iter()
-                        .flat_map(|c| c.to_lowercase())
-                        .collect();
-                    variants(&piece, emit);
-                    emit(&piece, 1);
-                }
-                first = i;
-            }
-        }
-        if first > 0 && first < chars.len() {
-            let piece: String = chars[first..]
+        #[cfg(test)]
+        if oracle::REFERENCE.with(|flag| flag.get()) {
+            return weights
                 .iter()
-                .flat_map(|c| c.to_lowercase())
-                .collect();
-            variants(&piece, emit);
-            emit(&piece, 1);
+                .enumerate()
+                .filter(|(i, _)| self.has(*i))
+                .map(|(_, w)| *w as u64)
+                .sum();
         }
-        variants(&full, emit);
-        if !full.is_ascii() && chars.len() >= 4 {
-            let lowered: Vec<_> = full.chars().collect();
-            for pair in lowered.windows(2) {
-                emit(&pair.iter().collect::<String>(), 3);
-            }
-        }
+        self.indices().map(|i| weights[i] as u64).sum()
     }
-    let mut chars = Vec::new();
-    let mut omitted = 0;
-    for token in text
-        .split(|c: char| c == '_' || !(c.is_alphanumeric() || unicode_ident::is_xid_continue(c)))
-    {
-        if token.is_empty() {
-            continue;
-        }
-        // Borrow ordinary lowercase words directly from the scan buffer.
-        if token.len() <= MAX_WORD && token.bytes().all(|b| b.is_ascii_lowercase()) {
-            emit(token, 0);
-            variants(token, &mut emit);
-            continue;
-        }
-        chars.extend(token.chars().take(MAX_WORD + 1));
-        if chars.len() > MAX_WORD {
-            omitted += 1;
-        } else {
-            word(&chars, &mut emit);
-        }
-        chars.clear();
-    }
-    omitted
 }
 struct Vocabulary {
     lookup: BTreeMap<String, usize>,
+    // Reject impossible feature lengths per leading byte. Collisions
+    // (lengths modulo 64) still go through the ordinary term lookup.
+    lengths: [u64; 256],
     kinds: Vec<u8>,
     omitted: usize,
 }
@@ -172,7 +123,7 @@ impl Vocabulary {
     fn new(description: &str) -> Self {
         let mut words = BTreeMap::<String, u8>::new();
         let mut overflow = 0;
-        let long_words = features(description, |word, kind| {
+        let long_words = Scanner::default().features(description, |word, kind| {
             if word.is_empty() {
                 return;
             }
@@ -189,6 +140,10 @@ impl Vocabulary {
         let omitted = words.len().saturating_sub(MAX_TERMS) + overflow + long_words;
         words.truncate(MAX_TERMS);
         let kinds = words.iter().map(|(_, k)| *k).collect();
+        let mut lengths = [0u64; 256];
+        for (word, _) in &words {
+            lengths[word.as_bytes()[0] as usize] |= 1u64 << (word.len() % 64);
+        }
         let lookup = words
             .into_iter()
             .enumerate()
@@ -196,16 +151,41 @@ impl Vocabulary {
             .collect();
         Self {
             lookup,
+            lengths,
             kinds,
             omitted,
         }
     }
-    fn mask(&self, text: &str) -> Mask {
-        let mut mask = Mask::default();
-        features(text, |word, _| {
-            if let Some(i) = self.lookup.get(word) {
-                mask.set(*i);
+    fn matches(&self, scanner: &mut Scanner, text: &str, mut hit: impl FnMut(usize)) {
+        #[cfg(test)]
+        if oracle::REFERENCE.with(|flag| flag.get()) {
+            oracle::features(text, |word, _| {
+                if let Some(i) = self.lookup.get(word) {
+                    hit(*i);
+                }
+            });
+            return;
+        }
+        scanner.features(text, |word, _| {
+            if self.lengths[word.as_bytes()[0] as usize] & (1u64 << (word.len() % 64)) != 0 {
+                if let Some(i) = self.lookup.get(word) {
+                    hit(*i);
+                }
             }
+        });
+    }
+    fn mask(&self, scanner: &mut Scanner, text: &str) -> Mask {
+        let mut mask = Mask::default();
+        self.matches(scanner, text, |i| mask.set(i));
+        mask
+    }
+    fn counts(&self, scanner: &mut Scanner, text: &str, counts: &mut [u16]) -> Mask {
+        let mut mask = Mask::default();
+        self.matches(scanner, text, |i| {
+            if counts[i] == 0 {
+                mask.set(i);
+            }
+            counts[i] = counts[i].saturating_add(1);
         });
         mask
     }
@@ -213,12 +193,42 @@ impl Vocabulary {
 struct FileRank {
     path: String,
     hash: String,
-    mask: Mask,
+    content: Mask,
     path_mask: Mask,
     counts: Vec<u16>,
     lines: usize,
     score: u64,
 }
+fn rank_files(ranked: &mut Vec<FileRank>, weights: &[u32], active: Mask) -> usize {
+    #[cfg(test)]
+    if oracle::REFERENCE.with(|flag| flag.get()) {
+        return oracle::rank_files(ranked, weights, active);
+    }
+    for file in ranked.iter_mut() {
+        let content = file.content.intersect(active);
+        let path = file.path_mask.intersect(active);
+        let coverage = content.union(path).count() as u64;
+        let tf: u64 = content
+            .indices()
+            .map(|i| weights[i] as u64 * (1 + u32::from(file.counts[i].min(8)).ilog2() as u64))
+            .sum();
+        file.score = (tf + path.score(weights) * 3) * (coverage + 1) * 1024
+            / (8 + file.lines.max(1).ilog2() as u64);
+    }
+    ranked.retain(|f| f.score > 0);
+    let ranked_files = ranked.len();
+    let order = |a: &FileRank, b: &FileRank| {
+        (std::cmp::Reverse(a.score), &a.path).cmp(&(std::cmp::Reverse(b.score), &b.path))
+    };
+    // Path breaks score ties. Only the leading files can be parsed.
+    if ranked_files > MAX_PARSE_FILES {
+        ranked.select_nth_unstable_by(MAX_PARSE_FILES, order);
+        ranked.truncate(MAX_PARSE_FILES);
+    }
+    ranked.sort_by(order);
+    ranked_files
+}
+
 struct Candidate {
     path: String,
     start: usize,
@@ -275,9 +285,10 @@ impl Hits {
         let mut rows = Vec::new();
         let mut masks = Vec::new();
         let mut truncated = false;
+        let mut scanner = Scanner::default();
         for (row, (a, b)) in lines.iter().enumerate() {
-            let mask = vocab.mask(&text[*a..*b]);
-            if mask.intersect(active).count() == 0 {
+            let mask = vocab.mask(&mut scanner, &text[*a..*b]).intersect(active);
+            if mask == Mask::default() {
                 continue;
             }
             if rows.len() == MAX_HIT_LINES {
@@ -292,10 +303,7 @@ impl Hits {
         let mut best_tree = vec![None; width * 2];
         for (i, m) in masks.into_iter().enumerate() {
             tree[width + i] = m;
-            best_tree[width + i] = Some((
-                m.intersect(active).score(weights),
-                std::cmp::Reverse(rows[i]),
-            ));
+            best_tree[width + i] = Some((m.score(weights), std::cmp::Reverse(rows[i])));
         }
         for i in (1..width).rev() {
             tree[i] = tree[i * 2].union(tree[i * 2 + 1]);
@@ -696,6 +704,7 @@ pub(super) fn run(
     scan_limit: usize,
 ) -> Result<Value> {
     let vocab = Vocabulary::new(description);
+    let mut scanner = Scanner::default();
     let files = discover(workspace, paths)?;
     let mut observed = Snapshot::default();
     let mut ranked = Vec::new();
@@ -705,6 +714,7 @@ pub(super) fn run(
     let mut df = vec![0usize; vocab.lookup.len()];
     let mut eligible_files = 0usize;
     if !vocab.lookup.is_empty() {
+        let mut counts = vec![0u16; df.len()];
         for path in &files {
             let mut fingerprint = None;
             let source = match workspace.read_observed(path, Some(&mut remaining), &mut fingerprint)
@@ -726,31 +736,22 @@ pub(super) fn run(
                     return Err(error);
                 }
             };
-            observed.add(path.clone(), format!("content:{}", source.hash))?;
+            let fingerprint = fingerprint.ok_or("missing source fingerprint")?;
+            observed.add(path.clone(), fingerprint)?;
             eligible_files += 1;
-            let mut counts = vec![0u16; df.len()];
-            features(&source.text, |word, _| {
-                if let Some(i) = vocab.lookup.get(word) {
-                    counts[*i] = counts[*i].saturating_add(1);
-                }
-            });
-            let path_mask = vocab.mask(path);
-            let mut mask = path_mask;
-            for i in 0..counts.len() {
-                if counts[i] > 0 {
-                    mask.set(i);
-                }
-                if mask.has(i) {
+            let content = vocab.counts(&mut scanner, &source.text, &mut counts);
+            let path_mask = vocab.mask(&mut scanner, path);
+            let mask = content.union(path_mask);
+            if mask != Mask::default() {
+                for i in mask.indices() {
                     df[i] += 1;
                 }
-            }
-            if mask.count() > 0 {
                 ranked.push(FileRank {
                     path: path.clone(),
                     hash: source.hash,
-                    mask,
+                    content,
                     path_mask,
-                    counts,
+                    counts: std::mem::replace(&mut counts, vec![0; df.len()]),
                     lines: source.line_count,
                     score: 0,
                 });
@@ -778,25 +779,7 @@ pub(super) fn run(
         }
     }
     let common_only = active.count() == 0 && df.iter().any(|n| *n > 0);
-    for file in &mut ranked {
-        let matched = file.mask.intersect(active);
-        let coverage = matched.count() as u64;
-        let tf: u64 = file
-            .counts
-            .iter()
-            .enumerate()
-            .filter(|(i, n)| **n > 0 && active.has(*i))
-            .map(|(i, n)| weights[i] as u64 * (1 + u32::from((*n).min(8)).ilog2() as u64))
-            .sum();
-        file.score =
-            (tf + file.path_mask.intersect(active).score(&weights) * 3) * (coverage + 1) * 1024
-                / (8 + file.lines.max(1).ilog2() as u64);
-    }
-    ranked.retain(|f| f.score > 0);
-    ranked.sort_by(|a, b| {
-        (std::cmp::Reverse(a.score), &a.path).cmp(&(std::cmp::Reverse(b.score), &b.path))
-    });
-    let ranked_files = ranked.len();
+    let ranked_files = rank_files(&mut ranked, &weights, active);
     let mut primary_remaining = read_limit;
     let mut parser = Resolver::default();
     let mut pool = Vec::new();
@@ -808,7 +791,7 @@ pub(super) fn run(
     let mut partial = ranked_files > MAX_PARSE_FILES;
     let mut fallbacks = BTreeMap::<String, usize>::new();
     let mut total_candidates = 0usize;
-    for file in ranked.iter().take(MAX_PARSE_FILES) {
+    for file in ranked {
         let source = match workspace.read_budgeted(&file.path, &mut primary_remaining) {
             Ok(source) => source,
             Err(error) if error.ends_with(": scan byte budget exhausted") => {
@@ -826,7 +809,13 @@ pub(super) fn run(
         if lines.is_empty() {
             continue;
         }
-        let hits = Hits::new(&source.text, &lines, &vocab, &weights, active);
+        // The hash was checked above. A path-only match has no active line hits.
+        let hit_lines: &[_] = if file.content.intersect(active) == Mask::default() {
+            &[]
+        } else {
+            lines.as_slice()
+        };
+        let hits = Hits::new(&source.text, hit_lines, &vocab, &weights, active);
         partial |= hits.truncated;
         if hits.truncated {
             *fallbacks.entry("hit_line_budget".into()).or_default() += 1;
@@ -851,15 +840,11 @@ pub(super) fn run(
                     break;
                 }
                 considered += 1;
-                let mask = hits.range(d.start_line, d.end_line).intersect(active);
-                let names = vocab.mask(&d.qualname).intersect(active);
+                let mask = hits.range(d.start_line, d.end_line);
+                let names = vocab.mask(&mut scanner, &d.qualname).intersect(active);
                 if mask.count() == 0 && names.count() == 0 {
                     continue;
                 }
-                let at = hits
-                    .best(d.signature_end, d.end_line)
-                    .or_else(|| hits.best(d.start_line, d.signature_end))
-                    .unwrap_or(d.start_line);
                 let score = (mask.score(&weights) * (mask.count() as u64 + 1)
                     + names.score(&weights) * 3)
                     * 1024
@@ -881,6 +866,10 @@ pub(super) fn run(
                 {
                     continue;
                 }
+                let at = hits
+                    .best(d.signature_end, d.end_line)
+                    .or_else(|| hits.best(d.start_line, d.signature_end))
+                    .unwrap_or(d.start_line);
                 let full = (span <= definition_budget)
                     .then(|| {
                         let mut unit = compact_unit(
@@ -946,7 +935,7 @@ pub(super) fn run(
             });
             // Score the visible neighborhood on the same scale as a short
             // definition. Scattered hits elsewhere in a file provide weak support.
-            let nearby = hits.range(at.saturating_sub(2), at + 3).intersect(active);
+            let nearby = hits.range(at.saturating_sub(2), at + 3);
             let score = if nearby.count() == 0 {
                 file.score / 2
             } else {
@@ -1083,8 +1072,9 @@ pub(super) fn run(
     let selection_complete = scan_complete && !partial && vocab.omitted == 0;
     if !seeds.is_empty() && reference_allowance >= 512 {
         let score = |d: &Definition, source: &str| {
-            let body = vocab.mask(source).intersect(active);
-            let name = vocab.mask(&d.qualname).intersect(active);
+            let mut scratch = Scanner::default();
+            let body = vocab.mask(&mut scratch, source).intersect(active);
+            let name = vocab.mask(&mut scratch, &d.qualname).intersect(active);
             body.score(&weights) * (body.count() as u64 + 1) + name.score(&weights) * 3
         };
         let mut related = crate::named_context::related_from_physical(

@@ -180,7 +180,7 @@ impl Workspace {
         &self,
         path: &str,
         budget: Option<&mut usize>,
-        mut fingerprint: Option<&mut Option<String>>,
+        fingerprint: Option<&mut Option<String>>,
     ) -> Result<Option<Source>> {
         let Some((dir, name)) = self.optional_parent(path)? else {
             return Ok(None);
@@ -191,20 +191,20 @@ impl Workspace {
             return Ok(None);
         };
         let before = io(file.metadata())?;
-        if let Some(out) = fingerprint.as_deref_mut() {
-            *out = Some(format!(
-                "metadata:{}:{}:{}:{}:{}:{}:{}:{}",
-                before.dev(),
-                before.ino(),
-                before.mode(),
-                before.len(),
-                before.mtime(),
-                before.mtime_nsec(),
-                before.ctime(),
-                before.ctime_nsec()
-            ));
-        }
         if !before.is_file() || before.len() > MAX_FILE {
+            if let Some(out) = fingerprint {
+                *out = Some(format!(
+                    "metadata:{}:{}:{}:{}:{}:{}:{}:{}",
+                    before.dev(),
+                    before.ino(),
+                    before.mode(),
+                    before.len(),
+                    before.mtime(),
+                    before.mtime_nsec(),
+                    before.ctime(),
+                    before.ctime_nsec()
+                ));
+            }
             return Err(format!("{path}: requires regular file <= {MAX_FILE} bytes"));
         }
         if let Some(remaining) = budget {

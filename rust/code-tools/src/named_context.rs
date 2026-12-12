@@ -99,6 +99,8 @@ struct Session<'a> {
     edges: BTreeSet<String>,
     link_limit: usize,
     observed: BTreeMap<String, String>,
+    // Only intent can revalidate content that failed UTF-8/NUL checks.
+    intent_rejected: Option<BTreeMap<String, String>>,
     read_bytes: usize,
     scan_bytes: usize,
     read_limit: usize,
@@ -195,6 +197,7 @@ impl<'a> Session<'a> {
             edges: BTreeSet::new(),
             link_limit: MAX_LINKS,
             observed: BTreeMap::new(),
+            intent_rejected: None,
             read_bytes: 0,
             scan_bytes: 0,
             read_limit: MAX_READ_BYTES,
@@ -272,7 +275,26 @@ impl<'a> Session<'a> {
     fn read_source(&mut self, path: &str) -> Result<Source> {
         if let Some(remaining) = &mut self.scan_remaining {
             let before = *remaining;
-            let source = self.workspace.read_budgeted(path, remaining);
+            let source = if let Some(rejected) = &mut self.intent_rejected {
+                let mut fingerprint = None;
+                let source =
+                    self.workspace
+                        .read_observed(path, Some(&mut *remaining), &mut fingerprint);
+                // Only completed reads have a content digest. An oversized
+                // file or a scan-budget refusal must not trigger another read.
+                if source.is_err() {
+                    if let Some(hash) = fingerprint
+                        .as_deref()
+                        .and_then(|s| s.strip_prefix("content:"))
+                    {
+                        let first = rejected.entry(path.into()).or_insert_with(|| hash.into());
+                        self.drifted |= first.as_str() != hash;
+                    }
+                }
+                source
+            } else {
+                self.workspace.read_budgeted(path, remaining)
+            };
             self.scan_bytes += before - *remaining;
             source
         } else {
@@ -1137,6 +1159,7 @@ pub(crate) fn related_from_physical(
     session.read_limit = read_limit.min(MAX_READ_BYTES);
     session.scan_limit = scan_limit.min(MAX_SCAN_BYTES);
     session.scan_remaining = Some(session.scan_limit);
+    session.intent_rejected = Some(BTreeMap::new());
     let mut outcomes = Vec::new();
     let mut names = Vec::new();
     let mut deferred = 0;
@@ -1218,6 +1241,12 @@ pub(crate) fn related_from_physical(
         )
         .as_bytes(),
     );
+    // Keep the existing identity for files already seen by the lexical
+    // scan. Its Snapshot merges these hashes and revalidates excluded bodies
+    // before issuing or accepting a cursor, including reverse-only reads.
+    for (path, hash) in session.intent_rejected.take().unwrap_or_default() {
+        session.observe(&path, &hash)?;
+    }
     let mut audit = expansion.audit;
     audit["seed_deferred"] = json!(deferred);
     if deferred > 0 {
