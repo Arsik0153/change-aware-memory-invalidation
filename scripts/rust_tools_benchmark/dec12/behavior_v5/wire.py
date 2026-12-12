@@ -1,4 +1,5 @@
 """Private -I -S entry point. Keep the existing counter and pre-delivery gate."""
+
 import importlib.util
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ def checked(measure, raw):
     result = measure(raw)
     match = body.get("model") == "gpt-6.1-sol" and (body.get("reasoning") or {}).get("effort") == "high"
     result["model_and_effort_match"] = match
-    if not match:
+    if not match or result.get("tool_inventory_matches_expected") is not True:
         result["capture_failed"] = True
     return result
 
