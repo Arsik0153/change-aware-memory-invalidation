@@ -2,6 +2,8 @@
 use super::*;
 use crate::{evidence::Unit, relations::Reference};
 use std::collections::VecDeque;
+#[path = "discovery.rs"]
+mod discovery;
 const MAX_RELATIONS: usize = 32;
 const REFERENCE_WORK: usize = 8192;
 const MAX_CANDIDATES: usize = 256;
@@ -25,6 +27,14 @@ struct Audit {
 impl Audit {
     fn reason(&mut self, reason: impl Into<String>) {
         *self.reasons.entry(reason.into()).or_default() += 1;
+    }
+    fn omissions(&mut self, analysis: &Analysis) {
+        if !analysis.references.omitted.is_empty() {
+            self.scan_complete = false;
+            for (reason, count) in &analysis.references.omitted {
+                *self.reasons.entry((*reason).into()).or_default() += count;
+            }
+        }
     }
 }
 fn definition<'a>(session: &'a Session, target: &Target) -> &'a crate::syntax::Definition {
@@ -186,6 +196,7 @@ fn is_test(definition: &crate::syntax::Definition) -> bool {
 struct ReverseLink {
     from: Target,
     to: Target,
+    source_order: usize,
     links: Vec<Link>,
     reference: Reference,
     kind: &'static str,
@@ -327,6 +338,7 @@ pub(super) fn expand_sources(
     routing: Option<(&IntentPlan, Option<&Target>)>,
 ) -> Expansion {
     let intent = routing.is_some();
+    let focus = routing.and_then(|(plan, leader)| leader.map(|target| (plan, target)));
     let seeds: BTreeSet<_> = outcomes
         .iter()
         .flat_map(|o| o.targets.iter().cloned())
@@ -350,7 +362,11 @@ pub(super) fn expand_sources(
     let mut peer_cache: BTreeMap<String, BTreeMap<String, BTreeMap<usize, Reference>>> =
         BTreeMap::new();
     let mut peer_roots = BTreeSet::new();
-    while let Some((from, depth)) = queue.pop_front() {
+    if focus.is_some() {
+        // Even a single conditional import can consume many binding links.
+        session.link_limit = MAX_LINKS - MAX_HOPS;
+    }
+    'forward: while let Some((from, depth)) = queue.pop_front() {
         if !visited.insert(from.clone()) {
             continue;
         }
@@ -370,6 +386,19 @@ pub(super) fn expand_sources(
             *audit.reasons.entry(reason.into()).or_default() += count;
         }
         for reference in &facts {
+            // A single resolution may still need several import hops. Leave
+            // room for the reverse traversal before starting another one.
+            if focus.is_some()
+                && (work >= REFERENCE_WORK / 2
+                    || audit.found >= MAX_CANDIDATES / 2
+                    || (session.files.len() > MAX_MODULES
+                        && session.modules.len() >= MAX_MODULES / 2)
+                    || session.edges.len() >= session.link_limit)
+            {
+                audit.scan_complete = false;
+                audit.reason("forward_discovery_reserve");
+                break 'forward;
+            }
             work += 1;
             if work > REFERENCE_WORK {
                 audit.scan_complete = false;
@@ -408,7 +437,14 @@ pub(super) fn expand_sources(
                             }
                         }
                     }
-                    Err(reason) => audit.reason(reason),
+                    Err(reason) => {
+                        if intent
+                            && (reason.ends_with("budget") || reason.ends_with("budget exhausted"))
+                        {
+                            audit.scan_complete = false;
+                        }
+                        audit.reason(reason);
+                    }
                 }
             }
             // Only unshadowed module data-name attribute references form peers.
@@ -488,6 +524,7 @@ pub(super) fn expand_sources(
             }
         }
     }
+    session.link_limit = MAX_LINKS;
     remaining += reserve;
     // Reverse discovery scans a lexical superset of known names, not an alias graph.
     // Even a completed scan never claims exhaustive Python callers/tests.
@@ -505,71 +542,91 @@ pub(super) fn expand_sources(
         }
     }
     let mut pending = Vec::<ReverseLink>::new();
-    let files: Vec<_> = session.files.iter().cloned().collect();
-    'scan: for path in files {
-        if audit.found + pending.len() >= MAX_CANDIDATES {
-            audit.scan_complete = false;
-            audit.reason("candidate_budget");
-            break;
-        }
-        let location = session.location_for_file(&path);
-        if !session.modules.contains_key(&location.key()) {
-            let source = match session.read_source(&path) {
-                Ok(source) => source,
-                Err(error) => {
-                    audit.scan_complete = false;
-                    if session.scan_remaining == Some(0)
-                        || error.ends_with(": scan byte budget exhausted")
-                    {
-                        audit.reason("scan_byte_budget");
-                        break;
+    let mut discovery = focus.map(|(plan, leader)| {
+        discovery::Discovery::plan(session, plan, leader, &tokens, &mut audit)
+    });
+    let mut files = if discovery.is_none() {
+        session.files.iter().cloned().collect::<VecDeque<_>>()
+    } else {
+        VecDeque::new()
+    };
+    'scan: loop {
+        let (location, indices) = if let Some(scan) = &mut discovery {
+            let Some(batch) = scan.next(session, &mut work, &mut audit) else {
+                break;
+            };
+            batch
+        } else {
+            let Some(path) = files.pop_front() else { break };
+            if audit.found + pending.len() >= MAX_CANDIDATES {
+                audit.scan_complete = false;
+                audit.reason("candidate_budget");
+                break;
+            }
+            let location = session.location_for_file(&path);
+            if !session.modules.contains_key(&location.key()) {
+                let source = match session.read_source(&path) {
+                    Ok(source) => source,
+                    Err(error) => {
+                        audit.scan_complete = false;
+                        if session.scan_remaining == Some(0)
+                            || error.ends_with(": scan byte budget exhausted")
+                        {
+                            audit.reason("scan_byte_budget");
+                            break;
+                        }
+                        audit.reason("unreadable_candidate_source");
+                        continue;
                     }
-                    audit.reason("unreadable_candidate_source");
+                };
+                if let Err(reason) = session.observe(&path, &source.hash) {
+                    audit.scan_complete = false;
+                    audit.reason(reason);
+                    break;
+                }
+                if session.scan_remaining.is_none() {
+                    session.scan_bytes += source.text.len();
+                }
+                if session.scan_bytes > session.scan_limit {
+                    audit.scan_complete = false;
+                    audit.reason("scan_byte_budget");
+                    break;
+                }
+                if !tokens.iter().any(|token| source.text.contains(token)) {
                     continue;
                 }
-            };
-            if let Err(reason) = session.observe(&path, &source.hash) {
+                if let Err(reason) = session.insert(&location, source) {
+                    audit.scan_complete = false;
+                    audit.reason(reason);
+                    break;
+                }
+            }
+            if let Err(reason) = session.load(&location) {
                 audit.scan_complete = false;
                 audit.reason(reason);
-                break;
-            }
-            if session.scan_remaining.is_none() {
-                session.scan_bytes += source.text.len();
-            }
-            if session.scan_bytes > session.scan_limit {
-                audit.scan_complete = false;
-                audit.reason("scan_byte_budget");
-                break;
-            }
-            if !tokens.iter().any(|token| source.text.contains(token)) {
                 continue;
             }
-            if let Err(reason) = session.insert(&location, source) {
-                audit.scan_complete = false;
-                audit.reason(reason);
-                break;
+            let analysis = session.modules[&location.key()].analysis.as_ref().unwrap();
+            audit.omissions(analysis);
+            (location, (0..analysis.references.references.len()).collect())
+        };
+        let key = location.key();
+        for index in indices {
+            if discovery.is_none() {
+                work += 1;
+                if work > REFERENCE_WORK {
+                    audit.scan_complete = false;
+                    audit.reason("reference_work_budget");
+                    break 'scan;
+                }
             }
-        }
-        if let Err(reason) = session.load(&location) {
-            audit.scan_complete = false;
-            audit.reason(reason);
-            continue;
-        }
-        let analysis = session.modules[&location.key()].analysis.as_ref().unwrap();
-        if !analysis.references.omitted.is_empty() {
-            audit.scan_complete = false;
-            for (reason, count) in &analysis.references.omitted {
-                *audit.reasons.entry((*reason).into()).or_default() += count;
-            }
-        }
-        let refs = analysis.references.references.clone();
-        for reference in refs {
-            work += 1;
-            if work > REFERENCE_WORK {
-                audit.scan_complete = false;
-                audit.reason("reference_work_budget");
-                break 'scan;
-            }
+            let reference = session.modules[&key]
+                .analysis
+                .as_ref()
+                .unwrap()
+                .references
+                .references[index]
+                .clone();
             if !reference.call || reference.parts.is_empty() {
                 continue;
             }
@@ -584,12 +641,15 @@ pub(super) fn expand_sources(
             if targeted && !(intent && test) {
                 continue;
             }
-            let imported_alias = {
-                let module = session.modules[&location.key()].analysis.as_ref().unwrap();
-                matches!(module.bindings.select(None,&reference.parts[0]),Selection::Known(Binding{kind:Kind::From{name,..},..}) if tokens.contains(name.rsplit('.').next().unwrap_or("")))
-            };
-            if !tokens.contains(reference.parts.last().unwrap()) && !imported_alias {
-                continue;
+            if !tokens.contains(reference.parts.last().unwrap()) {
+                let module = session.modules[&key].analysis.as_ref().unwrap();
+                if !matches!(
+                    module.bindings.select(None, &reference.parts[0]),
+                    Selection::Known(Binding { kind: Kind::From { name, .. }, .. })
+                        if tokens.contains(name.rsplit('.').next().unwrap_or(""))
+                ) {
+                    continue;
+                }
             }
             if reference.unresolved == Some("lexical_local_or_parameter")
                 && (!test || reference.parts.len() < 2)
@@ -664,6 +724,7 @@ pub(super) fn expand_sources(
                 let link = ReverseLink {
                     from: from.clone(),
                     to,
+                    source_order: index,
                     links: links.clone(),
                     reference: reference.clone(),
                     kind,
@@ -680,6 +741,12 @@ pub(super) fn expand_sources(
                 break 'scan;
             }
         }
+    }
+    if discovery.is_some() && audit.scan_complete {
+        // Scheduling does not change ordinary rendering on a complete scan.
+        pending.sort_by(|a, b| {
+            (&a.from.location.path, a.source_order).cmp(&(&b.from.location.path, b.source_order))
+        });
     }
     let selected_test = match routing {
         Some((plan, Some(leader))) => select_test(

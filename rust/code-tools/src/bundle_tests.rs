@@ -303,3 +303,285 @@ fn header_does_not_bind_to_later_module_redefinition() {
         1
     );
 }
+
+fn intent_page(w: &Workspace) -> Value {
+    fast::run(w, json!({"intent":"restore missing delimiters"})).unwrap()
+}
+
+const IMPLEMENTATION: &str = "def rebuild(data):\n    # restore missing delimiters\n    return data\n";
+
+#[test]
+fn intent_discovery_proves_late_alias_and_keeps_caller_under_module_pressure() {
+    for (path, import, call) in [
+        (
+            "zz/deep/checks.py",
+            "from parcel.codec import rebuild as apply",
+            "apply",
+        ),
+        (
+            "tests/deep/test_codec.py",
+            "import parcel.codec as subject",
+            "subject.rebuild",
+        ),
+        (
+            "src/parcel/checks/tests.py",
+            "from ..codec import (\n    rebuild as repair,\n)",
+            "repair",
+        ),
+        (
+            "zz/check_facade.py",
+            "from parcel import rebuild as run",
+            "run",
+        ),
+    ] {
+        let d = tempdir().unwrap();
+        let root = d.path();
+        put(root, "src/parcel/codec.py", IMPLEMENTATION);
+        put(root, "src/parcel/__init__.py", "from .codec import rebuild\n");
+        let caller = "from parcel.codec import rebuild as run\ndef consume(): return run(3)\n";
+        put(root, "zz/client.py", caller);
+        let decoy = "from absent.codec import rebuild as apply\ndef test_other(): return apply(0)\n";
+        for i in 0..32 {
+            put(root, &format!("a/{i:02}.py"), "# rebuild\n");
+            put(root, &format!("a/tests/test_{i:02}.py"), decoy);
+            put(
+                root,
+                &format!("a/tests/test_shadow_{i:02}.py"),
+                "from parcel.codec import rebuild as f\ndef test_fake(f): return f(0)\n",
+            );
+            put(
+                root,
+                &format!("a/tests/test_unused_{i:02}.py"),
+                "from parcel.codec import rebuild\ndef test_other(): return 'rebuild(0)'\n",
+            );
+        }
+        let hidden = "from parcel.codec import rebuild\ndef test_hidden(): return rebuild(0)\n";
+        put(root, ".hidden/test_codec.py", hidden);
+        put(root, "ignored/test_codec.py", hidden);
+        put(root, ".gitignore", "ignored/\n");
+        let test = format!(
+            "{import}\nclass Cases:\n    def test_roundtrip(self):\n        assert {call}(3) == 3\n"
+        );
+        put(root, path, &test);
+        let w = Workspace::new(root).unwrap();
+        let page = intent_page(&w);
+        let audit = &page["get"]["intent"];
+        assert_eq!(audit["first_page"], "implementation_and_test", "{page}");
+        assert_eq!(audit["references"]["scan_complete"], false);
+        assert!(audit["references"]["unresolved"]["module_budget"].is_number());
+        let text = page["text"].as_str().unwrap();
+        assert!(text.contains(path) && text.contains(import), "{text}");
+        assert!(text.contains("from=Cases.test_roundtrip to=rebuild"));
+        assert!(!text.contains("test_hidden"));
+        assert_eq!(page, intent_page(&w));
+        let next = json!({"intent":"restore missing delimiters","cursor":page["continuation"]});
+        assert!(next["cursor"].is_string());
+        let tail = fast::run(&w, next.clone()).unwrap();
+        assert!(tail["text"]
+            .as_str()
+            .unwrap()
+            .contains("from=consume to=rebuild"));
+        // A non-selected ranking input changes without changing file size.
+        put(
+            root,
+            "a/tests/test_31.py",
+            &decoy.replace("absent", "parcel"),
+        );
+        assert!(fast::run(&w, next).unwrap_err().contains("stale"));
+    }
+}
+
+#[test]
+fn intent_forward_import_fanout_leaves_room_for_test_bindings() {
+    let d = tempdir().unwrap();
+    let mut imports = String::new();
+    let mut calls = String::new();
+    for i in 0..32 {
+        put(d.path(), &format!("stage{i}.py"), "def step(): return 1\n");
+        imports.push_str(&format!("from stage{i} import step as step{i}\n"));
+        calls.push_str(&format!("    step{i}()\n"));
+    }
+    put(
+        d.path(),
+        "codec.py",
+        &format!("{imports}def rebuild():\n    # restore missing delimiters\n{calls}"),
+    );
+    put(
+        d.path(),
+        "zz/test_output.py",
+        "from codec import rebuild as invoke\ndef test_result(): invoke()\n",
+    );
+    let w = Workspace::new(d.path()).unwrap();
+    let page = intent_page(&w);
+    let intent = &page["get"]["intent"];
+    assert_eq!(intent["first_page"], "implementation_and_test", "{page}");
+    assert_eq!(intent["references"]["scan_complete"], false);
+    assert!(intent["references"]["unresolved"]["forward_discovery_reserve"].is_number());
+    assert!(page["text"]
+        .as_str()
+        .unwrap()
+        .contains("from=test_result to=rebuild"));
+}
+
+#[test]
+fn intent_early_heavy_callers_cannot_starve_a_cached_body_call() {
+    let d = tempdir().unwrap();
+    let root = d.path();
+    put(
+        root,
+        "z.py",
+        &format!("{IMPLEMENTATION}\ndef test_local(): assert rebuild(1)\n"),
+    );
+    for i in 0..10 {
+        let mut source = String::from("from z import rebuild\n");
+        for j in 0..100 {
+            source.push_str(&format!(
+                "def caller{j}(): return rebuild(a,b,c,d,e,f,g,h,i)\n"
+            ));
+        }
+        put(root, &format!("a{i}.py"), &source);
+    }
+    let w = Workspace::new(root).unwrap();
+    let page = intent_page(&w);
+    assert_eq!(
+        page["get"]["intent"]["first_page"],
+        "implementation_and_test"
+    );
+    assert!(page["text"]
+        .as_str()
+        .unwrap()
+        .contains("from=test_local to=rebuild"));
+    assert!(page["get"]["intent"]["references"]["unresolved"]["candidate_budget"].is_number());
+}
+
+#[test]
+fn intent_lookalikes_cannot_become_pairs_under_pressure() {
+    let d = tempdir().unwrap();
+    let root = d.path();
+    put(root, "src/codec.py", IMPLEMENTATION);
+    for i in 0..20 {
+        put(root, &format!("a/{i}.py"), "# rebuild\n");
+    }
+    let w = Workspace::new(root).unwrap();
+    for source in [
+        "from codec import rebuild as run\ndef test_shadow(run): return run(0)\n",
+        "from codec import rebuild as run\ndef test_header(x=run(0)): pass\n",
+        "from codec import rebuild\ndef helper(): return rebuild(0)\ndef test_wrap(): helper()\n",
+        "from codec import rebuild\ndef test_dynamic(obj): return obj.rebuild(0)\n",
+        "from codec import rebuild\nif flag: rebuild = other\ndef test_uncertain(): rebuild(0)\n",
+    ] {
+        put(root, "tests/test_codec.py", source);
+        let page = intent_page(&w);
+        assert_eq!(
+            page["get"]["intent"]["first_page"], "no_direct_test_found",
+            "{page}"
+        );
+    }
+    put(root, "codec.py", "def rebuild(data): return None\n");
+    put(
+        root,
+        "tests/test_codec.py",
+        "from codec import rebuild as run\ndef test_ambiguous(): run(1)\n",
+    );
+    let page = intent_page(&w);
+    let intent = &page["get"]["intent"];
+    assert_eq!(intent["first_page"], "no_direct_test_found", "{page}");
+    assert!(intent["references"]["unresolved"]["import_module_missing_or_ambiguous"].is_number());
+}
+
+fn bounded_discovery(
+    w: &Workspace,
+    read_limit: usize,
+    scan_limit: usize,
+    allowance: usize,
+) -> named_context::PhysicalRelated {
+    let source = w.read("codec.py").unwrap();
+    let seed = named_context::PhysicalSeed {
+        path: "codec.py".into(),
+        hash: source.hash,
+        qualname: "rebuild".into(),
+        start_line: 0,
+        signature_end: 1,
+        end_line: 3,
+    };
+    named_context::related_from_physical(
+        w,
+        &[],
+        &[seed],
+        named_context::IntentPlan {
+            first_is_leader: true,
+            primary: &[evidence::Unit::default()],
+            tests: &[],
+            max_bytes: 16000,
+            score: &|_, _| 0,
+        },
+        allowance,
+        read_limit,
+        scan_limit,
+    )
+    .unwrap()
+}
+
+#[test]
+fn intent_discovery_accounts_for_one_scan_and_exact_source_and_support_limits() {
+    let d = tempdir().unwrap();
+    let test = "from codec import rebuild as call\ndef test_use(): assert call(1)\n";
+    let large = format!("# rebuild {}\n", "x".repeat(512));
+    put(d.path(), "codec.py", IMPLEMENTATION);
+    put(d.path(), "a.py", &large);
+    put(d.path(), "z.py", test);
+    let w = Workspace::new(d.path()).unwrap();
+    let needed = IMPLEMENTATION.len() + test.len();
+    let total = needed + large.len();
+    let exact = bounded_discovery(&w, needed, total, 4096);
+    assert!(exact.selected_test.is_some());
+    assert_eq!(exact.read_bytes, needed);
+    assert_eq!(exact.scan_bytes, total);
+    assert_eq!(exact.audit["candidate_scan_complete"], false);
+    assert_eq!(exact.audit["unresolved"]["source_byte_budget"], 1);
+    let cost = exact.audit["secondary_charged_bytes"].as_u64().unwrap() as usize;
+    assert!((1..=4096).contains(&cost));
+    let limited = bounded_discovery(&w, needed, needed, cost);
+    assert!(limited.selected_test.is_some());
+    assert_eq!(limited.scan_bytes, needed);
+    assert_eq!(limited.audit["unresolved"]["scan_byte_budget"], 1);
+    let short = bounded_discovery(&w, needed, total, cost - 1);
+    assert!(short.selected_test.is_none());
+    assert_eq!(short.audit["unresolved"]["test_support_budget"], 1);
+    let short = bounded_discovery(&w, needed - 1, total, 4096);
+    assert!(short.selected_test.is_none());
+    assert_eq!(short.read_bytes, IMPLEMENTATION.len());
+    let short = bounded_discovery(&w, needed, needed - 1, 4096);
+    assert!(short.selected_test.is_none());
+    assert_eq!(short.scan_bytes, IMPLEMENTATION.len());
+    put(d.path(), "a.py", &large.replace('x', "y"));
+    let updated = bounded_discovery(&w, needed, total, 4096);
+    assert_eq!(exact.audit, updated.audit);
+    assert_ne!(exact.identity, updated.identity);
+}
+
+#[test]
+fn intent_reference_work_is_shared_with_late_test_and_remains_bounded() {
+    let d = tempdir().unwrap();
+    put(d.path(), "codec.py", IMPLEMENTATION);
+    for i in 0..10 {
+        let source = format!(
+            "from codec import rebuild\ndef consume(): return rebuild({}1)\n",
+            "value, ".repeat(1000)
+        );
+        put(d.path(), &format!("a{i}.py"), &source);
+    }
+    put(
+        d.path(),
+        "zz.py",
+        "from codec import rebuild as check\ndef test_late(): check(1)\n",
+    );
+    let w = Workspace::new(d.path()).unwrap();
+    let result = bounded_discovery(&w, 1 << 20, 1 << 20, 4096);
+    assert!(result.selected_test.is_some());
+    assert_eq!(result.audit["reference_work"], 8192);
+    assert_eq!(result.audit["unresolved"]["reference_work_budget"], 1);
+    assert_eq!(result.audit["candidate_scan_complete"], false);
+    assert!(result.audit["secondary_charged_bytes"].as_u64().unwrap() <= 4096);
+    assert!(result.units.len() <= 32);
+}

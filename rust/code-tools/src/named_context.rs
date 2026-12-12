@@ -93,8 +93,11 @@ struct Session<'a> {
     files: BTreeSet<String>,
     roots: Vec<String>,
     modules: BTreeMap<String, Module>,
+    // Intent discovery can encounter a shortlisted caller as an import first.
+    staged: BTreeMap<String, Source>,
     parser: Resolver,
     edges: BTreeSet<String>,
+    link_limit: usize,
     observed: BTreeMap<String, String>,
     read_bytes: usize,
     scan_bytes: usize,
@@ -187,8 +190,10 @@ impl<'a> Session<'a> {
             files,
             roots,
             modules: BTreeMap::new(),
+            staged: BTreeMap::new(),
             parser: Resolver::default(),
             edges: BTreeSet::new(),
+            link_limit: MAX_LINKS,
             observed: BTreeMap::new(),
             read_bytes: 0,
             scan_bytes: 0,
@@ -241,11 +246,13 @@ impl<'a> Session<'a> {
                 package: true,
             });
         }
+        let prefix = format!("{base}/");
         if found.is_empty()
             && self
                 .files
-                .iter()
-                .any(|p| p.starts_with(&format!("{base}/")))
+                .range(prefix.clone()..)
+                .next()
+                .is_some_and(|p| p.starts_with(&prefix))
         {
             found.push(Location {
                 root: root.into(),
@@ -304,7 +311,17 @@ impl<'a> Session<'a> {
                 return Err("module_budget".into());
             }
             if let Some(path) = &location.path {
-                let source = self.read_source(path)?;
+                if self
+                    .staged
+                    .get(path)
+                    .is_some_and(|s| self.read_bytes + s.text.len() > self.read_limit)
+                {
+                    return Err("source_byte_budget".into());
+                }
+                let source = match self.staged.remove(path) {
+                    Some(source) => source,
+                    None => self.read_source(path)?,
+                };
                 self.insert(location, source)?;
             } else {
                 self.modules.insert(
@@ -338,7 +355,7 @@ impl<'a> Session<'a> {
                 "{path}:{}:{}:{:?}",
                 binding.start_line, binding.end_line, binding.name
             );
-            if !self.edges.contains(&key) && self.edges.len() >= MAX_LINKS {
+            if !self.edges.contains(&key) && self.edges.len() >= self.link_limit {
                 return Err("binding_budget".into());
             }
             self.edges.insert(key);
@@ -1196,8 +1213,8 @@ pub(crate) fn related_from_physical(
     session.validate()?;
     let identity = digest(
         format!(
-            "{:?}:{:?}:{seeds:?}:{}",
-            session.files, session.observed, expansion.audit
+            "intent-discovery/8:{:?}:{:?}:{seeds:?}:{:?}:{}:{}",
+            session.files, session.observed, plan.tests, plan.first_is_leader, expansion.audit
         )
         .as_bytes(),
     );
