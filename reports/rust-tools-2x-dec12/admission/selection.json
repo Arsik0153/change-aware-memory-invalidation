@@ -1,0 +1,43 @@
+{
+  "schema": "cami-dec12-prospective-selection/1",
+  "created_at": "2026-12-12T12:17:35.485153+00:00",
+  "scope": "Development only; reused previously admitted cases, not a new held-out population.",
+  "source_catalog": "reports/rust-tools-development-20261209/protocol-real-v7.json",
+  "source_catalog_sha256": "51c6ffb3fa5bcbd9aa02bef1957a453e58339281b5ec817cdbd6526ff255515b",
+  "selection_script_sha256": "222f207c6d74864ed9f9b9e26d2c722629287cccad3cb8b00846707d1b94e843",
+  "pool": [
+    {
+      "id": "realdev-click-color-route-v1",
+      "family": "navigation",
+      "repository": "click",
+      "base_commit": "934813e4d421071a1b3db3973c02fe2721359a6e"
+    },
+    {
+      "id": "realdev-click-context-unwind-v1",
+      "family": "behavior-change",
+      "repository": "click",
+      "base_commit": "934813e4d421071a1b3db3973c02fe2721359a6e"
+    },
+    {
+      "id": "realdev-requests-proxy-isolation-v1",
+      "family": "behavior-change",
+      "repository": "requests",
+      "base_commit": "0e322af87745eff34caffe4df68456ebc20d9068"
+    },
+    {
+      "id": "realdev-requests-redirect-route-v1",
+      "family": "navigation",
+      "repository": "requests",
+      "base_commit": "0e322af87745eff34caffe4df68456ebc20d9068"
+    }
+  ],
+  "rule": "From the four admitted real repository cases in protocol-real-v7: lexicographically minimum navigation id; then lexicographically minimum behavior-change id from a different repository. No timing, usage, model outcomes, task loss, or product feature match enters selection.",
+  "selected_ids": [
+    "realdev-click-color-route-v1",
+    "realdev-requests-proxy-isolation-v1"
+  ],
+  "catalog_path": "reports/rust-tools-2x-dec12/admission/task-catalog.json",
+  "catalog_sha256": "c547062bab86a4cae5fc7f42e1646282dde622554534051d63e5283c34ec5a3d",
+  "readiness": "Selection fixed; independently verify admission before live protocol freeze.",
+  "real_model_calls": 0
+}

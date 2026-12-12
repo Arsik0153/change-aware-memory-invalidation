@@ -1,0 +1,139 @@
+{
+  "schema": "cami-dec12-independent-static-admission/1",
+  "audit_script_sha256": "6536c1092b510edecc65e252f150b78abf3cfaf40feb193cbb1d2b4e4965696f",
+  "selection_sha256": "e7181b59fb9808471c1e6cc1b0602d7c8f4bdac35ccc41d0d498bab974efd890",
+  "catalog_sha256": "c547062bab86a4cae5fc7f42e1646282dde622554534051d63e5283c34ec5a3d",
+  "status": "Static byte and historical admission checks passed; live protocol/configuration/capture admission still required.",
+  "real_model_calls": 0,
+  "docker_runs": 0,
+  "builds": 0,
+  "tasks": [
+    {
+      "id": "realdev-click-color-route-v1",
+      "family": "navigation",
+      "repository": "click",
+      "runtime_image": "sha256:22454a891ade46a156f315eb56f9f051e30e0f4d61f2ba76a13e49d687267864",
+      "git_export": {
+        "commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+        "tree": "48a3e9893840b8ad002fc31b14be47a31dfd96ed",
+        "tracked_blobs_verified": 147
+      },
+      "fixture_inventory_sha256": "458e7b85856192b0c87dde13385c0b052124c69284ea19a7534ed2187765bb48",
+      "assets": [
+        {
+          "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/tasks/realdev-click-color-route-v1.json",
+          "sha256": "4cd562b818104299053b9e393a67f888a6b5b144913963cd51c169be20814d25"
+        },
+        {
+          "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/graders/grade.py",
+          "sha256": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c"
+        },
+        {
+          "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/click-nav-answer.json",
+          "sha256": "51c4634da6b531d4ae182f50e0aaf25355bbcc97851e36243646113c167dc79b"
+        },
+        {
+          "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/click-export.json",
+          "sha256": "c6c8ab81469691fe14b490a536757335c930cbb0087b8e01239b52513a623ac7"
+        },
+        {
+          "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/click-nav-reference.json",
+          "sha256": "4bdc73c5aa0c1955f82127cf05724de412f4c225a87d6b312280b6580a830639"
+        }
+      ],
+      "protected_test_hashes": {
+        "tests/test_utils.py": "15bf779591265e8761cf0658182fa2c6709f2bb868a5fe2769505b7a0cf00218"
+      },
+      "expected_acceptance_checks": 17,
+      "expected_regression_counts": {
+        "collected": 2,
+        "error": 0,
+        "executed": 2,
+        "failed": 0,
+        "passed": 2,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "expected_regression_nodeids": [
+        "tests/test_utils.py::test_echo_custom_file",
+        "tests/test_utils.py::test_echo_color_flag"
+      ],
+      "prior_positive_admission_verified": true,
+      "no_edit_policy": true,
+      "positive_answer_sha256": "350d02fbd0f14103eb672d9a9055e6bb235fc0b17f31fd45a54cf1efdb667478",
+      "runtime_reference_sha256": "211614169229cb1ec9acc1d8fc4b21e8a9328c893b3ebcbba77ba2d1a171b17a",
+      "negative_requirement": "Wrong answer or any non-cache source/test/config mutation must fail; a failing base is inapplicable to a no-edit task."
+    },
+    {
+      "id": "realdev-requests-proxy-isolation-v1",
+      "family": "behavior-change",
+      "repository": "requests",
+      "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "git_export": {
+        "commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+        "tree": "9474485f84c7244930abc1b8023f847486572091",
+        "tracked_blobs_verified": 131
+      },
+      "fixture_inventory_sha256": "a398bdb0d75a33a6d825dc11a30e954c18263c76f54a6e2e99949a73d940a9cd",
+      "assets": [
+        {
+          "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/tasks/realdev-requests-proxy-isolation-v1.json",
+          "sha256": "fbba164622bde7c31aee63042cd4fac85456228163bb6feaa6828b27c40d70fe"
+        },
+        {
+          "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/graders/grade.py",
+          "sha256": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c"
+        },
+        {
+          "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/requests-behavior-reference.json",
+          "sha256": "dc0526575bd980e63c97bb37ee612393f9c198e29b720b38d3984c77bc823846"
+        },
+        {
+          "path": "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests-export.json",
+          "sha256": "b912112aee4bd68f62676ce4b3e118b7ee9e2cb2f3e80d25258ff52b35fe98de"
+        },
+        {
+          "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/requests-behavior-base.json",
+          "sha256": "45b0501caebb8f7287c280501bdb0ba0a1d16bd50c674832b14c79fd246ee919"
+        },
+        {
+          "path": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/references/realdev-requests-proxy-isolation-v1.patch",
+          "sha256": "0b2827fa2e925ae43076ca1cca4036323f7eff51744ced7109c2063a36932496"
+        }
+      ],
+      "protected_test_hashes": {
+        "tests/test_requests.py": "8e553d75084306fd04a2b3fd8ec3f7f7578ae1c44c48d96790e56046cbdf5fbf"
+      },
+      "expected_acceptance_checks": 9,
+      "expected_regression_counts": {
+        "collected": 4,
+        "error": 0,
+        "executed": 4,
+        "failed": 0,
+        "passed": 4,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "expected_regression_nodeids": [
+        "tests/test_requests.py::test_proxy_env_vars_override_default[http_proxy-http://example.com-socks5://proxy.com:9876]",
+        "tests/test_requests.py::test_proxy_env_vars_override_default[https_proxy-https://example.com-socks5://proxy.com:9876]",
+        "tests/test_requests.py::test_proxy_env_vars_override_default[all_proxy-http://example.com-socks5://proxy.com:9876]",
+        "tests/test_requests.py::test_proxy_env_vars_override_default[all_proxy-https://example.com-socks5://proxy.com:9876]"
+      ],
+      "prior_positive_admission_verified": true,
+      "prior_base_negative_verified": true,
+      "exact_reference_patch_replay_verified": true,
+      "reference_changed_paths": [
+        "src/requests/sessions.py"
+      ],
+      "reference_inventory_sha256": "6c831d1db7ecc2b7b90d0f52f50e633b0611587c4ffd7f0b5590a7a4e2a68ffd"
+    }
+  ],
+  "limits": [
+    "No new runtime admission was executed: original per-task image digests, graders and fixture bytes must remain unchanged.",
+    "Navigation negative-answer rejection follows frozen grader equality and no-edit policy; it is not a new executed Docker negative test.",
+    "These two disclosed development cases are not holdout and cannot establish broad superiority."
+  ]
+}
