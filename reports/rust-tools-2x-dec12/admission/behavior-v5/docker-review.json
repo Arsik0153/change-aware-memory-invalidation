@@ -1,0 +1,39 @@
+{
+  "scope": "offline_diagnostic_admission_only",
+  "status": "pass",
+  "attempts": 1,
+  "exit_code": 0,
+  "sha256": {
+    "product": "2cd6339e2b61729798d8369a93d505316e612cf50ecefa21ba4defbe12998d4e",
+    "seal": "441f2fb3b72a4c59387823dd68fbed7a9b0e9f2fce16d97afdd2940d8aa2f403",
+    "verification.json": "33eabaa6845726bf9e6be989ee348c4843d741ddb44495b4cab0b0f8e04a90ec",
+    "task-catalog.json": "dbf1719bfa29aadc38cbcfb9526441b5472bab4bd6ed0d9eaf4159c6bb77fe2e"
+  },
+  "cost": {
+    "command_monotonic_ns": 6601956316,
+    "model_calls": 0, "paid_calls": 0, "api_usd": 0,
+    "container_cpu_seconds": null, "container_peak_rss_bytes": null,
+    "limits_per_container": {"cpus": 1, "memory_mib": 512, "timeout_seconds": 120},
+    "shared_host_mib": {
+      "samples": 67, "nominal_interval_ms": 100,
+      "available_ram": {"start": 1922, "min": 1887, "end": 1930},
+      "swap_used": {"start": 1535, "max": 1535, "end": 1534},
+      "disk_free": {"start": 20536, "min": 20526, "end": 20527}
+    },
+    "admitted_apparent_bytes_du_sb": 6248402
+  },
+  "tasks": [
+    {"id": "behavior-v5-01", "checks_per_variant": 15, "failures": {"base": 7, "reference": 0, "partial": 3}},
+    {"id": "behavior-v5-02", "checks_per_variant": 19, "failures": {"base": 12, "reference": 0, "partial": 2}}
+  ],
+  "verification": {
+    "sealed_files": 285, "local_images": 2, "docker_receipts": 6, "host_receipts": 6,
+    "receipt_and_asset_hashes_valid": true, "source_bytes_match": true,
+    "failure_ids_and_reasons_match": true, "module_and_relative_import_paths_match": true,
+    "nodeids_and_counts_match": true, "verdicts_match": true,
+    "docker_regression": {"distinct_nodes": 32, "passed": 96, "skipped": 0, "failed": 0},
+    "python": "3.12.3", "python_builds_differ": true, "host_pytest": "8.4.2", "docker_pytest": "8.3.4",
+    "network": "none", "pull": "never", "container_ids_unchanged": true,
+    "preexisting_containers": 10, "remaining_staging_dirs": 0, "clean": true
+  }
+}

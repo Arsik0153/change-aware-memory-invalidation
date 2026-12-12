@@ -1,0 +1,418 @@
+{
+  "product": "cami-code-tools 0.8.0",
+  "profile": "fast",
+  "revision": "V5",
+  "date_utc": "2026-12-12",
+  "review": {
+    "method": "static_receipts_and_source_only",
+    "report": "product-review.md",
+    "report_sha256": "e3e4fcc286bcb01c6f2e19adf49f9146d446ce8605ece4e70ae8faf470e29674",
+    "product_executed_by_reviewer": false,
+    "pilot": "conditional_go",
+    "unconditional_admission": false,
+    "performance_claim": false,
+    "conditions": [
+      "Подтвердить хеш подключённого бинарника, профиль fast, корень, рабочий каталог и фактический состав инструментов OpenCode.",
+      "Изолировать одинаково доступное дерево и согласовать инструкции. Исключить асимметрию пофайловых разрешений Read и доступа через shell.",
+      "Сохранить штатную native-базу, общие настройки и независимую проверку качества. Учесть системные инструкции, каталог, весь вывод, повторные запросы и запасные пути."
+    ]
+  },
+  "release_root": "runs/dec12-product-v5",
+  "checksum_index_sha256": "d28fce1d71590b61753aaafab8cb38427e533cfa4871a17d57f42d1b5fb61088",
+  "release_files_sha256": {
+    "binary.sha256": "78b14ed03606cceeea46cb860de12023ef05f48dfe43b0609bb07ad36104dc7b",
+    "cami-code-tools": "2cd6339e2b61729798d8369a93d505316e612cf50ecefa21ba4defbe12998d4e",
+    "catalog-proof.json": "02668fc929e1195c6f9721b43784e18d2a63ad313c55c374ce5b18baa8578f7f",
+    "catalog-proof.py": "ba29ae7ccabb37e553f6107aac1e7cc8b62f57933259877965a49a298d882705",
+    "catalog-request.jsonl": "8289767c76a6b125b7f22bc69aa001df52aa8b2a7040fa1abbf07ac5204e119d",
+    "catalog-response.jsonl": "4cfd076d8190c667ebb70a7ac7b3f54123007535940f7f0a4952fdeb12bb37fa",
+    "catalog.json": "bf11ffe4f9e9ed3e3ebd5efa674f4bdd3e6a049d7a860894ab3cf976e2baaadc",
+    "changes.tsv": "249e9d7b7948228364a46a5c2872fd1e787966601c128fae459e4632f77f295e",
+    "environment.txt": "6197da1c67aade760653e42aa3630c0a1e960917202cfb988de008c6e21f9e0c",
+    "focused-1.log": "02d5c22b704a8e2ecb8ebf11bdedbebbf0552388ac6936af46703256322d7927",
+    "focused-2.log": "cb654275b612b9cd480be1c871320d951f51df1ac39e1d4a4945b0695cd77a5c",
+    "focused-3.log": "547bd92832b2b3cb6345460dde4deb0f5f42c074ecdfe5b1b0bb8e848940ca28",
+    "format.log": "d93b618278b0156553b6c7e9f8a7d0423c4ca1c817627bc569133d8aee1f2f2a",
+    "full-1.log": "bec9cfe29c9cbebf4ed42d74b5306fc3230f3a20c97242dee664bf611b9fbf34",
+    "guard.py": "815c29ca6e7be82396dc78ad0631c93d78c76be8bc5a0985a33291444ba16cfd",
+    "metadata-linux.log": "5f6cc2e73b15edda05fd37caafbaae19c53cc841996f9807ebdb3867510eff9c",
+    "metadata.log": "0b3a65cc1dfc5581eab3004662a2d8b681b84854e5574ddd4b38475a39dccefa",
+    "release-deps.log": "21506bb7283c60496e2bc6fa87beb40eba58cd004a0d87a1630886f296562473",
+    "release.log": "cc937848168e00dcbc539d864be1c1c495441fe704be50114c4a6a8939cac132",
+    "resources.tsv": "40043c469dee7792b3e75a92281d02212f4fb102ec8ca1fafcf9d8cf888daa1f",
+    "rust-tools.fast.config.template.json": "b73bb0034aa21290394f29048e950778a9bd2232fa346e50e2fa376e6244680d",
+    "source-check.log": "95b9e60dcce527a6915880c7040996c1c2ee7f25c0b7f4f65088c250ad8a0dfd",
+    "source.list": "427f6254b6212c2c69f28fb064b58a0e27a224a50a4cb09c01fb03511e161201",
+    "source.sha256": "499ad22063a8adecc07b77246b28af9a7cf4fabf01d911d408f0bc311c8975cd",
+    "source.tar.gz": "ccf07b2e0a8fd33f57dac2250ebebb90f5b61b46d6e49eb2d3dc589aa8c6f53b",
+    "summary.json": "f019dc2ac8125217e5e4463b4b48d409f06277da025729a66feb609ef6248af7",
+    "v4-to-v5.patch": "fb844ad7fe3b20f1d45a6b22f5f44a6ad55e1f1833a4365cdc2aecd129e52a64",
+    "SHA256SUMS": "d28fce1d71590b61753aaafab8cb38427e533cfa4871a17d57f42d1b5fb61088"
+  },
+  "source": {
+    "base_v4": "8413341b2aac1b10a1e30257023829c59df7970d",
+    "receipt_checkout": "3b74fe33b3ae3f80ef6c6556efce4cc8bde4b106",
+    "matching_product_commit": "48f866f33992b34a42df2ed50ef73e5cf571301b",
+    "list_sha256": "427f6254b6212c2c69f28fb064b58a0e27a224a50a4cb09c01fb03511e161201",
+    "hash_list_sha256": "499ad22063a8adecc07b77246b28af9a7cf4fabf01d911d408f0bc311c8975cd",
+    "archive_sha256": "ccf07b2e0a8fd33f57dac2250ebebb90f5b61b46d6e49eb2d3dc589aa8c6f53b",
+    "patch_sha256": "fb844ad7fe3b20f1d45a6b22f5f44a6ad55e1f1833a4365cdc2aecd129e52a64",
+    "verified_against": [
+      "working_tree",
+      "source.tar.gz",
+      "matching_product_commit"
+    ],
+    "file_count": 31,
+    "files_sha256": {
+      "integrations/opencode/RUST_TOOLS.md": "29c1ffcc448222c5e35bfc8a75cb1f2da02be38a3aec3a817febc84cd229b7fd",
+      "integrations/opencode/rust-tools.fast.config.template.json": "b73bb0034aa21290394f29048e950778a9bd2232fa346e50e2fa376e6244680d",
+      "rust/code-tools/Cargo.lock": "153f3fbe1889b11c2b2d911711f1daf40ea4b7ade1765d16dc9ea89c2d4ee972",
+      "rust/code-tools/Cargo.toml": "7a19785c310956908b24e61d738f5a6b7e0d217da15cefc3b325b745b26b35e6",
+      "rust/code-tools/README.md": "f07ff12e7c74a57422084c3693d7404bf3f34f2d25a4155ac83f74cb0f5f7d16",
+      "rust/code-tools/src/bindings.rs": "cfc6e154b316e3c24a4930ffdd0c4527ab24c5b15aed58532bf098fc556fafb2",
+      "rust/code-tools/src/bundle.rs": "eccfd8275dc8706c7cfb30221e973b99c083d6d37cd381110eefbd2f4e246bde",
+      "rust/code-tools/src/bundle_tests.rs": "c08ad81ef33449b65c82e1fa3d2a741cc5ebb798fc3edf691bc09a6595a7d00c",
+      "rust/code-tools/src/compact_read.rs": "9373321e9708dbfd56e0be87a63e2adb3c2f13a739f12d95061580fc2561198c",
+      "rust/code-tools/src/compact_read_tests.rs": "05b1b33b66fa8dbd55c9a79fd5149235465461ab7fa03461f9a92fac8bd0a019",
+      "rust/code-tools/src/context.rs": "56674cb0860e4d48c06c4484d3a54633745a063623fc690ccf02cb702075dc66",
+      "rust/code-tools/src/evidence.rs": "f6e2f690d0aacfc55c322e4efce0eea82705981f6b16185076cdb16a640da35c",
+      "rust/code-tools/src/fast.rs": "7cacdc36a40c245d8cbbce87fcfb457563097d97eb294498d9f015ebf0349c8c",
+      "rust/code-tools/src/fast_evidence.rs": "8cdf96f393f4c5c72e1f318ff21c64aee21d5d167b660b52852461500263a420",
+      "rust/code-tools/src/fast_intent.rs": "c6fd800bb074e2ca64bc72aa1170caf853e2cfb9781bd5b7b5a0037c860af0f9",
+      "rust/code-tools/src/fast_tests.rs": "48f4a0d43ef94af9b4d05ed7565c893e3d18addb3fd11f2c44181d0f56691f10",
+      "rust/code-tools/src/fast_v3_tests.rs": "a14c606199af471051d0522ae9ba2cc2230334b9f9d6c916766e7121b0ba5625",
+      "rust/code-tools/src/fast_v4_tests.rs": "33250e30408112892465ac32dc810caa78babb029d42993aa00227ed95c08f4f",
+      "rust/code-tools/src/history.rs": "e21c6d1ff5502170d5597c7043cd04fef616a34ff42c7fa0585509d4e95be7a6",
+      "rust/code-tools/src/main.rs": "4f70ac7a2288b7ccd6e3df8e1482e2cdc7814ffb2460966f05ee859b94a220b3",
+      "rust/code-tools/src/named_context.rs": "a790815d7be7c1e35c51914c69e745d5bf8a1aef656d3811945a75362403d668",
+      "rust/code-tools/src/named_context_tests.rs": "864547f872cb7b546172918addd841594a2df6fbad09a0af7d90de99d847cf55",
+      "rust/code-tools/src/relations.rs": "3712193a93ba19dae3ec23601bc5894d70ab43f25c3780ab0e82d4d3193106a7",
+      "rust/code-tools/src/retention.rs": "0ae680022c10d13dde709e4ae52aa6418dc71811559070551e6b8ae148a2dda7",
+      "rust/code-tools/src/retention_tests.rs": "69300268197fb4f71938c1dcefd209bba5d5d628821447186cb18743a322091c",
+      "rust/code-tools/src/syntax.rs": "1ca2156c36d424f5660eda6f4bdb4167059f8237b520efcf4e3087593dc087d3",
+      "rust/code-tools/src/syntax_tests.rs": "32a578aeea7e43bab063885ff0a47d54fb1316743c21d3d33ed0d30a7b5cdd9e",
+      "rust/code-tools/src/tests.rs": "925a13594df7710d893c12f16bcf4e47af1c3731799f57c44bf4a6fecebbd45a",
+      "rust/code-tools/src/tools.rs": "580e0adbacc6ca25aa397e472718fbfac9b0ec8c6c9e46ee6226eb60bba7430d",
+      "rust/code-tools/src/workspace.rs": "cf726d947ffc6aa6f0cee393a0947a69f004c5404ae94db0fd33f51bdb2b03b6",
+      "rust/code-tools/tests/stdio.rs": "e9e7b5eec8b7a1cb4436a1809e1b5af420a267c7a6b36286ef2e959d11c637a0"
+    }
+  },
+  "binary": {
+    "path": "cami-code-tools",
+    "sha256": "2cd6339e2b61729798d8369a93d505316e612cf50ecefa21ba4defbe12998d4e",
+    "size_bytes": 11701920
+  },
+  "actual_mcp_catalog": {
+    "scope": "Сохранённый stdio initialize и tools/list. В этой квитанции нет tools/call или реестра OpenCode.",
+    "proof_sha256": "02668fc929e1195c6f9721b43784e18d2a63ad313c55c374ce5b18baa8578f7f",
+    "command": [
+      "/root/apps/change-aware-memory-invalidation/runs/dec12-product-v5/cami-code-tools",
+      "--root",
+      "/root/apps/change-aware-memory-invalidation/runs/dec12-product-v5",
+      "--profile",
+      "fast"
+    ],
+    "request_sha256": "8289767c76a6b125b7f22bc69aa001df52aa8b2a7040fa1abbf07ac5204e119d",
+    "response_sha256": "4cfd076d8190c667ebb70a7ac7b3f54123007535940f7f0a4952fdeb12bb37fa",
+    "catalog_sha256": "bf11ffe4f9e9ed3e3ebd5efa674f4bdd3e6a049d7a860894ab3cf976e2baaadc",
+    "initialize": {
+      "capabilities": {
+        "tools": {
+          "listChanged": false
+        }
+      },
+      "protocolVersion": "2025-06-18",
+      "serverInfo": {
+        "name": "cami-code-tools",
+        "version": "0.8.0"
+      }
+    },
+    "result": {
+      "tools": [
+        {
+          "description": "Describe behavior in intent to rank lexical source and Python references. Or use paths alone to list, files for exact reads (inclusive lines or raw), names for Python exports. Repeat args with cursor to continue.",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "files": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "end_line": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "expected_sha256": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "raw": {
+                      "type": "boolean"
+                    },
+                    "start_line": {
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "path"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 32,
+                "type": "array"
+              },
+              "intent": {
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string"
+              },
+              "max_bytes": {
+                "default": 16000,
+                "maximum": 131072,
+                "minimum": 512,
+                "type": "integer"
+              },
+              "names": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "type": "array"
+              },
+              "paths": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 32,
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "name": "code_get"
+        }
+      ]
+    }
+  },
+  "template": {
+    "path": "rust-tools.fast.config.template.json",
+    "source_path": "integrations/opencode/rust-tools.fast.config.template.json",
+    "sha256": "b73bb0034aa21290394f29048e950778a9bd2232fa346e50e2fa376e6244680d",
+    "system_utf8_sha256": "118f93fa2afd06e90c526dbc180414aef7401ab53608626d7d99e0d28aee8164",
+    "placeholders_require_substitution": true,
+    "config": {
+      "model": "openai/gpt-6.1-sol#high",
+      "warming": false,
+      "update": "disable",
+      "share": "disabled",
+      "agents": {
+        "rust_tools": {
+          "mode": "primary",
+          "system": "Use code_get intent with concise concepts in the repository’s language, translating as needed. Check partial or ambiguous evidence. Follow applicable instructions including nested AGENTS manually. Use native shell, patch and edit for other work. Keep answers concise."
+        }
+      },
+      "mcp": {
+        "servers": {
+          "cami_code": {
+            "type": "local",
+            "command": [
+              "/ABS/CAMI/rust/code-tools/target/release/cami-code-tools",
+              "--root",
+              "/ABS/TARGET_REPO",
+              "--profile",
+              "fast"
+            ],
+            "cwd": "/ABS/TARGET_REPO",
+            "codemode": false,
+            "timeout": {
+              "startup": 10000,
+              "catalog": 10000,
+              "execution": 30000
+            }
+          }
+        }
+      },
+      "plugins": [
+        "-opencode.tool.read",
+        "-opencode.tool.grep",
+        "-opencode.tool.glob"
+      ]
+    }
+  },
+  "build": {
+    "environment_sha256": "6197da1c67aade760653e42aa3630c0a1e960917202cfb988de008c6e21f9e0c",
+    "rustc": "1.75.0",
+    "cargo": "1.75.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "jobs": 1,
+    "offline": true,
+    "locked": true,
+    "stages": [
+      {
+        "path": "release-deps.log",
+        "sha256": "21506bb7283c60496e2bc6fa87beb40eba58cd004a0d87a1630886f296562473",
+        "command": "cargo build -j 1 --locked --offline --release --manifest-path rust/code-tools/Cargo.toml -p tree-sitter-python -p ignore -p serde_json -p sha2 -p serde",
+        "exit_code": 0,
+        "scope": "предварительная сборка части зависимостей",
+        "cargo_elapsed_seconds": 59,
+        "first_sample_utc": "2026-12-12T14:15:59Z",
+        "last_sample_utc": "2026-12-12T14:16:58Z"
+      },
+      {
+        "path": "release.log",
+        "sha256": "cc937848168e00dcbc539d864be1c1c495441fe704be50114c4a6a8939cac132",
+        "command": "cargo build --manifest-path rust/code-tools/Cargo.toml --release -j 1 --offline --locked",
+        "exit_code": 0,
+        "scope": "оптимизированная сборка после подготовки зависимостей",
+        "cargo_elapsed_seconds": 65,
+        "first_sample_utc": "2026-12-12T14:21:55Z",
+        "last_sample_utc": "2026-12-12T14:23:01Z"
+      }
+    ],
+    "sum_cargo_reported_seconds_approx": 124,
+    "single_cold_build_elapsed_seconds": null,
+    "resources_sha256": "40043c469dee7792b3e75a92281d02212f4fb102ec8ca1fafcf9d8cf888daa1f",
+    "sampled_minimum_MiB": {
+      "MemAvailable": 1463,
+      "SwapFree": 2318,
+      "DiskFree": 20538
+    },
+    "timing_scope": "Показания Cargo для двух отдельных команд. Отсчёты ресурсов имеют секундную точность. Интервал между командами в сумму не включён."
+  },
+  "checks": {
+    "metadata": [
+      {
+        "path": "metadata.log",
+        "sha256": "0b3a65cc1dfc5581eab3004662a2d8b681b84854e5574ddd4b38475a39dccefa",
+        "command": "cargo metadata --offline --locked --format-version 1 --manifest-path rust/code-tools/Cargo.toml",
+        "exit_code": 101
+      },
+      {
+        "path": "metadata-linux.log",
+        "sha256": "5f6cc2e73b15edda05fd37caafbaae19c53cc841996f9807ebdb3867510eff9c",
+        "command": "cargo metadata --filter-platform x86_64-unknown-linux-gnu --offline --locked --format-version 1 --manifest-path rust/code-tools/Cargo.toml",
+        "exit_code": 0
+      }
+    ],
+    "format": {
+      "path": "format.log",
+      "sha256": "d93b618278b0156553b6c7e9f8a7d0423c4ca1c817627bc569133d8aee1f2f2a",
+      "command": "cargo fmt --manifest-path rust/code-tools/Cargo.toml --all -- --check",
+      "exit_code": 0
+    },
+    "test_profile": "test (unoptimized + debuginfo)",
+    "test_threads": 1,
+    "attempts": [
+      {
+        "path": "focused-1.log",
+        "sha256": "02d5c22b704a8e2ecb8ebf11bdedbebbf0552388ac6936af46703256322d7927",
+        "command": "cargo test -j 1 --offline --locked fast",
+        "exit_code": 101,
+        "unit": {
+          "passed": 26,
+          "failed": 1,
+          "ignored": 0,
+          "measured": 0,
+          "filtered_out": 63
+        },
+        "stdio": null,
+        "failures": [
+          "fast_v3_tests::fast_oversize_parse_and_unsupported_fallbacks_preserve_physical_source"
+        ]
+      },
+      {
+        "path": "focused-2.log",
+        "sha256": "cb654275b612b9cd480be1c871320d951f51df1ac39e1d4a4945b0695cd77a5c",
+        "command": "cargo test -j 1 --offline --locked fast",
+        "exit_code": 0,
+        "unit": {
+          "passed": 33,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filtered_out": 63
+        },
+        "stdio": {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filtered_out": 4
+        },
+        "failures": []
+      },
+      {
+        "path": "focused-3.log",
+        "sha256": "547bd92832b2b3cb6345460dde4deb0f5f42c074ecdfe5b1b0bb8e848940ca28",
+        "command": "cargo test -j 1 --offline --locked fast",
+        "exit_code": 0,
+        "unit": {
+          "passed": 33,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filtered_out": 63
+        },
+        "stdio": {
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filtered_out": 4
+        },
+        "failures": []
+      },
+      {
+        "path": "full-1.log",
+        "sha256": "bec9cfe29c9cbebf4ed42d74b5306fc3230f3a20c97242dee664bf611b9fbf34",
+        "command": "cargo test -j 1 --offline --locked",
+        "exit_code": 0,
+        "unit": {
+          "passed": 96,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filtered_out": 0
+        },
+        "stdio": {
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filtered_out": 0
+        },
+        "failures": []
+      }
+    ],
+    "full_fast_passed": {
+      "unit": 33,
+      "stdio": 1
+    },
+    "full_other_passed": {
+      "unit": 63,
+      "stdio": 4
+    },
+    "release_profile_test_receipt": null,
+    "retained_failures": [
+      "metadata.log — нет bitflags 1.3.2 для всех платформ в офлайн-кеше. Linux metadata прошёл.",
+      "focused-1.log — Null вместо 1. По summary.json изменена оценка совпадений в соседних строках. Оба последующих прогона и полный набор прошли."
+    ]
+  },
+  "limitations": [
+    "Нет повторной сборки, независимого запуска или подписанной привязки каждого прогона к снимку.",
+    "Шаблон не гарантирует равенство прав native Read, загрузку вложенных AGENTS или фактический реестр OpenCode.",
+    "Устаревший селектор queries удалён из fast. Старые тесты этого селектора адаптированы к новому API.",
+    "Лексическое ранжирование, отсечение и статические связи Python неполны. Окно может не включать заголовок функции. selection_complete не гарантирует полноту исходника.",
+    "В заголовке пропущенной строки могут повторяться поля reason. Ограничение max_bytes не охватывает добавляемый футер.",
+    "Совмещённые диапазоны устраняют повторы в пределах страницы. Для смешанных raw и строк надёжны байтовые границы.",
+    "Курсор охватывает наблюдения, а не атомарный снимок всего дерева. Для списка учитываются только имена.",
+    "Нет измерений OpenCode, паритета качества или подтверждения порогов времени и токенов."
+  ]
+}
