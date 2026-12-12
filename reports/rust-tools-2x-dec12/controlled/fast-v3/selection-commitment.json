@@ -1,0 +1,187 @@
+{
+  "schema": "cami-v3-source-screen-plan/1",
+  "rule_sha256": "83fa18f849b0ffbd45d51e3742542c95affb4b7151c3341811f437417e6ac77c",
+  "selector_sha256": "5ad8a1ad1b4ff3fbe40c84586c784e72118630189f3bb3e562dc7f7fd0b4ccbe",
+  "manifest_pins": {
+    "reports/rust-tools-development-20261209/protocol-real-v7.json": "51c6ffb3fa5bcbd9aa02bef1957a453e58339281b5ec817cdbd6526ff255515b",
+    "reports/rust-tools-diverse-hour-20261211/protocol.json": "c9a504842f8a60d85678873d94a283668820ab90e33a0f8a053615741503fb38"
+  },
+  "unavailable": [],
+  "v3_output_observed": false,
+  "model_calls": 0,
+  "selection_seconds": 3.889518295414746,
+  "cases": [
+    {
+      "id": "tiny",
+      "query": "def __init__(self, key):",
+      "scope": "corpus/r00/boltons",
+      "expected": [
+        {
+          "path": "corpus/r00/boltons/cacheutils.py",
+          "start": 388,
+          "end": 390,
+          "kind": "definition",
+          "source_sha256": "fb97dabe53a6e198e1348025c08189fac7ee47a8b097de60006bc409d68062f9",
+          "source_bytes": 94
+        }
+      ]
+    },
+    {
+      "id": "ordinary",
+      "query": "def __init__(self, max_size=DEFAULT_MAX_SIZE, values=None,",
+      "scope": "corpus/r00/boltons",
+      "expected": [
+        {
+          "path": "corpus/r00/boltons/cacheutils.py",
+          "start": 117,
+          "end": 132,
+          "kind": "definition",
+          "source_sha256": "c86fe6e0fac4b12347f3a257282424f3ae61a6e329c3659b6570e42bb59fd37e",
+          "source_bytes": 614
+        }
+      ]
+    },
+    {
+      "id": "large",
+      "query": "class LRU(LRI):",
+      "scope": "corpus/r00/boltons",
+      "expected": [
+        {
+          "path": "corpus/r00/boltons/cacheutils.py",
+          "start": 330,
+          "end": 376,
+          "kind": "definition",
+          "source_sha256": "67e57c9cbd6ce330c95444b15b1bf6f38a273e4bf8f3883e13895a1afd168c81",
+          "source_bytes": 1761
+        }
+      ]
+    },
+    {
+      "id": "oversize",
+      "query": "class BufferedSocket:",
+      "scope": "corpus/r00/boltons",
+      "expected": [
+        {
+          "path": "corpus/r00/boltons/socketutils.py",
+          "start": 94,
+          "end": 591,
+          "kind": "definition",
+          "source_sha256": "fd019fce23799bf5289efc953262c7dda9716c4eb56de7ccc658a43d9799907f",
+          "source_bytes": 20678
+        }
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "query": "def popitem(",
+      "scope": "corpus/r00/boltons",
+      "expected": [
+        {
+          "path": "corpus/r00/boltons/cacheutils.py",
+          "start": 274,
+          "end": 278,
+          "kind": "definition",
+          "source_sha256": "ece3d7fc6e5652a086474336cb938d0217bbb7af25d4cc7eadfcb312bbbbf3b7",
+          "source_bytes": 151
+        },
+        {
+          "path": "corpus/r00/boltons/dictutils.py",
+          "start": 875,
+          "end": 878,
+          "kind": "definition",
+          "source_sha256": "39e7ff304576d0ad97966bffe3bf4918209085cc88955c4ed5ddcc7dc2971564",
+          "source_bytes": 125
+        }
+      ]
+    },
+    {
+      "id": "false-positive",
+      "query": "def cached_lower(",
+      "scope": "corpus/r00/boltons",
+      "expected": [
+        {
+          "path": "corpus/r00/boltons/cacheutils.py",
+          "start": 555,
+          "end": 559,
+          "kind": "window",
+          "source_sha256": "702a4a09aadcaf9ba35c273e0d3a34a9cace26494dd44df04c76b2a7289fb22b",
+          "source_bytes": 117
+        }
+      ]
+    },
+    {
+      "id": "no-match",
+      "query": "__cami_offline_missing_declaration_6b7b2c__",
+      "scope": "corpus/r00/boltons",
+      "expected": []
+    },
+    {
+      "id": "non-python",
+      "query": "python3 -m venv --upgrade-deps .venv",
+      "scope": "corpus/r01/.devcontainer/on-create-command.sh",
+      "expected": [
+        {
+          "path": "corpus/r01/.devcontainer/on-create-command.sh",
+          "start": 1,
+          "end": 5,
+          "kind": "window",
+          "source_sha256": "a219a9187af87c89de886112e07a17bdc3464fac0674af20a589a883b7d810e7",
+          "source_bytes": 113
+        }
+      ]
+    }
+  ],
+  "corpus": [
+    {
+      "id": "r00",
+      "repository": "boltons",
+      "base_commit": "d31d821d56c8f7756af9c30a864077f2e5855321",
+      "workspace_prefix": "corpus/r00",
+      "source_prefix": "boltons"
+    },
+    {
+      "id": "r01",
+      "repository": "click",
+      "base_commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "workspace_prefix": "corpus/r01",
+      "source_prefix": "src/click"
+    },
+    {
+      "id": "r02",
+      "repository": "more-itertools",
+      "base_commit": "a54fa18cd4c8be04382216eb026ec686fda69e3d",
+      "workspace_prefix": "corpus/r02",
+      "source_prefix": "more_itertools"
+    },
+    {
+      "id": "r03",
+      "repository": "ordered-set",
+      "base_commit": "9dfc91c27c0c56df2536036bec4a5b3f717ef2ba",
+      "workspace_prefix": "corpus/r03",
+      "source_prefix": "ordered_set"
+    },
+    {
+      "id": "r04",
+      "repository": "pathspec",
+      "base_commit": "74b1b133598d30c10203db11d7ac50b780e769c0",
+      "workspace_prefix": "corpus/r04",
+      "source_prefix": "pathspec"
+    },
+    {
+      "id": "r05",
+      "repository": "requests",
+      "base_commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "workspace_prefix": "corpus/r05",
+      "source_prefix": "src/requests"
+    },
+    {
+      "id": "r06",
+      "repository": "sortedcontainers",
+      "base_commit": "3ac358631f58c1347f1d6d2d92784117db0f38ed",
+      "workspace_prefix": "corpus/r06",
+      "source_prefix": "src/sortedcontainers"
+    }
+  ],
+  "coverage_note": "Seven Python/missing categories select the first eligible repository under the fixed rule; the non-Python case is an exact file scope with a hidden parent. This is a concentrated mechanical screen, not diverse or heldout evaluation. Discovery policies and explicit-file fallback are retained and disclosed.",
+  "frozen_private_plan_sha256": "376736cf632640bf07f96bb93e73d7ae612b469df2bbca236b7b2c98ed803438"
+}
