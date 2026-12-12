@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V6.1 · Rust и native по двум задачам</title>
+<style>
+*{box-sizing:border-box}
+html,body,main{margin:0;padding:0;background:transparent}
+body{color-scheme:light dark;color:var(--foreground,CanvasText);font:14px/1.4 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+main{--line:var(--border,#8995a680);--n:var(--chart-1,#3486d6);--r:var(--chart-2,#db7329)}
+p,h2,h3{margin:0}
+p{font-size:13px;text-wrap:pretty}
+section{margin:10px 0 0;padding:9px 0 0;border-top:1px solid var(--line);break-inside:avoid}
+h2{font-size:15px;line-height:1.3;font-weight:650}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,4vw,36px);margin-top:5px}
+h3,.row{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap}
+h3{font-size:13px;font-weight:500}
+strong{font-size:15px;font-weight:700}
+.row{margin-top:3px}
+.track,i{display:block;height:8px;border-radius:var(--radius,4px)}
+.track{position:relative;background:var(--line);background:color-mix(in srgb,currentColor 10%,transparent)}
+i{background:var(--n);print-color-adjust:exact}
+.rust i{background:var(--r)}
+.mark{position:absolute;top:-2px;bottom:-2px;border-left:2px solid currentColor}
+.note{margin-top:8px}
+.end{margin-top:12px;padding-top:9px;border-top:1px solid var(--line)}
+@media(max-width:410px){body{font-size:13px}h2,strong{font-size:14px}.pair{gap:14px}}
+@media(max-width:310px){.pair{grid-template-columns:1fr;gap:8px}}
+</style>
+</head>
+<body>
+<main>
+<p><b>V6.1 · Внешняя проверка пройдена в 4/4 попытках.</b> Чем меньше, тем лучше. Изменение Rust указано относительно native. Черта на полосах отмечает 50 % от значения native для этой задачи.</p>
+<section>
+<h2>Полное время попытки, с</h2>
+<div class="pair">
+<div>
+<h3>Задача 01 <strong>+1,8 %</strong></h3>
+<div class="row"><span>native</span><b>65,614</b></div>
+<div class="track native"><i style="width:98.2631%"></i><span class="mark" style="left:49.1315%"></span></div>
+<div class="row"><span>Rust</span><b>66,773</b></div>
+<div class="track rust"><i style="width:100.0000%"></i><span class="mark" style="left:49.1315%"></span></div>
+</div>
+<div>
+<h3>Задача 02 <strong>−17,3 %</strong></h3>
+<div class="row"><span>native</span><b>51,830</b></div>
+<div class="track native"><i style="width:77.6203%"></i><span class="mark" style="left:38.8101%"></span></div>
+<div class="row"><span>Rust</span><b>42,872</b></div>
+<div class="track rust"><i style="width:64.2056%"></i><span class="mark" style="left:38.8101%"></span></div>
+</div>
+</div>
+<p class="note">Включены запуск, работа агента, очистка и внешняя оценка. Общая подготовка серии сюда не входит.</p>
+</section>
+<section>
+<h2>Время работы инструментов, с</h2>
+<div class="pair">
+<div>
+<h3>Задача 01 <strong>+9,8 %</strong></h3>
+<div class="row"><span>native</span><b>4,130</b></div>
+<div class="track native"><i style="width:91.0494%"></i><span class="mark" style="left:45.5247%"></span></div>
+<div class="row"><span>Rust</span><b>4,536</b></div>
+<div class="track rust"><i style="width:100.0000%"></i><span class="mark" style="left:45.5247%"></span></div>
+</div>
+<div>
+<h3>Задача 02 <strong>−46,1 %</strong></h3>
+<div class="row"><span>native</span><b>2,635</b></div>
+<div class="track native"><i style="width:58.0908%"></i><span class="mark" style="left:29.0454%"></span></div>
+<div class="row"><span>Rust</span><b>1,419</b></div>
+<div class="track rust"><i style="width:31.2831%"></i><span class="mark" style="left:29.0454%"></span></div>
+</div>
+</div>
+<p class="note">Пересечения учтены один раз. Время инструментов уже входит во время попытки.</p>
+</section>
+<section>
+<h2>Все токены сессии с учётом кеша</h2>
+<div class="pair">
+<div>
+<h3>Задача 01 <strong>−5,8 %</strong></h3>
+<div class="row"><span>native</span><b>86 864</b></div>
+<div class="track native"><i style="width:100.0000%"></i><span class="mark" style="left:50.0000%"></span></div>
+<div class="row"><span>Rust</span><b>81 845</b></div>
+<div class="track rust"><i style="width:94.2220%"></i><span class="mark" style="left:50.0000%"></span></div>
+</div>
+<div>
+<h3>Задача 02 <strong>−59,2 %</strong></h3>
+<div class="row"><span>native</span><b>83 112</b></div>
+<div class="track native"><i style="width:95.6806%"></i><span class="mark" style="left:47.8403%"></span></div>
+<div class="row"><span>Rust</span><b>33 909</b></div>
+<div class="track rust"><i style="width:39.0369%"></i><span class="mark" style="left:47.8403%"></span></div>
+</div>
+</div>
+</section>
+<section>
+<h2>Прокси · токены повторяемых полей инструментов</h2>
+<div class="pair">
+<div>
+<h3>Задача 01 <strong>−11,4 %</strong></h3>
+<div class="row"><span>native</span><b>85 479</b></div>
+<div class="track native"><i style="width:100.0000%"></i><span class="mark" style="left:50.0000%"></span></div>
+<div class="row"><span>Rust</span><b>75 776</b></div>
+<div class="track rust"><i style="width:88.6487%"></i><span class="mark" style="left:50.0000%"></span></div>
+</div>
+<div>
+<h3>Задача 02 <strong>−67,0 %</strong></h3>
+<div class="row"><span>native</span><b>77 806</b></div>
+<div class="track native"><i style="width:91.0235%"></i><span class="mark" style="left:45.5118%"></span></div>
+<div class="row"><span>Rust</span><b>25 659</b></div>
+<div class="track rust"><i style="width:30.0179%"></i><span class="mark" style="left:45.5118%"></span></div>
+</div>
+</div>
+<p class="note">Оценка по схемам, вызовам и ответам при каждой отправке. Её нельзя прибавлять к токенам сессии.</p>
+</section>
+<p class="end"><b>Ускорение вдвое не подтверждено.</b> Медиана отношений Rust/native по времени инструментов равна 0,8184 при цели ≤ 0,5. Тот же порог действует для фактических токенов инструментов. Их число неизвестно. При равном качестве нужно также исключить рост полных затрат с подготовкой, а они неизвестны.</p>
+<p class="note">Две задачи, по одной попытке на вариант. Возможны эффекты порядка и прогрева кеша. Внешние проверки не заменяют независимый разбор правок. Обобщать результаты нельзя.</p>
+</main>
+</body>
+</html>
