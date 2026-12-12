@@ -1,4 +1,4 @@
-//! Context-profile literal reads through the same self-contained evidence format.
+//! Context-profile literal batches: preserve exact source, recover missing items, and serve targets first.
 use super::*;
 use crate::evidence::{Block, Unit};
 use std::collections::BTreeMap;
@@ -28,10 +28,50 @@ fn block(
         omitted: false,
     }
 }
-fn unit(block: Block) -> Unit {
+fn labeled(block: Block, label: &str) -> Unit {
     Unit {
-        label: String::new(),
+        label: label.into(),
         blocks: vec![block],
+    }
+}
+/// Conservative standalone charges permit exact packing without relying on omitted source.
+/// Only mixed target/whole batches change chunk allocation; ordinary reads keep their plan.
+struct Plan {
+    units: Vec<Unit>,
+    owners: Vec<usize>,
+    max_bytes: usize,
+    charged: usize,
+    packing: bool,
+}
+impl Plan {
+    fn new(max_bytes: usize, packing: bool) -> Self {
+        Self {
+            units: Vec::new(),
+            owners: Vec::new(),
+            max_bytes,
+            charged: 0,
+            packing,
+        }
+    }
+    fn remaining(&self) -> usize {
+        if self.packing {
+            self.max_bytes - self.charged
+        } else {
+            self.max_bytes
+        }
+    }
+    fn push(&mut self, owner: usize, unit: Unit) -> Result<()> {
+        let size = crate::evidence::full_size(&unit);
+        if size > self.max_bytes {
+            return Err("read metadata exceeds max_bytes; increase budget".into());
+        }
+        if size > self.max_bytes - self.charged {
+            self.charged = 0;
+        }
+        self.charged += size;
+        self.units.push(unit);
+        self.owners.push(owner);
+        Ok(())
     }
 }
 pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
@@ -50,56 +90,116 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
     if a.files.is_empty() || a.files.len() > 32 {
         return Err("files must contain 1..32 entries".into());
     }
+    // Preflight every request before producing evidence. Recovery is deliberately limited to
+    // ENOENT, never path validation, symlinks, stale expectations, or content/read races.
     let mut sources = BTreeMap::new();
     let mut size = 0;
-    let mut units = Vec::new();
-    for mut spec in a.files {
+    let mut requests = Vec::new();
+    let batch = a.files.len() > 1;
+    for (index, mut spec) in a.files.into_iter().enumerate() {
         spec.path = workspace.normalize(&spec.path, false)?;
+        if spec.start_line == 0 || spec.end_line < spec.start_line {
+            return Err(format!("{}: invalid line range", spec.path));
+        }
+        if spec.raw && (spec.start_line != 1 || spec.end_line != usize::MAX) {
+            return Err("raw cannot combine with line bounds".into());
+        }
         if !sources.contains_key(&spec.path) {
-            let source = workspace.read(&spec.path)?;
-            size += source.text.len();
+            let source = workspace.read_optional(&spec.path)?;
+            size += source.as_ref().map_or(0, |s| s.text.len());
             if size > READ_BYTES {
                 return Err("read exceeds 16 MiB call budget; split files across calls".into());
             }
             sources.insert(spec.path.clone(), source);
         }
-        let source = &sources[&spec.path];
-        if spec
-            .expected_sha256
-            .as_ref()
-            .map(|h| h != &source.hash)
-            .unwrap_or(false)
-        {
-            return Err(format!(
-                "{}: stale expected_sha256; reread without expectation",
-                spec.path
-            ));
+        if let Some(expected) = &spec.expected_sha256 {
+            if sources[&spec.path].as_ref().map(|s| &s.hash) != Some(expected) {
+                return Err(format!(
+                    "{}: stale expected_sha256; reread without expectation",
+                    spec.path
+                ));
+            }
         }
+        requests.push((index, spec));
+    }
+    let targeted =
+        |spec: &ReadFile| !spec.raw && (spec.start_line != 1 || spec.end_line != usize::MAX);
+    let mixed =
+        requests.iter().any(|(_, s)| targeted(s)) && requests.iter().any(|(_, s)| !targeted(s));
+    // Stable within each tier. Missing entries precede unbounded reads so a large
+    // first file cannot conceal either requested targets or ordinary item errors.
+    requests.sort_by_key(|(_, spec)| {
+        if sources[&spec.path].is_none() {
+            0
+        } else if targeted(spec) {
+            1
+        } else {
+            2
+        }
+    });
+    let mut plan = Plan::new(a.max_bytes, mixed);
+    let mut missing = 0;
+    for (index, spec) in &requests {
+        let prefix = if batch {
+            format!("read request={index}\n")
+        } else {
+            String::new()
+        };
+        let Some(source) = &sources[&spec.path] else {
+            missing += 1;
+            plan.push(
+                *index,
+                Unit {
+                    label: format!(
+                        "read request={index} path={} status=not_found\n",
+                        json!(spec.path)
+                    ),
+                    blocks: Vec::new(),
+                },
+            )?;
+            continue;
+        };
         if spec.raw {
             if spec.start_line != 1 || spec.end_line != usize::MAX {
                 return Err("raw cannot combine with line bounds".into());
             }
             let mut start = 0;
             loop {
-                let mut end = (start + a.max_bytes.saturating_sub(spec.path.len() + 400).max(4))
-                    .min(source.text.len());
+                let mut chunk_budget = plan.remaining();
+                let mut end = (start
+                    + chunk_budget
+                        .saturating_sub(spec.path.len() + prefix.len() + 400)
+                        .max(4))
+                .min(source.text.len());
                 while !source.text.is_char_boundary(end) {
                     end -= 1;
                 }
-                let mut item = unit(block(&spec.path, source, start, end, 0, 0, true));
-                while crate::evidence::full_size(&item) > a.max_bytes && end > start {
+                let mut item = labeled(block(&spec.path, source, start, end, 0, 0, true), &prefix);
+                if crate::evidence::full_size(&item) > chunk_budget {
+                    chunk_budget = a.max_bytes;
+                    end = (start
+                        + chunk_budget
+                            .saturating_sub(spec.path.len() + prefix.len() + 400)
+                            .max(4))
+                    .min(source.text.len());
+                    while !source.text.is_char_boundary(end) {
+                        end -= 1;
+                    }
+                    item = labeled(block(&spec.path, source, start, end, 0, 0, true), &prefix);
+                }
+                while crate::evidence::full_size(&item) > chunk_budget && end > start {
                     end -= 1;
                     while !source.text.is_char_boundary(end) {
                         end -= 1;
                     }
-                    item = unit(block(&spec.path, source, start, end, 0, 0, true));
+                    item = labeled(block(&spec.path, source, start, end, 0, 0, true), &prefix);
                 }
-                if crate::evidence::full_size(&item) > a.max_bytes
+                if crate::evidence::full_size(&item) > chunk_budget
                     || (end == start && start < source.text.len())
                 {
                     return Err("raw header exceeds budget; increase max_bytes".into());
                 }
-                units.push(item);
+                plan.push(*index, item)?;
                 start = end;
                 if start == source.text.len() {
                     break;
@@ -120,28 +220,41 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
             let mut at = (spec.start_line - 1).min(lines.len());
             let end = spec.end_line.min(lines.len());
             if at == end {
-                units.push(unit(block(
-                    &spec.path,
-                    source,
-                    source.text.len(),
-                    source.text.len(),
-                    if lines.is_empty() { 0 } else { at + 1 },
-                    end,
-                    false,
-                )));
+                plan.push(
+                    *index,
+                    labeled(
+                        block(
+                            &spec.path,
+                            source,
+                            source.text.len(),
+                            source.text.len(),
+                            if lines.is_empty() { 0 } else { at + 1 },
+                            end,
+                            false,
+                        ),
+                        &prefix,
+                    ),
+                )?;
             }
             while at < end {
+                let mut chunk_budget = plan.remaining();
                 let mut next = at + 1;
-                let mut item = unit(block(
-                    &spec.path,
-                    source,
-                    lines[at].0,
-                    lines[at].1,
-                    at + 1,
-                    next,
-                    false,
-                ));
-                if crate::evidence::full_size(&item) > a.max_bytes {
+                let mut item = labeled(
+                    block(
+                        &spec.path,
+                        source,
+                        lines[at].0,
+                        lines[at].1,
+                        at + 1,
+                        next,
+                        false,
+                    ),
+                    &prefix,
+                );
+                if crate::evidence::full_size(&item) > chunk_budget {
+                    chunk_budget = a.max_bytes;
+                }
+                if crate::evidence::full_size(&item) > chunk_budget {
                     return Err(format!(
                         "{}:{} exceeds line budget; use raw=true",
                         spec.path,
@@ -150,22 +263,12 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
                 }
                 while next < end
                     && lines[next].1 - lines[at].0
-                        <= a.max_bytes.saturating_sub(spec.path.len() + 400)
+                        <= chunk_budget.saturating_sub(spec.path.len() + prefix.len() + 400)
                 {
                     next += 1;
                 }
-                item = unit(block(
-                    &spec.path,
-                    source,
-                    lines[at].0,
-                    lines[next - 1].1,
-                    at + 1,
-                    next,
-                    false,
-                ));
-                while crate::evidence::full_size(&item) > a.max_bytes && next > at + 1 {
-                    next -= 1;
-                    item = unit(block(
+                item = labeled(
+                    block(
                         &spec.path,
                         source,
                         lines[at].0,
@@ -173,32 +276,71 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
                         at + 1,
                         next,
                         false,
-                    ));
+                    ),
+                    &prefix,
+                );
+                while crate::evidence::full_size(&item) > chunk_budget && next > at + 1 {
+                    next -= 1;
+                    item = labeled(
+                        block(
+                            &spec.path,
+                            source,
+                            lines[at].0,
+                            lines[next - 1].1,
+                            at + 1,
+                            next,
+                            false,
+                        ),
+                        &prefix,
+                    );
                 }
-                units.push(item);
+                plan.push(*index, item)?;
                 at = next;
             }
         }
     }
     let mut readset = String::new();
     for (path, source) in &sources {
-        if workspace.read(path)?.hash != source.hash {
+        let current = workspace.read_optional(path)?;
+        if current.as_ref().map(|s| &s.hash) != source.as_ref().map(|s| &s.hash) {
             return Err("source changed while reading; retry".into());
         }
-        readset.push_str(&format!("{}:{}:{}", path.len(), path, source.hash));
+        readset.push_str(&format!(
+            "{}:{}:{}",
+            path.len(),
+            path,
+            source.as_ref().map_or("missing", |s| s.hash.as_str())
+        ));
     }
     let key = digest(
         format!(
-            "{}:compact-read/1:{READ_BYTES}:{key_args}",
+            "{}:compact-read/2:{READ_BYTES}:{key_args}",
             env!("CARGO_PKG_VERSION")
         )
         .as_bytes(),
     );
-    crate::evidence::page(
-        &units,
+    let mut result = crate::evidence::page(
+        &plan.units,
         a.cursor.as_deref(),
         a.max_bytes,
         &key,
         &digest(readset.as_bytes()),
-    )
+    )?;
+    if batch || missing > 0 {
+        let deferred_results = result["details"]["deferred_results"]
+            .as_u64()
+            .ok_or("invalid internal page counts")? as usize;
+        let end = plan.units.len() - deferred_results;
+        let deferred: std::collections::BTreeSet<_> = plan.owners[end..].iter().copied().collect();
+        let deferred_missing = requests
+            .iter()
+            .filter(|(i, s)| deferred.contains(i) && sources[&s.path].is_none())
+            .count();
+        result["details"]["read"] = json!({
+            "missing_files":missing,
+            "deferred_missing_files":deferred_missing,
+            "deferred_requests":deferred,
+        });
+    }
+    Ok(result)
 }

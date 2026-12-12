@@ -77,7 +77,7 @@ profile retains all existing explicit `view: "lines"` semantics unchanged.
 Stdout is newline-delimited MCP JSON-RPC only. MCP initialization accepts
 2024-11-05, 2025-03-26, and 2025-06-18; a newer requested version negotiates
 2025-06-18. Oversized frames are rejected and drained before the next request.
-Tool errors return `isError: true`, never a successful empty search.
+Fatal tool errors return `isError: true`, never a successful empty search.
 
 ## Operations
 
@@ -213,6 +213,37 @@ long lines require raw chunks or a larger budget. They cache observations only
 within the call, revalidate before returning, and limit unique read input to
 16 MiB per call; split larger batches. Compatibility reads retain their previous
 format and limits.
+
+Compact `code_read` (context and working-set profiles) treats a missing file or
+missing parent directory as an item result: `read request=2 path="..."
+status=not_found`. Other requested source remains usable. Request indexes are
+zero-based positions in the original `files` array and identify every multi-file
+source chunk, including later continuation pages. Single successful reads keep
+their existing source format. An all-missing or single-missing request also
+returns explicit item results; absence never implies an empty file or complete
+source. Path traversal, outside-root paths, symlinks, invalid arguments/ranges,
+non-regular/oversized/non-UTF-8 files, binary content, changed reads and stale
+`expected_sha256` still fail the complete call with `isError: true`. An expected
+hash for a missing file is stale. Compatibility reads retain fatal missing-file
+behavior.
+
+Missing-item records precede source, then explicit line targets precede unbounded
+whole-file/raw requests; order is stable within each group. A line target has a
+non-default `start_line` or finite `end_line`. In mixed batches, later chunks can
+use the residual source-page budget after targets, so a large first whole file
+does not crowd out later precise ranges. Literal source is never clipped or
+discarded to achieve this order. A target larger than the page can still need
+continuation; pagination does not promise every target fits together.
+
+The compact footer's `read` object reports `missing_files`,
+`deferred_missing_files` and original `deferred_requests` indexes, including
+errors whose full metadata is on another page. Counts refer to requested entries,
+not distinct paths. `total`/`returned` count source chunks and missing-item records;
+`deferred_results` counts remaining records. Follow the ordinary continuation
+with unchanged arguments to recover every deferred byte and error record. File
+creation/removal, changes to any observed source, request changes and a changed
+rendering plan invalidate the cursor. Present and missing paths are revalidated
+before each response. This is a bounded observation, not an atomic snapshot.
 
 Source-link hashes, the discovery file set and the exact ordered rendered plan
 participate in cursor freshness. A changed binding file, renamed source, changed
@@ -572,7 +603,11 @@ context MCP catalog/read fallback. Bundle checks additionally cover lexical
 shadowing/default/class-header scopes, annotated variadics, dynamic test
 candidates, source-name peers, seeds-first clipping, grouped hashes and alias
 source deduplication, reverse budget missingness, mixed-readset rejection and
-compact CRLF/Unicode raw reconstruction. These checks do not establish
+compact CRLF/Unicode raw reconstruction. Compact batch checks also cover indexed
+missing-item recovery, deferred errors, target/whole-file budget sharing, exact
+continuation reconstruction, duplicate requests, missing-state cursor freshness,
+fatal security/content/hash failures and process-level footer visibility.
+These checks do not establish
 performance, model repair quality, or a provider billing result.
 
 The separate paired OpenCode harness measures fresh baseline and Rust sessions,

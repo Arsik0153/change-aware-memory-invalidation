@@ -18,7 +18,15 @@ fn cstr(s: &std::ffi::OsStr) -> Result<CString> {
     CString::new(s.as_bytes()).map_err(|_| "NUL in path".into())
 }
 fn open_at(parent: &File, name: &std::ffi::OsStr, flags: i32, mode: u32) -> Result<File> {
-    let name = cstr(name)?;
+    open_at_io(parent, name, flags, mode).map_err(|e| e.to_string())
+}
+fn open_at_io(
+    parent: &File,
+    name: &std::ffi::OsStr,
+    flags: i32,
+    mode: u32,
+) -> std::io::Result<File> {
+    let name = cstr(name).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e))?;
     // SAFETY: parent and name remain valid for openat; a successful fd is owned exactly once.
     let fd = unsafe {
         libc::openat(
@@ -29,9 +37,16 @@ fn open_at(parent: &File, name: &std::ffi::OsStr, flags: i32, mode: u32) -> Resu
         )
     };
     if fd < 0 {
-        Err(std::io::Error::last_os_error().to_string())
+        Err(std::io::Error::last_os_error())
     } else {
         Ok(unsafe { File::from_raw_fd(fd) })
+    }
+}
+fn optional_open_at(parent: &File, name: &std::ffi::OsStr, flags: i32) -> Result<Option<File>> {
+    match open_at_io(parent, name, flags, 0) {
+        Ok(file) => Ok(Some(file)),
+        Err(error) if error.raw_os_error() == Some(libc::ENOENT) => Ok(None),
+        Err(error) => Err(error.to_string()),
     }
 }
 fn io<T>(r: std::io::Result<T>) -> Result<T> {
@@ -118,24 +133,38 @@ impl Workspace {
         Ok(())
     }
     pub fn parent(&self, path: &str) -> Result<(File, std::ffi::OsString)> {
+        self.optional_parent(path)?
+            .ok_or_else(|| format!("{path}: No such file or directory"))
+    }
+    fn optional_parent(&self, path: &str) -> Result<Option<(File, std::ffi::OsString)>> {
         self.check_root()?;
         let path = PathBuf::from(self.normalize(path, false)?);
         let mut dir = io(self.root_fd.try_clone())?;
         let parts: Vec<_> = path.components().collect();
         for part in &parts[..parts.len() - 1] {
-            dir = open_at(
-                &dir,
-                part.as_os_str(),
-                libc::O_RDONLY | libc::O_DIRECTORY,
-                0,
-            )?;
+            let Some(next) =
+                optional_open_at(&dir, part.as_os_str(), libc::O_RDONLY | libc::O_DIRECTORY)?
+            else {
+                return Ok(None);
+            };
+            dir = next;
         }
-        Ok((dir, parts.last().unwrap().as_os_str().to_owned()))
+        Ok(Some((dir, parts.last().unwrap().as_os_str().to_owned())))
     }
     pub fn read(&self, path: &str) -> Result<Source> {
-        let (dir, name) = self.parent(path)?;
-        let mut file = open_at(&dir, &name, libc::O_RDONLY | libc::O_NONBLOCK, 0)
-            .map_err(|e| format!("{path}: {e}"))?;
+        self.read_optional(path)?
+            .ok_or_else(|| format!("{path}: No such file or directory"))
+    }
+    /// Only descriptor-relative ENOENT is recoverable; all security and content checks stay fatal.
+    pub fn read_optional(&self, path: &str) -> Result<Option<Source>> {
+        let Some((dir, name)) = self.optional_parent(path)? else {
+            return Ok(None);
+        };
+        let Some(mut file) = optional_open_at(&dir, &name, libc::O_RDONLY | libc::O_NONBLOCK)
+            .map_err(|e| format!("{path}: {e}"))?
+        else {
+            return Ok(None);
+        };
         let before = io(file.metadata())?;
         if !before.is_file() || before.len() > MAX_FILE {
             return Err(format!("{path}: requires regular file <= {MAX_FILE} bytes"));
@@ -172,13 +201,13 @@ impl Workspace {
         if text.contains('\0') {
             return Err(format!("{path}: binary NUL content"));
         }
-        Ok(Source {
+        Ok(Some(Source {
             text,
             hash,
             mode: before.mode() & 0o777,
             links: before.nlink(),
             identity: (before.dev(), before.ino()),
-        })
+        }))
     }
     pub fn stage(&self, path: &str, content: &[u8], mode: u32, serial: usize) -> Result<Staged> {
         let (dir, target) = self.parent(path)?;

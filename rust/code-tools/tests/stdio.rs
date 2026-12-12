@@ -221,6 +221,33 @@ fn stdio_context_profile_resolves_export_and_keeps_known_file_raw_fallback() {
         json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"code_read","arguments":{"view":"definition","files":[{"path":"package/api.py"}]}}}),
     );
     assert_eq!(invalid["result"]["isError"], true);
+    fs::write(d.path().join("whole.txt"), "whole source\n".repeat(800)).unwrap();
+    let batch = request(
+        json!({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"code_read","arguments":{"files":[{"path":"whole.txt"},{"path":"absent"},{"path":"package/api.py","start_line":5,"end_line":5}],"max_bytes":2048}}}),
+    );
+    assert_eq!(batch["result"]["isError"], false, "{batch}");
+    let text = batch["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(text.contains("read request=1 path=\"absent\" status=not_found"));
+    assert!(text.contains("read request=2\n"));
+    assert!(text.contains("return helper(value)"));
+    assert!(text.contains("whole source\n"));
+    let footer: Value = serde_json::from_str(
+        text.lines()
+            .last()
+            .unwrap()
+            .strip_prefix("[cami ")
+            .unwrap()
+            .strip_suffix(']')
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(footer["read"]["missing_files"], 1);
+    assert_eq!(footer["read"]["deferred_requests"], json!([0]));
+    assert!(!footer["continuation"].is_null());
+    let fatal = request(
+        json!({"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"code_read","arguments":{"files":[{"path":"package/api.py"},{"path":"../escape"}]}}}),
+    );
+    assert_eq!(fatal["result"]["isError"], true);
     drop(request);
     drop(stdin);
     assert!(child.wait().unwrap().success());

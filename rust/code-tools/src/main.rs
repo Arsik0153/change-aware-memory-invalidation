@@ -54,7 +54,7 @@ fn catalog(profile: Profile) -> Value {
             "paths":{"type":"array","items":{"type":"string"},"description":"Optional workspace-relative or in-root absolute source discovery scopes; narrowing to src can disambiguate source roots."},
             "max_bytes":page,"cursor":cursor
         }),json!(["names"]));
-        catalog["tools"][1]["description"]=json!("Read known current UTF-8 files or inclusive line ranges, with raw byte-chunk fallback and explicit continuation. For discovering named Python definitions and exports use code_context. expected_sha256 rejects stale observations; ignored/hidden files require explicit paths.");
+        catalog["tools"][1]["description"]=json!("Batch-read UTF-8 files/inclusive ranges; raw uses byte chunks. Missing paths return item errors alongside source. Line targets precede whole files; request indexes identify files entries. Repeat unchanged arguments with continuation for deferred source/errors. expected_sha256 rejects stale source. Ignored/hidden paths allowed. Use code_context for named Python definitions.");
         catalog["tools"][1]["inputSchema"]["properties"]
             .as_object_mut()
             .unwrap()
@@ -91,6 +91,7 @@ fn display_result(value: &Value) -> String {
             "deferred_results",
             "skipped_count",
             "skipped_first_10",
+            "read",
         ] {
             if let Some(value) = details.get(key) {
                 metadata.insert(key.into(), value.clone());
@@ -359,6 +360,9 @@ mod named_context_tests;
 
 #[cfg(test)]
 mod bundle_tests;
+
+#[cfg(test)]
+mod compact_read_tests;
 
 #[cfg(test)]
 mod retention_tests;
