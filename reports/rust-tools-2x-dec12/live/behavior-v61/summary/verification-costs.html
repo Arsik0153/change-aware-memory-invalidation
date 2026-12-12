@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V6.1 · Время проверок</title>
+<style>
+:root{color-scheme:light dark;font:100%/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{max-width:52rem;margin:auto;padding:clamp(.65rem,3vw,2rem)}
+h1,h2,p{margin:.65em 0}h1{font-size:1.55rem}h2{font-size:1.15rem}
+article{margin:1.3em 0}header,.key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3em}
+.key{justify-content:start;gap:.35em 1em;font-size:.88rem}
+i{display:inline-block;width:1em;height:.85em}
+.r{background:#8498ad}.i{background:#e8bc5c}.p{background:#d98191}
+.t{background:#43bba9}.m{background:repeating-linear-gradient(45deg,#b397ea 0 5px,#ceb9f1 5px 8px)}
+.o{background:#ef9355}.x{background:#58a3ef}
+.bar{display:flex;position:relative;margin:.48em 0;height:1.45em;background:color-mix(in srgb,currentColor 6%,transparent)}
+.bar:after{content:"";position:absolute;left:var(--goal);inset-block:-.3em;border-left:2px dashed currentColor}
+small{display:block;font-size:.86rem}table{border-collapse:collapse;width:100%;font-size:clamp(.78rem,2.4vw,.97rem)}
+th,td{text-align:right;border-bottom:1px solid color-mix(in srgb,currentColor 22%,transparent);padding:.38em .16em}
+th:first-child{text-align:left}tbody th{font-weight:400}
+aside{border-inline-start:.26em solid #43bba9;padding-inline-start:.9em}
+</style>
+<main>
+<h1>V6.1 · Сколько времени заняли проверки</h1>
+<p><b>7 вызовов shell, 7 запусков pytest.</b> В сумме 11 759 мс. Сводки pytest объясняют 4 320 мс. Остальные <b>7 439 мс</b> нельзя целиком приписать запуску среды.</p>
+<h2>Наблюдения · OpenCode 2.2.5</h2>
+<p>Шкала от 0 до 4 600 мс. Пунктир показывает половину времени native в паре. Каждый участок учтён один раз. Вызов с тестами и осмотром внутри показан целиком.</p>
+<div class="key"><span><i class="r"></i> Чтение</span><span><i class="i"></i> Осмотр</span><span><i class="p"></i> Правка</span><span><i class="t"></i> Тесты</span><span><i class="m"></i> Смешанный</span><span><i class="o"></i> Чтение ∩ осмотр</span><span><i class="x"></i> Тесты ∩ осмотр</span></div>
+<article><header><b>01 Rust · 4536 мс</b><span>С тестами 4221 · цель 2065</span></header><div aria-hidden="true" class="bar" style="--goal:44.89130%"><b class="r" style="width:3.67391%"></b><b class="i" style="width:2.80435%"></b><b class="p" style="width:0.36957%"></b><b class="t" style="width:28.43478%"></b><b class="m" style="width:63.32609%"></b></div><small>Чтение 169 · Осмотр 129 · Правка 17 · Тесты 1308 · Смешанный 2913</small></article>
+<article><header><b>01 native · 4130 мс</b><span>С тестами 3859 · цель 2065</span></header><div aria-hidden="true" class="bar" style="--goal:44.89130%"><b class="r" style="width:4.06522%"></b><b class="o" style="width:0.93478%"></b><b class="i" style="width:0.17391%"></b><b class="p" style="width:0.71739%"></b><b class="t" style="width:82.93478%"></b><b class="x" style="width:0.95652%"></b></div><small>Чтение 187 · Чтение ∩ осмотр 43 · Осмотр 8 · Правка 33 · Тесты 3815 · Тесты ∩ осмотр 44</small></article>
+<article><header><b>02 native · 2635 мс</b><span>С тестами 2431 · цель 1317,5</span></header><div aria-hidden="true" class="bar" style="--goal:28.64130%"><b class="r" style="width:1.80435%"></b><b class="o" style="width:1.58696%"></b><b class="i" style="width:0.23913%"></b><b class="p" style="width:0.80435%"></b><b class="t" style="width:52.04348%"></b><b class="x" style="width:0.80435%"></b></div><small>Чтение 83 · Чтение ∩ осмотр 73 · Осмотр 11 · Правка 37 · Тесты 2394 · Тесты ∩ осмотр 37</small></article>
+<article><header><b>02 Rust · 1419 мс</b><span>С тестами 1248 · цель 1317,5</span></header><div aria-hidden="true" class="bar" style="--goal:28.64130%"><b class="r" style="width:2.23913%"></b><b class="i" style="width:0.80435%"></b><b class="p" style="width:0.67391%"></b><b class="m" style="width:27.13043%"></b></div><small>Чтение 103 · Осмотр 37 · Правка 31 · Смешанный 1248</small></article>
+<p>∩ означает одновременную работу отдельных вызовов. Всего у native перекрыто 200 и 154 мс, включая вызовы одного класса. У Rust пересечений нет.</p>
+<h2>Что запускали · миллисекунды</h2>
+<table><thead><tr><th scope="col">Вариант и охват</th><th scope="col">Shell</th><th scope="col">pytest</th><th scope="col">Разница</th></tr></thead>
+<tbody><tr><th scope="row">01 Rust · 18 из 58</th><td>1308</td><td>180</td><td>1128</td></tr><tr><th scope="row">01 Rust · 668 + осмотр</th><td>2913</td><td>1730</td><td>1183</td></tr><tr><th scope="row">01 native · 18 из 58</th><td>1334</td><td>200</td><td>1134</td></tr><tr><th scope="row">01 native · 668</th><td>2525</td><td>1580</td><td>945</td></tr><tr><th scope="row">02 native · 26 из 43</th><td>1378</td><td>300</td><td>1078</td></tr><tr><th scope="row">02 native · 50</th><td>1053</td><td>170</td><td>883</td></tr><tr><th scope="row">02 Rust · 50 + осмотр</th><td>1248</td><td>160</td><td>1088</td></tr></tbody></table>
+<p><b>01.</b> В двух выборках по 12 успехов и 6 сбоев. Фильтры и упавшие тесты различаются. Финал по умолчанию дал 646 успехов, 21 пропуск и 1 ожидаемый сбой.</p>
+<p><b>02.</b> Только native сначала воспроизвёл 26 сбоев. Эти 1 378 мс превышают разницу вариантов в 1 216 мс. В финале обе стороны проверили два файла с поиском doctest, все 50 проверок прошли.</p>
+<p>В обеих парах совпали аргументы финального pytest, но добавленные тесты различались. В пяти отдельных вызовах сверх округлённых сводок осталось 5 168 мс, в двух смешанных ещё 2 271 мс. Вклад запуска, завершения, осмотра, вывода и ограничений CPU по отдельности неизвестен.</p>
+<aside><h2>Гипотеза V9 · без замеров</h2>
+<p>Даже при исчезновении всей разницы со сводками в 01 Rust осталось бы 2 225 мс при цели 2 065. Зависимости уже установлены, запись байткода выключена у обоих вариантов.</p>
+<p>Показывать связанный код и тесты вместе, сворачивать повторяющиеся фрагменты ошибок с доступом к оригиналу. Проверить, станет ли меньше раундов и ошибочных правок при сохранении всех проверок и разрешений. Сам pytest от этого быстрее не станет.</p></aside>
+<p>Токены сессии с учётом кеша, Rust / native · 01 — 81 845 / 86 864, 02 — 33 909 / 83 112. Нужны повторные парные сравнения со штатным native по времени инструментов, полному циклу и всем пяти счётчикам. Внешняя оценка пройдена 4 из 4. Одна попытка на вариант в паре не доказывает ускорение. Токены только инструментов неизвестны.</p>
+</main></html>
