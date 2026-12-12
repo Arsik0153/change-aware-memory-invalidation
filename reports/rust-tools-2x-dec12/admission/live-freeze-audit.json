@@ -1,0 +1,54 @@
+{
+  "schema": "cami-dec12-independent-live-freeze-audit/1",
+  "status": "passed; explicit parent paid start still required",
+  "audit_script_sha256": "48ad03104e490194124342aedd8d0b71dc34a65eb25aa8abbeaba3914c1f41b5",
+  "protocol": "/root/apps/change-aware-memory-invalidation/runs/dec12-live-fast-freeze/protocol.json",
+  "protocol_sha256": "23905874f8c5931afe857d5a77e1c3dced768fce40a7ffcf4ca13eecb51bea83",
+  "selected_catalog_sha256": "c547062bab86a4cae5fc7f42e1646282dde622554534051d63e5283c34ec5a3d",
+  "product_sha256": "5c568ce1fe6fda06662e49c0cf7d97b9ad1446fede086c795c4a2db2f92a2e20",
+  "all_source_runtime_task_hashes_verified": true,
+  "configs_differ_only_in_declared_acquisition_catalog": true,
+  "actual_image_proofs": [
+    {
+      "image": "sha256:22454a891ade46a156f315eb56f9f051e30e0f4d61f2ba76a13e49d687267864",
+      "analysis_sha256": "8e72b05b016047ecd5c76355f2077c4ce592b1afd9edbbb0c2a0ae72d5ca962b",
+      "actual_stub_hook_hashes_recomputed": true
+    },
+    {
+      "image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "analysis_sha256": "4b4cab60136fe91ca0cc6cdc251dbd6baf5e16f0a45eaf7f9b1c44c463573086",
+      "actual_stub_hook_hashes_recomputed": true
+    }
+  ],
+  "preflight": [
+    {
+      "id": "01-realdev-click-color-route-v1-native",
+      "result_sha256": "38c429de30d0288bb0a1dde3d5f14b16b9d526c95d05ad9d40f8b452da092f01",
+      "no_model_verified": true
+    },
+    {
+      "id": "01-realdev-click-color-route-v1-rust",
+      "result_sha256": "753034009d09a7a2295d4990f662b4e9601d8af5c6e407eda7c738202f0e3e4c",
+      "no_model_verified": true
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-rust",
+      "result_sha256": "25e5c91380e19a6bb8dd86f41976d7fbfbc2e457753283c6ef3098320ac23c6d",
+      "no_model_verified": true
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-native",
+      "result_sha256": "9426768a0298364747d5d7d1d891fdd8e9fb46bf470c832ebc99ecb707aa4634",
+      "no_model_verified": true
+    }
+  ],
+  "reviewer_model_calls": 0,
+  "reviewer_docker_runs": 0,
+  "reviewer_builds": 0,
+  "limits": [
+    "Hook equality independently recomputed only against the synthetic local receiver; live delivery, retries and billing are not attested.",
+    "Aggregate-only live capture cannot be independently re-tokenized after execution; strict provider token attribution remains unknown.",
+    "Preflight cleanup is verified from owned receipts and removed private-state paths; reviewer did not invoke Docker inspect.",
+    "These four scheduled sessions are disclosed development, not new holdout or statistical confirmation of 2x."
+  ]
+}

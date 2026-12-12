@@ -1,0 +1,58 @@
+{
+  "schema": "cami-dec12-preflight-public/1",
+  "real_model_calls": 0,
+  "real_credentials_read": false,
+  "all_four_passed": true,
+  "records": [
+    {
+      "id": "01-realdev-click-color-route-v1-native",
+      "arm": "native",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1,
+      "operational": true,
+      "no_model_verified": true,
+      "container_cleanup_proven": true,
+      "state_removed": true,
+      "known_observed_tokens": 0
+    },
+    {
+      "id": "01-realdev-click-color-route-v1-rust",
+      "arm": "rust",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1,
+      "operational": true,
+      "no_model_verified": true,
+      "container_cleanup_proven": true,
+      "state_removed": true,
+      "known_observed_tokens": 0
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-rust",
+      "arm": "rust",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "repetition": 1,
+      "operational": true,
+      "no_model_verified": true,
+      "container_cleanup_proven": true,
+      "state_removed": true,
+      "known_observed_tokens": 0
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-native",
+      "arm": "native",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "repetition": 1,
+      "operational": true,
+      "no_model_verified": true,
+      "container_cleanup_proven": true,
+      "state_removed": true,
+      "known_observed_tokens": 0
+    }
+  ],
+  "minimum_MemAvailable_bytes": 1557737472,
+  "full_preflight_seconds": 22.261043801903725,
+  "protocol_sha256": "23905874f8c5931afe857d5a77e1c3dced768fce40a7ffcf4ca13eecb51bea83",
+  "limitations": [
+    "Preflight has no model prompts; quality is ungraded and normalized observed tokens are unknown with no assistant requests. This is setup evidence, not an efficacy attempt."
+  ]
+}
