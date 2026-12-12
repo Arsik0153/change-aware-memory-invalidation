@@ -1,8 +1,9 @@
 import { realpath } from 'node:fs/promises';
-import { isAbsolute, dirname } from 'node:path';
+import { isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { compact } from './frames.js';
+import { inventory } from './admission.js';
 
 const id = 'cami.diagnostic_frames';
 const entry = fileURLToPath(import.meta.url);
@@ -23,21 +24,6 @@ function hasFailure(messages) {
     if (field(part, 'name') === 'shell' && field(field(parts, '1'), 'text') === exitText) return true;
   }
   return false;
-}
-
-async function inventory(api, root) {
-  const { location, data } = await api.plugin.list();
-  if (api.app?.version !== '2.2.5' || location?.directory !== root
-      || !Array.isArray(data) || data.length > 256) return;
-  const seen = new Set();
-  for (const item of data) {
-    if (!item.id || seen.has(item.id) || item.state?.status !== 'active') return;
-    seen.add(item.id);
-    if (item.id === id) {
-      if (item.source.type !== 'local' || ![entry, dirname(entry)].includes(item.source.path)) return;
-    } else if (item.source.type !== 'builtin') return;
-  }
-  if (seen.has(id) && seen.has('opencode.tool.shell')) return JSON.stringify(data);
 }
 
 function eligible(event) {
@@ -167,6 +153,8 @@ function candidates(messages, start) {
 
 export default { id, setup: async api => {
   const root = api.options?.root;
+  const { trustManifest, trustManifestSha256 } = api.options ?? {};
+  const identities = () => inventory(api, root, id, entry, trustManifest, trustManifestSha256);
   if (typeof root !== 'string' || !isAbsolute(root) || api.app?.version !== '2.2.5') return;
   try {
     if (await realpath(root) !== root || await realpath(entry) !== entry) return;
@@ -180,7 +168,7 @@ export default { id, setup: async api => {
       if (start < 0 || !validID(messages[start].id)) return;
       const edits = candidates(messages, start);
       if (!edits.length) return;
-      const trusted = await inventory(api, root);
+      const trusted = await identities();
       if (!trusted) return;
       const session = await api.session.get({ sessionID });
       if (session.id !== sessionID || session.location?.directory !== root || session.agent !== agent
@@ -188,7 +176,7 @@ export default { id, setup: async api => {
           || session.model !== undefined && !pinned(session.model)) return;
       const raw = await api.session.context({ sessionID });
       if (!Array.isArray(raw) || raw.length > 512) return;
-      if (await inventory(api, root) !== trusted || !eligible(event) || sessionID !== event.sessionID) return;
+      if (await identities() !== trusted || !eligible(event) || sessionID !== event.sessionID) return;
       const after = snapshot(event.messages);
       if (before.length !== after.length || before.some((value, i) => !Object.is(value, after[i]))) return;
       snapshot(raw);

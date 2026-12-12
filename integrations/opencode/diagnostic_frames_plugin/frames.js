@@ -3,26 +3,56 @@
 const MAX_BYTES = 51200, MAX_LINES = 2000, MAX_REFERENCES = 128;
 const PREFIX = '[[same as lines ';
 const marker = /^\[\[same as lines ([1-9]\d{0,3})-([1-9]\d{0,3}) of this output\]\]$/;
-const node = '[A-Za-z0-9_./-]+\\.py(?:::[A-Za-z0-9_]+)+(?:\\[[A-Za-z0-9_.-]+\\])?';
-const failure = new RegExp('^FAILED (' + node + ')(?: - .+)?$');
+const failure = /^FAILED ([\w./-]+\.py)((?:::\w+)+(?:\[[\w.-]+\])?)(?: - (?:assert \S.*|AssertionError(?:: .+)?))?$/;
+const target = /^(?:\.\/)?[A-Za-z0-9_][\w.-]*(?:\/[\w-][\w.-]*)*\/?$/;
+const nodeTarget = /^(?:\.\/)?[A-Za-z0-9_][\w.-]*(?:\/[\w-][\w.-]*)*\.py(?:::\w+)+(?:\[[\w.-]+\])?$/;
+
+// Only recognize words combined by pytest's lower-case boolean operators.
+// No shell expansion, escaping, concatenated quotes or marker calls.
+function selection(value) {
+  const token = /([\w][\w.:-]*|[()]) */y;
+  let operand = true, depth = 0;
+  while (token.lastIndex < value.length) {
+    const word = token.exec(value)?.[1];
+    if (!word) return false;
+    if (word === 'and' || word === 'or') {
+      if (operand) return false;
+      operand = true;
+    } else if (word === ')') {
+      if (operand || !depth) return false;
+      depth--;
+    } else {
+      if (!operand) return false;
+      if (word === '(') {
+        if (++depth > 16) return false;
+      } else if (word !== 'not') operand = false;
+    }
+  }
+  return !operand && !depth;
+}
 
 function pytest(command) {
   if (typeof command !== 'string' || command.length > 1024) return false;
-  const match = /^(?:python3?(?: -B)? -m )?pytest (.+)$/.exec(command);
+  const match = /^(?:python3?(?: -B)? -m )?pytest +(.+\S|\S)$/.exec(command);
   if (!match) return false;
-  let quiet = false;
+  const args = match[1], argument = /(?:'([^']+)'|"([^"]+)"|([^ '"]+))(?: +|$)/y;
   const seen = new Set();
-  const args = match[1].split(' ');
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    if (seen.has(arg)) return false;
+  while (argument.lastIndex < args.length) {
+    const part = argument.exec(args);
+    if (!part) return false;
+    const arg = part[1] ?? part[2] ?? part[3];
+    if (target.test(arg) || nodeTarget.test(arg) && (part[3] === undefined || !arg.includes('['))) continue;
+    if (part[3] === undefined || seen.has(arg)) return false;
     seen.add(arg);
-    if (arg === '-q') quiet = true;
-    else if (arg === '-p' && args[i + 1] === 'no:cacheprovider') i++;
-    else if (!['--color=no', '--tb=long'].includes(arg)
-        && !/^(?:\.\/)?[A-Za-z0-9_][A-Za-z0-9_.\/-]*(?:::[A-Za-z0-9_]+)*$/.test(arg)) return false;
+    if (arg === '-k' || arg === '-m') {
+      const filter = argument.exec(args);
+      if (!filter || (filter[3] !== undefined && !/^\w[\w.:-]*$/.test(filter[3]))
+          || !selection(filter[1] ?? filter[2] ?? filter[3])) return false;
+    } else if (arg === '-p') {
+      if (argument.exec(args)?.[3] !== 'no:cacheprovider') return false;
+    } else if (!['-q', '--color=no', '--tb=long', '--no-header', '--disable-warnings'].includes(arg)) return false;
   }
-  return quiet;
+  return seen.has('-q');
 }
 
 function linesOf(text) {
@@ -82,7 +112,7 @@ function frame(lines, offset) {
   if (!match || assertion !== !!match[3]) return;
   // Include BOTH boundaries in identity even though they remain visible.
   const key = JSON.stringify([location, focus, lines.slice(start, end)]);
-  return { start, end, key, assertion, next: i };
+  return { start, end, key, assertion, file: match[1], next: i };
 }
 
 function replacements(lines) {
@@ -92,15 +122,15 @@ function replacements(lines) {
   const failed = progress[1].split('F').length - 1;
   if (failed < 2 || failed > 64) return;
   const passed = progress[1].length - failed;
-  const sources = new Map(), edits = [], titles = [];
+  const sources = new Map(), edits = [], titles = new Map();
   for (let n = 0; n < failed; n++) {
-    const title = /^_{3,} ([\w.]+(?:\[[\w.-]+\])?) _{3,}$/.exec(lines[i++]);
-    if (!title || titles.includes(title[1]) || lines[i++] !== '') return;
-    titles.push(title[1]);
+    const title = /^_{3,} (\w+(?:\.\w+)*(?:\[[\w.-]+\])?) _{3,}$/.exec(lines[i++]);
+    if (!title || titles.has(title[1]) || lines[i++] !== '') return;
     for (let depth = 0; ; depth++) {
       if (depth >= 32) return;
       const item = frame(lines, i);
       if (!item) return;
+      if (!depth) titles.set(title[1], item.file);
       i = item.next;
       if (!n) {
         if (sources.has(item.key)) return;
@@ -118,13 +148,13 @@ function replacements(lines) {
     }
   }
   if (!/^={3,} short test summary info ={3,}$/.test(lines[i++])) return;
-  for (const title of titles) {
+  for (const [title, file] of titles) {
     const match = failure.exec(lines[i++]);
-    if (!match || match[1].split('::').slice(1).join('.') !== title) return;
+    if (!match || match[1] !== file || match[2].slice(2).split('::').join('.') !== title) return;
   }
   const totals = failed + ' failed' + (passed ? ', ' + passed + ' passed' : '');
-  if (i !== lines.length - 1 || !lines[i].startsWith(totals + ' in ')
-      || !/^\d+\.\d+s$/.test(lines[i].slice(totals.length + 4))) return;
+  if (i !== lines.length - 1 || !lines[i].startsWith(totals)
+      || !/^(?:, [1-9]\d{0,8} deselected)? in \d+\.\d+s$/.test(lines[i].slice(totals.length))) return;
   return edits;
 }
 

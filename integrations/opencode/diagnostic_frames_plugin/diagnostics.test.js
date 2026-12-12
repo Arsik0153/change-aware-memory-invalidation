@@ -1,5 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { link, mkdir, mkdtemp, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compact, decode } from './frames.js';
 import plugin from './plugin.js';
@@ -59,10 +63,61 @@ test('different source, highlighted line and location are never partially copied
 });
 
 test('single frame reports and command spellings with explicit quiet mode', () => {
-  const input = text.replace(/value = \d+\n\n    def test_render[^]*?_ _ _.*\n/g, '');
+  const input = text.replace(/value = \d+\n\n    def test_render[^]*?_ _ _.*\n/g, '')
+    .replaceAll(path, 'tests/test_format.py:24: AssertionError');
   for (const cmd of ['pytest -q', 'python3 -B -m pytest tests -q --color=no', 'python -B -m pytest -q -p no:cacheprovider', command]) {
     assert.equal(decode(compact(cmd, input)), input);
   }
+});
+
+const filtered = text.replace('1 passed in', '1 passed, 37 deselected in');
+const selected = "python3 -B -m pytest -q tests/test_format.py -k 'render and (plain or not html)' -m \"not slow\"";
+
+test('filtered runs with repeated targets preserve every unique line and the full UTF-8 summary', () => {
+  const allFailed = filtered.replace('.FFFFF', 'FFFFF').replace('1 passed, ', '');
+  for (const cmd of [
+    selected, 'pytest -k render -q tests/test_format.py tests/test_other.py',
+    'pytest -q  -m unit --no-header --disable-warnings tests tests',
+    'pytest -q ./tests/test_format.py::test_render ./tests/test_format.py::test_render -k "not (html or xml)"',
+    "pytest -q 'tests/test_format.py::test_render[1]' tests/test_format.py::test_render -m 'unit or integration'",
+  ]) {
+    for (const input of [text, filtered, allFailed]) {
+      const copy = compact(cmd, input);
+      assert.ok(copy?.includes('[[same as lines '), cmd);
+      assert.deepEqual(Buffer.from(decode(copy)), Buffer.from(input));
+      const boundary = input.indexOf('____________________________ test_render[2]');
+      assert.ok(copy.startsWith(input.slice(0, boundary)));
+      assert.ok(copy.endsWith(input.slice(input.indexOf('======================= short'))));
+      for (const line of input.split('\n')) assert.ok(copy.split('\n').includes(line));
+    }
+  }
+});
+
+test('no shell syntax, ambiguous selectors, capture switches or unrecognized options', () => {
+  for (const arg of [
+    '-k', '-m -q', '-k ""', "-k 'x", '-k "x"y', '-k "x""y"', '-k "x or"', '-k "x y"',
+    '-m "(a and b"', '-m "()"', '-k "a) or b"', '-k "not"', '-k "x + y"', '-m "foo(key=1)"',
+    '-k "foo && bar"', '-k "foo; bar"', '-k "foo | bar"', "-m 'x > out'", '-k "$name"', '-m "$(date)"',
+    "-k 'a`date`'", '-k "a\\b"', '-k x\\ y', '-k "x\ny"', '-m fast -m other', '-k x -k y',
+    '-k x || true', '-k x &', '-k x 2>&1', '-k x # more', '-k x --capture=no', '-s', '--unknown',
+    'tests/test_format.py::test_render[1]', 'tests/*.py', 'PYTEST_ADDOPTS=-x', 'tests/a.py;echo',
+  ]) assert.equal(compact('pytest -q ' + arg, filtered), undefined, arg);
+  assert.equal(compact('ENV=value ' + selected, filtered), undefined);
+});
+
+test('complete filtered reports require consistent file, node, order, progress and totals', () => {
+  for (const input of [
+    filtered.replace('FAILED tests/', 'FAILED other/'),
+    filtered.replace('FAILED tests/test_format.py::test_render[1]', 'FAILED tests/test_format.py::test_other[1]'),
+    filtered.replace('test_render[1] -', 'test_render[2] -'),
+    filtered.replace('AssertionError: mismatch', 'RuntimeError: unexpected'),
+    filtered.replace('5 failed', '6 failed'), filtered.replace('1 passed, ', ''),
+    filtered.replace('37 deselected', '0 deselected'), filtered.replace('37 deselected', '37 skipped'),
+    filtered.replace('37 deselected', '37 deselected, 2 deselected'), filtered.replace('37 deselected', 'deselected'),
+    filtered.replace('37 deselected', '1 warning, 37 deselected'), filtered.replace('0.04s', '0.04s extra'),
+    filtered.replace(path, path + '\n----------------------- Captured stdout call -----------------------\nlog'),
+    filtered.replace('value = 2', 'Captured stderr call'), filtered.replace('100%', '99%'),
+  ]) assert.equal(compact(selected, input), undefined);
 });
 
 test('ordinary progress dots and no blank line after progress keep correct reference offsets', () => {
