@@ -224,6 +224,14 @@ fn fast_catalog_has_one_small_schema_and_mutation_cannot_bypass_it() {
         .unwrap();
     assert_eq!(
         properties.keys().map(String::as_str).collect::<Vec<_>>(),
-        ["cursor", "files", "max_bytes", "names", "paths", "queries"]
+        [
+            "cursor",
+            "files",
+            "intent",
+            "max_bytes",
+            "names",
+            "paths",
+            "queries"
+        ]
     );
 }

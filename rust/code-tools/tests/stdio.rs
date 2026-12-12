@@ -379,6 +379,7 @@ fn stdio_fast_has_one_schema_combines_selectors_and_rejects_mutation() {
         json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code_apply","arguments":{"files":[{"path":"api.py","expected_sha256":format!("{:x}",Sha256::digest(python_source.as_bytes())),"replacements":[{"old":"PYTHON","new":"MUTATED"}]}]}}}),
         json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"code_get","arguments":{"queries":["work"],"max_bytes":4096}}}),
         json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"code_get","arguments":{"paths":["."]}}}),
+        json!({"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"code_get","arguments":{"intent":"work python","paths":["api.py"]}}}),
     ];
     let mut stdin = child.stdin.take().unwrap();
     for message in messages {
@@ -392,7 +393,7 @@ fn stdio_fast_has_one_schema_combines_selectors_and_rejects_mutation() {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect();
-    assert_eq!(rows.len(), 6);
+    assert_eq!(rows.len(), 7);
     let tools = rows[1]["result"]["tools"].as_array().unwrap();
     assert_eq!(tools.len(), 1);
     assert_eq!(tools[0]["name"], "code_get");
@@ -412,6 +413,12 @@ fn stdio_fast_has_one_schema_combines_selectors_and_rejects_mutation() {
     assert_eq!(rows[5]["result"]["isError"], false);
     assert!(listing.contains("path=\"api.py\"") && listing.contains("\"source_read\":false"));
     assert!(!listing.contains("sha256=") && !listing.contains("body_bytes="));
+    let intent = rows[6]["result"]["content"][0]["text"].as_str().unwrap();
+    assert_eq!(rows[6]["result"]["isError"], false, "{}", rows[6]);
+    assert!(
+        intent.contains("return 'PYTHON'") && intent.contains("\"ranking\":\"lexical\""),
+        "{intent}"
+    );
     assert!(fs::read_to_string(d.path().join("api.py"))
         .unwrap()
         .contains("PYTHON"));

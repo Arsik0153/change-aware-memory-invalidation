@@ -18,12 +18,15 @@ const CONTEXT_LINES: usize = 2;
 const RULE: &str = "fast-get/2-declarations";
 #[path = "fast_declarations.rs"]
 mod declarations;
+#[path = "fast_intent.rs"]
+mod intent;
 fn budget() -> usize {
     16000
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Args {
+    intent: Option<String>,
     #[serde(default)]
     names: Vec<String>,
     #[serde(default)]
@@ -427,7 +430,12 @@ pub(crate) fn run_with_limits(
     if !(512..=131072).contains(&a.max_bytes) {
         return Err("max_bytes must be 512..131072".into());
     }
-    if a.names.is_empty() && a.queries.is_empty() && a.files.is_empty() && a.paths.is_empty() {
+    if a.intent.is_none()
+        && a.names.is_empty()
+        && a.queries.is_empty()
+        && a.files.is_empty()
+        && a.paths.is_empty()
+    {
         return Err("provide names, queries or files".into());
     }
     if a.names.len() > 8 || a.queries.len() > 8 || a.files.len() > 32 {
@@ -452,6 +460,24 @@ pub(crate) fn run_with_limits(
         workspace.check_search_path(path)?;
     }
     workspace.check_root()?;
+    if let Some(description) = &a.intent {
+        if !a.names.is_empty() || !a.queries.is_empty() || !a.files.is_empty() {
+            return Err("intent is exclusive with names, queries and files".into());
+        }
+        if description.trim().is_empty() || description.chars().count() > 4096 {
+            return Err("intent must contain 1..4096 Unicode characters".into());
+        }
+        return intent::run(
+            workspace,
+            description,
+            &paths,
+            a.max_bytes,
+            a.cursor.as_deref(),
+            &key_args,
+            read_limit,
+            scan_limit,
+        );
+    }
     if a.names.is_empty() && a.queries.is_empty() && a.files.is_empty() {
         return listing(
             workspace,

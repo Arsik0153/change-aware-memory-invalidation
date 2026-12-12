@@ -117,6 +117,61 @@ prevent listing. Empty scopes produce an explicit empty-listing record. Bare `{}
 remains invalid. Scopes accept directories or files, not globs; listing excludes
 ignored/hidden paths and symlinks even when a scope names one explicitly.
 
+An explicit `intent` description provides a separate acquisition route:
+
+```json
+{"intent":"where pending connection records are expired and tested","paths":["src","tests"],"max_bytes":16000}
+```
+
+`intent` accepts 1–4096 Unicode characters and is exclusive with nonempty
+`names`, `queries` and `files`; `paths`, `max_bytes` and `cursor` remain available.
+It ranks lexical candidates from the current workspace using identifier/camel
+pieces, modest inflection variants, Unicode character features and per-workspace
+term frequencies. Frequent low-signal terms are suppressed; tiny identifiers can
+still match when discriminative. No synonym dictionary, translation, model,
+external index or semantic relevance oracle is involved. A single candidate is
+not proof that other implementations do not exist. Paths mentioned in prose
+are ranking text, never authority to access a path; use `paths` for real scopes.
+
+The first pass reads at most 64 MiB from ignored-aware discovery. At most eight
+ranked files are reread within a separate 16 MiB allowance; Python AST candidates
+use the existing parser limits, at most 8192 considered definitions and 8192
+matching physical lines per file. At most eight candidates survive, with lexical
+scores below one quarter of the strongest candidate and overlapping alternatives
+excluded explicitly. Query features cap at 128; words exceeding 128 characters
+and excess features have an omission count. These are selection bounds, not a
+semantic search guarantee. Empty/no-shared-feature and common-only inputs return
+explicit no-match/ambiguous records rather than guessed source.
+
+Complete supported definitions receive a shared `min(8192,max_bytes/2)` source
+allowance. Oversize, unsupported or unparseable candidates return exact bounded
+line windows with truthful fallback labels; source that cannot fit one page is
+explicitly omitted. Original intent text is not echoed. Compact candidate labels
+reuse the ordinary page-local path/SHA table, physical ranges and completeness
+headers. Up to three complete Python seeds may add bounded static callers,
+local dependencies and test anchors only after primary evidence is collected,
+using remaining source/scan resources and `min(2048,max_bytes/6)` relation bytes.
+No exhaustive callers/tests or semantic closure is claimed. Narrow scope, use
+literal/name selectors or native shell when lexical candidates are insufficient.
+
+Candidate rereads and admitted reference modules share the 16 MiB source
+allowance; emitted source also remains bounded independently. Reference discovery
+consumes the remaining 64 MiB scan allowance, and revalidation rereads observed
+sources, so 16 MiB is not a bound on total physical I/O. References cannot consume
+the source allowance before primary acquisition.
+
+`get.intent` reports lexical ambiguity, candidate count, scan and selection
+completeness, fallback/cap counts and optional nonexhaustive relation coverage.
+Zero candidates after an incomplete scan/selection or without searchable features
+are `status=unresolved`; `no_match` requires a completed eligible lexical scan.
+Skipped binary, non-UTF-8 and oversized files make coverage incomplete; source
+byte/metadata observations for those exclusions participate in cursor freshness.
+Continuation binds arguments, discovered filenames, all ranking observations,
+selection order and exact evidence, including negative matches. A change requires
+restart. Revalidation rereads observed bounded sources; oversized files use
+descriptor metadata observations. Pagination covers collected evidence only;
+unscanned/unselected sources require a new narrowed call.
+
 Otherwise, at least one of `names`, `queries` or `files` must be nonempty.
 `names` retains static Python definition/export resolution. `queries` searches
 case-sensitive single-line literals in any UTF-8 language and preserves merged

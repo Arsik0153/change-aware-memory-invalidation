@@ -31,8 +31,9 @@ fn catalog(profile: Profile) -> Value {
     let cursor = json!({"type":"string","description":"Exact continuation returned by prior call; repeat other arguments unchanged. Stale source requires restart."});
     if profile == Profile::Fast {
         return json!({"tools":[tool_schema("code_get",
-            "Get source: queries are literal in any language; matching Python declaration names expand when bounded, with references. Other hits stay literal windows. names resolves Python exports; files reads ranges/raw. paths alone lists files. Combine selectors; continue unchanged args with cursor. Missing/partial evidence is explicit. Native shell/edit/patch handle other work.",
+            "Get source: intent ranks lexical candidates for a description, exclusive with names/queries/files. queries are literal in any language; matching Python declaration names expand when bounded, with references. names resolves Python exports; files reads ranges/raw. paths alone lists files. Continue unchanged args with cursor. Partial evidence is explicit; native shell/edit/patch handle other work.",
             json!({
+                "intent":{"type":"string","minLength":1,"maxLength":4096},
                 "names":{"type":"array","maxItems":8,"items":{"type":"string"}},
                 "queries":{"type":"array","maxItems":8,"items":{"type":"string"}},
                 "files":{"type":"array","maxItems":32,"items":{"type":"object","properties":{
@@ -385,6 +386,9 @@ mod fast_tests;
 
 #[cfg(test)]
 mod fast_v3_tests;
+
+#[cfg(test)]
+mod fast_v4_tests;
 
 #[cfg(test)]
 mod retention_tests;

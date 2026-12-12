@@ -158,17 +158,29 @@ impl Workspace {
     }
     /// Only descriptor-relative ENOENT is recoverable; all security and content checks stay fatal.
     pub fn read_optional(&self, path: &str) -> Result<Option<Source>> {
-        self.read_optional_inner(path, None)
+        self.read_optional_inner(path, None, None)
     }
     /// Charge regular-file bytes before reading, including invalid UTF-8/binary bodies.
     pub fn read_budgeted(&self, path: &str, remaining: &mut usize) -> Result<Source> {
-        self.read_optional_inner(path, Some(remaining))?
+        self.read_optional_inner(path, Some(remaining), None)?
+            .ok_or_else(|| format!("{path}: No such file or directory"))
+    }
+    /// Also fingerprint excluded content for bounded discovery. Existing read errors are unchanged.
+    pub(crate) fn read_observed(
+        &self,
+        path: &str,
+        budget: Option<&mut usize>,
+        fingerprint: &mut Option<String>,
+    ) -> Result<Source> {
+        *fingerprint = None;
+        self.read_optional_inner(path, budget, Some(fingerprint))?
             .ok_or_else(|| format!("{path}: No such file or directory"))
     }
     fn read_optional_inner(
         &self,
         path: &str,
         budget: Option<&mut usize>,
+        mut fingerprint: Option<&mut Option<String>>,
     ) -> Result<Option<Source>> {
         let Some((dir, name)) = self.optional_parent(path)? else {
             return Ok(None);
@@ -179,6 +191,19 @@ impl Workspace {
             return Ok(None);
         };
         let before = io(file.metadata())?;
+        if let Some(out) = fingerprint.as_deref_mut() {
+            *out = Some(format!(
+                "metadata:{}:{}:{}:{}:{}:{}:{}:{}",
+                before.dev(),
+                before.ino(),
+                before.mode(),
+                before.len(),
+                before.mtime(),
+                before.mtime_nsec(),
+                before.ctime(),
+                before.ctime_nsec()
+            ));
+        }
         if !before.is_file() || before.len() > MAX_FILE {
             return Err(format!("{path}: requires regular file <= {MAX_FILE} bytes"));
         }
@@ -217,6 +242,9 @@ impl Workspace {
             return Err(format!("{path}: replaced during read; retry"));
         }
         let hash = digest(&bytes);
+        if let Some(out) = fingerprint {
+            *out = Some(format!("content:{hash}"));
+        }
         let text = String::from_utf8(bytes).map_err(|_| format!("{path}: not UTF-8"))?;
         if text.contains('\0') {
             return Err(format!("{path}: binary NUL content"));
