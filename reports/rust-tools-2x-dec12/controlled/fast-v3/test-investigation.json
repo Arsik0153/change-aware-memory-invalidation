@@ -1,0 +1,63 @@
+{
+  "schema": "cami-v3-test-investigation/1",
+  "recorded_utc": "2026-12-12T13:29:46.966721+00:00",
+  "scope": "Only authored local Rust/stdin fixtures; no model, Docker, case or outcome access",
+  "production_parser_timeout_micros": 250000,
+  "thresholds_changed": false,
+  "original_assertion_preserved": true,
+  "events": [
+    {
+      "order": 1,
+      "phase": "full_suite_before_diagnostic",
+      "unit_passed": 84,
+      "stdio_passed": 4,
+      "stdio_failed": 1,
+      "failure": "stdio_python_definition_view_returns_body_and_defers_usage_matches",
+      "assertion": "read result text contains complete authored definition",
+      "location": "tests/stdio.rs:136",
+      "build_seconds": 7.24,
+      "unit_seconds": 2.17,
+      "stdio_seconds": 0.48,
+      "failed_response_captured": false
+    },
+    {
+      "order": 2,
+      "phase": "isolated_same_test_before_diagnostic",
+      "passed": false,
+      "cached_build_seconds": 0.09,
+      "test_seconds": 0.42,
+      "failed_response_captured": false
+    },
+    {
+      "order": 3,
+      "phase": "authored_manual_read_only_wire",
+      "exact_definition_present": true,
+      "command_wall_seconds": 0.05758
+    },
+    {
+      "order": 4,
+      "phase": "authored_manual_find_then_read_wire",
+      "exact_definition_present_in_both": true,
+      "command_wall_seconds": 0.1803
+    },
+    {
+      "order": 5,
+      "phase": "isolated_same_test_with_assertion_diagnostic",
+      "passed": true,
+      "test_seconds": 0.28,
+      "test_change": "Print full authored wire result only if original assertion fails"
+    },
+    {
+      "order": 6,
+      "phase": "final_full_suite_with_diagnostics_and_v3_wire_checks",
+      "unit_passed": 85,
+      "stdio_passed": 5,
+      "failed": 0,
+      "build_seconds": 6.4,
+      "unit_seconds": 2.3,
+      "stdio_seconds": 0.35,
+      "forced_parser_timeout_fallback_test": "passed"
+    }
+  ],
+  "diagnosis": "Unresolved intermittent process-test failure. Parser timeout/cold-load/environment pressure are hypotheses, not established causes, because failed response bodies were not captured before the diagnostic was added. No assertion removed or production limit relaxed. Later passing checks must not erase this history. A test-only one-microsecond parser verifies visible parser_time_limit fallback separately."
+}
