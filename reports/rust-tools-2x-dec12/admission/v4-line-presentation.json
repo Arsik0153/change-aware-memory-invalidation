@@ -1,0 +1,13 @@
+{
+  "schema": "cami-v4-prospective-line-presentation/1",
+  "plan_sha256": "2d892f317dc63e07282b20dfbb68b9e88ea13af5824e43f9b3ec1632ead6c233",
+  "required_evidence_sha256": "49019f88ed71c021cd475f380e832114a118ccc2f1574c64417ad2a0d253a5e7",
+  "status": "Declared before observing any V4 response; applies identically to every arm and route.",
+  "strict_byte_metric": "Retain the original mandatory exact-byte coverage metric unchanged. Credit only exact original source bytes with correct path and physical ranges; missing or unobservable original line endings remain explicitly unproven bytes. Never silently reconstruct or credit unknown original byte endings from the oracle.",
+  "additional_normalized_exact_lines_metric": "Independently compare every mandatory original physical line to returned content for that exact path and line number. Remove only conventional native Read line-number/presentation prefixes using its known format, and remove one physical LF or CRLF terminator per line from both sides. Every other character must remain identical: no trimming spaces/tabs, Unicode normalization, wrapping, ellipsis, reordering or content reconstruction. A missing final terminator is irrelevant only to this additional metric.",
+  "coverage": "All mandatory physical lines must be present in correctly attributed contiguous intervals, or a verified union of such intervals. Missing/truncated/omitted lines, wrong paths, false completeness and incorrect content still fail. Report required and delivered line counts and strict-byte gaps separately.",
+  "interpretation": "A normalized exact-lines pass with an unproven byte-ending gap is correct source content in a conventional line presentation, not a semantic error. Report it separately from byte-perfect acquisition. Neither metric alone establishes full behavior quality; unchanged task semantic checks and protected tests remain required.",
+  "competitive_control": "Ordinary native Read may use its normal presentation. The already permitted generic literal shell/AST control remains available for byte-perfect output; charge its complete command, output, paging and recovery costs. Apply both metrics to native, frozen V3 and V4, without selecting a metric by outcome.",
+  "no_results_used": true,
+  "launch_authorized": false
+}
