@@ -1,0 +1,41 @@
+{
+  "schema": "cami-dec12-run-authorization/1",
+  "authorized_at": "2026-12-12T12:39:46.346000+00:00",
+  "authorized_by": "Coordinating parent /root explicit START AUTHORIZED NOW instruction",
+  "protocol_sha256": "23905874f8c5931afe857d5a77e1c3dced768fce40a7ffcf4ca13eecb51bea83",
+  "protocol_git_commit": "c526a92",
+  "execution_root": "/root/apps/change-aware-memory-invalidation/runs/dec12-live-fast-execution",
+  "authorized_model_sessions": 4,
+  "schedule": [
+    {
+      "id": "01-realdev-click-color-route-v1-native",
+      "arm": "native",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1
+    },
+    {
+      "id": "01-realdev-click-color-route-v1-rust",
+      "arm": "rust",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-rust",
+      "arm": "rust",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "repetition": 1
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-native",
+      "arm": "native",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "repetition": 1
+    }
+  ],
+  "constraints": [
+    "Exact frozen limits; sequential sessions only; no replacements/retries/extra paid starts",
+    "No concurrent builds or other new Docker jobs",
+    "Stop and preserve every outcome on operational/usage/inventory failure"
+  ],
+  "frozen_paid_execution_authorized_false_explanation": "The immutable protocol records the unapproved freeze state; this later separate receipt authorizes only the four scheduled sessions."
+}

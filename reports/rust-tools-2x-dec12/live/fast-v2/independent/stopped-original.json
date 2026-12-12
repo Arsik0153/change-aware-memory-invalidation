@@ -1,0 +1,212 @@
+{
+  "schema": "cami-dec12-independent-original-stop/1",
+  "audit_script_sha256": "f469f14a42b417886f7e0d304411e9aac7a96446da3e964323c49a7b28d68030",
+  "protocol_sha256": "23905874f8c5931afe857d5a77e1c3dced768fce40a7ffcf4ca13eecb51bea83",
+  "all_pinned_assets_and_fixtures_unchanged": true,
+  "run": "runs/dec12-live-fast-execution",
+  "attempts": [
+    {
+      "id": "01-realdev-click-color-route-v1-native",
+      "arm": "native",
+      "task_id": "realdev-click-color-route-v1",
+      "status": "setup_failed_before_worker",
+      "operational": false,
+      "quality": null,
+      "original_wrapper_quality": false,
+      "normalized_usage": null,
+      "scheduled_model_sessions_started": 0,
+      "model_rounds": 0,
+      "tool_union_seconds": 0,
+      "full_seconds": 6.665817262604833,
+      "phases": {
+        "source_copy_and_git_seconds": 0.10597394686192274,
+        "container_launch_seconds": 0.23182399664074183,
+        "credential_transfer_seconds": 6.223626735620201,
+        "container_cleanup_seconds": 0.02234311867505312
+      },
+      "credential_transfer": {
+        "status": "failed",
+        "export_returncode": 1,
+        "import_returncode": 137,
+        "import_stdout_bytes": 0,
+        "import_stderr_bytes": 0,
+        "wall_seconds": 6.223626735620201,
+        "credential_body_saved": false,
+        "credential_body_decoded": false
+      },
+      "production_source_changes": 0,
+      "test_or_configuration_changes": 0,
+      "container_cleanup_receipt_passed": true,
+      "private_state_removed": true,
+      "first_edit": null,
+      "shell_calls": 0,
+      "model_comparison_available": false
+    },
+    {
+      "id": "01-realdev-click-color-route-v1-rust",
+      "arm": "rust",
+      "task_id": "realdev-click-color-route-v1",
+      "status": "not_started",
+      "quality": null,
+      "normalized_usage": null,
+      "full_seconds": null,
+      "model_rounds": null,
+      "tool_union_seconds": null
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-rust",
+      "arm": "rust",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "status": "not_started",
+      "quality": null,
+      "normalized_usage": null,
+      "full_seconds": null,
+      "model_rounds": null,
+      "tool_union_seconds": null
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-native",
+      "arm": "native",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "status": "not_started",
+      "quality": null,
+      "normalized_usage": null,
+      "full_seconds": null,
+      "model_rounds": null,
+      "tool_union_seconds": null
+    }
+  ],
+  "schedule": {
+    "planned": 4,
+    "setup_attempted": 1,
+    "worker_started": 0,
+    "not_started": 3,
+    "coding_model_requests_started_by_runner": 0
+  },
+  "invocation_seconds": 8.420095480047166,
+  "attempt_full_seconds": 6.665817262604833,
+  "normalized_provider_usage": null,
+  "tool_attributable_provider_tokens": null,
+  "paired_time_or_token_ratio": null,
+  "quality_comparison": null,
+  "resources": {
+    "samples": 7,
+    "minimum_available_MiB": 1428.59765625,
+    "minimum_free_disk_GiB": 21.295150756835938,
+    "maximum_retained_evidence_MiB": 6.303712844848633,
+    "swap_free_change_MiB": 104.1328125,
+    "swap_io_last_five_MiB_per_second": [
+      23.889146146644006,
+      18.638774924081012,
+      31.668534203422876,
+      30.655306163395814,
+      54.40953675332337
+    ],
+    "frozen_sustained_total_swap_guard_satisfied": true,
+    "ordinary_memory_disk_evidence_floors_satisfied": true,
+    "swap_direction_and_PSI_recorded": false
+  },
+  "network_cleanup_receipt_passed": true,
+  "instruction_and_permissions_audit": {
+    "tasks": [
+      {
+        "task": "realdev-click-color-route-v1",
+        "repository": "click",
+        "nested_or_root_agent_rule_files": [],
+        "ordinary_contribution_guides": [
+          "CONTRIBUTING.rst"
+        ]
+      },
+      {
+        "task": "realdev-requests-proxy-isolation-v1",
+        "repository": "requests",
+        "nested_or_root_agent_rule_files": [],
+        "ordinary_contribution_guides": [
+          ".github/CONTRIBUTING.md",
+          "docs/dev/contributing.rst"
+        ]
+      }
+    ],
+    "frozen_permissions_identical": true,
+    "frozen_permissions": [
+      {
+        "action": "*",
+        "resource": "*",
+        "effect": "allow"
+      },
+      {
+        "action": "external_directory",
+        "resource": "*",
+        "effect": "deny"
+      }
+    ],
+    "scope": "Filename inventory and explicit frozen permissions, not universal equivalence of native read instruction loading or permission hooks.",
+    "interpretation": "Neither selected fixture contains AGENTS.md/CLAUDE.md/CONTEXT.md or other detected agent rule files; nested-instruction acquisition divergence is inapplicable here. Ordinary CONTRIBUTING guides remain in both identical fixtures and are available through explicit reads. No selective in-workspace read deny is configured; Rust enforces the workspace root independently. Broader native instruction-loading/permission-hook equivalence remains unproved. No worker tool permission was exercised in this stopped series."
+  },
+  "failure_interpretation": {
+    "observed_stage": "Credential pipe before worker launch; original transfer exporter failed1 and importer exited137.",
+    "resource_guard": "Frozen total swap IO condition is satisfied despite high available RAM and growing SwapFree. Consistent with a guard stop; not proof of thrashing or OOM.",
+    "causality_limit": "No separate swap-in/out, PSI, child exit timestamps or OOM evidence. Export also failed; guard cannot be declared the sole cause.",
+    "stop_receipt_limit": "Outer RuntimeError overwrote the first resource STOPPED reason; original monitor samples are retained and independently recomputed."
+  },
+  "recommendation": "Repair and admit credential/resource plumbing before product optimization; no model efficacy evidence exists from this series.",
+  "receipts": [
+    {
+      "path": "runs/dec12-live-fast-execution/01-realdev-click-color-route-v1-native/result.json",
+      "sha256": "d3e652b348dbc34f2cf154f8e184274dd3ebca58f78ae9ab0d5a8fc30c1bee53"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/01-realdev-click-color-route-v1-native/timing.json",
+      "sha256": "81f7c2218ae179a7fd847b95663d7159f14dd0597f76cf05a5bcf7c53bbb7d78"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/01-realdev-click-color-route-v1-native/start.json",
+      "sha256": "39029ea17d0f76ccc08950f602542b3e1b1309ac5797da5195612e03a185e1cb"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/01-realdev-click-color-route-v1-native/credential-transfer.json",
+      "sha256": "51360e6a506c591a04846525fc7f7197f6eb1ef02a448c8764c90c437bbb1d6e"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/01-realdev-click-color-route-v1-native/launch.json",
+      "sha256": "89e88b562318f856324e5e1568f5f220d3ffcf762fc32402ec1b30e3b2c49d83"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/01-realdev-click-color-route-v1-native/container-remove.json",
+      "sha256": "b64607812aba4c49a6e7abb3f0a5a1fe55c87322de296706f6273c1e38d00ff1"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/01-realdev-click-color-route-v1-native/publication.json",
+      "sha256": "7c16902c465710f1f3905a8a3cd4f454880119092f349760264c1635038b482d"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/01-realdev-click-color-route-v1-native/request-inventory-verification.json",
+      "sha256": "b23298f8b71c73097a313ca81e27a85cb2c1f8d2212f26548e98085abfb377e2"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/resource-monitor.json",
+      "sha256": "17e3d18da4bae25adf6b24b45ac98078db11fed822089f3e8a6de2331d264971"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/STOPPED.json",
+      "sha256": "875ed0a56db28ee5553cd8161904a04858ae949a20dcbcd1df89a29ce9dd0a33"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/protocol-binding.json",
+      "sha256": "6afe811ee227737eac06101b831ff913f5afaa4340f59ca33464ae488fe5ba2b"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/invocation-workflow.json",
+      "sha256": "92107907a043455d3d8796fa1fe3c3d0d83315f80c4931af5a72c61167843ff8"
+    },
+    {
+      "path": "runs/dec12-live-fast-execution/network-a033c6804e1642e09748f35610bcbaff/network-cleanup.json",
+      "sha256": "62303f95de7b3ddc086303cf9f98ce2dac13b5c97583917c4324b3fb74e912f3"
+    }
+  ],
+  "limits": [
+    "Observed normalized usage stays null, preserving the original incomplete telemetry; absence of scheduled model invocation does not certify external provider billing.",
+    "Cleanup verified from owned receipts and absent private-state paths; reviewer did not invoke Docker or inspect credentials.",
+    "No model rounds, source retrieval, generated patches or paid tool-work costs exist to compare. Raw source, reasoning, credentials and diagnostic bodies are not published."
+  ]
+}
