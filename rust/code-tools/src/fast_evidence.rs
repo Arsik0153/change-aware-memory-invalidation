@@ -20,7 +20,7 @@ fn spans(blocks: &[&Block]) -> Result<Vec<Span>> {
         .iter()
         .copied()
         .enumerate()
-        .filter(|(_, b)| !b.omitted)
+        .filter(|(_, b)| b.omitted.is_none())
         .collect();
     order.sort_by_key(|(_, b)| (&b.path, &b.hash, b.start, std::cmp::Reverse(b.end)));
     let mut spans: Vec<Span> = Vec::new();
@@ -110,8 +110,8 @@ pub(super) fn render(units: &[&Unit], ids: &BTreeMap<(String, String), String>) 
                 if id == owner {
                     write_body(&mut output, body_id, file, &span.body);
                 }
-            } else if b.omitted {
-                writeln!(output,"B{id} {file} {} bytes={}..{} lines={}..{} complete=false eof=0 file_lines={} body_bytes=0 source_omitted=true reason=budget",
+            } else if let Some(reason) = b.omitted {
+                writeln!(output,"B{id} {file} {} bytes={}..{} lines={}..{} complete=false eof=0 file_lines={} body_bytes=0 source_omitted=true reason={reason}",
                     b.label,b.start,b.end,b.first_line,b.last_line,b.file_lines).unwrap();
             } else {
                 return Err("uncovered source interval".into());

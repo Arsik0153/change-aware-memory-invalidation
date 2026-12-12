@@ -9,6 +9,7 @@ const MAX_PEERS: usize = 8;
 const MAX_DEPTH: usize = 2;
 const SECONDARY_BYTES: usize = 4096;
 pub(super) struct Expansion {
+    pub selected_test: Option<SelectedTest>,
     pub units: Vec<Unit>,
     pub audit: Value,
 }
@@ -163,7 +164,11 @@ fn offer(unit: Unit, units: &mut Vec<Unit>, remaining: &mut usize, audit: &mut A
         crate::evidence::secondary(unit, *remaining)
     };
     if let Some((unit, cost)) = charged {
-        audit.clipped += unit.blocks.iter().filter(|b| b.omitted).count();
+        audit.clipped += unit
+            .blocks
+            .iter()
+            .filter(|b| b.omitted == Some("budget"))
+            .count();
         *remaining -= cost;
         units.push(unit);
         true
@@ -177,6 +182,127 @@ fn is_test(definition: &crate::syntax::Definition) -> bool {
     // Convention evidence, not a claim that a particular runner collects it.
     definition.name.starts_with("test")
 }
+// Keep only bounded relationship facts until we know which caller deserves source.
+struct ReverseLink {
+    from: Target,
+    to: Target,
+    links: Vec<Link>,
+    reference: Reference,
+    kind: &'static str,
+}
+impl ReverseLink {
+    fn unit(&self, session: &Session) -> Unit {
+        let caller = Outcome {
+            targets: vec![self.from.clone()],
+            links: self.links.clone(),
+            ..Default::default()
+        };
+        let status = if self.kind == "test_candidate" {
+            "dynamic_receiver_unresolved"
+        } else {
+            "static_source"
+        };
+        related_unit(
+            session,
+            &self.from,
+            &self.to,
+            &caller,
+            &self.reference,
+            self.kind,
+            status,
+        )
+    }
+}
+
+// Keep each edge, binding and call site self-contained. Even an anchor
+// can be the entire test when its definition fits on one physical line.
+fn omit_paired_body(unit: &mut Unit, test: &crate::evidence::Block) {
+    for block in &mut unit.blocks {
+        if block.start == test.start
+            && block.end == test.end
+            && block.path == test.path
+            && block.hash == test.hash
+            && block.omitted.is_none()
+        {
+            block.source.clear();
+            block.omitted = Some("paired_test");
+        }
+    }
+}
+
+/// Pick the best complete pair before any reverse edge spends the allowance.
+/// A primary definition already paid for its source. Charge only new evidence
+/// in that case, and retain the body in the combined unit on the same page.
+fn select_test(
+    session: &Session,
+    plan: &IntentPlan,
+    leader: &Target,
+    pending: &mut Vec<ReverseLink>,
+    units: &mut Vec<Unit>,
+    remaining: &mut usize,
+    audit: &mut Audit,
+) -> Option<SelectedTest> {
+    let mut ranked = Vec::new();
+    for (i, link) in pending.iter().enumerate() {
+        if link.kind != "test_reference" || link.to != *leader || link.reference.header {
+            continue;
+        }
+        let d = definition(session, &link.from);
+        if d.end_byte - d.start_byte > plan.max_bytes {
+            audit.reason("test_page_budget");
+            continue;
+        }
+        let path = link.from.location.path.as_ref().unwrap();
+        let source = session.modules[path].source.as_ref().unwrap();
+        let score = (plan.score)(d, &source.text[d.start_byte..d.end_byte]);
+        ranked.push((std::cmp::Reverse(score), path.clone(), d.start_line, i));
+    }
+    ranked.sort();
+    for (_, _, _, index) in ranked {
+        if units.len() >= MAX_RELATIONS {
+            break;
+        }
+        let mut unit = pending[index].unit(session);
+        let body = &unit.blocks[0];
+        let primary_index = plan.tests.iter().find_map(|(i, seed)| {
+            (seed.path == body.path
+                && seed.hash == body.hash
+                && seed.start_line + 1 == body.first_line
+                && seed.end_line == body.last_line)
+                .then_some(*i)
+        });
+        // A primary window is also replaced by the full test, but its source
+        // does not qualify for the already-paid definition allowance.
+        let paid = primary_index.is_some_and(|i| plan.primary[i].blocks[0].definition);
+        if primary_index.is_some() {
+            unit.blocks[0].label.push_str(" primary=true");
+        }
+        if !crate::evidence::fits_fast(&[&plan.primary[0], &unit], plan.max_bytes) {
+            audit.reason("test_page_budget");
+            continue;
+        }
+        let paid = paid.then(|| unit.blocks.remove(0));
+        let Some((mut unit, cost)) = crate::evidence::secondary_fast(unit, *remaining)
+            .filter(|(u, _)| u.blocks.iter().all(|b| b.omitted.is_none()))
+        else {
+            audit.reason("test_support_budget");
+            continue;
+        };
+        if let Some(body) = paid {
+            unit.blocks.insert(0, body);
+        }
+        *remaining -= cost;
+        audit.found += 1;
+        units.push(unit);
+        pending.remove(index);
+        return Some(SelectedTest {
+            related_index: units.len() - 1,
+            primary_index,
+        });
+    }
+    None
+}
+
 pub(super) fn expand(
     session: &mut Session,
     outcomes: &[Outcome],
@@ -191,15 +317,16 @@ pub(super) fn expand_bounded(
     names: &[String],
     allowance: usize,
 ) -> Expansion {
-    expand_sources(session, outcomes, names, allowance, false)
+    expand_sources(session, outcomes, names, allowance, None)
 }
 pub(super) fn expand_sources(
     session: &mut Session,
     outcomes: &[Outcome],
     names: &[String],
     allowance: usize,
-    intent: bool,
+    routing: Option<(&IntentPlan, Option<&Target>)>,
 ) -> Expansion {
+    let intent = routing.is_some();
     let seeds: BTreeSet<_> = outcomes
         .iter()
         .flat_map(|o| o.targets.iter().cloned())
@@ -377,9 +504,10 @@ pub(super) fn expand_sources(
             }
         }
     }
+    let mut pending = Vec::<ReverseLink>::new();
     let files: Vec<_> = session.files.iter().cloned().collect();
     'scan: for path in files {
-        if audit.found >= MAX_CANDIDATES {
+        if audit.found + pending.len() >= MAX_CANDIDATES {
             audit.scan_complete = false;
             audit.reason("candidate_budget");
             break;
@@ -449,10 +577,13 @@ pub(super) fn expand_sources(
                 location: location.clone(),
                 index: reference.owner,
             };
-            if targets.contains(&from) {
+            // A shared binding can put a test in the forward traversal before
+            // its direct call is considered. Only reopen static test edges.
+            let targeted = targets.contains(&from);
+            let test = is_test(definition(session, &from));
+            if targeted && !(intent && test) {
                 continue;
             }
-            let test = is_test(definition(session, &from));
             let imported_alias = {
                 let module = session.modules[&location.key()].analysis.as_ref().unwrap();
                 matches!(module.bindings.select(None,&reference.parts[0]),Selection::Known(Binding{kind:Kind::From{name,..},..}) if tokens.contains(name.rsplit('.').next().unwrap_or("")))
@@ -472,31 +603,21 @@ pub(super) fn expand_sources(
                 .ok()
                 .and_then(|o| o.targets.iter().find(|t| targets.contains(*t)))
                 .cloned();
-            if let Some(to) = matched {
-                let kind = if test {
-                    "test_reference"
-                } else {
-                    "local_caller"
-                };
-                if !edges.insert((from.clone(), to.clone(), kind)) {
+            let (kind, links, candidates) = if let Some(to) = matched {
+                if to == from {
                     continue;
                 }
-                let caller = Outcome {
-                    status: "resolved_static",
-                    targets: vec![from.clone()],
-                    links: outcome.unwrap().links,
-                    ..Default::default()
-                };
-                let mut unit = session.unit("", &caller);
-                unit.label = format!(
-                    "relation={kind} status=static_source from={} to={} runtime_verified=false\n",
-                    definition(session, &from).qualname,
-                    definition(session, &to).qualname
-                );
-                unit.blocks
-                    .push(anchor(session, &location, &reference, "relation_anchor"));
-                offer(unit, &mut units, &mut remaining, &mut audit);
-            } else if test
+                (
+                    if test {
+                        "test_reference"
+                    } else {
+                        "local_caller"
+                    },
+                    outcome.unwrap().links,
+                    vec![to],
+                )
+            } else if !targeted
+                && test
                 && matches!(
                     reference.unresolved,
                     Some("dynamic_receiver_or_expression" | "lexical_local_or_parameter")
@@ -504,40 +625,91 @@ pub(super) fn expand_sources(
             {
                 // A member spelling is a candidate anchor, never an exact binding.
                 let terminal = reference.parts.last().unwrap();
-                let candidates: Vec<_> = targets
+                let candidates = targets
                     .iter()
                     .filter(|t| definition(session, t).name == *terminal)
                     .cloned()
                     .collect();
-                for to in candidates {
-                    if !edges.insert((from.clone(), to.clone(), "test_candidate")) {
-                        continue;
+                ("test_candidate", Vec::new(), candidates)
+            } else {
+                if intent {
+                    if let Err(reason) = outcome {
+                        if reason.ends_with("budget") || reason.ends_with("budget exhausted") {
+                            audit.scan_complete = false;
+                        }
+                        audit.reason(reason);
                     }
-                    let candidate = Outcome {
-                        status: "candidate",
-                        targets: vec![from.clone()],
-                        ..Default::default()
-                    };
-                    let unit = related_unit(
-                        session,
-                        &from,
-                        &to,
-                        &candidate,
-                        &reference,
-                        "test_candidate",
-                        "dynamic_receiver_unresolved",
-                    );
-                    offer(unit, &mut units, &mut remaining, &mut audit);
+                }
+                continue;
+            };
+            for to in candidates {
+                if intent && audit.found + pending.len() >= MAX_CANDIDATES {
+                    break;
+                }
+                if !edges.insert((from.clone(), to.clone(), kind)) {
+                    // Prefer a body call over an earlier decorator or default.
+                    if intent && kind == "test_reference" && !reference.header {
+                        if let Some(old) = pending.iter_mut().find(|old| {
+                            old.kind == kind
+                                && old.from == from
+                                && old.to == to
+                                && old.reference.header
+                        }) {
+                            old.reference = reference.clone();
+                            old.links = links.clone();
+                        }
+                    }
+                    continue;
+                }
+                let link = ReverseLink {
+                    from: from.clone(),
+                    to,
+                    links: links.clone(),
+                    reference: reference.clone(),
+                    kind,
+                };
+                if intent {
+                    pending.push(link);
+                } else {
+                    offer(link.unit(session), &mut units, &mut remaining, &mut audit);
                 }
             }
-            if audit.found >= MAX_CANDIDATES {
+            if audit.found + pending.len() >= MAX_CANDIDATES {
                 audit.scan_complete = false;
                 audit.reason("candidate_budget");
                 break 'scan;
             }
         }
     }
+    let selected_test = match routing {
+        Some((plan, Some(leader))) => select_test(
+            session,
+            plan,
+            leader,
+            &mut pending,
+            &mut units,
+            &mut remaining,
+            &mut audit,
+        ),
+        _ => None,
+    };
+    if let Some(selected) = &selected_test {
+        // Forward edges have already been charged. Keep that conservative
+        // charge, but don't repeat the selected test through a peer edge.
+        let (forward, pair) = units.split_at_mut(selected.related_index);
+        for unit in forward {
+            omit_paired_body(unit, &pair[0].blocks[0]);
+        }
+    }
+    for link in pending {
+        let mut unit = link.unit(session);
+        if let Some(selected) = &selected_test {
+            omit_paired_body(&mut unit, &units[selected.related_index].blocks[0]);
+        }
+        offer(unit, &mut units, &mut remaining, &mut audit);
+    }
     Expansion {
+        selected_test,
         units,
         audit: json!({"found":audit.found,"deferred":audit.deferred,"source_blocks_clipped":audit.clipped,"secondary_budget_bytes":allowance,"secondary_charged_bytes":allowance-remaining,"candidate_scan_complete":audit.scan_complete,"semantic_closure":false,"reverse_exhaustive":false,"reference_work":work.min(REFERENCE_WORK),"unresolved":audit.reasons}),
     }

@@ -17,7 +17,7 @@ pub struct Block {
     pub label: String,
     pub definition: bool,
     pub source: String,
-    pub omitted: bool,
+    pub omitted: Option<&'static str>,
 }
 #[derive(Clone, Debug, Default)]
 pub struct Unit {
@@ -80,7 +80,7 @@ fn body_format(
                 block.label, block.start, block.end, block.first_line, block.last_line
             );
             let retained_id = retained.map(|b| b.4.clone());
-            let shown = !block.omitted && retained_id.is_none();
+            let shown = block.omitted.is_none() && retained_id.is_none();
             let complete = shown || retained_id.is_some();
             text.push_str(&format!(
                 "{prefix} {key}={complete} complete_file={} eof={} file_lines={} body_bytes={}{}\n",
@@ -93,7 +93,7 @@ fn body_format(
                 } else if !shown {
                     format!(
                         " source_omitted=true reason={}",
-                        if block.omitted {
+                        if block.omitted.is_some() {
                             "related_budget"
                         } else {
                             "context_budget"
@@ -141,15 +141,15 @@ fn clipped_format(
             unit.blocks
                 .iter()
                 .enumerate()
-                .filter(|(_, b)| !b.omitted && !b.source.is_empty())
+                .filter(|(_, b)| b.omitted.is_none() && !b.source.is_empty())
                 .max_by_key(|(_, b)| (b.definition, b.source.len()))
                 .map(|(i, _)| i)
         } else {
             unit.blocks
                 .iter()
-                .rposition(|b| !b.omitted && !b.source.is_empty())
+                .rposition(|b| b.omitted.is_none() && !b.source.is_empty())
         }?;
-        unit.blocks[index].omitted = true;
+        unit.blocks[index].omitted = Some("budget");
     }
 }
 pub fn secondary(unit: Unit, budget: usize) -> Option<(Unit, usize)> {
@@ -188,7 +188,7 @@ pub fn page(
     key: &str,
     readset: &str,
 ) -> Result<Value> {
-    page_format(units, cursor, max_bytes, key, readset, false)
+    page_format(units, cursor, max_bytes, key, readset, false, None)
 }
 pub fn page_fast(
     units: &[Unit],
@@ -197,8 +197,40 @@ pub fn page_fast(
     key: &str,
     readset: &str,
 ) -> Result<Value> {
-    page_format(units, cursor, max_bytes, key, readset, true)
+    page_format(units, cursor, max_bytes, key, readset, true, None)
 }
+pub fn page_intent(
+    units: &[Unit],
+    cursor: Option<&str>,
+    max_bytes: usize,
+    key: &str,
+    readset: &str,
+    first_page_end: Option<usize>,
+) -> Result<Value> {
+    let identity = format!("{readset}:{first_page_end:?}");
+    page_format(
+        units,
+        cursor,
+        max_bytes,
+        key,
+        &identity,
+        true,
+        first_page_end,
+    )
+}
+
+pub fn fits_fast(units: &[&Unit], max_bytes: usize) -> bool {
+    if units
+        .iter()
+        .flat_map(|u| &u.blocks)
+        .any(|b| b.omitted.is_some())
+    {
+        return false;
+    }
+    let (header, ids) = table(&files(units));
+    fast_evidence::render(units, &ids).is_ok_and(|text| header.len() + text.len() <= max_bytes)
+}
+
 pub fn full_size_fast(unit: &Unit) -> usize {
     let (header, ids) = table(&files(&[unit]));
     header.len() + body_format(&[unit], &ids, true).unwrap().len()
@@ -210,6 +242,7 @@ fn page_format(
     key: &str,
     readset: &str,
     fast: bool,
+    first_page_end: Option<usize>,
 ) -> Result<Value> {
     let bounded: Vec<_> = units
         .iter()
@@ -260,7 +293,12 @@ fn page_format(
     let mut selected = Vec::new();
     let mut end = offset;
     let mut text = String::new();
-    while end < units.len() {
+    let limit = if offset == 0 {
+        first_page_end.unwrap_or(units.len())
+    } else {
+        units.len()
+    };
+    while end < limit {
         // Long fast listings contain labels only. No path table or body
         // depends on later entries in such a page.
         if fast && units[end].blocks.is_empty() {

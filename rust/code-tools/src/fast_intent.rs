@@ -1,7 +1,7 @@
 //! Bounded lexical candidates for an explicit description. No semantic oracle or external index.
 use super::*;
 use crate::syntax::{Definition, Resolution, Resolver};
-const RULE: &str = "intent-lexical/2";
+const RULE: &str = "intent-lexical/4";
 const MAX_TERMS: usize = 128;
 const MAX_WORD: usize = 128;
 const MAX_PARSE_FILES: usize = 8;
@@ -225,10 +225,10 @@ struct Candidate {
     end: usize,
     test: bool,
     score: u64,
-    unit: Unit,
-    fallback: Unit,
+    full: Option<Unit>,
+    window: Option<Unit>,
     seed: Option<crate::named_context::PhysicalSeed>,
-    reason: Option<&'static str>,
+    window_reason: &'static str,
 }
 /// Range OR queries over sparse matching lines avoid rescanning large nested definition bodies.
 struct Hits {
@@ -346,7 +346,7 @@ fn shortlist(
         return (Vec::new(), false);
     };
     let best = top.score;
-    let ambiguous = pool.get(1).is_some_and(|c| c.score * 100 >= best * 95);
+    let mut ambiguous = pool.get(1).is_some_and(|c| c.score * 100 >= best * 95);
     let mut selected: Vec<Candidate> = Vec::new();
     while !pool.is_empty() {
         let index = pool
@@ -362,6 +362,12 @@ fn shortlist(
             .unwrap()
             .0;
         let c = pool.remove(index);
+        // Test weighting can promote a different leader than the raw top score.
+        if selected.is_empty() && !c.test {
+            ambiguous |= pool
+                .iter()
+                .any(|other| !other.test && other.score * 100 >= c.score * 95);
+        }
         let reason = if c.score * 3 < best {
             "rank_cutoff"
         } else if selected
@@ -369,8 +375,6 @@ fn shortlist(
             .any(|s| s.path == c.path && s.start < c.end && s.end > c.start)
         {
             "overlap_candidates"
-        } else if selected.len() >= MAX_CANDIDATES {
-            "candidate_budget"
         } else {
             selected.push(c);
             continue;
@@ -404,12 +408,17 @@ fn fallback_unit(
     definition: Option<&Definition>,
     reason: &'static str,
     max_bytes: usize,
-) -> Unit {
+) -> Option<Unit> {
     let mut first = at.saturating_sub(2);
     let mut last = (at + 3).min(lines.len());
-    // For unparsed files show a coherent paragraph around the strongest line,
-    // keeping physical boundaries and never asserting a syntax definition.
-    if definition.is_none() {
+    if let Some(d) = definition {
+        // Preserve the neighboring patch context of a header-only hit.
+        if at >= d.signature_end {
+            first = first.max(d.start_line);
+        }
+        last = last.min(d.end_line);
+    } else {
+        // For unparsed files show a coherent paragraph without claiming a definition.
         let cap = 2048.min(max_bytes.saturating_sub(path.len() + 320));
         let blank = |i: usize| text[lines[i].0..lines[i].1].trim().is_empty();
         for _ in 0..18 {
@@ -421,30 +430,109 @@ fn fallback_unit(
             }
         }
     }
-    let label = if let Some(d) = definition {
-        format!(
-            "source definition_complete=false full_lines={}..{} reason={reason}",
-            d.start_line + 1,
-            d.end_line
-        )
-    } else {
-        format!("source reason={reason}")
-    };
+
+    // Try the complete decorated header plus the strongest line and its neighbors.
+    // Reduce context before sacrificing the header. Never concatenate across a gap.
+    let mut include_header =
+        definition.is_some_and(|d| lines[d.signature_end - 1].1 - d.start_byte <= max_bytes);
+    let original = (first, last);
+    let mut omit_line = false;
     loop {
-        let unit = compact_unit(path, hash, text, lines, first, last, &label);
-        if evidence::full_size_fast(&unit) + 32 <= max_bytes {
-            return unit;
+        let mut unit = Unit::default();
+        let mut start = first;
+        let mut end = last;
+        let mut bounds_len = 0;
+        let mut annotated_len = 0;
+        if let Some(d) = definition {
+            let mut gap_start = d.start_line;
+            if include_header {
+                if first <= d.signature_end && !omit_line {
+                    start = first.min(d.start_line);
+                    end = last.max(d.signature_end);
+                } else {
+                    let mut header = block(path, hash, text, lines, d.start_line, d.signature_end);
+                    header.label = "header".into();
+                    unit.blocks.push(header);
+                    gap_start = d.signature_end;
+                }
+            }
+            let complete = !omit_line && start <= d.start_line && end >= d.end_line;
+            unit.label = format!(
+                "definition_complete={complete} full_lines={}..{} full_bytes={}..{}",
+                d.start_line + 1,
+                d.end_line,
+                d.start_byte,
+                d.end_byte
+            );
+            bounds_len = unit.label.len();
+            if !include_header && (omit_line || start > d.start_line || end < d.signature_end) {
+                unit.label.push_str(" header_incomplete=true");
+            }
+            if start > gap_start {
+                unit.label
+                    .push_str(&format!(" gap_lines={}..{}", gap_start + 1, start));
+            }
+            if end < d.end_line {
+                unit.label
+                    .push_str(&format!(" tail_omitted={}..{}", end + 1, d.end_line));
+            }
+            annotated_len = unit.label.len();
+            unit.label.push_str(&format!(" reason={reason}\n"));
         }
-        if first < at {
+        if omit_line || lines[end - 1].1 - lines[start].0 <= max_bytes {
+            let mut window = block(path, hash, text, lines, start, end);
+            if omit_line {
+                window.source = String::new();
+                window.omitted = Some("line_budget");
+            } else if definition.is_none() {
+                window.label = format!("source reason={reason}");
+            }
+            unit.blocks.push(window);
+            if evidence::full_size_fast(&unit) <= max_bytes {
+                return Some(unit);
+            }
+            // Before dropping a header or hit, trim annotations recoverable
+            // from the audit and physical bounds. Never abbreviate file identity.
+            if first == at && last == at + 1 {
+                if definition.is_some() {
+                    // The fallback reason is already counted in the audit.
+                    // Keep the explicit gap and tail whenever they fit.
+                    if annotated_len > bounds_len {
+                        unit.label.truncate(annotated_len);
+                        unit.label.push('\n');
+                        if evidence::full_size_fast(&unit) <= max_bytes {
+                            return Some(unit);
+                        }
+                    }
+                    unit.label.truncate(bounds_len);
+                    unit.label.push('\n');
+                } else {
+                    unit.blocks[0].label = "source".into();
+                }
+                if evidence::full_size_fast(&unit) <= max_bytes {
+                    return Some(unit);
+                }
+                if omit_line && !include_header {
+                    return None;
+                }
+            }
+        }
+        if first < at && at - first >= last - at - 1 {
             first += 1;
         } else if last > at + 1 {
             last -= 1;
+        } else if include_header {
+            include_header = false;
+            if !omit_line {
+                (first, last) = original;
+            }
         } else {
-            let mut unit = unit;
-            unit.blocks[0].source.clear();
-            unit.blocks[0].omitted = true;
-            unit.blocks[0].label.push_str(" reason=line_budget");
-            return unit;
+            // Even the strongest line alone did not fit. Keep its coordinates
+            // and recover the declaration if it can stand on its own.
+            omit_line = true;
+            include_header = definition.is_some_and(|d| {
+                at >= d.signature_end && lines[d.signature_end - 1].1 - d.start_byte <= max_bytes
+            });
         }
     }
 }
@@ -616,7 +704,10 @@ pub(super) fn run(
                 if mask.count() == 0 && names.count() == 0 {
                     continue;
                 }
-                let at = hits.best(d.start_line, d.end_line).unwrap_or(d.start_line);
+                let at = hits
+                    .best(d.signature_end, d.end_line)
+                    .or_else(|| hits.best(d.start_line, d.signature_end))
+                    .unwrap_or(d.start_line);
                 let score = (mask.score(&weights) * (mask.count() as u64 + 1)
                     + names.score(&weights) * 3)
                     * 1024
@@ -636,74 +727,46 @@ pub(super) fn run(
                 {
                     continue;
                 }
-                let full = span <= definition_budget;
-                let mut unit = if full {
-                    let mut u = compact_unit(
-                        &file.path,
-                        &file.hash,
-                        &source.text,
-                        &lines,
-                        d.start_line,
-                        d.end_line,
-                        "definition",
-                    );
-                    u.blocks[0].definition = true;
-                    u
-                } else {
-                    fallback_unit(
-                        &file.path,
-                        &file.hash,
-                        &source.text,
-                        &lines,
-                        at,
-                        Some(&d),
-                        "definition_budget",
-                        max_bytes,
-                    )
-                };
-                let mut candidate_reason = if full {
-                    None
-                } else {
-                    Some("definition_budget")
-                };
-                if evidence::full_size_fast(&unit) + 32 > max_bytes {
-                    unit = fallback_unit(
-                        &file.path,
-                        &file.hash,
-                        &source.text,
-                        &lines,
-                        at,
-                        Some(&d),
-                        "page_budget",
-                        max_bytes,
-                    );
-                    candidate_reason = Some("page_budget");
-                }
-                let seed = if candidate_reason.is_none() {
-                    Some(crate::named_context::PhysicalSeed {
-                        path: file.path.clone(),
-                        hash: file.hash.clone(),
-                        qualname: d.qualname.clone(),
-                        start_line: d.start_line,
-                        end_line: d.end_line,
+                let full = (span <= definition_budget)
+                    .then(|| {
+                        let mut unit = compact_unit(
+                            &file.path,
+                            &file.hash,
+                            &source.text,
+                            &lines,
+                            d.start_line,
+                            d.end_line,
+                            "definition",
+                        );
+                        unit.blocks[0].definition = true;
+                        unit
                     })
+                    .filter(|unit| evidence::full_size_fast(unit) <= max_bytes);
+                let window_reason = if span > definition_budget {
+                    "definition_budget"
+                } else if full.is_none() {
+                    "page_budget"
                 } else {
-                    None
+                    "source_budget"
                 };
-                let fallback = if seed.is_some() {
-                    fallback_unit(
-                        &file.path,
-                        &file.hash,
-                        &source.text,
-                        &lines,
-                        at,
-                        Some(&d),
-                        "source_budget",
-                        max_bytes,
-                    )
-                } else {
-                    unit.clone()
-                };
+                let window = fallback_unit(
+                    &file.path,
+                    &file.hash,
+                    &source.text,
+                    &lines,
+                    at,
+                    Some(&d),
+                    window_reason,
+                    max_bytes,
+                );
+                let seed = Some(crate::named_context::PhysicalSeed {
+                    path: file.path.clone(),
+                    hash: file.hash.clone(),
+                    qualname: d.qualname.clone(),
+                    start_line: d.start_line,
+                    signature_end: d.signature_end,
+                    end_line: d.end_line,
+                });
                 offer(
                     Candidate {
                         path: file.path.clone(),
@@ -711,10 +774,10 @@ pub(super) fn run(
                         end: d.end_byte,
                         test: d.name.starts_with("test"),
                         score,
-                        unit,
-                        fallback,
+                        full,
+                        window,
                         seed,
-                        reason: candidate_reason,
+                        window_reason,
                     },
                     &mut candidates,
                 );
@@ -753,10 +816,10 @@ pub(super) fn run(
                     end: lines[at].1,
                     test: false,
                     score,
-                    fallback: unit.clone(),
-                    unit,
+                    full: None,
+                    window: unit,
                     seed: None,
-                    reason: Some(reason),
+                    window_reason: reason,
                 },
                 &mut candidates,
             );
@@ -777,57 +840,88 @@ pub(super) fn run(
     let mut seeds = Vec::new();
     let mut emitted = 0usize;
     let mut test_seeds = Vec::new();
-    for mut candidate in candidates {
-        if candidate.seed.is_some() && candidate.unit.blocks[0].source.len() > definition_budget {
-            candidate.unit = candidate.fallback;
-            candidate.seed = None;
-            candidate.reason = Some("source_budget");
+    let mut first_is_leader = false;
+    // Keep unrenderable hits in ranking and ambiguity checks, but never
+    // spend a result slot or issue a continuation for an impossible record.
+    for (position, candidate) in candidates.into_iter().enumerate() {
+        let full = candidate
+            .full
+            .filter(|u| u.blocks[0].source.len() <= definition_budget);
+        let used_window = full.is_none();
+        let Some(unit) = full.or(candidate.window) else {
+            partial = true;
+            *fallbacks.entry("metadata_budget".into()).or_default() += 1;
+            continue;
+        };
+        if emitted >= MAX_CANDIDATES {
+            partial = true;
+            *fallbacks.entry("candidate_budget".into()).or_default() += 1;
+            continue;
         }
-        if candidate.unit.blocks[0].omitted {
+        let omitted = unit.blocks.iter().any(|b| b.omitted.is_some());
+        if omitted {
             partial = true;
             *fallbacks.entry("line_budget".into()).or_default() += 1;
         }
-        if let Some(reason) = candidate.reason {
-            *fallbacks.entry(reason.into()).or_default() += 1;
+        if used_window {
+            *fallbacks.entry(candidate.window_reason.into()).or_default() += 1;
         }
-
-        let size = candidate
-            .unit
-            .blocks
-            .iter()
-            .map(|b| b.source.len())
-            .sum::<usize>();
+        let size = unit.blocks.iter().map(|b| b.source.len()).sum::<usize>();
         if size > read_limit.saturating_sub(read_bytes) {
             partial = true;
             *fallbacks.entry("source_budget".into()).or_default() += 1;
             break;
         }
         if let Some(seed) = candidate.seed {
-            definition_budget =
-                definition_budget.saturating_sub(candidate.unit.blocks[0].source.len());
+            if !used_window {
+                definition_budget -= size;
+            } else if !unit.blocks.iter().any(|b| {
+                b.omitted.is_none() && b.start <= candidate.start && b.end >= candidate.end
+            }) {
+                partial = true;
+            }
             if candidate.test {
-                test_seeds.push(seed);
+                test_seeds.push((emitted, seed));
             } else {
+                if position == 0 && !ambiguous {
+                    let first = &unit.blocks[0];
+                    first_is_leader = !omitted
+                        && first.first_line <= seed.start_line + 1
+                        && first.last_line >= seed.signature_end;
+                }
                 seeds.push(seed);
             }
         }
         read_bytes += size;
         emitted += 1;
-        units.push(candidate.unit);
+        units.push(unit);
     }
     // Tests already selected as primary evidence still need their import and
     // call-site context, so prefer discovering them as callers of the seeds.
     if seeds.is_empty() {
-        seeds = test_seeds;
+        seeds = test_seeds.iter().map(|(_, seed)| seed.clone()).collect();
     }
+    let mut first_page_end = None;
     let mut references = None;
     let mut reference_identity = None;
     let reference_allowance = 4096usize.min(max_bytes / 3);
     if !seeds.is_empty() && reference_allowance >= 512 {
-        let related = crate::named_context::related_from_physical(
+        let score = |d: &Definition, source: &str| {
+            let body = vocab.mask(source).intersect(active);
+            let name = vocab.mask(&d.qualname).intersect(active);
+            body.score(&weights) * (body.count() as u64 + 1) + name.score(&weights) * 3
+        };
+        let mut related = crate::named_context::related_from_physical(
             workspace,
             paths,
             &seeds,
+            crate::named_context::IntentPlan {
+                first_is_leader,
+                primary: &units,
+                tests: &test_seeds,
+                max_bytes,
+                score: &score,
+            },
             reference_allowance,
             primary_remaining.min(read_limit.saturating_sub(read_bytes)),
             remaining,
@@ -843,7 +937,15 @@ pub(super) fn run(
         reference_identity = Some(related.identity);
         observed.extend(related.observed)?;
         read_bytes += related.read_bytes;
-        // Interleave support with the two strongest primary sources.
+        if let Some(selected) = related.selected_test {
+            let test = related.units.remove(selected.related_index);
+            if let Some(index) = selected.primary_index {
+                units.remove(index);
+            }
+            units.insert(1, test);
+            first_page_end = Some(2);
+        }
+        // Without a complete pair, keep ordinary interleaving and pagination.
         let at = units.len().min(2);
         units.splice(at..at, related.units);
         references = Some(related.audit);
@@ -884,6 +986,10 @@ pub(super) fn run(
         return Err("intent source budget exceeded".into());
     }
     let mut audit = json!({"status":status,"ranking":"lexical","ambiguous":ambiguous,"candidates":emitted,"scan_complete":reason.is_none()&&skipped.is_empty()&&!vocab.lookup.is_empty(),"selection_complete":!partial&&reason.is_none()&&skipped.is_empty()&&vocab.omitted==0&&!vocab.lookup.is_empty()});
+    let filtered = total_candidates - emitted;
+    if filtered > 0 {
+        audit["filtered_candidates"] = json!(filtered);
+    }
     if reason.is_some() || partial || !skipped.is_empty() {
         audit["scanned_files"] = json!(eligible_files);
         audit["scope_files"] = json!(files.len());
@@ -917,6 +1023,9 @@ pub(super) fn run(
     }
     if let Some(refs) = references {
         audit["references"] = json!({"found":refs["found"],"deferred":refs["deferred"],"clipped":refs["source_blocks_clipped"],"scan_complete":refs["candidate_scan_complete"],"exhaustive":false});
+        // Legacy deferred counts refer to links excluded from the plan.
+        // Only details.deferred_results can be followed with the cursor.
+        audit["references"]["omitted"] = refs["deferred"].clone();
         if refs["unresolved"]
             .as_object()
             .is_some_and(|m| !m.is_empty())
@@ -927,6 +1036,21 @@ pub(super) fn run(
             audit["references"]["seed_deferred"] = refs["seed_deferred"].clone();
         }
     }
+    audit["first_page"] = json!(if first_page_end.is_some() {
+        "implementation_and_test"
+    } else if ambiguous {
+        "ambiguous"
+    } else if !first_is_leader {
+        "no_usable_leading_definition"
+    } else if reference_allowance < 512 {
+        "reference_budget"
+    } else if audit["references"]["unresolved"]["test_support_budget"].is_number()
+        || audit["references"]["unresolved"]["test_page_budget"].is_number()
+    {
+        "test_budget"
+    } else {
+        "no_direct_test_found"
+    });
     let key = digest(
         format!(
             "{}:{RULE}:{read_limit}:{scan_limit}:{key_args}",
@@ -941,7 +1065,8 @@ pub(super) fn run(
         )
         .as_bytes(),
     );
-    let mut result = evidence::page_fast(&units, cursor, max_bytes, &key, &revision)?;
+    let mut result =
+        evidence::page_intent(&units, cursor, max_bytes, &key, &revision, first_page_end)?;
     result["get"] = json!({"intent":audit});
     Ok(result)
 }
@@ -963,9 +1088,10 @@ fn parser_timeout_keeps_a_marked_window_without_claiming_a_definition() {
         None,
         reason,
         16000,
-    );
+    )
+    .unwrap();
     let b = &unit.blocks[0];
-    assert!(!b.definition && !b.omitted);
+    assert!(!b.definition && b.omitted.is_none());
     assert!(b.label.contains("reason=parser_time_limit"));
     assert_eq!(b.source, source[b.start..b.end]);
 }

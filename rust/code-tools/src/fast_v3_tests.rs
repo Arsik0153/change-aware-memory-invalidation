@@ -189,9 +189,22 @@ fn fast_intent_seeds_have_static_call_and_test_reference_anchors() {
         "from api import target as invoke\ndef test_target():\n    return invoke(1)\n",
     );
     let w = Workspace::new(d.path()).unwrap();
-    let r = fast::run(&w, json!({"intent":"target value"})).unwrap();
+    let results = pages(&w, json!({"intent":"target value"}));
+    let (r, rest) = results.split_first().unwrap();
     let text = r["text"].as_str().unwrap();
-    assert!(text.contains("relation=local_call"), "{text}");
+    let directed =
+        "relation=local_call status=static_source from=target to=helper runtime_verified=false";
+    assert_eq!(r["get"]["intent"]["first_page"], "implementation_and_test");
+    assert_eq!(r["returned"], 2);
+    assert!(!text.contains(directed));
+    assert_eq!(
+        rest.iter()
+            .flat_map(|page| page["text"].as_str().unwrap().lines())
+            .filter(|line| *line == directed)
+            .count(),
+        1,
+        "{rest:?}"
+    );
     assert!(text.contains("relation=test_reference"), "{text}");
     assert!(text.contains("binding=from"), "{text}");
     assert_eq!(r["get"]["intent"]["references"]["exhaustive"], false);

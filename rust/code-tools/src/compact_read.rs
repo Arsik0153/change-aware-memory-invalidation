@@ -25,7 +25,7 @@ fn block(
         label: if raw { "raw" } else { "source" }.into(),
         definition: false,
         source: source.text[start..end].into(),
-        omitted: false,
+        omitted: None,
     }
 }
 fn labeled(block: Block, label: &str) -> Unit {

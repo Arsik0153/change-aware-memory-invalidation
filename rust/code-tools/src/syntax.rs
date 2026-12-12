@@ -20,6 +20,9 @@ pub struct Definition {
     pub start_line: usize,
     pub end_line: usize,
     pub header_end: usize,
+    /// End of the declaration line, excluding comments before the first statement.
+    /// Keep the broader header range for existing context and binding selectors.
+    pub signature_end: usize,
     pub start_byte: usize,
     pub end_byte: usize,
 }
@@ -183,6 +186,12 @@ fn collect(
             return Err("unresolved_body");
         }
         let header_end = body.start_position().row.max(node.start_position().row + 1);
+        let mut cursor = node.walk();
+        let signature_end = node
+            .children(&mut cursor)
+            .find(|child| child.kind() == ":")
+            .map(|colon| colon.end_position().row + 1)
+            .unwrap_or(header_end);
         let is_class = node.kind() == "class_definition";
         let asynchronous = node
             .child(0)
@@ -207,6 +216,7 @@ fn collect(
             start_line,
             end_line,
             header_end,
+            signature_end,
             start_byte: lines[start_line],
             end_byte: lines.get(end_line).copied().unwrap_or(text.len()),
         });

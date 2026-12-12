@@ -896,7 +896,7 @@ impl<'a> Session<'a> {
             label,
             definition,
             source: source.text[first..last].into(),
-            omitted: false,
+            omitted: None,
         }
     }
 }
@@ -1031,6 +1031,7 @@ fn collect_inner(
     let related = match related_limit {
         None => bundle::expand(&mut session, &outcomes, names, max_bytes),
         Some(allowance) if allowance < 512 => bundle::Expansion {
+            selected_test: None,
             units: Vec::new(),
             audit: json!({"found":0,"deferred":0,"source_blocks_clipped":0,"candidate_scan_complete":false,"semantic_closure":false,"reverse_exhaustive":false,"unresolved":{"related_evidence_budget":1}}),
         },
@@ -1076,16 +1077,29 @@ mod readset_tests {
     }
 }
 
-/// Literal acquisition already proved these physical declarations. Never guess public names.
+/// Intent already located these declarations. Never guess public names.
 #[derive(Clone, Debug)]
 pub(crate) struct PhysicalSeed {
     pub path: String,
     pub hash: String,
     pub qualname: String,
     pub start_line: usize,
+    pub signature_end: usize,
     pub end_line: usize,
 }
+pub(crate) struct IntentPlan<'a> {
+    pub first_is_leader: bool,
+    pub primary: &'a [crate::evidence::Unit],
+    pub tests: &'a [(usize, PhysicalSeed)],
+    pub max_bytes: usize,
+    pub score: &'a dyn Fn(&crate::syntax::Definition, &str) -> u64,
+}
+pub(crate) struct SelectedTest {
+    pub related_index: usize,
+    pub primary_index: Option<usize>,
+}
 pub(crate) struct PhysicalRelated {
+    pub selected_test: Option<SelectedTest>,
     pub units: Vec<crate::evidence::Unit>,
     pub observed: BTreeMap<String, Option<String>>,
     pub identity: String,
@@ -1097,6 +1111,7 @@ pub(crate) fn related_from_physical(
     workspace: &Workspace,
     paths: &[String],
     seeds: &[PhysicalSeed],
+    plan: IntentPlan,
     allowance: usize,
     read_limit: usize,
     scan_limit: usize,
@@ -1108,8 +1123,9 @@ pub(crate) fn related_from_physical(
     let mut outcomes = Vec::new();
     let mut names = Vec::new();
     let mut deferred = 0;
+    let mut leader = None;
     // Existing module/scan/parse caps apply; many matched declarations share one module.
-    for seed in seeds {
+    for (position, seed) in seeds.iter().enumerate() {
         let location = session.location_for_file(&seed.path);
         if !session.modules.contains_key(&location.key()) {
             let source = match session.read_source(&seed.path) {
@@ -1146,24 +1162,36 @@ pub(crate) fn related_from_physical(
         let Some(index) = analysis.definitions.iter().position(|d| {
             d.qualname == seed.qualname
                 && d.start_line == seed.start_line
+                && d.signature_end == seed.signature_end
                 && d.end_line == seed.end_line
         }) else {
             return Err("intent declaration analysis changed; retry".into());
         };
+        let target = Target { location, index };
+        if position == 0 && plan.first_is_leader {
+            leader = Some(target.clone());
+        }
         names.push(seed.qualname.clone());
         outcomes.push(Outcome {
             status: "resolved_static",
-            targets: vec![Target { location, index }],
+            targets: vec![target],
             ..Default::default()
         });
     }
     let expansion = if outcomes.is_empty() {
         bundle::Expansion {
+            selected_test: None,
             units: Vec::new(),
             audit: json!({"found":0,"deferred":0,"source_blocks_clipped":0,"secondary_charged_bytes":0,"candidate_scan_complete":false,"semantic_closure":false,"reverse_exhaustive":false,"unresolved":{"seed_budget_or_parse":1}}),
         }
     } else {
-        bundle::expand_sources(&mut session, &outcomes, &names, allowance, true)
+        bundle::expand_sources(
+            &mut session,
+            &outcomes,
+            &names,
+            allowance,
+            Some((&plan, leader.as_ref())),
+        )
     };
     session.validate()?;
     let identity = digest(
@@ -1175,7 +1203,11 @@ pub(crate) fn related_from_physical(
     );
     let mut audit = expansion.audit;
     audit["seed_deferred"] = json!(deferred);
+    if deferred > 0 {
+        audit["candidate_scan_complete"] = json!(false);
+    }
     Ok(PhysicalRelated {
+        selected_test: expansion.selected_test,
         units: expansion.units,
         observed: session
             .observed

@@ -168,7 +168,7 @@ fn compact_pages_are_self_contained_and_bind_fallback_plan() {
         label: "source".into(),
         definition: false,
         source: "λ\r\n".into(),
-        omitted: false,
+        omitted: None,
     };
     let units = vec![
         crate::evidence::Unit {

@@ -84,7 +84,7 @@ fn block(
         label: "source".into(),
         definition: false,
         source: text[first..last].into(),
-        omitted: false,
+        omitted: None,
     }
 }
 fn discover(workspace: &Workspace, paths: &[String]) -> Result<Vec<String>> {
