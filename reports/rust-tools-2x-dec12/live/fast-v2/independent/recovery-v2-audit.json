@@ -1,0 +1,31 @@
+{
+  "schema": "cami-dec12-independent-recovery-v2-review/1",
+  "status": "PASS; parent conditional authorization may proceed",
+  "amendment_sha256": "68e1b955c25997e832b321423604fd24d0c2b9fa72d493b9a5b73f76b6bae8cd",
+  "previous_amendment_sha256": "2bc82fcc073a4ea538edba2f5b8763af01420cb38031657d80b69eabf7cc7ff3",
+  "original_protocol_sha256": "23905874f8c5931afe857d5a77e1c3dced768fce40a7ffcf4ca13eecb51bea83",
+  "v2_overlay_sha256": "c315301689809fa4e251c9901c6815a64d75c08e4274d4572e38144d8338b8eb",
+  "v1_overlay_sha256": "c90b52d6560d9adb6440fdcd2ed75be4695b1c8a6a3cbd4eed1291f567c5a219",
+  "original_frozen_pins_and_task_assets_unchanged": true,
+  "schedule_and_guard_policy_preserved": true,
+  "early_telemetry_monotonicity_fix_statically_verified": true,
+  "atomic_first_stop_publication_statically_verified": true,
+  "author_guard_checks_passed": 14,
+  "guard_proof_sha256": "e56f2b561d05c8080992d87168bc00a4e067cadc21c3ce0058b26550ae187754",
+  "transfer_proof_sha256": "0047df64834a82e9f4b95deac1afc38c7641094d6520017972960c7f4c32e5d2",
+  "transfer_export_import_returncodes": [
+    0,
+    0
+  ],
+  "transfer_cleanup_verified_from_receipt": true,
+  "transfer_model_prompts": 0,
+  "reviewer_model_calls": 0,
+  "reviewer_docker_runs": 0,
+  "reviewer_builds": 0,
+  "limits": [
+    "Author selfproofs read and pinned; reviewer did not execute them.",
+    "Credential bodies, private state and diagnostic text were not read or published.",
+    "Original failed setup and its cost remain separate; no model efficacy outcome is available yet.",
+    "Live guard is global-host telemetry; no claim that host swap-out belongs only to the trial."
+  ]
+}

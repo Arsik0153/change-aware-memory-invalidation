@@ -1,0 +1,43 @@
+{
+  "schema": "cami-dec12-recovery-run-authorization/1",
+  "authorized_at": "2026-12-12T12:52:54.765800+00:00",
+  "authorized_by": "Coordinating parent /root after integrity V2 CHECK PASS",
+  "protocol_sha256": "23905874f8c5931afe857d5a77e1c3dced768fce40a7ffcf4ca13eecb51bea83",
+  "recovery_amendment_sha256": "68e1b955c25997e832b321423604fd24d0c2b9fa72d493b9a5b73f76b6bae8cd",
+  "git_commit": "db27d98",
+  "independent_audit_sha256": "362bbe5b0d9e8218b2e948c0aeb5ef73eaead4b115236ace883c0588367471b2",
+  "execution_root": "/root/apps/change-aware-memory-invalidation/runs/dec12-live-fast-recovery-v2-execution",
+  "authorized_model_sessions": 4,
+  "schedule": [
+    {
+      "id": "01-realdev-click-color-route-v1-native",
+      "arm": "native",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1
+    },
+    {
+      "id": "01-realdev-click-color-route-v1-rust",
+      "arm": "rust",
+      "task_id": "realdev-click-color-route-v1",
+      "repetition": 1
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-rust",
+      "arm": "rust",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "repetition": 1
+    },
+    {
+      "id": "02-realdev-requests-proxy-isolation-v1-native",
+      "arm": "native",
+      "task_id": "realdev-requests-proxy-isolation-v1",
+      "repetition": 1
+    }
+  ],
+  "constraints": [
+    "Exact original order/tasks/model/limits; only authorized resource/receipt overlay",
+    "Sequential sessions; no replacements/retries/substitutions or extra paid starts",
+    "Original failure, import-only overhead and all outcomes preserved"
+  ],
+  "prior_authorization_receipts_unchanged": true
+}
