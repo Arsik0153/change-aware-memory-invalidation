@@ -1,0 +1,69 @@
+{
+  "schema": "cami-v61-release-review/1",
+  "profile": "fast",
+  "server_alias": "cami_code",
+  "materially_new": true,
+  "pilot": "conditional_go",
+  "checksum_index_sha256": "e92b84101e07f519c34da197a4028de4a30ec93f1fa860d19a83f634a27437e6",
+  "release_files_sha256": {
+    "build.json": "26a74ed90eaea6a9e81afb3b786f6db4edd70200c169c595cecc451753187524",
+    "build.py": "1a5732476f75862188bd568d5a5f1f9f1594219dda98a2b3544702517432563b",
+    "cami-code-tools": "ec3f5be50af6ba0f48e0f29b949b0b646f19df55ccae81d45b49c26a4a4a208b",
+    "catalog-response.jsonl": "d49454f55e88400528e11ffd9f0cb83a1c67a80715b9643a86d9ff732dcec36c",
+    "catalog.json": "bf11ffe4f9e9ed3e3ebd5efa674f4bdd3e6a049d7a860894ab3cf976e2baaadc",
+    "check.py": "a1fceee88217a944f17dc19d92319f6674c04c93e010911589257b1cc18d5268",
+    "check1.err": "e93735e03ae7fdfe0057985b417b542cb484977b536b6bc12417774736a4844e",
+    "check1.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "check2.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "check2.json": "4dba625f15925ff0f7a6b44c41d8c3c611ec9c65103142255fbed7eb7c5d48d9",
+    "check2.py": "e01ae4c847df8810c25b3ae4388efaa15d33be9ba37ac2d567442c3a42657a1a",
+    "correctness-lomtxxfi/fixture.jsonl": "1b252aaceaefa303e45268137c38093ce01fb6d9acb732138de484903aed2632",
+    "correctness-lomtxxfi/fixture/a.py": "b810ab2e12e53003dda02ed302a1e14926740e4e01a4dc9ec124ba66c914cb30",
+    "correctness-lomtxxfi/fixture/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz.py": "f1f14228c842a7b88b112333dffb30ede2558faba12863e1fe863e5da7ee8dea",
+    "correctness-ngr1md5h/empty.jsonl": "5cb0dcc9d388d4516ad63e2fe19279426490209e01c79cb032f921c6e31f30b6",
+    "correctness-ngr1md5h/fixture.jsonl": "cd451ae31ddf0b522dcbeb4537bc65e41cef150cbe47dfa348ea660a67ffc57b",
+    "correctness-ngr1md5h/fixture/a.py": "bd17057163b93786b273642f10244f06e87290005997c0d101fa4c2e3523409f",
+    "correctness-ngr1md5h/fixture/zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz.py": "305077cd6808df4d7cf7086e91500ffdceb51dfc80735e16caf19d6d0030d1cb",
+    "passed.json": "4dba625f15925ff0f7a6b44c41d8c3c611ec9c65103142255fbed7eb7c5d48d9",
+    "resources.jsonl": "62e0698f26054aaf5cd895e2c92b90d2e0e2153253730061388a07000a38cfed",
+    "rust-tools.fast.config.template.json": "b73bb0034aa21290394f29048e950778a9bd2232fa346e50e2fa376e6244680d",
+    "source.sha256": "73ccd65aae8ab2513bed055e441f95180f059ee8298a76d7678857de29083dd8",
+    "stderr": "6d1c28b9fe35c6ae5a1d63d6e13ceea1daa43ddfa3dcaa4b44d30061db7014c7",
+    "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summarize.py": "dcb9614dd5813b82b448317d8e7c339b49ffce51b070ab9ef7ebb15d778e71fd",
+    "summary.json": "6cf9800f3ed1a2b43f8ca712452dadd5df04c9428b42856d3fc749fa3049010e",
+    "time.txt": "e4341b3def3e11aa49b5639ef7cc883d56707719d8f7921beffbaa790a2b5482"
+  },
+  "source_revision": "1d37c9bef24eecbe31c8f44f3e5da6a79f9601bc",
+  "source_tree": "d6299ca25cae609edb7cd6e1904036e54665dd8a",
+  "build_head": "29849ce0e664df38c700129ebf8f7c63709357b0",
+  "compared_to": "3144d71981ef274199b5c63ea6f96493dba872d7",
+  "review_md_sha256": "b0233c82f8d7b4e4b659af1a944fc1a616d4af7af880bc6b5fb2837f8f72f7f9",
+  "evidence": {
+    "release_files_verified": 27,
+    "source_inputs_verified_against_git": 31,
+    "catalog_tools": [
+      "code_get"
+    ],
+    "mcp_page_bytes_before_footer": [
+      204,
+      511
+    ],
+    "mcp_stale_cursor_rejected": true,
+    "method": "Слепое статическое ревью кода и сохранённых свидетельств релиза без запуска продукта, сборки и тестов."
+  },
+  "blockers": [],
+  "findings": [
+    "Блокирующая регрессия V6 при max_bytes=512 устранена для intent. Невместимые записи учитываются отдельно от продолжения.",
+    "Проверены физические границы, маркировка пропусков и сохранение связей выбранного теста. Невместимый лидер всё ещё влияет на порог отбора.",
+    "В fast нет отдельного литерального селектора. Специального отбора по задачам, заготовленных ответов и скрытого контекста не обнаружено."
+  ],
+  "conditions": [
+    "Только диагностический пилот с проверенным бинарным файлом, шаблоном и каталогом.",
+    "Сохранить native-базу и общие инструменты. В шаблоне Rust заменены read, grep и glob. Проверить область чтения и учесть весь переданный контекст."
+  ],
+  "limitations": [
+    "Тёплая сборка подтверждена журналами. Воспроизводимость сборки и фактическая конфигурация сравнения не проверены.",
+    "Полнота поиска, качество решений, время и токены не установлены."
+  ]
+}
