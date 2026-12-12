@@ -1,0 +1,136 @@
+{
+  "schema": "cami-v4-prospective-development-plan/1",
+  "created_utc": "2026-12-12T13:39:24.353926+00:00",
+  "status": "Selection, input and comparison rules fixed before V4 implementation; no launch authorized. Independent exact acquisition evidence and runtime seals remain required before execution.",
+  "scope": "Disclosed development using previously admitted tasks; not blind, heldout, decisive or a general efficacy claim.",
+  "source_catalog": "reports/rust-tools-development-20261209/protocol-real-v7.json",
+  "source_catalog_sha256": "51c6ffb3fa5bcbd9aa02bef1957a453e58339281b5ec817cdbd6526ff255515b",
+  "excluded_live_protocol_sha256": "23905874f8c5931afe857d5a77e1c3dced768fce40a7ffcf4ca13eecb51bea83",
+  "selection_rule": "Use every repository navigation/behavior-change record among the original four Dec9 cases except the two IDs in the original V2 live protocol. No outcome, feature suitability or timing criterion. Preserve all remaining records unchanged.",
+  "excluded_ids": [
+    "realdev-click-color-route-v1",
+    "realdev-requests-proxy-isolation-v1"
+  ],
+  "selected": [
+    {
+      "id": "realdev-requests-redirect-route-v1",
+      "family": "navigation",
+      "repository": "requests",
+      "base_commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "base_tree": "9474485f84c7244930abc1b8023f847486572091",
+      "runtime_image": "sha256:e84fabb04fc671ebc051ba72b18d67635e099482534390c64f11b1e6873af41d",
+      "original_record_sha256": "192a0f39a27b9aa4900ee0a756a7adae5fcd9e7a338c21b121a00510be2072eb",
+      "prompt_utf8_sha256": "3160afbb24dedfb1fee305c0afa8b01be7d3745559acbf514320214d15420807",
+      "public_spec": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/tasks/realdev-requests-redirect-route-v1.json",
+      "public_spec_sha256": "157c3e6da75e1275e7e32def74e57fac3a3eb0c1580a1f6e3d0353e55f285d7f",
+      "grader_sha256": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c",
+      "fixture_inventory_sha256": "a398bdb0d75a33a6d825dc11a30e954c18263c76f54a6e2e99949a73d940a9cd",
+      "fixture_entries_verified": 131,
+      "asset_hashes": {
+        "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/tasks/realdev-requests-redirect-route-v1.json": "157c3e6da75e1275e7e32def74e57fac3a3eb0c1580a1f6e3d0353e55f285d7f",
+        "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/graders/grade.py": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c",
+        "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/requests-nav-answer.json": "8bc0b2a59c0941f11d6aa309b3af8a74b589e40154154d8ef7c8aae30a0477c9",
+        "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/requests-export.json": "b912112aee4bd68f62676ce4b3e118b7ee9e2cb2f3e80d25258ff52b35fe98de",
+        "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/requests-nav-reference.json": "229715ecb5765555e6b7182302f696a91407e10185cb7cac59d2ed737cb37179"
+      },
+      "protected_test_nodeids": [
+        "tests/test_requests.py::TestRequests::test_header_and_body_removal_on_redirect",
+        "tests/test_requests.py::TestRequests::test_fragment_maintained_on_redirect"
+      ],
+      "expected_acceptance_checks": 14,
+      "expected_regression_counts": {
+        "collected": 2,
+        "error": 0,
+        "executed": 2,
+        "failed": 0,
+        "passed": 2,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "reference_patch_sha256": null,
+      "prior_positive_admission_verified": true
+    },
+    {
+      "id": "realdev-click-context-unwind-v1",
+      "family": "behavior-change",
+      "repository": "click",
+      "base_commit": "934813e4d421071a1b3db3973c02fe2721359a6e",
+      "base_tree": "48a3e9893840b8ad002fc31b14be47a31dfd96ed",
+      "runtime_image": "sha256:22454a891ade46a156f315eb56f9f051e30e0f4d61f2ba76a13e49d687267864",
+      "original_record_sha256": "fc2e40584e8e8f591227c13fe6a51b5fff8bbc203f67d82b3293d3a84e0898da",
+      "prompt_utf8_sha256": "7afaddadb74decc78fe97ed08ecd6dcef516b22034b8998321c98a5ead023157",
+      "public_spec": "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/tasks/realdev-click-context-unwind-v1.json",
+      "public_spec_sha256": "7b50b31aa066e0a09195c05e8cb8e20d422fd82be3f4159d8a224004598c925b",
+      "grader_sha256": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c",
+      "fixture_inventory_sha256": "458e7b85856192b0c87dde13385c0b052124c69284ea19a7534ed2187765bb48",
+      "fixture_entries_verified": 147,
+      "asset_hashes": {
+        "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/tasks/realdev-click-context-unwind-v1.json": "7b50b31aa066e0a09195c05e8cb8e20d422fd82be3f4159d8a224004598c925b",
+        "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/graders/grade.py": "363c0c028bb8fc88c1c8cc01f0f3d2282c6b8a220a75fe031f9a1bf935b52d2c",
+        "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/click-behavior-reference.json": "8349ee5560b3b9035580d8289636465c6a6c3ffc086fa21e890997da54baaf5d",
+        "/root/apps/change-aware-memory-invalidation/runs/rust-tools-real-20261209-preparation/click-export.json": "c6c8ab81469691fe14b490a536757335c930cbb0087b8e01239b52513a623ac7",
+        "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/admission/click-behavior-base.json": "71b00b46d97f9c554074960433aa622620fb00dce2c2d08e91f5b33245ee9e4b",
+        "/root/apps/change-aware-memory-invalidation/experiments/real-code-development-20261209-v1/references/realdev-click-context-unwind-v1.patch": "f2796a31cc60ae127907ae96ad7b89b8b8230061ba35fd01afcc181129ee2103"
+      },
+      "protected_test_nodeids": [
+        "tests/test_context.py::test_context_pushing",
+        "tests/test_context.py::test_close_before_pop",
+        "tests/test_context.py::test_with_resource"
+      ],
+      "expected_acceptance_checks": 11,
+      "expected_regression_counts": {
+        "collected": 3,
+        "error": 0,
+        "executed": 3,
+        "failed": 0,
+        "passed": 3,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "reference_patch_sha256": "f2796a31cc60ae127907ae96ad7b89b8b8230061ba35fd01afcc181129ee2103",
+      "prior_positive_admission_verified": true
+    }
+  ],
+  "schedule": [
+    {
+      "task_id": "realdev-requests-redirect-route-v1",
+      "arm": "rust"
+    },
+    {
+      "task_id": "realdev-requests-redirect-route-v1",
+      "arm": "native"
+    },
+    {
+      "task_id": "realdev-click-context-unwind-v1",
+      "arm": "native"
+    },
+    {
+      "task_id": "realdev-click-context-unwind-v1",
+      "arm": "rust"
+    }
+  ],
+  "prospective_acquisition_screen": {
+    "v4_intent_input": "Identity transform: intent equals the exact original user prompt Unicode string, encoded as UTF-8; no trimming, normalization, paraphrase, task title/ID, source_scope, module, oracle path or added hint. Transport uses only the generic intent field plus identical common workspace/output limits.",
+    "shared_visible_extraction": "Competitive controls deterministically extract literal code terms from the exact prompt only: quoted/backtick code spans and code-like tokens (dotted identifiers, snake_case, CamelCase or explicit relative paths), in first-occurrence order with exact-string deduplication. No corpus/gold lookup to choose, rank or drop terms; no term is added from grader/reference. All terms beyond an eight-query batch continue in further charged batches. Freeze the generic extractor bytes before V4 output.",
+    "native_control": "Use ordinary native tools and their normal independent batching: literal grep for every extracted term and glob/read for explicit prompt paths, followed by ordinary native reads of visibly discovered paths and generic shell/AST extraction if needed. No oracle paths or ranges, custom policy-bypassing shell wrappers, or artificial native output restriction.",
+    "v3_control": "Use the frozen V3 literal query/path/files facilities with only the same extracted prompt terms and visible discoveries. Initial discovery scope is the ordinary workspace, not hidden source_scope; follow actual continuations and use the same common native fallback.",
+    "external_evidence": "Before any V4 response, independently admit exact required returned paths and original byte coverage using the unchanged original positive navigation/reference and behavior reference-patch/test admission assets. Pin the evidence and its derivation; where AST ranges help, use independent CPython over the pinned base and require external evidence to identify targets. Do not let product output choose the oracle. If the existing external evidence cannot establish coverage, mark that check unavailable prospectively; never invent or drop a difficult case after results.",
+    "quality": "Compare exact returned normalized path and source bytes against independently admitted required spans; require every mandatory span, transparent omissions and all relevant visible ambiguity. More text alone is not success; count wrong paths, false completeness, missing spans, errors, truncation and ceiling exhaustion. Full task grades use unchanged original protected tests and semantic grader, with source unchanged for navigation.",
+    "costs": "Retain all first attempts, setup, schema/argument/result/repeated-history estimates, true tool-interval union, tool/model rounds, continuation/fallback/error costs and full elapsed guardrail. Synthetic authored acquisition has no real-inference or billing claim. Full native-relative 50% token and 2x time goals need separate real sessions under an explicitly authorized frozen protocol.",
+    "fairness": "Same original per-task image/source/prompt, OpenCode, permissions, cache/compaction policy and resource limits. Freeze configuration, executable and script bytes and exact wire catalogs before execution; verify after. No use of private expected facts in prompts, calls or recovery decisions. No retry/replacement selected by result.",
+    "no_spend_no_launch": true
+  },
+  "verification": {
+    "historical_assets_modified": false,
+    "original_asset_hashes_verified": true,
+    "exact_fixture_inventory_and_modes_links_verified": true,
+    "local_git_commit_and_tree_verified": true,
+    "public_prompt_equals_original_single_turn": true,
+    "model_calls": 0,
+    "docker_runs": 0,
+    "builds": 0,
+    "historical_verifier_sha256": "89073ecd61b607f4eae415643f3a4b4dc2e927aef218fcf43ea559525bc7c397"
+  }
+}
