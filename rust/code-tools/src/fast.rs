@@ -15,7 +15,9 @@ const READ_BYTES: usize = 16 * 1024 * 1024;
 const SCAN_BYTES: usize = 64 * 1024 * 1024;
 const MAX_WINDOWS: usize = 20000;
 const CONTEXT_LINES: usize = 2;
-const RULE: &str = "fast-get/1";
+const RULE: &str = "fast-get/2-declarations";
+#[path = "fast_declarations.rs"]
+mod declarations;
 fn budget() -> usize {
     16000
 }
@@ -64,6 +66,8 @@ impl Observed {
 }
 struct Literal {
     units: Vec<Unit>,
+    coverage: Vec<BTreeSet<usize>>,
+    seeds: Vec<crate::named_context::PhysicalSeed>,
     observed: BTreeMap<String, Option<String>>,
     identity: String,
     retained: usize,
@@ -96,14 +100,7 @@ fn block(
         omitted: false,
     }
 }
-fn literals(
-    workspace: &Workspace,
-    args: &Args,
-    paths: &[String],
-    scan_limit: usize,
-    source_limit: usize,
-    window_limit: usize,
-) -> Result<Literal> {
+fn discover(workspace: &Workspace, paths: &[String]) -> Result<Vec<String>> {
     let mut files = Vec::new();
     for entry in WalkBuilder::new(&workspace.root)
         .hidden(true)
@@ -138,8 +135,23 @@ fn literals(
         }
     }
     files.sort();
+    workspace.check_root()?;
+    Ok(files)
+}
+fn literals(
+    workspace: &Workspace,
+    args: &Args,
+    paths: &[String],
+    scan_limit: usize,
+    source_limit: usize,
+    window_limit: usize,
+) -> Result<Literal> {
+    let files = discover(workspace, paths)?;
     let mut units = Vec::new();
     let mut observed = BTreeMap::new();
+    let mut coverage = Vec::new();
+    let mut declaration_plan = declarations::Declarations::default();
+    let mut parser = crate::syntax::Resolver::default();
     let mut remaining = scan_limit;
     let mut retained = 0;
     let mut matches = vec![0usize; args.queries.len()];
@@ -202,6 +214,7 @@ fn literals(
             }
             spans.push((start, end, hit));
         }
+        declaration_plan.file(path, &source, &lines, &spans, args, &mut parser);
         for (start, end, queries) in spans {
             let label = format!("queries={}\n", json!(queries));
             let mut at = start;
@@ -240,6 +253,7 @@ fn literals(
                     break 'files;
                 }
                 retained += item.blocks[0].source.len();
+                coverage.push(actual_queries.into_iter().collect());
                 units.push(item);
                 if units.len() > window_limit {
                     return Err("search exceeds 20000 windows; restrict paths/queries".into());
@@ -249,6 +263,7 @@ fn literals(
         }
     }
     if units.is_empty() && !complete {
+        coverage.push(BTreeSet::new());
         units.push(Unit {
             label: format!(
                 "queries status=deferred reason={}\n",
@@ -260,6 +275,7 @@ fn literals(
     // Zero matches is explicit, and never falsely exhaustive after a guard or skipped file.
     for (index, count) in matches.iter().enumerate() {
         if *count == 0 {
+            coverage.push(BTreeSet::new());
             units.push(Unit {
                 label: format!(
                     "query={index} text={} status={}\n",
@@ -274,6 +290,20 @@ fn literals(
             });
         }
     }
+    let selection = declaration_plan.select(
+        args.queries.len(),
+        args.max_bytes,
+        source_limit.saturating_sub(retained),
+    );
+    let mut selected_units = selection.units;
+    let mut selected_coverage = selection.coverage;
+    selected_units.extend(units);
+    selected_coverage.extend(coverage);
+    selected_coverage.extend(selection.notices.iter().map(|_| BTreeSet::new()));
+    selected_units.extend(selection.notices);
+    let units = selected_units;
+    let coverage = selected_coverage;
+    retained += selection.retained;
     let skipped_count = skipped.len();
     let identity =
         digest(format!("{files:?}:{observed:?}:{skipped:?}:{complete}:{reason:?}").as_bytes());
@@ -282,12 +312,19 @@ fn literals(
     if let Some(reason) = reason {
         audit["reason"] = json!(reason);
     }
+    if selection.audit["parsed_files"].as_u64().unwrap_or(0) > 0
+        || !selection.audit["fallbacks"].as_object().unwrap().is_empty()
+    {
+        audit["declarations"] = selection.audit;
+    }
     if skipped_count > 0 {
         audit["skipped_count"] = json!(skipped_count);
         audit["skipped_first_10"] = json!(skipped);
     }
     Ok(Literal {
         units,
+        coverage,
+        seeds: selection.seeds,
         observed,
         identity,
         retained,
@@ -295,7 +332,92 @@ fn literals(
         audit,
     })
 }
+/// Front-load one result for each requested selector before alternatives/chunks.
+struct Requested {
+    unit: Unit,
+    targets: BTreeSet<usize>,
+    preferred: bool,
+    cost: usize,
+}
+impl Requested {
+    fn new(unit: Unit, targets: BTreeSet<usize>, preferred: bool) -> Self {
+        let cost = evidence::full_size_fast(&unit);
+        Self {
+            unit,
+            targets,
+            preferred,
+            cost,
+        }
+    }
+}
+fn fair_order(requests: Vec<Requested>) -> Vec<Unit> {
+    let targets: BTreeSet<_> = requests
+        .iter()
+        .flat_map(|r| r.targets.iter().copied())
+        .collect();
+    let mut covered = BTreeSet::new();
+    let mut selected = Vec::new();
+    for target in targets {
+        if covered.contains(&target) {
+            continue;
+        }
+        if let Some((index, item)) = requests
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| r.targets.contains(&target))
+            .min_by_key(|(i, r)| (!r.preferred, r.cost, *i))
+        {
+            covered.extend(item.targets.iter().copied());
+            selected.push(index);
+        }
+    }
+    selected.sort_by_key(|i| (requests[*i].cost, *i));
+    let selected_set: BTreeSet<_> = selected.iter().copied().collect();
+    selected.extend((0..requests.len()).filter(|i| !selected_set.contains(i)));
+    let mut requests: Vec<_> = requests.into_iter().map(Some).collect();
+    selected
+        .into_iter()
+        .map(|i| requests[i].take().unwrap().unit)
+        .collect()
+}
+fn listing(
+    workspace: &Workspace,
+    paths: &[String],
+    max_bytes: usize,
+    cursor: Option<&str>,
+    key_args: &Value,
+) -> Result<Value> {
+    let files = discover(workspace, paths)?;
+    let mut units: Vec<_> = files
+        .iter()
+        .map(|path| Unit {
+            label: format!("path={}\n", json!(path)),
+            blocks: Vec::new(),
+        })
+        .collect();
+    if units.is_empty() {
+        units.push(Unit {
+            label: "listing status=empty\n".into(),
+            blocks: Vec::new(),
+        });
+    }
+    let key = digest(format!("{}:{RULE}:listing:{key_args}", env!("CARGO_PKG_VERSION")).as_bytes());
+    let identity = digest(format!("{paths:?}:{files:?}").as_bytes());
+    let mut result = evidence::page_fast(&units, cursor, max_bytes, &key, &identity)?;
+    result["get"] = json!({"listing":{"files":files.len(),"paths":"workspace_relative","ignore":"gitignore+.ignore; hidden/symlinks excluded","source_read":false}});
+    Ok(result)
+}
 pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
+    run_with_limits(workspace, args, READ_BYTES, SCAN_BYTES)
+}
+pub(crate) fn run_with_limits(
+    workspace: &Workspace,
+    args: Value,
+    read_limit: usize,
+    scan_limit: usize,
+) -> Result<Value> {
+    let read_limit = read_limit.min(READ_BYTES);
+    let scan_limit = scan_limit.min(SCAN_BYTES);
     let mut key_args = args.clone();
     key_args
         .as_object_mut()
@@ -305,7 +427,7 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
     if !(512..=131072).contains(&a.max_bytes) {
         return Err("max_bytes must be 512..131072".into());
     }
-    if a.names.is_empty() && a.queries.is_empty() && a.files.is_empty() {
+    if a.names.is_empty() && a.queries.is_empty() && a.files.is_empty() && a.paths.is_empty() {
         return Err("provide names, queries or files".into());
     }
     if a.names.len() > 8 || a.queries.len() > 8 || a.files.len() > 32 {
@@ -330,11 +452,22 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
         workspace.check_search_path(path)?;
     }
     workspace.check_root()?;
+    if a.names.is_empty() && a.queries.is_empty() && a.files.is_empty() {
+        return listing(
+            workspace,
+            &paths,
+            a.max_bytes,
+            a.cursor.as_deref(),
+            &key_args,
+        );
+    }
     let mut observed = Observed::default();
     let mut identities = Vec::new();
     let mut primary = Vec::new();
     let mut tails = Vec::new();
     let mut literal_units = Vec::new();
+    let mut literal_seeds = Vec::new();
+    let mut reference_allowance = 2048usize.min(a.max_bytes / 6);
     let mut notices = Vec::new();
     let mut related = Vec::new();
     let mut audit = serde_json::Map::new();
@@ -342,6 +475,7 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
     let mut scanned = 0;
     let mut file_owners = BTreeMap::new();
     let mut missing = BTreeSet::new();
+    let mut direct_seen = BTreeSet::new();
     if !a.files.is_empty() {
         let direct = crate::tools::compact_read::collect_bounded(
             workspace,
@@ -349,6 +483,9 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
             32 * 1024 * 1024,
         )?;
         read_bytes += direct.read_bytes;
+        if read_bytes > read_limit {
+            return Err("explicit read exceeds source budget; narrow files".into());
+        }
         missing = direct.missing_requests;
         observed.extend(direct.observed)?;
         identities.push(direct.identity);
@@ -360,58 +497,88 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
             if !is_missing {
                 unit.label = format!("file={index}\n");
             }
-            let next = if target || is_missing {
-                &mut primary
-            } else {
-                &mut tails
-            };
-            // Owners are rebuilt after final ordering using an internal unique label identity.
             file_owners.insert(unit.label.clone(), index);
-            next.push(unit);
+            if is_missing {
+                notices.push(unit);
+            } else if target {
+                let preferred = direct_seen.insert(index);
+                primary.push(Requested::new(
+                    unit,
+                    [index].into_iter().collect(),
+                    preferred,
+                ));
+            } else {
+                tails.push(unit);
+            }
         }
     }
     // Literal acquisition gets its own opportunity before Python bare-name scanning.
     // An unresolved name therefore cannot monopolize either source delivery or scan work.
     if !a.queries.is_empty() {
         let scan_limit = if a.names.is_empty() {
-            SCAN_BYTES
+            scan_limit
         } else {
-            SCAN_BYTES / 2
+            scan_limit / 2
         };
         let literal = literals(
             workspace,
             &a,
             &paths,
             scan_limit,
-            READ_BYTES.saturating_sub(read_bytes),
+            read_limit.saturating_sub(read_bytes),
             MAX_WINDOWS,
         )?;
         read_bytes += literal.retained;
         scanned += literal.scanned;
         observed.extend(literal.observed)?;
         identities.push(literal.identity);
-        literal_units = literal.units;
+        literal_seeds = literal.seeds;
+        literal_units = literal
+            .units
+            .into_iter()
+            .zip(literal.coverage)
+            .map(|(unit, queries)| {
+                let preferred = unit.blocks.iter().any(|b| b.definition);
+                Requested::new(
+                    unit,
+                    queries.into_iter().map(|q| 40 + q).collect(),
+                    preferred,
+                )
+            })
+            .collect();
         audit.insert("queries".into(), literal.audit);
     }
     if !a.names.is_empty() {
-        let named = crate::named_context::collect_with_limits(
+        let named = crate::named_context::collect_with_related_limit(
             workspace,
             &a.names,
             &paths,
             a.max_bytes,
-            READ_BYTES.saturating_sub(read_bytes),
-            SCAN_BYTES.saturating_sub(scanned),
+            read_limit.saturating_sub(read_bytes),
+            scan_limit.saturating_sub(scanned),
+            reference_allowance,
         )?;
+        read_bytes += named.read_bytes;
+        scanned += named.scan_bytes;
+        reference_allowance = reference_allowance.saturating_sub(
+            named.context["relations"]["secondary_charged_bytes"]
+                .as_u64()
+                .unwrap_or(0) as usize,
+        );
         observed.extend(named.observed)?;
         identities.push(named.identity);
-        for seed in named.seeds {
+        for (index, seed) in named.seeds.into_iter().enumerate() {
             if seed.blocks.iter().any(|b| b.definition) {
-                primary.push(seed);
+                primary.push(Requested::new(
+                    seed,
+                    [32 + index].into_iter().collect(),
+                    true,
+                ));
             } else {
                 notices.push(seed);
             }
         }
-        related = named.related;
+        related.extend(named.related);
         audit.insert("names".into(), named.context["statuses"].clone());
         let source = &named.context["relations"];
         let mut relations = json!({"found":source["found"],"deferred":source["deferred"],"clipped":source["source_blocks_clipped"],"scan_complete":source["candidate_scan_complete"],"exhaustive":false});
@@ -424,8 +591,38 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
         }
         audit.insert("relations".into(), relations);
     }
-    let mut units = primary;
-    units.extend(literal_units);
+    if !literal_seeds.is_empty() {
+        if reference_allowance >= 512 {
+            let references = crate::named_context::related_from_physical(
+                workspace,
+                &paths,
+                &literal_seeds,
+                reference_allowance,
+                read_limit.saturating_sub(read_bytes),
+                scan_limit.saturating_sub(scanned),
+            )?;
+            read_bytes += references.read_bytes;
+            scanned += references.scan_bytes;
+            if references.audit["secondary_charged_bytes"]
+                .as_u64()
+                .unwrap_or(0)
+                > reference_allowance as u64
+            {
+                return Err("related evidence exceeded its shared budget".into());
+            }
+            observed.extend(references.observed)?;
+            identities.push(references.identity);
+            related.extend(references.units);
+            audit.insert("query_references".into(), references.audit);
+        } else {
+            audit.insert("query_references".into(),json!({"found":0,"seed_deferred":literal_seeds.len(),"reason":"related_budget","exhaustive":false}));
+        }
+    }
+    primary.extend(literal_units);
+    if read_bytes > read_limit || scanned > scan_limit {
+        return Err("acquisition exceeded its shared source/scan budget".into());
+    }
+    let mut units = fair_order(primary);
     units.extend(notices);
     units.extend(related);
     units.extend(tails);
@@ -441,12 +638,12 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
     observed.validate(workspace)?;
     let key = digest(
         format!(
-            "{}:{RULE}:{READ_BYTES}:{SCAN_BYTES}:{CONTEXT_LINES}:{key_args}",
+            "{}:{RULE}:{read_limit}:{scan_limit}:{CONTEXT_LINES}:{key_args}",
             env!("CARGO_PKG_VERSION")
         )
         .as_bytes(),
     );
-    let revision = digest(format!("{identities:?}:{:?}", observed.0).as_bytes());
+    let revision = digest(format!("{identities:?}:{:?}:{audit:?}", observed.0).as_bytes());
     let mut result =
         evidence::page_fast(&units, a.cursor.as_deref(), a.max_bytes, &key, &revision)?;
     if !a.files.is_empty() {

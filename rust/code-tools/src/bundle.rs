@@ -177,6 +177,14 @@ pub(super) fn expand(
     names: &[String],
     max_bytes: usize,
 ) -> Expansion {
+    expand_bounded(session, outcomes, names, SECONDARY_BYTES.min(max_bytes / 3))
+}
+pub(super) fn expand_bounded(
+    session: &mut Session,
+    outcomes: &[Outcome],
+    names: &[String],
+    allowance: usize,
+) -> Expansion {
     let seeds: BTreeSet<_> = outcomes
         .iter()
         .flat_map(|o| o.targets.iter().cloned())
@@ -186,7 +194,7 @@ pub(super) fn expand(
     let mut edges = BTreeSet::new();
     let mut targets = seeds.clone();
     let mut units = Vec::new();
-    let allowance = SECONDARY_BYTES.min(max_bytes / 3);
+    let allowance = allowance.min(SECONDARY_BYTES);
     let mut remaining = allowance;
     let mut audit = Audit {
         scan_complete: true,

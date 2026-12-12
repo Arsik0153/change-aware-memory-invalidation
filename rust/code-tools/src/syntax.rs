@@ -20,6 +20,9 @@ pub struct Definition {
     pub start_line: usize,
     pub end_line: usize,
     pub header_end: usize,
+    pub name_start: usize,
+    pub name_end: usize,
+    pub name_line: usize,
     pub start_byte: usize,
     pub end_byte: usize,
 }
@@ -45,6 +48,15 @@ pub struct Resolver {
     parser: Option<Parser>,
 }
 impl Resolver {
+    #[cfg(test)]
+    pub(crate) fn with_test_timeout(micros: u64) -> Self {
+        let mut parser = Parser::new();
+        parser.set_language(tree_sitter_python::language()).unwrap();
+        parser.set_timeout_micros(micros);
+        Self {
+            parser: Some(parser),
+        }
+    }
     fn tree(&mut self, path: &str, text: &str) -> Result<Tree, &'static str> {
         if !path.ends_with(".py") {
             return Err("unsupported_language");
@@ -198,6 +210,9 @@ fn collect(
             start_line,
             end_line,
             header_end,
+            name_start: name_node.start_byte(),
+            name_end: name_node.end_byte(),
+            name_line: name_node.start_position().row,
             start_byte: lines[start_line],
             end_byte: lines.get(end_line).copied().unwrap_or(text.len()),
         });

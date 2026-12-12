@@ -6,7 +6,7 @@
   "agents": {
     "rust_tools": {
       "mode": "primary",
-      "system": "Keep the final answer concise. code_get combines Python names with static supporting evidence, literal queries in any language, and known files/ranges in one bounded call. Follow continuation when needed. Native shell/patch/edit handle advanced search, unsupported operations, mutations and tests."
+      "system": "Keep the final answer concise. code_get queries are literal in any language; matching Python declaration names expand when bounded, with static supporting evidence. paths alone lists files. names follows Python exports, and files reads known ranges/raw. Follow continuation and applicable repository instructions; code_get does not automatically load nested AGENTS instructions. Native shell/patch/edit handle advanced search, unsupported operations, mutations and tests."
     }
   },
   "mcp": {

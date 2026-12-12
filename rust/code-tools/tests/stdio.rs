@@ -133,10 +133,13 @@ fn stdio_python_definition_view_returns_body_and_defers_usage_matches() {
     assert!(!metadata["continuation"].is_null());
     let read=request(json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code_read","arguments":{"view":"definition","files":[{"path":"large.py","start_line":1002}],"max_bytes":2048}}})).unwrap();
     assert_eq!(read["result"]["isError"], false);
-    assert!(read["result"]["content"][0]["text"]
-        .as_str()
-        .unwrap()
-        .contains(definition));
+    assert!(
+        read["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains(definition),
+        "{read}"
+    );
     drop(request);
     drop(stdin);
     assert!(child.wait().unwrap().success());
@@ -351,11 +354,11 @@ fn stdio_working_set_archive_restores_original_exchange_after_restart() {
 #[test]
 fn stdio_fast_has_one_schema_combines_selectors_and_rejects_mutation() {
     let d = tempfile::tempdir().unwrap();
-    fs::write(
-        d.path().join("api.py"),
-        "def work():\n    return 'PYTHON'\n",
-    )
-    .unwrap();
+    let python_source = format!(
+        "def work():\n    value = 0\n{}    return 'PYTHON'\n",
+        "    value += 1\n".repeat(16)
+    );
+    fs::write(d.path().join("api.py"), &python_source).unwrap();
     fs::write(
         d.path().join("client.js"),
         "export const value = 'JAVASCRIPT';\n",
@@ -373,7 +376,9 @@ fn stdio_fast_has_one_schema_combines_selectors_and_rejects_mutation() {
         json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
         json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}),
         json!({"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"code_get","arguments":{"names":["api.work"],"queries":["JAVASCRIPT"],"files":[{"path":"absent"}]}}}),
-        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code_apply","arguments":{"files":[{"path":"api.py","expected_sha256":format!("{:x}",Sha256::digest(b"def work():\n    return 'PYTHON'\n")),"replacements":[{"old":"PYTHON","new":"MUTATED"}]}]}}}),
+        json!({"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"code_apply","arguments":{"files":[{"path":"api.py","expected_sha256":format!("{:x}",Sha256::digest(python_source.as_bytes())),"replacements":[{"old":"PYTHON","new":"MUTATED"}]}]}}}),
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"code_get","arguments":{"queries":["work"],"max_bytes":4096}}}),
+        json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"code_get","arguments":{"paths":["."]}}}),
     ];
     let mut stdin = child.stdin.take().unwrap();
     for message in messages {
@@ -387,7 +392,7 @@ fn stdio_fast_has_one_schema_combines_selectors_and_rejects_mutation() {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect();
-    assert_eq!(rows.len(), 4);
+    assert_eq!(rows.len(), 6);
     let tools = rows[1]["result"]["tools"].as_array().unwrap();
     assert_eq!(tools.len(), 1);
     assert_eq!(tools[0]["name"], "code_get");
@@ -399,6 +404,14 @@ fn stdio_fast_has_one_schema_combines_selectors_and_rejects_mutation() {
     assert!(text.contains("complete=file") || text.contains("complete=definition"));
     assert!(text.contains("\"get\":"));
     assert_eq!(rows[3]["result"]["isError"], true);
+    assert_eq!(rows[3]["result"]["content"][0]["text"], "unknown tool");
+    let declaration = rows[4]["result"]["content"][0]["text"].as_str().unwrap();
+    assert_eq!(rows[4]["result"]["isError"], false);
+    assert!(declaration.contains("definition=work") && declaration.contains("return 'PYTHON'"));
+    let listing = rows[5]["result"]["content"][0]["text"].as_str().unwrap();
+    assert_eq!(rows[5]["result"]["isError"], false);
+    assert!(listing.contains("path=\"api.py\"") && listing.contains("\"source_read\":false"));
+    assert!(!listing.contains("sha256=") && !listing.contains("body_bytes="));
     assert!(fs::read_to_string(d.path().join("api.py"))
         .unwrap()
         .contains("PYTHON"));

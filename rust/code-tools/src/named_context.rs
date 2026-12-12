@@ -906,6 +906,8 @@ pub(crate) struct Collected {
     pub observed: BTreeMap<String, Option<String>>,
     pub identity: String,
     pub context: Value,
+    pub read_bytes: usize,
+    pub scan_bytes: usize,
 }
 pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
     let mut key_args = args.clone();
@@ -942,8 +944,10 @@ pub(crate) fn collect(
         MAX_READ_BYTES,
         MAX_SCAN_BYTES,
         false,
+        None,
     )
 }
+#[cfg(test)]
 pub(crate) fn collect_with_limits(
     workspace: &Workspace,
     names: &[String],
@@ -953,7 +957,27 @@ pub(crate) fn collect_with_limits(
     scan_limit: usize,
 ) -> Result<Collected> {
     collect_inner(
-        workspace, names, paths, max_bytes, read_limit, scan_limit, true,
+        workspace, names, paths, max_bytes, read_limit, scan_limit, true, None,
+    )
+}
+pub(crate) fn collect_with_related_limit(
+    workspace: &Workspace,
+    names: &[String],
+    paths: &[String],
+    max_bytes: usize,
+    read_limit: usize,
+    scan_limit: usize,
+    related_limit: usize,
+) -> Result<Collected> {
+    collect_inner(
+        workspace,
+        names,
+        paths,
+        max_bytes,
+        read_limit,
+        scan_limit,
+        true,
+        Some(related_limit),
     )
 }
 fn collect_inner(
@@ -964,6 +988,7 @@ fn collect_inner(
     read_limit: usize,
     scan_limit: usize,
     strict_scan: bool,
+    related_limit: Option<usize>,
 ) -> Result<Collected> {
     if names.is_empty() || names.len() > 8 {
         return Err("names must contain 1..8 Python source names".into());
@@ -1003,7 +1028,14 @@ fn collect_inner(
         .zip(&outcomes)
         .map(|(name, outcome)| session.unit(name, outcome))
         .collect();
-    let related = bundle::expand(&mut session, &outcomes, names, max_bytes);
+    let related = match related_limit {
+        None => bundle::expand(&mut session, &outcomes, names, max_bytes),
+        Some(allowance) if allowance < 512 => bundle::Expansion {
+            units: Vec::new(),
+            audit: json!({"found":0,"deferred":0,"source_blocks_clipped":0,"candidate_scan_complete":false,"semantic_closure":false,"reverse_exhaustive":false,"unresolved":{"related_evidence_budget":1}}),
+        },
+        Some(allowance) => bundle::expand_bounded(&mut session, &outcomes, names, allowance),
+    };
     // Static routes depend on several files. Revalidate the observed readset.
     session.validate()?;
     let source_identity = digest(format!("{:?}:{:?}", session.files, session.observed).as_bytes());
@@ -1016,6 +1048,8 @@ fn collect_inner(
             .map(|(p, h)| (p.clone(), Some(h.clone())))
             .collect(),
         identity: source_identity,
+        read_bytes: session.read_bytes,
+        scan_bytes: session.scan_bytes,
         context: json!({"requested_names":names.len(),"statuses":statuses,"source_roots":session.roots.iter().map(|r|if r.is_empty(){"."}else{r}).collect::<Vec<_>>(),"loaded_modules":session.modules.len(),"followed_bindings":session.edges.len(),"runtime_verified":false,"relations":related.audit}),
     })
 }
@@ -1040,4 +1074,119 @@ mod readset_tests {
         std::fs::write(&path, original).unwrap();
         assert!(session.validate().is_err());
     }
+}
+
+/// Literal acquisition already proved these physical declarations. Never guess public names.
+#[derive(Clone, Debug)]
+pub(crate) struct PhysicalSeed {
+    pub path: String,
+    pub hash: String,
+    pub qualname: String,
+    pub start_line: usize,
+    pub end_line: usize,
+}
+pub(crate) struct PhysicalRelated {
+    pub units: Vec<crate::evidence::Unit>,
+    pub observed: BTreeMap<String, Option<String>>,
+    pub identity: String,
+    pub read_bytes: usize,
+    pub scan_bytes: usize,
+    pub audit: Value,
+}
+pub(crate) fn related_from_physical(
+    workspace: &Workspace,
+    paths: &[String],
+    seeds: &[PhysicalSeed],
+    allowance: usize,
+    read_limit: usize,
+    scan_limit: usize,
+) -> Result<PhysicalRelated> {
+    let mut session = Session::new(workspace, paths)?;
+    session.read_limit = read_limit.min(MAX_READ_BYTES);
+    session.scan_limit = scan_limit.min(MAX_SCAN_BYTES);
+    session.scan_remaining = Some(session.scan_limit);
+    let mut outcomes = Vec::new();
+    let mut names = Vec::new();
+    let mut deferred = 0;
+    // Existing module/scan/parse caps apply; many matched declarations share one module.
+    for seed in seeds {
+        let location = session.location_for_file(&seed.path);
+        if !session.modules.contains_key(&location.key()) {
+            let source = match session.read_source(&seed.path) {
+                Ok(source) => source,
+                Err(error) if error.ends_with(": scan byte budget exhausted") => {
+                    deferred += 1;
+                    continue;
+                }
+                Err(error) => {
+                    return Err(format!(
+                        "literal seed changed or became unreadable: {error}"
+                    ))
+                }
+            };
+            if source.hash != seed.hash {
+                return Err(
+                    "source changed between literal declaration and references; retry".into(),
+                );
+            }
+            if session.insert(&location, source).is_err() {
+                deferred += 1;
+                continue;
+            }
+        }
+        let module = &session.modules[&location.key()];
+        if module.source.as_ref().map(|s| &s.hash) != Some(&seed.hash) {
+            return Err("source changed between literal declarations; retry".into());
+        }
+        let analysis = match &module.analysis {
+            Ok(analysis) => analysis,
+            Err(_) => {
+                deferred += 1;
+                continue;
+            }
+        };
+        let Some(index) = analysis.definitions.iter().position(|d| {
+            d.qualname == seed.qualname
+                && d.start_line == seed.start_line
+                && d.end_line == seed.end_line
+        }) else {
+            return Err("literal declaration analysis changed; retry".into());
+        };
+        names.push(seed.qualname.clone());
+        outcomes.push(Outcome {
+            status: "resolved_static",
+            targets: vec![Target { location, index }],
+            ..Default::default()
+        });
+    }
+    let expansion = if outcomes.is_empty() {
+        bundle::Expansion {
+            units: Vec::new(),
+            audit: json!({"found":0,"deferred":0,"source_blocks_clipped":0,"secondary_charged_bytes":0,"candidate_scan_complete":false,"semantic_closure":false,"reverse_exhaustive":false,"unresolved":{"seed_budget_or_parse":1}}),
+        }
+    } else {
+        bundle::expand_bounded(&mut session, &outcomes, &names, allowance)
+    };
+    session.validate()?;
+    let identity = digest(
+        format!(
+            "{:?}:{:?}:{seeds:?}:{}",
+            session.files, session.observed, expansion.audit
+        )
+        .as_bytes(),
+    );
+    let mut audit = expansion.audit;
+    audit["seed_deferred"] = json!(deferred);
+    Ok(PhysicalRelated {
+        units: expansion.units,
+        observed: session
+            .observed
+            .into_iter()
+            .map(|(p, h)| (p, Some(h)))
+            .collect(),
+        identity,
+        read_bytes: session.read_bytes,
+        scan_bytes: session.scan_bytes,
+        audit,
+    })
 }
