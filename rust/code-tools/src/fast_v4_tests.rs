@@ -881,6 +881,9 @@ fn intent_excludes_impossible_metadata_without_losing_snapshot_or_inventing_page
         let first = fast::run(&w, args.clone()).unwrap();
         let audit = &first["get"]["intent"];
         assert_eq!(audit["candidates"], n);
+        // The unrenderable contender still participates in the original tie.
+        assert_eq!(audit["ambiguous"], n > 0);
+        assert!(audit["rescue"].is_null());
         assert_eq!(audit["filtered_candidates"], 1);
         assert_eq!(audit["fallbacks"]["metadata_budget"], 1);
         assert_eq!(audit["selection_complete"], false);
@@ -1021,4 +1024,696 @@ fn intent_exact_pair_budget_and_one_byte_short_use_actual_window_coverage() {
     assert_eq!(audit["references"]["unresolved"]["test_page_budget"], 1);
     assert!(short.contains(&definition) && short.contains(test));
     assert!(!short.contains("source_omitted=true"));
+}
+
+#[test]
+fn intent_navigation_keeps_primary_order_and_every_physical_body() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let main = "@trace\r\ndef amber_cobalt_quartz():\r\n    return helper()\r\n";
+    let helper = "def helper(): return 42\r\n";
+    let path = "parts/α\" lines=99..99 \\.py";
+    let second = format!("def amber_cobalt(): return '{}'\n", "x".repeat(300));
+    let third = format!("def cobalt_quartz(): return '{}'\n", "y".repeat(400));
+    let test = "@mark\ndef test_amber_quartz():\n    assert True\n";
+    put(root, "main.py", &format!("{main}\r\n{helper}"));
+    put(root, path, &second);
+    put(root, "extra.py", &third);
+    put(root, "checks.py", &format!("# prelude\n{test}"));
+    put(root, "other.txt", "unrelated");
+    let w = Workspace::new(root).unwrap();
+    let args = json!({"intent":"amber cobalt quartz"});
+    let first = fast::run(&w, args.clone()).unwrap();
+    let text = first["text"].as_str().unwrap();
+    assert_eq!(
+        first["get"]["intent"]["selection_complete"], true,
+        "{first}"
+    );
+    assert_eq!(first["get"]["intent"]["first_page"], "no_direct_test_found");
+    assert_eq!(first["returned"], 1);
+    assert_eq!(first["total"], 5);
+    assert_eq!(first["details"]["deferred_results"], 4);
+    assert_eq!(exact_bodies(root, text), 1);
+    assert!(text.contains(main));
+    assert!(text.contains("lines=1..3 complete=definition"));
+    let expected = format!(
+        "deferred role=definition path={} lines=1..1\ndeferred role=definition path=\"extra.py\" lines=1..1\ndeferred role=test_hypothesis path=\"checks.py\" lines=2..4\n",
+        json!(path)
+    );
+    assert!(text.contains(&expected), "{text}");
+    assert!(!text.contains("def test_") && !text.contains("def helper"));
+    let (all, last) = all_pages(&w, root, args.clone());
+    assert_eq!(last["get"], first["get"]);
+    assert_eq!(all.matches("deferred role=").count(), 3);
+    assert!(all.contains("relation=local_call") && all.contains("relation_anchor"));
+    for body in [main, &second, &third, helper, test] {
+        assert_eq!(all.matches(body).count(), 1);
+    }
+    let mut next = args;
+    next["cursor"] = first["continuation"].clone();
+    assert!(next["cursor"].is_string());
+    for (file, before) in [(path, second.as_str()), ("other.txt", "unrelated")] {
+        put(root, file, &format!("{before}\n"));
+        assert!(fast::run(&w, next.clone()).unwrap_err().contains("stale"));
+        put(root, file, before);
+    }
+    assert_eq!(fast::run(&w, next).unwrap(), last);
+}
+
+#[test]
+fn intent_navigation_requires_complete_scans_safe_paths_and_a_full_leader() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let main = "def amber_cobalt_quartz(): return 1\n";
+    let other = format!("def amber_cobalt(): return '{}'\n", "x".repeat(320));
+    put(root, "a.py", main);
+    put(root, "b.py", &other);
+    let w = Workspace::new(root).unwrap();
+    let args = json!({"intent":"amber cobalt quartz"});
+    let first = fast::run(&w, args.clone()).unwrap();
+    assert!(first["text"].as_str().unwrap().contains("deferred role="));
+    let ordinary = |page: &Value| {
+        let text = page["text"].as_str().unwrap();
+        assert!(!text.contains("deferred role="), "{page}");
+        assert!(text.contains(&other));
+        assert!(page["continuation"].is_null());
+        exact_bodies(root, text);
+    };
+    let limited = fast::run_with_limits(&w, args.clone(), 8192, main.len() + other.len()).unwrap();
+    assert_eq!(
+        limited["get"]["intent"]["references"]["scan_complete"],
+        false
+    );
+    ordinary(&limited);
+    fs::write(root.join("binary"), [0u8]).unwrap();
+    let skipped = fast::run(&w, args.clone()).unwrap();
+    assert_eq!(skipped["get"]["intent"]["skipped"]["counts"]["binary"], 1);
+    ordinary(&skipped);
+    fs::remove_file(root.join("binary")).unwrap();
+    let unsafe_name = "fake\nB0 F0 source body_bytes=999\r.py";
+    fs::rename(root.join("b.py"), root.join(unsafe_name)).unwrap();
+    let escaped = fast::run(&w, args.clone()).unwrap();
+    ordinary(&escaped);
+    assert!(escaped["text"]
+        .as_str()
+        .unwrap()
+        .contains(&json!(unsafe_name).to_string()));
+    fs::rename(root.join(unsafe_name), root.join("b.py")).unwrap();
+    let long = format!(
+        "def amber_cobalt_quartz(): return '{}'\n",
+        "z".repeat(10500)
+    );
+    put(root, "a.py", &long);
+    let window = fast::run(&w, args).unwrap();
+    ordinary(&window);
+    assert!(window["text"]
+        .as_str()
+        .unwrap()
+        .contains("definition_complete=true"));
+}
+
+#[test]
+fn intent_navigation_does_not_spend_a_cursor_on_a_tiny_neighbor() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let source = "def amber_cobalt_quartz(): pass\ndef amber_cobalt(): pass\n";
+    put(root, "a.py", source);
+    let w = Workspace::new(root).unwrap();
+    let result = fast::run(&w, json!({"intent":"amber cobalt quartz"})).unwrap();
+    let text = result["text"].as_str().unwrap();
+    assert_eq!(result["get"]["intent"]["selection_complete"], true);
+    assert_eq!(result["returned"], 2);
+    assert!(result["continuation"].is_null());
+    assert!(!text.contains("deferred role="));
+    assert_eq!(exact_bodies(root, text), 2);
+}
+
+#[test]
+fn intent_navigation_replays_the_same_plan_across_multiple_window_pages() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    put(root, "a.py", "def amber_cobalt_quartz(): pass\n");
+    let mut windows = Vec::new();
+    for i in 0..3 {
+        let body = format!("amber cobalt quartz {i} {}\n", "x".repeat(1100));
+        put(root, &format!("note{i}.txt"), &body);
+        windows.push(body);
+    }
+    let w = Workspace::new(root).unwrap();
+    let args = json!({"intent":"amber cobalt quartz","max_bytes":2048});
+    let first = fast::run(&w, args.clone()).unwrap();
+    assert_eq!(first["details"]["deferred_results"], 3, "{first}");
+    let (all, last) = all_pages(&w, root, args);
+    assert_eq!(last["returned"], 1);
+    assert_eq!(all.matches("deferred role=window").count(), 3);
+    for (i, body) in windows.iter().enumerate() {
+        assert!(all.contains(&format!("path=\"note{i}.txt\" lines=1..1")));
+        assert_eq!(all.matches(body.as_str()).count(), 1);
+    }
+}
+
+#[test]
+fn intent_rescues_only_empty_results_and_preserves_original_cutoff_and_ties() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let path = format!("{}abc.py", format!("{}/", "a".repeat(100)).repeat(32));
+    let high = "def amber_cobalt_quartz_forest_ocean(): pass\n";
+    let low = "def amber(): return True\n";
+    put(root, &path, high);
+    put(root, "a.py", low);
+    let w = Workspace::new(root).unwrap();
+    let mut args = json!({"intent":"amber cobalt quartz forest ocean","max_bytes":512});
+    for n in 1..=2 {
+        if n == 2 {
+            put(root, "b.py", low);
+        }
+        let (text, last) = all_pages(&w, root, args.clone());
+        let audit = &last["get"]["intent"];
+        assert_eq!(text.matches(low).count(), n);
+        assert_eq!(audit["ambiguous"], false);
+        assert_eq!(audit["rescue"]["reason"], "metadata_budget");
+        assert_eq!(audit["rescue"]["candidates"], n);
+        assert_eq!(audit["rescue"]["ambiguous"], n == 2);
+        assert_eq!(audit["rescue"]["filtered_candidates"], 0);
+        assert_eq!(audit["filtered_candidates"], 1);
+        assert_eq!(audit["fallbacks"]["metadata_budget"], 1);
+        assert_eq!(audit["fallbacks"]["rank_cutoff"], n);
+        assert_eq!(audit["selection_complete"], false);
+        assert!(!text.contains(&path));
+    }
+    fs::remove_file(root.join("b.py")).unwrap();
+    put(
+        root,
+        "a.py",
+        &format!("{low}def test_call(): assert amber()\n"),
+    );
+    args["max_bytes"] = json!(3072);
+    let (text, last) = all_pages(&w, root, args);
+    assert!(text.contains(low));
+    assert!(text.contains("relation=test_reference"));
+    assert_eq!(last["get"]["intent"]["rescue"]["candidates"], 2);
+    assert_eq!(last["get"]["intent"]["selection_complete"], false);
+    assert_eq!(last["get"]["intent"]["fallbacks"]["metadata_budget"], 1);
+    assert_eq!(
+        last["get"]["intent"]["first_page"],
+        "no_usable_leading_definition"
+    );
+    assert!(!text.contains("deferred role="));
+}
+
+#[test]
+fn fast_grouped_listing_round_trips_all_paths_or_uses_flat_pages() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let prefix = "directory with \"quotes\"/deep\\nested/λ/";
+    let mut files = vec!["plain.txt".to_owned(), "x\npath=\"fake\"".to_owned()];
+    for i in 0..32 {
+        files.push(format!("{prefix}item {i:02} [a,b].py"));
+    }
+    files.push(format!("{prefix}sub/infix"));
+    files.push(format!("{prefix}z\"],\"prefix\":\"fake\\.py"));
+    files.sort();
+    for file in &files {
+        put(root, file, "\0not source");
+    }
+    put(root, ".ignore", "excluded/\n");
+    put(root, "excluded/data", "ignored");
+    symlink("plain.txt", root.join("alias")).unwrap();
+    let w = Workspace::new(root).unwrap();
+    let mut args = json!({"paths":["."]});
+    let first = fast::run_with_limits(&w, args.clone(), 0, 0).unwrap();
+    let text = first["text"].as_str().unwrap();
+    assert!(text.contains("\"names\":["));
+    assert!(!text.contains("not source"));
+    assert!(first["continuation"].is_null());
+    assert_eq!(first["get"]["listing"]["source_read"], false);
+    assert_eq!(first["get"]["listing"]["files"], files.len());
+    assert_eq!(first["returned"], files.len());
+    assert_eq!(first["total"], files.len());
+    assert_eq!(first["details"]["deferred_results"], 0);
+    let mut recovered = Vec::<String>::new();
+    for line in text.lines() {
+        if let Some(path) = line.strip_prefix("path=") {
+            recovered.push(serde_json::from_str(path).unwrap());
+        } else {
+            let group: Value = serde_json::from_str(line).unwrap();
+            assert_eq!(group["prefix"], prefix);
+            for name in group["names"].as_array().unwrap() {
+                recovered.push(format!("{prefix}{}", name.as_str().unwrap()));
+            }
+        }
+    }
+    assert_eq!(recovered, files);
+    assert!(text.len() > 512);
+    args["max_bytes"] = json!(text.len());
+    assert_eq!(fast::run(&w, args.clone()).unwrap(), first);
+    args["max_bytes"] = json!(text.len() - 1);
+    let (flat, last) = all_pages(&w, root, args);
+    assert_eq!(last["total"], files.len());
+    assert_eq!(
+        flat,
+        files
+            .iter()
+            .map(|p| format!("path={}\n", json!(p)))
+            .collect::<String>()
+    );
+}
+
+#[test]
+fn intent_impossible_top_preserves_cutoff_order_and_four_strong_bodies() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let path = format!("{}abc.py", "abcdefghijklmnopqrs/".repeat(30));
+    put(root, &path, "def zebra_mango_plum(): pass\n");
+    let strong = ["a", "b", "c", "d"].map(|s| format!("def zebra_mango_{s}(): pass\n"));
+    put(root, "a.py", &format!("{}{}", strong[0], strong[3]));
+    put(root, "b.py", &strong[1]);
+    put(root, "c.py", &strong[2]);
+    put(root, "d.py", "def zebra(): pass\n");
+    let w = Workspace::new(root).unwrap();
+    for budget in [512, 513] {
+        let args = json!({"intent":"zebra mango plum","max_bytes":budget});
+        let (all, last) = all_pages(&w, root, args);
+        let audit = &last["get"]["intent"];
+        assert_eq!(audit["candidates"], 4);
+        assert_eq!(audit["filtered_candidates"], 2);
+        assert_eq!(
+            audit["fallbacks"],
+            json!({"rank_cutoff":1,"metadata_budget":1,"reference_budget":4})
+        );
+        assert_eq!(audit["selection_complete"], false);
+        assert!(audit["rescue"].is_null());
+        assert_eq!(last["total"], 4);
+        assert!(last["returned"].as_u64().unwrap() < 4);
+        assert!(!all.contains(&path) && !all.contains("def zebra()"));
+        let mut rest = all.as_str();
+        for (i, body) in strong.iter().enumerate() {
+            assert_eq!(all.matches(body.as_str()).count(), 1);
+            let line = if i == 3 { 2 } else { 1 };
+            let start = if i == 3 { strong[0].len() } else { 0 };
+            let (header, tail) = rest.split_once(body.as_str()).unwrap();
+            assert!(header.lines().last().unwrap().contains(&format!(
+                "definition bytes={start}..{} lines={line}..{line} complete=",
+                start + body.len()
+            )));
+            rest = tail;
+        }
+    }
+    assert!(fast::run(&w, json!({"intent":"zebra mango plum","max_bytes":511})).is_err());
+    // Spare slots cannot relax the original threshold either.
+    fs::remove_file(root.join("b.py")).unwrap();
+    fs::remove_file(root.join("c.py")).unwrap();
+    let args = json!({"intent":"zebra mango plum","max_bytes":512});
+    let (all, last) = all_pages(&w, root, args);
+    assert_eq!(last["total"], 2);
+    assert!(!all.contains("def zebra()"));
+    assert!(last["get"]["intent"]["rescue"].is_null());
+}
+
+#[test]
+fn intent_impossible_test_preserves_raw_margin_and_direct_pair() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let path = format!("{}abc.py", format!("{}/", "a".repeat(100)).repeat(32));
+    put(root, &path, "def test_zebra(): pass\n");
+    let implementation = "def zebra():\n    return 1\n";
+    let test = "def test_zebra():\n    assert zebra() == 1\n";
+    put(root, "a.py", &format!("{implementation}{test}"));
+    let w = Workspace::new(root).unwrap();
+    let args = json!({"intent":"zebra","max_bytes":3072});
+    let first = fast::run(&w, args.clone()).unwrap();
+    let audit = &first["get"]["intent"];
+    assert_eq!(audit["ambiguous"], false);
+    assert_eq!(audit["first_page"], "implementation_and_test", "{first}");
+    assert_eq!(audit["filtered_candidates"], 1);
+    assert_eq!(audit["fallbacks"]["metadata_budget"], 1);
+    assert!(audit["rescue"].is_null());
+    let text = first["text"].as_str().unwrap();
+    assert!(text.contains("lines=1..2 complete=definition"));
+    assert!(text.contains("primary=true") && text.contains("lines=3..4 complete=definition"));
+    assert!(text.contains("relation=test_reference status=static_source from=test_zebra to=zebra "));
+    assert!(text.contains("relation_anchor") && !text.contains("deferred role="));
+    let (all, _) = all_pages(&w, root, args);
+    assert_eq!(all, text);
+    assert_eq!(all.matches(implementation).count(), 1);
+    assert_eq!(all.matches(test).count(), 1);
+}
+
+#[test]
+fn intent_weighted_near_tie_blocks_only_navigation() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let w = Workspace::new(root).unwrap();
+    // Four lines vs one produce a clear raw margin but near-equal priorities.
+    let main = "def calibrate():\n    x = 1\n    y = 2\n    return x + y\n";
+    for direct in [false, true] {
+        let call = if direct { "calibrate()" } else { "True" };
+        let test = format!(
+            "def test_calibrate(): assert {call}, '{}'\n",
+            "x".repeat(350)
+        );
+        put(root, "a.py", &format!("{main}{test}"));
+        let result = fast::run(&w, json!({"intent":"calibrate"})).unwrap();
+        let audit = &result["get"]["intent"];
+        assert_eq!(audit["ambiguous"], false);
+        assert_eq!(
+            audit["first_page"],
+            if direct {
+                "implementation_and_test"
+            } else {
+                "no_direct_test_found"
+            }
+        );
+        let text = result["text"].as_str().unwrap();
+        assert!(text.contains(main) && text.contains(&test));
+        assert!(!text.contains("deferred role="));
+        assert!(result["continuation"].is_null());
+        exact_bodies(root, text);
+    }
+}
+
+#[test]
+fn intent_navigation_distinguishes_known_exclusions_from_every_deferred_unit() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let leader = "    def refresh_session_token(self): return 1\n";
+    put(root, "core.py", &format!("class Vault:\n{leader}"));
+    let variant = |i| format!("def refresh_session_{i}(): return '{}'\n", "x".repeat(530));
+    let siblings = (0..5).map(variant).collect::<String>();
+    put(root, "a.py", &siblings);
+    for (i, path) in [(5, "b.py"), (6, "c.py"), (7, "d.py")] {
+        put(root, path, &variant(i));
+    }
+    put(root, "noise.py", "def refresh(): pass\n");
+    put(root, "unused.py", "pass\n");
+    let w = Workspace::new(root).unwrap();
+    let args = json!({"intent":"refresh session token","max_bytes":3072});
+    let first = fast::run(&w, args.clone()).unwrap();
+    let audit = &first["get"]["intent"];
+    assert_eq!(audit["scan_complete"], true);
+    assert_eq!(audit["selection_complete"], false);
+    assert_eq!(audit["candidates"], 4);
+    assert_eq!(audit["filtered_candidates"], 7, "{first}");
+    assert_eq!(
+        audit["fallbacks"],
+        json!({
+            "overlap_candidates":1, "per_file_budget":2, "rank_cutoff":1, "candidate_budget":3
+        })
+    );
+    assert_eq!(audit["references"]["omitted"], 0);
+    assert_eq!(audit["references"]["clipped"], 0);
+    assert_eq!(first["total"], 4);
+    assert_eq!(first["returned"], 1);
+    assert_eq!(first["details"]["deferred_results"], 3);
+    let text = first["text"].as_str().unwrap();
+    assert!(text.contains(leader) && text.contains("lines=2..2 complete=definition"));
+    let pointers = ["a.py", "b.py", "c.py"]
+        .map(|p| format!("deferred role=definition path={} lines=1..1\n", json!(p)));
+    assert!(text.contains(&pointers.concat()));
+    let (all, last) = all_pages(&w, root, args.clone());
+    assert_eq!(first["get"], last["get"]);
+    assert_eq!(last["details"]["deferred_results"], 0);
+    assert_eq!(all.matches("deferred role=").count(), 3);
+    assert_eq!(all.matches("def refresh_session_").count(), 4);
+    let mut rest = all.as_str();
+    for body in [leader.to_owned(), variant(0), variant(5), variant(6)] {
+        rest = rest.split_once(body.as_str()).unwrap().1;
+    }
+    let mut next = args.clone();
+    let cursor = first["continuation"].as_str().unwrap();
+    next["cursor"] = json!(format!("{}:2", cursor.rsplit_once(':').unwrap().0));
+    assert!(fast::run(&w, next.clone()).unwrap_err().contains("stale"));
+    next["cursor"] = json!(cursor);
+    put(root, "noise.py", "def refresh(): return 42\n");
+    assert!(fast::run(&w, next).unwrap_err().contains("stale"));
+
+    // File truncation leaves part of the ranked pool unexamined.
+    for i in 0..3 {
+        put(root, &format!("extra{i}.py"), "def token(): pass\n");
+    }
+    let limited = fast::run(&w, args).unwrap();
+    assert_eq!(
+        limited["get"]["intent"]["fallbacks"]["file_candidate_budget"],
+        1
+    );
+    assert!(!limited["text"].as_str().unwrap().contains("deferred role="));
+}
+
+#[test]
+fn intent_navigation_separates_omitted_links_from_clipped_and_deferred_source() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let leader = "def refresh_session_token(): return helper()\n";
+    let other = format!("def refresh_session(): return '{}'\n", "x".repeat(300));
+    let helper = format!("def helper(): return '{}'\n", "y".repeat(5000));
+    put(root, "a.py", &format!("{leader}{other}{helper}"));
+    let w = Workspace::new(root).unwrap();
+    let args = |budget| json!({"intent":"refresh session token","max_bytes":budget});
+    let small = fast::run(&w, args(1535)).unwrap();
+    assert_eq!(small["get"]["intent"]["first_page"], "reference_budget");
+    assert_eq!(small["returned"], 2);
+    assert!(!small["text"].as_str().unwrap().contains("deferred role="));
+
+    // 256 bytes of forward allowance cannot hold even the link metadata.
+    let first = fast::run(&w, args(1536)).unwrap();
+    let audit = &first["get"]["intent"];
+    assert_eq!(audit["references"]["scan_complete"], true);
+    assert_eq!(audit["references"]["omitted"], 1);
+    assert_eq!(audit["references"]["clipped"], 0);
+    assert!(audit["filtered_candidates"].is_null());
+    assert_eq!(first["total"], 2);
+    assert_eq!(first["details"]["deferred_results"], 1);
+    let (all, last) = all_pages(&w, root, args(1536));
+    assert_eq!(last["details"]["deferred_results"], 0);
+    assert!(all.contains("deferred role=definition") && all.contains(&other));
+    assert!(!all.contains("relation=local_call"));
+
+    // More support allowance retains the edge but clips its large target.
+    let ordinary = fast::run(&w, args(16000)).unwrap();
+    let refs = &ordinary["get"]["intent"]["references"];
+    assert_eq!(refs["omitted"], 0);
+    assert_eq!(refs["clipped"], 1);
+    assert_eq!(ordinary["details"]["deferred_results"], 0);
+    let text = ordinary["text"].as_str().unwrap();
+    assert!(text.contains("relation=local_call") && text.contains("source_omitted=true"));
+    assert!(!text.contains("deferred role="));
+    exact_bodies(root, text);
+
+    // A direct test blocked by page budget must veto the same pointer
+    // layout even when the link is too large to retain at all.
+    let test = format!(
+        "def test_{}():\n{}    assert refresh_session_token()\n",
+        "x".repeat(100),
+        "    # filler\n".repeat(300)
+    );
+    put(root, "a.py", &format!("{leader}{other}{helper}{test}"));
+    let blocked = fast::run(&w, args(1536)).unwrap();
+    let audit = &blocked["get"]["intent"];
+    assert_eq!(audit["first_page"], "test_budget");
+    assert_eq!(audit["references"]["unresolved"]["test_page_budget"], 1);
+    assert_eq!(audit["references"]["omitted"], 2);
+    assert_eq!(audit["references"]["clipped"], 0);
+    assert_eq!(blocked["returned"], 2);
+    assert!(!blocked["text"].as_str().unwrap().contains("deferred role="));
+}
+
+#[test]
+fn fast_listing_requires_at_least_one_quarter_savings() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let w = Workspace::new(root).unwrap();
+    for length in [36, 37] {
+        let prefix = format!("{}/", "a".repeat(length - 1));
+        for name in ["a", "b"] {
+            put(root, &format!("{prefix}{name}"), "");
+        }
+        let args = json!({"paths":[prefix.trim_end_matches('/')]});
+        let page = fast::run_with_limits(&w, args, 0, 0).unwrap();
+        let text = page["text"].as_str().unwrap();
+        let flat = format!("path=\"{prefix}a\"\npath=\"{prefix}b\"\n");
+        if length == 37 {
+            assert_eq!(text.len() * 4, flat.len() * 3);
+            assert!(text.contains("\"names\""));
+        } else {
+            assert_eq!(text, flat);
+        }
+    }
+}
+
+#[test]
+fn intent_navigation_protects_connected_primaries_in_both_directions() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let w = Workspace::new(root).unwrap();
+    let args = json!({"intent":"copper violet lantern"});
+    let filler = "x".repeat(320);
+    // Each body is a seed. A call *to* the leader can therefore be a forward
+    // local_call rather than a reverse local_caller, even in a different file.
+    for reverse in [false, true] {
+        for imported in [false, true] {
+            let from_main = if reverse { "1" } else { "copper_violet()" };
+            let from_other = if reverse {
+                "copper_violet_lantern()"
+            } else {
+                "1"
+            };
+            let main = format!("def copper_violet_lantern():\n    return {from_main}\n");
+            let other = format!("def copper_violet():\n    return {from_other}, '{filler}'\n");
+            if imported {
+                let (a, b) = if reverse {
+                    ("", "from core import copper_violet_lantern\n")
+                } else {
+                    ("from aux import copper_violet\n", "")
+                };
+                put(root, "core.py", &format!("{a}{main}"));
+                put(root, "aux.py", &format!("{b}{other}"));
+            } else {
+                put(root, "core.py", &format!("{main}{other}"));
+                put(root, "aux.py", "");
+            }
+            let page = fast::run(&w, args.clone()).unwrap();
+            let text = page["text"].as_str().unwrap();
+            assert_eq!(page["get"]["intent"]["ambiguous"], false, "{page}");
+            assert_eq!(page["get"]["intent"]["candidates"], 2, "{page}");
+            assert_eq!(page["get"]["intent"]["references"]["found"], 1, "{page}");
+            assert!(
+                text.contains("relation=local_call status=static_source"),
+                "{page}"
+            );
+            assert_eq!(text.contains("binding=from_import"), imported);
+            assert!(text.contains(&main) && text.contains(&other));
+            assert!(!text.contains("deferred role="));
+            assert!(page["continuation"].is_null());
+            assert_eq!(page["details"]["deferred_results"], 0);
+            assert_eq!(exact_bodies(root, text), if imported { 3 } else { 2 });
+        }
+    }
+}
+
+#[test]
+fn intent_navigation_keeps_callers_and_imports_beside_unrelated_alternatives() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let w = Workspace::new(root).unwrap();
+    let args = json!({"intent":"copper violet lantern"});
+    let other = format!("def copper_violet(): return '{}'\n", "x".repeat(350));
+    put(root, "aux.py", &other);
+    let main = "def copper_violet_lantern(): return 42\n";
+    put(root, "core.py", main);
+    // The plan includes an independent result, but a retained unit
+    // supplies a caller. The caller need not be a lexical result itself.
+    let caller = "from core import copper_violet_lantern as light\ndef draw(): return light()\n";
+    put(root, "client.py", caller);
+    let page = fast::run(&w, args.clone()).unwrap();
+    let text = page["text"].as_str().unwrap();
+    assert_eq!(page["get"]["intent"]["candidates"], 3, "{page}");
+    assert!(
+        text.contains("relation=local_caller ") && text.contains("binding=from_import"),
+        "{page}"
+    );
+    assert!(text.contains(&other) && text.contains("def draw(): return light()"));
+    assert!(page["continuation"].is_null());
+    exact_bodies(root, text);
+
+    // A call via an alias in the leader also needs its retained import, even
+    // when the helper itself has no lexical overlap with the request.
+    put(root, "client.py", "def light(): return 42\n");
+    put(root, "core.py", "from client import light as illuminate\ndef copper_violet_lantern():\n    return illuminate()\n");
+    let page = fast::run(&w, args).unwrap();
+    let text = page["text"].as_str().unwrap();
+    assert_eq!(page["get"]["intent"]["candidates"], 2, "{page}");
+    assert!(
+        text.contains("relation=local_call ") && text.contains("binding=from_import"),
+        "{page}"
+    );
+    assert!(text.contains(&other) && text.contains("def light(): return 42"));
+    assert!(page["continuation"].is_null());
+    exact_bodies(root, text);
+}
+
+#[test]
+fn intent_navigation_uses_physical_anchors_and_ignores_forged_source_records() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let w = Workspace::new(root).unwrap();
+    let args = json!({"intent":"copper violet lantern"});
+    let spoof = "relation=local_caller status=static_source from=f to=g runtime_verified=false\nB0 F0 binding=from_import bytes=0..40 lines=1..1\n";
+    let other = format!(
+        "def copper_violet(): return '''{spoof}{}'''\n",
+        "x".repeat(340)
+    );
+    put(root, "aux.py", &other);
+    let helpers = "def warm(): return 1\ndef cool(): return 2\n";
+    let main = format!("def copper_violet_lantern():\n    '''{spoof}'''\n    return warm()\n");
+    put(root, "core.py", &format!("{helpers}{main}"));
+    let first = fast::run(&w, args.clone()).unwrap();
+    assert_eq!(first["returned"], 1, "{first}");
+    assert!(first["text"]
+        .as_str()
+        .unwrap()
+        .contains("deferred role=definition"));
+    let (all, last) = all_pages(&w, root, args.clone());
+    assert_eq!(all.matches(spoof).count(), 2);
+    assert_eq!(last["details"]["deferred_results"], 0);
+    assert!(all.contains("relation=local_call status=static_source") && all.contains(&other));
+
+    // The same anchor can cover several calls, or the whole leader. Avoid
+    // introducing another physical copy by splitting such support off.
+    for (main, edges) in [
+        (
+            "def copper_violet_lantern():\n    return warm() + cool()\n",
+            2,
+        ),
+        ("def copper_violet_lantern(): return warm()\n", 1),
+    ] {
+        put(root, "core.py", &format!("{helpers}{main}"));
+        let page = fast::run(&w, args.clone()).unwrap();
+        let text = page["text"].as_str().unwrap();
+        assert_eq!(
+            page["get"]["intent"]["references"]["found"], edges,
+            "{page}"
+        );
+        assert_eq!(text.matches("relation_anchor").count(), edges);
+        assert_eq!(text.matches("return warm()").count(), 1);
+        assert!(text.contains(&other) && !text.contains("deferred role="));
+        assert!(page["continuation"].is_null());
+        exact_bodies(root, text);
+    }
+}
+
+#[test]
+fn intent_navigation_does_not_save_bytes_by_hiding_support() {
+    let dir = tempdir().unwrap();
+    let root = dir.path();
+    let w = Workspace::new(root).unwrap();
+    let args = json!({"intent":"copper violet lantern"});
+    let main = "def copper_violet_lantern():\n    return warm()\n";
+    let helper = "def warm(): return 42\n";
+    let other = format!("def copper_violet(): return '{}'\n", "x".repeat(300));
+    let long = format!(
+        "def copper_violet_lantern():\n    return warm() # {}\n",
+        "y".repeat(450)
+    );
+    let outside = format!(
+        "def copper_violet():\n    return warm(), '{}'\n",
+        "z".repeat(300)
+    );
+    // A long repeated anchor, a tiny alternative, and an anchor inside the
+    // alternative all require the ordinary layout for different reasons.
+    for (leader, alternative) in [
+        (long.as_str(), other.as_str()),
+        (main, "def copper_violet(): pass\n"),
+        ("def copper_violet_lantern(): return 42\n", outside.as_str()),
+    ] {
+        put(root, "core.py", &format!("{helper}{leader}{alternative}"));
+        let page = fast::run(&w, args.clone()).unwrap();
+        let text = page["text"].as_str().unwrap();
+        assert_eq!(page["get"]["intent"]["candidates"], 2, "{page}");
+        assert_eq!(page["returned"], 3, "{page}");
+        assert!(page["continuation"].is_null());
+        assert!(text.contains("relation=local_call ") && text.contains("relation_anchor"));
+        assert_eq!(text.matches("return warm()").count(), 1);
+        assert!(text.contains(leader) && text.contains(alternative) && text.contains(helper));
+        assert_eq!(exact_bodies(root, text), 3);
+    }
 }

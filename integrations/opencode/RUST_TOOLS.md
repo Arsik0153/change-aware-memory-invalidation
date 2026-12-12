@@ -122,10 +122,22 @@ The ranker considers up to eight files, 8192 Python definitions across them
 and 8192 matching lines per file. It retains up to three contenders per file
 and four primary results overall. It favors different files before additional
 hits in the same file and gives a modest preference to implementation over
-similarly ranked Python test names. Overlapping declarations and scores below
-one third of the top score are filtered. Near ties are flagged before filtering.
+similarly ranked Python test names. Near ties, overlapping spans and the cutoff
+of one third of the best raw score are evaluated on the original bounded pool.
+A shortlisted record whose metadata cannot fit even alone increments
+`fallbacks.metadata_budget` without using one of the four output slots.
 The vocabulary holds at most 128 features. Input words longer than 128
 characters and excess features contribute to the omission count.
+
+Only if every shortlisted record lacks a renderable form can the tool retry
+with renderable contenders previously excluded by score or overlap in that
+same pool. It preserves the original `ambiguous` flag and exclusion reasons.
+`get.intent.rescue` gives the reason, retry ambiguity, emitted count
+(`candidates`), count left out of the retry (`filtered_candidates`) and retry
+ranking exclusions (`fallbacks`). The top-level `filtered_candidates` counts
+all scored candidates still excluded after the retry. These counts overlap.
+Rescued results can have supporting references. Selection stays incomplete
+and the retry cannot promote a pair or a navigation page.
 
 Supported Python definitions share up to `min(10240, 2 * max_bytes / 3)` source
 bytes. A definition that cannot fit has a marked window with its full line
@@ -145,6 +157,41 @@ reserving half for reverse discovery. Allowances under 512 bytes skip this
 step. The tool reports clipped or deferred support and unresolved bindings.
 Test conventions and dynamic receiver candidates do not prove execution,
 runtime bindings or exhaustive caller coverage.
+
+A clear implementation and a complete directly linked test take priority
+on the first page. When no such test is found, the tool can show the full
+leading definition and up to three `deferred` pointers in primary order.
+Each gives a role, JSON-quoted workspace-relative path and inclusive physical
+lines. `test_hypothesis` reflects the name alone.
+
+Pointers require a completed source scan, candidate traversal and reference
+scan. Score, overlap, per-file and four-result limits may still exclude
+known candidates. In that case `selection_complete` stays false. Ambiguity,
+a weighted runner-up at or above 95% of the leader, a test blocked by page
+or support budget, or clipped reference blocks keep ordinary pagination.
+The weighted check considers even contenders discarded by the per-file cap.
+It affects only navigation.
+
+Pointers must strictly reduce displayed first-page bytes including the
+footer and cursor. The tool keeps ordinary pagination for retained callers,
+import bindings, links between primary candidates, or a candidate window
+overlapping the leader. It checks the collected blocks before rendering.
+Text inside a source body cannot identify a link.
+
+Only one kind of retained support can accompany a pointer plan. The leader
+may call a single helper in the same file, outside all primary spans, with
+no binding blocks. The call site must start after the first line and lie
+inside the leader. Its source can repeat on the next page. The first
+alternative must contain more source bytes than this repeat and all
+pointers combined. Multiple links or an unrecognized layout keep ordinary
+pagination. There is no guarantee of savings across a whole session.
+
+Follow the cursor for the remaining bodies, hashes and support in the usual
+order. Only `deferred_results` counts collected units still available.
+`filtered_candidates` counts excluded primary candidates. `references.omitted`
+(also called `references.deferred`) counts excluded links. `references.clipped`
+counts source blocks withheld by the support budget in retained links.
+The cursor cannot expand these limits.
 
 `get.intent` reports lexical ambiguity, scan and selection completeness,
 candidate count, exclusions and bounded reference coverage. A common-only
@@ -175,11 +222,17 @@ without opening file bodies. Use `{"paths":["."]}` for the workspace. Empty
 scopes have an explicit empty record. Bare `{}` is invalid. File or directory
 scopes apply to discovery and references. Hidden and ignored files are
 excluded from discovery but can be read explicitly. Symlinks are excluded.
+When the full listing fits one page and grouping saves at least a quarter
+of its text bytes, runs of siblings can appear as JSON objects alongside
+ordinary `path="…"` records. For example, `{"prefix":"lib/","names":["a","b"]}`
+represents `lib/a` and `lib/b`. Concatenate the decoded strings verbatim.
+Counts refer to files. Paginated listings always use full paths.
 The limits are 32 normalized scope inputs, 32 file requests, eight names
 and 20,000 discovered files. Existing parser, module and reference guards apply.
 
-The default page budget is 16,000 bytes, configurable from 512 to 131,072.
-Each page identifies files by full path and SHA-256. Body headers specify
+The default evidence text budget is 16,000 bytes, configurable from 512 to
+131,072. The metadata footer and cursor are additional.
+Each source page identifies files by full path and SHA-256. Body headers specify
 half-open byte offsets, inclusive physical lines (zero for raw), file line
 count, EOF and exact `body_bytes`. Display separators are outside the body.
 `complete=file|definition|range|false` means a whole file, a supported syntax

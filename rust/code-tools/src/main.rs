@@ -127,6 +127,18 @@ fn display_result(value: &Value) -> String {
     text.push_str("]\n");
     text
 }
+fn display_fast_result(mut value: Value) -> String {
+    // A single fast page already states completeness and carries its
+    // selector audit. Keep the explicit null continuation.
+    if value["continuation"].is_null() && value["returned"] == value["total"] {
+        if let Some(page) = value.as_object_mut() {
+            page.remove("returned");
+            page.remove("total");
+            page.remove("details");
+        }
+    }
+    display_result(&value)
+}
 #[cfg(test)]
 fn dispatch(workspace: &Workspace, phase: &mut u8, message: &Value) -> Result<Value> {
     dispatch_profile(workspace, phase, message, Profile::Compatibility)
@@ -216,20 +228,13 @@ fn dispatch_archived(
                 _ => Err("unknown tool".into()),
             };
             Ok(match result {
-                Ok(mut value) => {
-                    // A final fast page already states completeness and carries
-                    // its selector audit. Keep the explicit null continuation.
-                    if profile == Profile::Fast
-                        && value["continuation"].is_null()
-                        && value["returned"] == value["total"]
-                    {
-                        if let Some(page) = value.as_object_mut() {
-                            page.remove("returned");
-                            page.remove("total");
-                            page.remove("details");
-                        }
-                    }
-                    json!({"content":[{"type":"text","text":display_result(&value)}],"isError":false})
+                Ok(value) => {
+                    let text = if profile == Profile::Fast {
+                        display_fast_result(value)
+                    } else {
+                        display_result(&value)
+                    };
+                    json!({"content":[{"type":"text","text":text}],"isError":false})
                 }
                 Err(error) => json!({"content":[{"type":"text","text":error}],"isError":true}),
             })

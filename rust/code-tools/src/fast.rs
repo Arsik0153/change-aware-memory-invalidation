@@ -125,6 +125,66 @@ fn discover(workspace: &Workspace, paths: &[String]) -> Result<Vec<String>> {
     workspace.check_root()?;
     Ok(files)
 }
+// JSON quotes delimiters and backslashes. Keep ordinary records for control
+// characters, extra line separators and bidirectional formatting controls.
+fn navigation_path(path: &str) -> bool {
+    !path.chars().any(|c| {
+        c.is_control()
+            || matches!(
+                c,
+                '\u{061c}' | '\u{200e}' | '\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2066}'..='\u{2069}'
+            )
+    })
+}
+
+// Only group consecutive siblings when the entire listing will fit. Each
+// JSON object is independent, including the trailing slash of its prefix.
+fn grouped_listing(files: &[String], plain: &[Unit], max_bytes: usize) -> Option<String> {
+    fn directory(path: &str) -> &str {
+        &path[..path.rfind('/').map_or(0, |i| i + 1)]
+    }
+    // Even grouped names need their basename, quotes and a separator.
+    // Stop before serializing a large directory that cannot fit.
+    let mut remaining = max_bytes;
+    for path in files {
+        remaining = remaining.checked_sub(path.len() - directory(path).len() + 3)?;
+    }
+    let mut output = String::new();
+    let mut start = 0;
+    let mut original = 0;
+    while start < files.len() {
+        let prefix = directory(&files[start]);
+        let mut end = start + 1;
+        while end < files.len() && directory(&files[end]) == prefix {
+            end += 1;
+        }
+        let size: usize = plain[start..end].iter().map(|u| u.label.len()).sum();
+        original += size;
+        let group = &files[start..end];
+        let row =
+            (group.len() > 1 && !prefix.is_empty() && group.iter().all(|p| navigation_path(p)))
+                .then(|| {
+                    let names: Vec<_> = group.iter().map(|p| &p[prefix.len()..]).collect();
+                    format!("{}\n", json!({"prefix":prefix,"names":names}))
+                });
+        if let Some(row) = row.filter(|s| s.len() < size) {
+            output.push_str(&row);
+        } else {
+            if output.len() + size > max_bytes {
+                return None;
+            }
+            for unit in &plain[start..end] {
+                output.push_str(&unit.label);
+            }
+        }
+        if output.len() > max_bytes {
+            return None;
+        }
+        start = end;
+    }
+    // Keep the familiar flat form unless grouping saves at least a quarter.
+    (original > 0 && output.len() * 4 <= original * 3).then_some(output)
+}
 fn listing(
     workspace: &Workspace,
     paths: &[String],
@@ -140,15 +200,27 @@ fn listing(
             blocks: Vec::new(),
         })
         .collect();
-    if units.is_empty() {
+    let grouped = grouped_listing(&files, &units, max_bytes);
+    let grouped_counts = grouped.is_some();
+    if let Some(label) = grouped {
+        units = vec![Unit {
+            label,
+            blocks: Vec::new(),
+        }];
+    } else if units.is_empty() {
         units.push(Unit {
             label: "listing status=empty\n".into(),
             blocks: Vec::new(),
         });
     }
-    let key = digest(format!("{}:{RULE}:listing:{key_args}", env!("CARGO_PKG_VERSION")).as_bytes());
+    let key =
+        digest(format!("{}:{RULE}:listing/2:{key_args}", env!("CARGO_PKG_VERSION")).as_bytes());
     let identity = digest(format!("{paths:?}:{files:?}").as_bytes());
     let mut result = evidence::page_fast(&units, cursor, max_bytes, &key, &identity)?;
+    if grouped_counts {
+        result["returned"] = json!(files.len());
+        result["total"] = json!(files.len());
+    }
     result["get"] = json!({"listing":{"files":files.len(),"paths":"workspace_relative","ignore":"gitignore+.ignore; hidden/symlinks excluded","source_read":false}});
     Ok(result)
 }

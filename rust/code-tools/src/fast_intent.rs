@@ -1,7 +1,7 @@
 //! Bounded lexical candidates for an explicit description. No semantic oracle or external index.
 use super::*;
 use crate::syntax::{Definition, Resolution, Resolver};
-const RULE: &str = "intent-lexical/4";
+const RULE: &str = "intent-lexical/7";
 const MAX_TERMS: usize = 128;
 const MAX_WORD: usize = 128;
 const MAX_PARSE_FILES: usize = 8;
@@ -230,6 +230,32 @@ struct Candidate {
     seed: Option<crate::named_context::PhysicalSeed>,
     window_reason: &'static str,
 }
+impl Candidate {
+    fn renderable(&self) -> bool {
+        self.full.is_some() || self.window.is_some()
+    }
+}
+fn priority(score: u64, test: bool) -> u64 {
+    score * if test { 4 } else { 5 }
+}
+
+// Navigation alone requires clear separation after weighting, including
+// contenders discarded by the per-file cap. Pairing keeps its original rules.
+#[derive(Default)]
+struct NavigationScores {
+    best: u64,
+    second: u64,
+}
+impl NavigationScores {
+    fn record(&mut self, score: u64, test: bool) {
+        let weighted = priority(score, test);
+        self.second = self.second.max(self.best.min(weighted));
+        self.best = self.best.max(weighted);
+    }
+    fn clear(&self, leader: &Candidate) -> bool {
+        priority(leader.score, leader.test) == self.best && self.second * 100 < self.best * 95
+    }
+}
 /// Range OR queries over sparse matching lines avoid rescanning large nested definition bodies.
 struct Hits {
     rows: Vec<usize>,
@@ -335,18 +361,24 @@ fn offer(c: Candidate, candidates: &mut Vec<Candidate>) {
         candidates.truncate(PER_FILE);
     }
 }
+#[derive(Default)]
+struct Shortlist {
+    selected: Vec<Candidate>,
+    ambiguous: bool,
+    rejected: Vec<Candidate>,
+}
+
 /// Give a different file a turn before additional hits in the same file.
 /// A similarly ranked implementation precedes a conventional Python test.
-fn shortlist(
-    mut pool: Vec<Candidate>,
-    fallbacks: &mut BTreeMap<String, usize>,
-) -> (Vec<Candidate>, bool) {
+fn shortlist(mut pool: Vec<Candidate>, fallbacks: &mut BTreeMap<String, usize>) -> Shortlist {
+    // Metadata feasibility must not affect cutoff, diversity, overlap or ties.
     pool.sort_by(|a, b| rank(a).cmp(&rank(b)));
     let Some(top) = pool.first() else {
-        return (Vec::new(), false);
+        return Shortlist::default();
     };
     let best = top.score;
     let mut ambiguous = pool.get(1).is_some_and(|c| c.score * 100 >= best * 95);
+    let mut rejected = Vec::new();
     let mut selected: Vec<Candidate> = Vec::new();
     while !pool.is_empty() {
         let index = pool
@@ -354,15 +386,11 @@ fn shortlist(
             .enumerate()
             .min_by_key(|(_, c)| {
                 let seen = selected.iter().filter(|s| s.path == c.path).count();
-                (
-                    seen,
-                    std::cmp::Reverse(c.score * if c.test { 4 } else { 5 }),
-                )
+                (seen, std::cmp::Reverse(priority(c.score, c.test)))
             })
             .unwrap()
             .0;
         let c = pool.remove(index);
-        // Test weighting can promote a different leader than the raw top score.
         if selected.is_empty() && !c.test {
             ambiguous |= pool
                 .iter()
@@ -380,8 +408,15 @@ fn shortlist(
             continue;
         };
         *fallbacks.entry(reason.into()).or_default() += 1;
+        if c.renderable() {
+            rejected.push(c);
+        }
     }
-    (selected, ambiguous)
+    Shortlist {
+        selected,
+        ambiguous,
+        rejected,
+    }
 }
 fn compact_unit(
     path: &str,
@@ -536,6 +571,120 @@ fn fallback_unit(
         }
     }
 }
+fn overlaps(a: &Block, b: &Block) -> bool {
+    a.path == b.path && a.hash == b.hash && a.start < b.end && b.start < a.end
+}
+
+// Keep callers, bindings, peers and links between candidates together. The
+// only optional support is an isolated local helper called by the leader.
+// Check the collector's units before rendering: source can mimic any record.
+fn independent_helper(primary: &[Unit], link: &Unit, pointer_bytes: usize) -> bool {
+    let [target, anchor] = link.blocks.as_slice() else {
+        return false;
+    };
+    let leader = &primary[0].blocks[0];
+    link.label.starts_with("relation=local_call status=static_source ")
+        && target.definition
+        && target.path == leader.path
+        && target.hash == leader.hash
+        && !primary.iter().any(|u| overlaps(target, &u.blocks[0]))
+        && anchor.label == "relation_anchor"
+        && anchor.path == leader.path
+        && anchor.hash == leader.hash
+        && leader.start < anchor.start
+        && anchor.end <= leader.end
+        // A separate page repeats this call site. The first alternative
+        // alone must save more source bytes than the repeat and pointers.
+        && anchor.source.len() + pointer_bytes < primary[1].blocks[0].source.len()
+}
+
+// Capture primary order before related units are interleaved. A test name
+// alone only suggests a role. No relationship is inferred from this list.
+fn navigation(
+    primary: &[Unit],
+    tests: &[(usize, crate::named_context::PhysicalSeed)],
+    related: &[Unit],
+) -> Option<String> {
+    if primary.len() < 2 {
+        return None;
+    }
+    let mut label = String::new();
+    for (i, unit) in primary.iter().enumerate() {
+        let [b] = unit.blocks.as_slice() else {
+            return None;
+        };
+        if !navigation_path(&b.path) || b.omitted.is_some() {
+            return None;
+        }
+        if i == 0 {
+            if !b.definition {
+                return None;
+            }
+            continue;
+        }
+        if overlaps(&primary[0].blocks[0], b) {
+            return None;
+        }
+        let role = if tests.iter().any(|(index, _)| *index == i) {
+            "test_hypothesis"
+        } else if b.definition {
+            "definition"
+        } else {
+            "window"
+        };
+        label.push_str(&format!(
+            "deferred role={role} path={} lines={}..{}\n",
+            json!(b.path),
+            b.first_line,
+            b.last_line
+        ));
+    }
+    match related {
+        [] => Some(label),
+        [link] if independent_helper(primary, link, label.len()) => Some(label),
+        _ => None,
+    }
+}
+
+fn intent_page(
+    units: &mut [Unit],
+    cursor: Option<&str>,
+    max_bytes: usize,
+    key: &str,
+    revision: &str,
+    first_page_end: Option<usize>,
+    navigation: Option<String>,
+) -> Result<Value> {
+    let page = |plan: &[Unit], cursor: Option<&str>, end| {
+        evidence::page_intent(plan, cursor, max_bytes, key, revision, end)
+    };
+    let Some(label) = navigation else {
+        return page(units, cursor, first_page_end);
+    };
+    // Reproduce the same choice on continuations. Compare actual displayed
+    // first pages, including cursor and counts. The selector audit is identical.
+    let mut first = page(units, None, None)?;
+    let mut end = None;
+    let previous = units[0].label.len();
+    units[0].label.push_str(&label);
+    if first["returned"] != 1 && evidence::fits_fast(&[&units[0]], max_bytes) {
+        let compact = page(units, None, Some(1))?;
+        if crate::display_fast_result(compact.clone()).len()
+            < crate::display_fast_result(first.clone()).len()
+        {
+            first = compact;
+            end = Some(1);
+        }
+    }
+    if end.is_none() {
+        units[0].label.truncate(previous);
+    }
+    match cursor {
+        None => Ok(first),
+        Some(_) => page(units, cursor, end),
+    }
+}
+
 pub(super) fn run(
     workspace: &Workspace,
     description: &str,
@@ -654,6 +803,8 @@ pub(super) fn run(
     let mut definition_budget = 10240usize.min(max_bytes * 2 / 3);
     let mut considered = 0usize;
     let mut read_bytes = 0usize;
+    let mut scores = NavigationScores::default();
+    let mut parse_failed = false;
     let mut partial = ranked_files > MAX_PARSE_FILES;
     let mut fallbacks = BTreeMap::<String, usize>::new();
     let mut total_candidates = 0usize;
@@ -685,6 +836,7 @@ pub(super) fn run(
         let definitions = match parser.resolve(&file.path, &source.text) {
             Resolution::Parsed(d) => Some(d),
             Resolution::Fallback(r) => {
+                parse_failed |= r != "unsupported_language";
                 file_fallback = Some(r);
                 None
             }
@@ -713,6 +865,8 @@ pub(super) fn run(
                     * 1024
                     / (8 + (d.end_line - d.start_line).max(1).ilog2() as u64)
                     + file.score / 32;
+                let test = d.name.starts_with("test");
+                scores.record(score, test);
                 let span = d.end_byte - d.start_byte;
                 total_candidates += 1;
                 // Don't copy and format source for contenders that cannot
@@ -772,7 +926,7 @@ pub(super) fn run(
                         path: file.path.clone(),
                         start: d.start_byte,
                         end: d.end_byte,
-                        test: d.name.starts_with("test"),
+                        test,
                         score,
                         full,
                         window,
@@ -798,6 +952,7 @@ pub(super) fn run(
             } else {
                 nearby.score(&weights) * (nearby.count() as u64 + 2) * 1024 / 10 + file.score / 16
             };
+            scores.record(score, false);
             let unit = fallback_unit(
                 &file.path,
                 &file.hash,
@@ -833,16 +988,31 @@ pub(super) fn run(
     if total_candidates > pool.len() {
         fallbacks.insert("per_file_budget".into(), total_candidates - pool.len());
     }
-    let (candidates, tied) = shortlist(pool, &mut fallbacks);
-    partial |= total_candidates > candidates.len();
+    let Shortlist {
+        selected: mut candidates,
+        ambiguous: tied,
+        rejected,
+    } = shortlist(pool, &mut fallbacks);
     let ambiguous = common_only || tied;
+    let clear = candidates.first().is_some_and(|c| scores.clear(c));
+    // Only retry when the entire original shortlist lacks even standalone
+    // metadata. Record those exclusions just as the emission loop would.
+    // A retry can supply reference seeds but never a pair or pointers.
+    let mut rescue = None;
+    if !rejected.is_empty() && !candidates.iter().any(Candidate::renderable) {
+        partial = true;
+        fallbacks.insert("metadata_budget".into(), candidates.len());
+        let available = rejected.len();
+        let mut exclusions = BTreeMap::new();
+        let retry = shortlist(rejected, &mut exclusions);
+        rescue = Some((available, retry.ambiguous, exclusions));
+        candidates = retry.selected;
+    }
     let mut units = Vec::new();
     let mut seeds = Vec::new();
     let mut emitted = 0usize;
     let mut test_seeds = Vec::new();
     let mut first_is_leader = false;
-    // Keep unrenderable hits in ranking and ambiguity checks, but never
-    // spend a result slot or issue a continuation for an impossible record.
     for (position, candidate) in candidates.into_iter().enumerate() {
         let full = candidate
             .full
@@ -854,7 +1024,6 @@ pub(super) fn run(
             continue;
         };
         if emitted >= MAX_CANDIDATES {
-            partial = true;
             *fallbacks.entry("candidate_budget".into()).or_default() += 1;
             continue;
         }
@@ -883,7 +1052,7 @@ pub(super) fn run(
             if candidate.test {
                 test_seeds.push((emitted, seed));
             } else {
-                if position == 0 && !ambiguous {
+                if position == 0 && !ambiguous && rescue.is_none() {
                     let first = &unit.blocks[0];
                     first_is_leader = !omitted
                         && first.first_line <= seed.start_line + 1
@@ -902,9 +1071,16 @@ pub(super) fn run(
         seeds = test_seeds.iter().map(|(_, seed)| seed.clone()).collect();
     }
     let mut first_page_end = None;
+    let mut pointers = None;
     let mut references = None;
     let mut reference_identity = None;
     let reference_allowance = 4096usize.min(max_bytes / 3);
+    let scan_complete = reason.is_none() && skipped.is_empty() && !vocab.lookup.is_empty();
+    // A fully traversed pool can still lose candidates to deliberate
+    // selection limits. Pointers describe only the units actually collected.
+    let traversed = scan_complete && !partial && vocab.omitted == 0 && !parse_failed;
+    partial |= total_candidates > emitted;
+    let selection_complete = scan_complete && !partial && vocab.omitted == 0;
     if !seeds.is_empty() && reference_allowance >= 512 {
         let score = |d: &Definition, source: &str| {
             let body = vocab.mask(source).intersect(active);
@@ -944,8 +1120,19 @@ pub(super) fn run(
             }
             units.insert(1, test);
             first_page_end = Some(2);
+        } else if first_is_leader
+            && traversed
+            && clear
+            && related.audit["candidate_scan_complete"] == true
+            // Clipped blocks can rely on page-local coverage by another
+            // unit. Never separate them from that covering source.
+            && related.audit["source_blocks_clipped"] == 0
+            && related.audit["unresolved"]["test_support_budget"].is_null()
+            && related.audit["unresolved"]["test_page_budget"].is_null()
+        {
+            pointers = navigation(&units, &test_seeds, &related.units);
         }
-        // Without a complete pair, keep ordinary interleaving and pagination.
+        // Keep ordinary interleaving even when a pointer precedes the tail.
         let at = units.len().min(2);
         units.splice(at..at, related.units);
         references = Some(related.audit);
@@ -985,7 +1172,13 @@ pub(super) fn run(
     if read_bytes > read_limit {
         return Err("intent source budget exceeded".into());
     }
-    let mut audit = json!({"status":status,"ranking":"lexical","ambiguous":ambiguous,"candidates":emitted,"scan_complete":reason.is_none()&&skipped.is_empty()&&!vocab.lookup.is_empty(),"selection_complete":!partial&&reason.is_none()&&skipped.is_empty()&&vocab.omitted==0&&!vocab.lookup.is_empty()});
+    let mut audit = json!({"status":status,"ranking":"lexical","ambiguous":ambiguous,"candidates":emitted,"scan_complete":scan_complete,"selection_complete":selection_complete});
+    if let Some((available, tied, exclusions)) = rescue {
+        audit["rescue"] = json!({
+            "reason":"metadata_budget", "ambiguous":tied, "candidates":emitted,
+            "filtered_candidates":available-emitted, "fallbacks":exclusions
+        });
+    }
     let filtered = total_candidates - emitted;
     if filtered > 0 {
         audit["filtered_candidates"] = json!(filtered);
@@ -1065,8 +1258,15 @@ pub(super) fn run(
         )
         .as_bytes(),
     );
-    let mut result =
-        evidence::page_intent(&units, cursor, max_bytes, &key, &revision, first_page_end)?;
+    let mut result = intent_page(
+        &mut units,
+        cursor,
+        max_bytes,
+        &key,
+        &revision,
+        first_page_end,
+        pointers,
+    )?;
     result["get"] = json!({"intent":audit});
     Ok(result)
 }
@@ -1094,4 +1294,64 @@ fn parser_timeout_keeps_a_marked_window_without_claiming_a_definition() {
     assert!(!b.definition && b.omitted.is_none());
     assert!(b.label.contains("reason=parser_time_limit"));
     assert_eq!(b.source, source[b.start..b.end]);
+}
+
+#[test]
+fn navigation_compares_display_bytes_and_binds_both_label_and_boundary() {
+    let source = "def example(): return True\n";
+    let hash = digest(source.as_bytes());
+    let lines = crate::tools::line_ranges(source);
+    let mut leader = compact_unit("main.py", &hash, source, &lines, 0, 1, "definition");
+    leader.blocks[0].definition = true;
+    let other = format!("def another(): return '{}'\n", "a".repeat(380));
+    let more = compact_unit(
+        "other.py",
+        &digest(other.as_bytes()),
+        &other,
+        &crate::tools::line_ranges(&other),
+        0,
+        1,
+        "definition",
+    );
+    let original = vec![leader, more];
+    let budget = 1024;
+    let ordinary = evidence::page_intent(&original, None, budget, "k", "r", None).unwrap();
+    let bare = evidence::page_intent(&original, None, budget, "k", "r", Some(1)).unwrap();
+    let overhead_limit =
+        crate::display_fast_result(ordinary.clone()).len() - crate::display_fast_result(bare).len();
+    let label = |len: usize| "x".repeat(len - 1) + "\n";
+    let mut plan = original.clone();
+    let compact = intent_page(
+        &mut plan,
+        None,
+        budget,
+        "k",
+        "r",
+        None,
+        Some(label(overhead_limit - 1)),
+    )
+    .unwrap();
+    assert_eq!(
+        crate::display_fast_result(compact.clone()).len() + 1,
+        crate::display_fast_result(ordinary.clone()).len()
+    );
+    assert_eq!(compact["returned"], 1);
+    let cursor = compact["continuation"].as_str().unwrap();
+    assert!(evidence::page_intent(&original, Some(cursor), budget, "k", "r", Some(1)).is_err());
+    assert!(evidence::page_intent(&plan, Some(cursor), budget, "k", "r", None).is_err());
+    for len in [overhead_limit, budget] {
+        let mut fallback = original.clone();
+        let page = intent_page(
+            &mut fallback,
+            None,
+            budget,
+            "k",
+            "r",
+            None,
+            Some(label(len)),
+        )
+        .unwrap();
+        assert_eq!(page, ordinary);
+        assert_eq!(fallback[0].label, original[0].label);
+    }
 }
