@@ -1,0 +1,50 @@
+{
+  "schema": "cami-v3-neutral-selector/1",
+  "created_at": "2026-12-12T13:10:23.053739+00:00",
+  "corpus_manifests": [
+    "reports/rust-tools-development-20261209/protocol-real-v7.json",
+    "reports/rust-tools-diverse-hour-20261211/protocol.json"
+  ],
+  "corpus_identity": "repository plus base_commit; deduplicate identical base trees; complete admitted fixture inventory preserved",
+  "order": "repository, base_commit, relative path, source line; first eligible item independently per bucket",
+  "python_scope": "declared source_prefix, strict UTF-8 regular .py files; independent CPython ast.parse",
+  "definition_span": "decorators through end_lineno, complete original source lines",
+  "buckets": {
+    "tiny": "unique literal declaration; inclusive definition span <=3 lines and <=4096 bytes",
+    "ordinary": "unique literal declaration; span4..30 lines and <=4096 bytes",
+    "large": "unique literal declaration; span31..200 lines and <=16384 bytes",
+    "oversize": "unique literal declaration; >16384 and <=131072 bytes",
+    "ambiguous": "first function name whose literal def NAME( matches2..4 real declarations with no nondeclaration matches",
+    "false-positive": "first declaration-looking def NAME( literal occurring only outside real declaration headers",
+    "no-match": "fixed absent literal __cami_offline_missing_declaration_6b7b2c__, checked absent from corpus",
+    "non-python": "first UTF-8 regular .js/.ts/.rs/.c/.go/.sh file, first nonempty noncomment8..80character line; exact-file scope"
+  },
+  "unavailable_bucket": "retain unavailable and continue other buckets; no invented fixture",
+  "no_model_outcomes_used": true,
+  "v3_output_seen_before_rule": false,
+  "control_plan": {
+    "main_routes": [
+      "native compact generic shell",
+      "V2 names derived only from visible literal, else queries",
+      "V3 literal queries"
+    ],
+    "auxiliary_routes": [
+      "V2 same literal query",
+      "native direct grep/read for tiny and ordinary if actual discovery output can be parsed"
+    ],
+    "fallback": "same compact generic shell, based only on visible errors/truncation/continuation or source output contract; never consult hidden gold to steer",
+    "oracle": "post-run only, independently validates exact source coverage and claimed complete/window ranges",
+    "budget": "max_bytes16384, at most8 tool rounds; native normal batching/output abilities not artificially capped",
+    "metrics": [
+      "first-response usefulness",
+      "exact final acquisition",
+      "real tool execution union",
+      "synthetic round intervals",
+      "all generated-call and repeated wire-field o200k estimates",
+      "raw bytes",
+      "fallback and pagination costs",
+      "full replay and shared setup elapsed"
+    ],
+    "claims": "authored replay, no real inference and no live/2x efficacy claim"
+  }
+}
