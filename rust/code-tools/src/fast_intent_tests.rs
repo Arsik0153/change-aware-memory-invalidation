@@ -101,10 +101,9 @@ pub(super) fn rank_files(ranked: &mut Vec<FileRank>, weights: &[u32], active: Ma
             .filter(|(i, n)| **n > 0 && active.has(*i))
             .map(|(i, n)| weights[i] as u64 * (1 + u32::from((*n).min(8)).ilog2() as u64))
             .sum();
-        file.score = (tf + file.path_mask.intersect(active).score(weights) * 3)
-            * (coverage + 1)
-            * 1024
-            / (8 + file.lines.max(1).ilog2() as u64);
+        file.score =
+            (tf + file.path_mask.intersect(active).score(weights) * 3) * (coverage + 1) * 1024
+                / (8 + file.lines.max(1).ilog2() as u64);
     }
     ranked.retain(|f| f.score > 0);
     ranked.sort_by(|a, b| {
@@ -126,9 +125,9 @@ fn reference<T>(run: impl FnOnce() -> T) -> T {
 
 fn generated(mut seed: u32, length: usize) -> String {
     let chunks = [
-        "a", "RUN", "Bytes", "es", "ed", "ing", "7", "0", "Δ", "Ж", "ю", "ع", "中",
-        "K", "İ", "ς", "é", "ß", "２", "²", "а", "𐐀", "न", "𝟠", "\u{301}", "\u{200d}",
-        "·", "_", "__", " ", "🙂", "-", "\0", "\r\n", "\t", ".", "/", "=", "’", "!",
+        "a", "RUN", "Bytes", "es", "ed", "ing", "7", "0", "Δ", "Ж", "ю", "ع", "中", "K", "İ", "ς",
+        "é", "ß", "２", "²", "а", "𐐀", "न", "𝟠", "\u{301}", "\u{200d}", "·", "_", "__", " ", "🙂",
+        "-", "\0", "\r\n", "\t", ".", "/", "=", "’", "!",
     ];
     let mut text = String::new();
     for _ in 0..length {
@@ -267,7 +266,10 @@ fn intent_retrieval_matches_original_scores_order_audits_and_continuations() {
         let text = generated(i, 70).replace('\0', " ");
         put(
             &format!("part{i:02}.txt"),
-            &format!("queuedMessages HTTP2Server 解析数据\r\n{text}\n{}", "z".repeat(145)),
+            &format!(
+                "queuedMessages HTTP2Server 解析数据\r\n{text}\n{}",
+                "z".repeat(145)
+            ),
         );
     }
     put("caféSomme.txt", "Only the path contributes.\n");
@@ -352,7 +354,7 @@ fn intent_hit_ranges_preserve_active_terms_first_best_row_and_truncation() {
     let weights = vec![3; vocab.lookup.len()];
     let mut active = Mask::default();
     for (word, &i) in &vocab.lookup {
-        if word != "stone" {
+        if word != "stone" && word != "ston" {
             active.set(i);
         }
     }
@@ -371,6 +373,18 @@ fn intent_hit_ranges_preserve_active_terms_first_best_row_and_truncation() {
     expected.set(vocab.lookup["sunset"]);
     assert_eq!(hits.range(0, lines.len()), expected);
     assert_eq!(hits.range(0, 1), Mask::default());
+
+    // V8 also emits "ston" for "stone". With only the full word inactive,
+    // the first row is a hit and consumes one slot of the line budget.
+    let mut stem = Mask::default();
+    stem.set(vocab.lookup["ston"]);
+    let hits = Hits::new(&text, &lines, &vocab, &weights, active.union(stem));
+    assert!(hits.truncated);
+    assert_eq!(hits.rows.len(), MAX_HIT_LINES);
+    assert_eq!(hits.range(0, 1), stem);
+    assert_eq!(hits.range(0, lines.len()), expected.union(stem));
+    assert_eq!(hits.best(0, lines.len()), Some(1));
+    assert_eq!(hits.best(MAX_HIT_LINES, lines.len()), None);
 }
 
 #[test]
@@ -414,7 +428,10 @@ fn intent_file_scores_and_top_cutoff_match_dense_full_sort() {
         let old_count = reference(|| rank_files(&mut expected, &weights, active));
         assert_eq!(count, old_count);
         let scores = |files: Vec<FileRank>| {
-            files.into_iter().map(|f| (f.path, f.score)).collect::<Vec<_>>()
+            files
+                .into_iter()
+                .map(|f| (f.path, f.score))
+                .collect::<Vec<_>>()
         };
         assert_eq!(scores(actual), scores(expected));
     }
