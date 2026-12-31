@@ -633,13 +633,16 @@ function analyze(request) {
     ts.forEachChild(node, child => references(child, s, inType));
   }
   for (const module of modules.values()) {
-    for (const [name, entries] of module.exports) for (const entry of entries) {
+    for (const [name, entries] of module.exports) {
+      // Only top-level reports share the same empty traversal history for this name.
       const result = resolveExport(module, name);
-      exports.push({path: relative(module.sf.fileName), name, target: result.reason ? null : result.candidates[0],
-        candidates: result.candidates, reason: result.reason, type_only: entry.typeOnly, site: site(entry.node)});
-      if (entry.kind === 'reexport') record('reexports', module.scope, entry.node,
-        `${entry.specifier}#${entry.name}`, result, entry.typeOnly);
-      else if (entry.kind === 'unsupported') record('reexports', module.scope, entry.node, name, result, entry.typeOnly);
+      for (const entry of entries) {
+        exports.push({path: relative(module.sf.fileName), name, target: result.reason ? null : result.candidates[0],
+          candidates: result.candidates, reason: result.reason, type_only: entry.typeOnly, site: site(entry.node)});
+        if (entry.kind === 'reexport') record('reexports', module.scope, entry.node,
+          `${entry.specifier}#${entry.name}`, result, entry.typeOnly);
+        else if (entry.kind === 'unsupported') record('reexports', module.scope, entry.node, name, result, entry.typeOnly);
+      }
     }
     for (const node of module.sideEffects) record('imports', module.scope, node,
       node.moduleSpecifier.text, failure('side_effect_import'));

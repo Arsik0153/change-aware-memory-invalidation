@@ -343,6 +343,33 @@ def test_reexport_cycle_star_and_duplicate_exports_do_not_guess() -> None:
     assert all(e.reason == "ambiguous_export" and len(e.candidates) == 2 for e in duplicates)
 
 
+def test_repeated_reexports_keep_each_site_and_resolve_cycles_from_each_module() -> None:
+    result = analyze_typescript(
+        {
+            "a.ts": "export function f() {}\nexport {f} from './b';",
+            "b.ts": "export {f} from './a';\nexport type {f} from './c';",
+            "c.ts": "export function f() {}",
+        }
+    )
+    # Visiting b through a cuts the cycle before reaching a's definition again.
+    # Starting at b must still find it, while the type-only export adds no candidate.
+    repeated = [e for e in result.exports if e.path in ("a.ts", "b.ts")]
+    assert [(e.path, e.site.line, e.type_only) for e in repeated] == [
+        ("a.ts", 1, False),
+        ("a.ts", 2, False),
+        ("b.ts", 1, False),
+        ("b.ts", 2, True),
+    ]
+    for export in repeated:
+        assert export.target is None and export.reason == "ambiguous_export"
+        assert export.candidates == ("a.ts:0:function",)
+    reexports = [u for u in result.unresolved if u.kind == "reexports"]
+    assert [u.name for u in reexports] == ["./b#f", "./a#f", "./c#f"]
+    for ref, export in zip(reexports, repeated[1:], strict=True):
+        assert ref.site == export.site and ref.type_only == export.type_only
+        assert ref.reason == export.reason and ref.candidates == export.candidates
+
+
 def test_unicode_offsets_are_utf16_and_hashes_ignore_comments_only_in_ast() -> None:
     text = "// 😀\r\nconst café = async (名: string = '🍎') => 名;\r\ncafé();"
     result = analyze_typescript({"é.ts": text.encode()})
@@ -512,6 +539,10 @@ other = replacement;
     overloads = [d for d in result.definitions if d.name == "f"]
     assert len(overloads) == 3 and sum(d.implementation for d in overloads) == 1
     assert all(d.ambiguous for d in overloads)
+    exports = [e for e in result.exports if e.name == "f"]
+    assert [e.site for e in exports] == [d.site for d in overloads]
+    candidates = tuple(sorted(d.id for d in overloads))
+    assert all(e.reason == "ambiguous_export" and e.candidates == candidates for e in exports)
     assert any(u.reason == "reassigned_binding" for u in result.unresolved)
 
 
