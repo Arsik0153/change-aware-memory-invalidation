@@ -1,4 +1,5 @@
 //! Linux descriptor-relative access: symlink components are never followed.
+use ignore::{Walk, WalkBuilder};
 use sha2::{Digest, Sha256};
 use std::{
     ffi::CString,
@@ -116,6 +117,33 @@ impl Workspace {
             ));
         }
         Ok(())
+    }
+    /// Walk from the root so ancestor ignore files still apply to explicit scopes.
+    pub fn search_walk(&self, paths: &[String]) -> Walk {
+        // All paths have been normalized and checked, including any alongside a root scope.
+        let scopes: Vec<_> = if paths.iter().any(String::is_empty) {
+            Vec::new()
+        } else {
+            paths.iter().map(|path| self.root.join(path)).collect()
+        };
+        WalkBuilder::new(&self.root)
+            .hidden(true)
+            .parents(false)
+            .git_global(false)
+            .require_git(false)
+            .follow_links(false)
+            .filter_entry(move |entry| {
+                if entry.file_name() == ".git" {
+                    return false;
+                }
+                scopes.is_empty()
+                    || scopes.iter().any(|scope| {
+                        entry.path().starts_with(scope)
+                            || (entry.file_type().is_some_and(|t| t.is_dir())
+                                && scope.starts_with(entry.path()))
+                    })
+            })
+            .build()
     }
     pub fn parent(&self, path: &str) -> Result<(File, std::ffi::OsString)> {
         self.check_root()?;

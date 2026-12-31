@@ -92,6 +92,15 @@ omit them.
 All schemas, wrappers, metadata, and continuation calls are model-visible and must
 be charged in measurements.
 
+For `code_find` and `code_context`, `paths` selects individual files or whole
+directories. An omitted or empty list, or any workspace root entry (`""`, `"."`,
+or the absolute root), selects the whole workspace. Each supplied path is still
+validated. Discovery starts at the workspace root to honor ancestor ignore rules
+and skips unrelated subtrees. A scoped call no longer fails on an unrelated
+file's non-UTF-8 name or an unreadable directory it skips. A non-UTF-8 path on a
+selected file still fails the call, as do errors encountered while enumerating
+selected directories or their ancestors.
+
 ### Named Python context profile
 
 Request source names without knowing the implementation file:

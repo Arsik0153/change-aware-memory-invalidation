@@ -10,6 +10,85 @@ fn run(w: &Workspace, names: &[&str]) -> Value {
     named_context::run(w, json!({"names":names,"max_bytes":16000})).unwrap()
 }
 #[test]
+fn scoped_discovery_keeps_ancestors_and_applies_their_ignores_in_both_profiles() {
+    let d = tempdir().unwrap();
+    let root = d.path();
+    put(root, ".gitignore", "/src/pkg/ignored.py\n");
+    put(root, "src/.ignore", "/pkg/excluded/\n");
+    put(root, "src/pkg/sub/one.py", "def first(): return 1\n");
+    put(root, "lib/two.py", "def second(): return 2\n");
+    for path in [
+        "src/pkg/ignored.py",
+        "src/pkg/excluded/three.py",
+        "src/pkg/.hidden.py",
+        "src/pkg/.git/hidden.py",
+        "src/pkg_extra/duplicate.py",
+        "src/other.py",
+        "lib/two.py.bak",
+        "lib/other.py",
+    ] {
+        put(root, path, "def first(): return 0\n");
+    }
+    std::os::unix::fs::symlink(root.join("lib"), root.join("src/pkg/link")).unwrap();
+    let w = Workspace::new(root).unwrap();
+    let paths = json!([
+        "./src/pkg/",
+        "src/pkg/sub",
+        root.join("lib/two.py"),
+        "src/pkg/ignored.py",
+        "src/pkg/excluded"
+    ]);
+    let found = tools::find(&w, json!({"paths":paths})).unwrap();
+    assert_eq!(found["total"], 2);
+    let text = found["text"].as_str().unwrap();
+    assert!(text.contains("src/pkg/sub/one.py") && text.contains("lib/two.py"));
+    let context =
+        named_context::run(&w, json!({"names":["first","second"],"paths":paths})).unwrap();
+    assert_eq!(context["context"]["statuses"]["resolved_static"], 2);
+}
+#[test]
+fn scoped_discovery_rejects_invalid_filenames_only_within_scope() {
+    use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
+    let d = tempdir().unwrap();
+    let root = d.path();
+    put(root, "src/pkg/one.py", "def first(): return 1\n");
+    let invalid = OsStr::from_bytes(b"bad-\xff.py");
+    fs::create_dir(root.join("src/pkg_more")).unwrap();
+    fs::write(root.join("src/pkg_more").join(invalid), "").unwrap();
+    fs::write(root.join("src").join(invalid), "").unwrap();
+    let w = Workspace::new(root).unwrap();
+    // Filtering just the files would hide the bad name but still walk the sibling tree.
+    let sibling = root.join("src/pkg_more");
+    assert!(w
+        .search_walk(&["src/pkg".into()])
+        .all(|entry| entry.unwrap().path() != sibling));
+    for paths in [json!(["src/pkg"]), json!(["src/pkg/one.py"])] {
+        assert!(tools::find(&w, json!({"paths":paths})).is_ok());
+        assert!(named_context::run(&w, json!({"names":["first"],"paths":paths})).is_ok());
+    }
+    for paths in [json!(["src/pkg_more"]), json!(["src/pkg", ""]), json!([])] {
+        assert_eq!(
+            tools::find(&w, json!({"paths":paths})).unwrap_err(),
+            "non UTF-8 filename"
+        );
+        assert_eq!(
+            named_context::run(&w, json!({"names":["first"],"paths":paths})).unwrap_err(),
+            "non UTF-8 filename"
+        );
+    }
+}
+#[test]
+fn root_scope_does_not_bypass_other_path_checks() {
+    let d = tempdir().unwrap();
+    put(d.path(), "a.py", "def first(): return 1\n");
+    std::os::unix::fs::symlink("a.py", d.path().join("link.py")).unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    for bad in ["missing", "link.py", ".git", "../outside"] {
+        assert!(tools::find(&w, json!({"paths":[".",bad]})).is_err());
+        assert!(named_context::run(&w, json!({"names":["first"],"paths":[".",bad]})).is_err());
+    }
+}
+#[test]
 fn natural_package_alias_and_declared_class_method_return_exact_source_without_execution() {
     let d = tempdir().unwrap();
     let marker = d.path().join("executed");
