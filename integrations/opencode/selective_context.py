@@ -168,10 +168,14 @@ def _select(workspace, task, state, *, budget, incremental, epoch, seen, checks)
             if any(terms <= identity for terms in quoted):
                 score += 24
             leaf = definition.node.qualname.rsplit('.', 1)[-1]
-            named = (f'`{leaf}`' in task or f'`{definition.node.qualname}`' in task
-                     or re.search(r'\b(?:function|method|class|symbol)\s+' + re.escape(leaf) + r'(?!\w)', task))
-            if named or (len(leaf) > 2 and words(leaf) and re.search(r'(?<![\w])' + re.escape(leaf) + r'(?![\w])', task)):
-                score += 20
+            # Even a quoted qualified name must contain the literal leaf.
+            if leaf in task:
+                named = (f'`{leaf}`' in task or f'`{definition.node.qualname}`' in task
+                         or re.search(r'\b(?:function|method|class|symbol)\s+' + re.escape(leaf)
+                                      + r'(?!\w)', task))
+                if named or (len(leaf) > 2 and words(leaf)
+                             and re.search(r'(?<![\w])' + re.escape(leaf) + r'(?![\w])', task)):
+                    score += 20
             if module.path in explicit:
                 score += 20
             if score >= 8:
