@@ -552,6 +552,35 @@ retries and later re-reads belong in workflow costs. Cold and natural multi-turn
 measurements answer different questions; this implementation alone proves no
 speedup or quality equivalence.
 
+### Opt-in coding profile
+
+For repository tasks that need no OpenCode management or MCP resource browsing,
+use [rust-tools.coding.config.template.json](rust-tools.coding.config.template.json)
+with the [working-set setup](#opt-in-recoverable-working-set-v08) above. Replace
+the same absolute paths and export the same three `CAMI_RETENTION_*` variables.
+Launch a fresh instance from the target repository with your private copy.
+
+```sh
+OPENCODE_CONFIG=/absolute/private/coding.json opencode run --standalone --agent rust_tools 'Your coding task'
+```
+
+The template adds two plugin exclusions. `-opencode.tools` removes model lookup,
+session moves and renames, and worktree management. `-opencode.tools.mcp-resources`
+removes listing and reading MCP resources across all servers. Use the original
+working-set template when a task needs any of these operations.
+
+On OpenCode 2.2.5 an offline request contained none of the eight
+`tools.opencode.*` catalog entries. The generic `execute` schema remained
+available for Code Mode. The four direct CAMI tools, shell, patch, user skills,
+permissions and archive checks are unchanged. These exclusions add no sandbox
+for shell commands or other plugins.
+
+In a [three-task pilot](../../reports/10wh-catalog-pilot-20261231.csv), applying
+the exclusions to the benchmark agent reduced total time by 10.75% and session
+tokens by 42.23% versus the original working set. One task took longer.
+The benchmark used OpenCode 2.2.5 with one attempt per task and configuration.
+Its system prompt differs from the distributed template.
+
 ## Verification and measurement
 
 The focused Rust tests cover live dirty edits and rename, ignore rules, traversal
