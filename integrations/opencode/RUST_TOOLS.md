@@ -103,7 +103,8 @@ selections visit each file once.
 Discovery starts at the workspace root and honors ignore rules along the way.
 While enumerating a directory, both tools still report errors opening visible
 child directories and reject regular files with non-UTF-8 paths, even beside
-a selection. A non-UTF-8 directory name alone is allowed. The walker continues
+a selection. This includes an absolute directory path too long for the walker
+to open. A non-UTF-8 directory name alone is allowed. The walker continues
 into such directories to check the paths of any visible regular files.
 
 The walker skips the contents of readable directories with UTF-8 paths outside
@@ -409,7 +410,14 @@ before changing targets.
 ## Filesystem and publication guarantees
 
 This server is Linux-specific. It anchors a descriptor to the canonical workspace
-root and opens each path component with `openat` and `O_NOFOLLOW`. Absolute paths outside the pinned root,
+root. Before skipping a nested sibling directory, discovery can check it in one
+`openat2` call with `RESOLVE_BENEATH` and `RESOLVE_NO_SYMLINKS`. If this call
+returns an error, the server retries the check one component at a time. A
+sandbox that terminates processes on unknown syscalls must allow `openat2` or
+return an error for it.
+
+Explicit path validation, file reads and edits open each component with
+`openat` and `O_NOFOLLOW`. Absolute paths outside the pinned root,
 parent traversal, symlink components, `.git` paths, nonregular files, and files
 larger than 4 MiB are rejected. Path reads check descriptor metadata and reopen
 the current path to detect replacement during a read. Replacing the workspace

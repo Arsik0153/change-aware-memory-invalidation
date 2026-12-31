@@ -136,6 +136,31 @@ fn scoped_discovery_preserves_directory_open_errors_but_skips_descendants_and_ig
     fs::set_permissions(&sibling, fs::Permissions::from_mode(0o700)).unwrap();
 }
 #[test]
+#[cfg(target_os = "linux")]
+fn scoped_discovery_preserves_overlong_sibling_directory_errors() {
+    let d = tempdir().unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    let mut parent = w.root.clone();
+    let sibling = "x".repeat(255);
+    // Move the subtree into place so the walker can see a directory entry
+    // whose full path is too long to pass to read_dir.
+    while parent.join(&sibling).as_os_str().len() < libc::PATH_MAX as usize {
+        parent.push("p".repeat(200));
+    }
+    fs::create_dir_all(parent.parent().unwrap()).unwrap();
+    let stage = w.root.join("stage");
+    put(&stage, "pkg/one.py", "def first(): return 1\n");
+    fs::create_dir(stage.join(&sibling)).unwrap();
+    fs::rename(&stage, &parent).unwrap();
+    let results = discover(&w, json!([parent.join("pkg")]));
+    fs::rename(&parent, &stage).unwrap();
+    for result in results {
+        let error = result.unwrap_err();
+        assert!(error.contains(&sibling));
+        assert!(error.contains(&format!("os error {}", libc::ENAMETOOLONG)));
+    }
+}
+#[test]
 fn root_scope_does_not_bypass_other_path_checks() {
     let d = tempdir().unwrap();
     put(d.path(), "a.py", "def first(): return 1\n");

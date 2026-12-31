@@ -39,14 +39,46 @@ fn io<T>(r: std::io::Result<T>) -> Result<T> {
     r.map_err(|e| e.to_string())
 }
 fn open_directory(root: &File, relative: &Path) -> Result<File> {
-    let mut dir = io(root.try_clone())?;
+    // The first openat can borrow the pinned root. Only duplicate it when
+    // the caller needs an owned handle to the root itself.
+    let mut dir = None;
     for component in relative.components() {
         let Component::Normal(name) = component else {
             return Err("expected a workspace-relative directory".into());
         };
-        dir = open_at(&dir, name, libc::O_RDONLY | libc::O_DIRECTORY, 0)?;
+        dir = Some(open_at(
+            dir.as_ref().unwrap_or(root),
+            name,
+            libc::O_RDONLY | libc::O_DIRECTORY,
+            0,
+        )?);
     }
-    Ok(dir)
+    match dir {
+        Some(dir) => Ok(dir),
+        None => io(root.try_clone()),
+    }
+}
+/// Probe a walk entry, never a caller-supplied path. A successful open is
+/// sufficient to prune. On any failure use the component-by-component check.
+fn can_open_directory(root: &File, relative: &Path) -> bool {
+    #[cfg(target_os = "linux")]
+    if relative.components().nth(1).is_some() {
+        use rustix::fs::{openat2, Mode, OFlags, ResolveFlags};
+        // Check all ancestors in the kernel instead of reopening the full
+        // chain for every sibling. Older kernels may not support openat2.
+        if openat2(
+            root,
+            relative,
+            OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC | OFlags::NOFOLLOW,
+            Mode::empty(),
+            ResolveFlags::BENEATH | ResolveFlags::NO_SYMLINKS,
+        )
+        .is_ok()
+        {
+            return true;
+        }
+    }
+    open_directory(root, relative).is_ok()
 }
 pub struct Workspace {
     pub root: PathBuf,
@@ -163,10 +195,10 @@ impl Workspace {
                 {
                     return true;
                 }
-                // walkdir queues a directory-open failure until the next iteration.
-                // Pruning would discard that error. Only prune directories we can open
-                // without following symlinks, so the walker reports its original error.
-                dir && open_directory(&root_fd, path).is_err()
+                // Pruning discards walkdir's queued open error. Its absolute
+                // path can exceed PATH_MAX even when our relative probe succeeds.
+                dir && (entry.path().as_os_str().len() >= libc::PATH_MAX as usize
+                    || !can_open_directory(&root_fd, path))
             })
             .build())
     }
@@ -290,5 +322,27 @@ impl Staged {
 impl Drop for Staged {
     fn drop(&mut self) {
         self.cleanup();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{fs, os::unix::fs::symlink};
+
+    #[test]
+    fn directory_probe_rejects_symlinks_even_when_the_target_is_inside() {
+        let d = tempfile::tempdir().unwrap();
+        let root = File::open(d.path()).unwrap();
+        fs::create_dir_all(d.path().join("src/pkg")).unwrap();
+        symlink("src", d.path().join("alias")).unwrap();
+        symlink("pkg", d.path().join("src/link")).unwrap();
+        fs::write(d.path().join("src/file"), "").unwrap();
+
+        assert!(can_open_directory(&root, Path::new("src/pkg")));
+        for path in ["alias/pkg", "src/link", "src/file", "src/missing", "../src"] {
+            assert!(!can_open_directory(&root, Path::new(path)), "{path}");
+            assert!(open_directory(&root, Path::new(path)).is_err(), "{path}");
+        }
     }
 }
