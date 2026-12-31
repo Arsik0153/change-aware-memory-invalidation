@@ -292,6 +292,16 @@ def parse_module(blob: Blob, name: str) -> Module:
     return Module(blob.path, name, tuple(definitions), tuple(imports), tuple(unresolved), None, source)
 
 
+def _import_targets(module: Module) -> dict[str, Node | None]:
+    """Resolve each exact name only when one unambiguous definition matches."""
+    targets: dict[str, Node | None] = {}
+    for definition in module.definitions:
+        name = definition.node.qualname
+        if name is not None and not definition.ambiguous:
+            targets[name] = definition.node if name not in targets else None
+    return targets
+
+
 def build_index(snapshot: Snapshot, config: IndexConfig = IndexConfig(),
                 cache: dict[tuple[str, str, str, str, str], Module] | None = None) -> CodeIndex:
     modules: list[Module] = []
@@ -315,6 +325,7 @@ def build_index(snapshot: Snapshot, config: IndexConfig = IndexConfig(),
     by_name: dict[str, list[Module]] = {}
     for module in modules:
         by_name.setdefault(module.module_name, []).append(module)
+    import_targets: dict[str, dict[str, Node | None]] = {}
     edges: set[Dependency] = set()
     unresolved = {node for module in modules for node in module.unresolved}
     for module in modules:
@@ -322,17 +333,19 @@ def build_index(snapshot: Snapshot, config: IndexConfig = IndexConfig(),
         local = {d.node.qualname: d for d in module.definitions}
         imported: dict[str, Node] = {}
         for alias, target_module, symbol in module.imports:
-            targets = by_name.get(target_module, [])
-            if len(targets) == 1 and symbol and symbol != "*":
-                candidates = [d for d in targets[0].definitions if d.node.qualname == symbol and not d.ambiguous]
-                if len(candidates) == 1:
-                    imported[alias] = candidates[0].node
-                    if config.build_graph:
-                        edges.add(Dependency(source=Node(path=module.path), target=candidates[0].node, relation="imports", origin="static"))
-                else:
-                    unresolved.add(Node(path=module.path))
-            else:
+            targets = by_name.get(target_module)
+            target = None
+            if targets and len(targets) == 1 and symbol and symbol != "*":
+                if target_module not in import_targets:
+                    import_targets[target_module] = _import_targets(targets[0])
+                target = import_targets[target_module].get(symbol)
+            if target is None:
                 unresolved.add(Node(path=module.path))
+                continue
+            imported[alias] = target
+            if config.build_graph:
+                edges.add(Dependency(source=Node(path=module.path), target=target,
+                                     relation="imports", origin="static"))
         for definition in module.definitions:
             if definition.loaded_names - definition.local_bindings - set(definition.calls):
                 unresolved.add(definition.node)
