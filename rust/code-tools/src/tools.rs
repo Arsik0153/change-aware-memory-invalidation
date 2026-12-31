@@ -3,12 +3,11 @@ use crate::{
     syntax::Resolver,
     workspace::{digest, Result, Workspace},
 };
-use ignore::WalkBuilder;
 use regex::RegexBuilder;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::{collections::BTreeSet, path::Path};
+use std::collections::BTreeSet;
 
 pub(crate) const SMALL_FILE_BYTES: usize = 2048;
 const MAX_EXPANSION_BYTES: usize = 4096;
@@ -234,15 +233,7 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
         workspace.check_search_path(path)?;
     }
     let mut paths = Vec::new();
-    for entry in WalkBuilder::new(&workspace.root)
-        .hidden(true)
-        .parents(false)
-        .git_global(false)
-        .require_git(false)
-        .follow_links(false)
-        .filter_entry(|e| e.file_name() != ".git")
-        .build()
-    {
+    for entry in workspace.search_walk(&a.paths)? {
         let entry = entry.map_err(|e| format!("directory walk: {e}"))?;
         if !entry.file_type().map(|t| t.is_file()).unwrap_or(false) {
             continue;
@@ -254,14 +245,6 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
             .to_str()
             .ok_or("non UTF-8 filename")?
             .to_owned();
-        if !a.paths.is_empty()
-            && !a
-                .paths
-                .iter()
-                .any(|p| p.is_empty() || rel == *p || Path::new(&rel).starts_with(p))
-        {
-            continue;
-        }
         paths.push(rel);
         if paths.len() > 20000 {
             return Err("search exceeds 20000 files; restrict paths".into());

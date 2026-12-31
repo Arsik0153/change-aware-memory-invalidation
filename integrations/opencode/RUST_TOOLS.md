@@ -92,6 +92,29 @@ omit them.
 All schemas, wrappers, metadata, and continuation calls are model-visible and must
 be charged in measurements.
 
+### Search paths and discovery errors
+
+For `code_find` and `code_context`, `paths` selects individual files or whole
+directories. An omitted or empty list, or any workspace root entry (`""`, `"."`,
+or the absolute root), selects the whole workspace. Every supplied path must
+pass validation, even if another selection already covers it. Overlapping
+selections visit each file once.
+
+Discovery starts at the workspace root and honors ignore rules along the way.
+While enumerating a directory, both tools still report errors opening visible
+child directories and reject regular files with non-UTF-8 paths, even beside
+a selection. This includes an absolute directory path too long for the walker
+to open. A non-UTF-8 directory name alone is allowed. The walker continues
+into such directories to check the paths of any visible regular files.
+
+The walker skips the contents of readable directories with UTF-8 paths outside
+the selection and its ancestors. For example, with `paths=["src/pkg"]`, an
+unreadable `src/other` still fails discovery. If `src/other` is readable, an
+unreadable directory or invalid filename **inside** it goes unobserved.
+Previously either could fail the call. Select `src` to include both subtrees.
+Explicitly selecting an ignored or hidden path still subjects it to discovery
+filters. Use `code_read` for direct access to a known file.
+
 ### Named Python context profile
 
 Request source names without knowing the implementation file:
@@ -387,7 +410,14 @@ before changing targets.
 ## Filesystem and publication guarantees
 
 This server is Linux-specific. It anchors a descriptor to the canonical workspace
-root and opens each path component with `openat` and `O_NOFOLLOW`. Absolute paths outside the pinned root,
+root. Before skipping a nested sibling directory, discovery can check it in one
+`openat2` call with `RESOLVE_BENEATH` and `RESOLVE_NO_SYMLINKS`. If this call
+returns an error, the server retries the check one component at a time. A
+sandbox that terminates processes on unknown syscalls must allow `openat2` or
+return an error for it.
+
+Explicit path validation, file reads and edits open each component with
+`openat` and `O_NOFOLLOW`. Absolute paths outside the pinned root,
 parent traversal, symlink components, `.git` paths, nonregular files, and files
 larger than 4 MiB are rejected. Path reads check descriptor metadata and reopen
 the current path to detect replacement during a read. Replacing the workspace

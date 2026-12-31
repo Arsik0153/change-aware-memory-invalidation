@@ -5,7 +5,6 @@ use crate::{
     tools::line_ranges,
     workspace::{digest, Result, Source, Workspace},
 };
-use ignore::WalkBuilder;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -140,15 +139,7 @@ impl<'a> Session<'a> {
     fn new(workspace: &'a Workspace, paths: &[String]) -> Result<Self> {
         let mut files = BTreeSet::new();
         let mut visited = 0;
-        for entry in WalkBuilder::new(&workspace.root)
-            .hidden(true)
-            .parents(false)
-            .git_global(false)
-            .require_git(false)
-            .follow_links(false)
-            .filter_entry(|e| e.file_name() != ".git")
-            .build()
-        {
+        for entry in workspace.search_walk(paths)? {
             let entry = entry.map_err(|e| e.to_string())?;
             if !entry.file_type().map(|f| f.is_file()).unwrap_or(false) {
                 continue;
@@ -160,13 +151,6 @@ impl<'a> Session<'a> {
                 .to_str()
                 .ok_or("non UTF-8 filename")?
                 .to_owned();
-            if !paths.is_empty()
-                && !paths.iter().any(|p| {
-                    p.is_empty() || path == *p || std::path::Path::new(&path).starts_with(p)
-                })
-            {
-                continue;
-            }
             visited += 1;
             if visited > 20000 {
                 return Err("context discovery exceeds 20000 files; restrict paths".into());
