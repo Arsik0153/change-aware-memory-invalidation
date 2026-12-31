@@ -552,6 +552,14 @@ retries and later re-reads belong in workflow costs. Cold and natural multi-turn
 measurements answer different questions; this implementation alone proves no
 speedup or quality equivalence.
 
+### Optional coding workflow
+
+To encourage focused searches, coherent patches and grouped checks, keep the
+existing `agents.rust_tools.system` prompt in your local working-set JSON config.
+Just before its closing quote, insert `\n\n` followed by the single line from
+[coding-workflow.txt](coding-workflow.txt) once. If you renamed the agent, use
+its `system` field. Remove the added text and separator to disable it.
+
 ## Verification and measurement
 
 The focused Rust tests cover live dirty edits and rename, ignore rules, traversal
