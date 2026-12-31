@@ -215,7 +215,7 @@ impl<'a> Session<'a> {
         Ok(())
     }
     fn candidates(&self, root: &str, parts: &[String]) -> Vec<Location> {
-        let base = join_path(root, parts);
+        let mut base = join_path(root, parts);
         let file = format!("{base}.py");
         let init = format!("{base}/__init__.py");
         let mut found = Vec::new();
@@ -235,18 +235,22 @@ impl<'a> Session<'a> {
                 package: true,
             });
         }
-        if found.is_empty()
-            && self
+        if found.is_empty() {
+            // Descendants are contiguous, starting at the lower bound of "base/".
+            base.push('/');
+            if self
                 .files
-                .iter()
-                .any(|p| p.starts_with(&format!("{base}/")))
-        {
-            found.push(Location {
-                root: root.into(),
-                parts: parts.to_vec(),
-                path: None,
-                package: true,
-            });
+                .range::<String, _>(&base..)
+                .next()
+                .is_some_and(|path| path.starts_with(&base))
+            {
+                found.push(Location {
+                    root: root.into(),
+                    parts: parts.to_vec(),
+                    path: None,
+                    package: true,
+                });
+            }
         }
         found
     }
