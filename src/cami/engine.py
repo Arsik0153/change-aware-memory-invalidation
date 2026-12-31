@@ -16,7 +16,7 @@ from cami.inputs import Inputs, check_inputs
 from cami.models import Behavior, Cost, GraphView, MemoryState, Selection, ValidationResult
 from cami.policies import SelectionContext, advance_state, select_claims
 from cami.repository import changed_files, git, read_snapshot
-from cami.validation import VALIDATOR_VERSION, ValidationContext, validate_claim
+from cami.validation import VALIDATOR_VERSION, ValidationBatch, ValidationContext, validate_claim
 
 
 def now() -> str:
@@ -220,7 +220,8 @@ def _execute(inputs: Inputs, output: Path, manifest: dict[str, Any],
         results: dict[str, ValidationResult] = {}
         by_claim = {c.claim_id: c for c in claims}
         if checking:
-            assert snap is not None
+            assert snap is not None and index is not None
+            batch = ValidationBatch(snap, index)
             for decision in selected:
                 if not decision.selected:
                     continue
@@ -244,14 +245,15 @@ def _execute(inputs: Inputs, output: Path, manifest: dict[str, Any],
                         result = execute_probe(claim, ProbeContext(snap,
                             config.environment_profiles[claim.predicate.environment_id], inputs.base_dir, output))
                     else:
-                        result = validate_claim(claim, ValidationContext(snap, index, prov, inputs.base_dir, output))
+                        result = validate_claim(claim, ValidationContext(
+                            snap, index, prov, inputs.base_dir, output, batch=batch))
                     if cache_path is not None:
                         cached_result = result.model_copy(update={"logs": tuple(str((output / log).resolve()) for log in result.logs)})
                         if not write_immutable(cache_path, cached_result):
                             raise IncompleteError("concurrent cache fill; repeat in a new output directory")
                 results[claim.claim_id] = result
                 validations.append(result)
-                blob = snap.by_path().get(claim.subject.path)
+                blob = batch.blobs.get(claim.subject.path)
                 write_json(output / "evidence" / f"{key}.json", {
                     "schema_version": 1, "claim_id": claim.claim_id, "commit": commit,
                     "path": claim.subject.path,
