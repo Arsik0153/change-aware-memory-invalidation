@@ -120,6 +120,68 @@ def test_forged_context_rejects_whole_batch(service):
     assert knowledge(service) == before
 
 
+def test_batch_selectors_match_single_scans_with_collisions_and_missing_code(service, monkeypatch):
+    method = "class Box:\n    def alpha(self): return 1\n"
+    (service.root / "b.py").write_text(method)
+    (service.root / "c.py").write_text(method)
+    selectors = (A, "b.py:Box.alpha", "c.py:Box.alpha")
+    contexts = service.context_many(selectors)
+    service.remember_batch(tuple(
+        RememberInput(kind="symbol_exists", query=q, context=c, request_id=q)
+        for q, c in zip(selectors, contexts, strict=True)
+    ) + (RememberInput(kind="note", query=A, context=contexts[0], request_id="note",
+                       note_key="manual", text="Alpha"),))
+    (service.root / "c.py").unlink()
+    queries = ("alpha", "Box.alpha", A, "c.py:Box.alpha", "missing", "alpha", A)
+    generation, view, observation, _ = service._coordinate(queries, None)
+    # Pin both paths to the same observation and include two identical occurrences.
+    first, second = view.definitions
+    view = view.model_copy(update={"definitions": (second, first, second)})
+    monkeypatch.setattr(service, "_coordinate", lambda *_: (generation, view, observation, None))
+    batch = service.context_many(queries)
+    assert batch == tuple(service.context(query) for query in queries)
+    assert batch[0].code == (second, first, second)
+    assert len(batch[0].facts) == 2 and len(batch[0].notes) == 1
+    assert batch[1].code == (second, second)
+    assert not batch[3].code and batch[3].withheld[0].reason == "subject_absent"
+    assert batch[0].withheld == batch[1].withheld == batch[3].withheld
+    assert not batch[4].code and not batch[4].withheld
+
+
+def test_batch_aliases_and_duplicate_claims_use_their_own_pinned_views(service):
+    old = service.context(A)
+    (service.root / "a.py").write_text("def alpha(y: int): return y\n")
+    new = service.context("alpha")
+    request = (
+        RememberInput(kind="symbol_exists", query="alpha", context=old, request_id="old"),
+        RememberInput(kind="symbol_exists", query=A, context=new, request_id="again"),
+        RememberInput(kind="signature_equals", query=A, context=new, request_id="current"),
+    )
+    receipts = service.remember_batch(request)
+    assert [r.request_id for r in receipts] == ["old", "again", "current"]
+    assert [r.changed for r in receipts] == [True, False, True]
+    assert receipts[0].memory_id == receipts[1].memory_id != receipts[2].memory_id
+    assert service.remember_batch(request) == receipts
+    assert {f.record.origin for f in service.context(A).facts} == {old.index, new.index}
+
+
+def test_batch_checks_both_selectors_even_for_repeated_context(service):
+    (service.root / "b.py").write_text("def alpha(): pass\n")
+    exact, ambiguous = service.context_many((A, "alpha"))
+    valid = RememberInput(kind="symbol_exists", query=A, context=exact, request_id="first")
+    second = valid.model_copy(update={"request_id": "second"})
+    before = knowledge(service)
+    for query in ("alpha", "missing", []):
+        malformed = exact.model_copy(update={"query": query})
+        with pytest.raises(InputError, match="context_mismatch"):
+            service.remember_batch((valid, second.model_copy(update={"context": malformed})))
+        with pytest.raises(InputError, match="symbol does not match pinned context"):
+            service.remember_batch((valid, second.model_copy(update={"query": query})))
+    with pytest.raises(InputError, match="one exact unique symbol"):
+        service.remember_batch((valid, second.model_copy(update={"context": ambiguous})))
+    assert knowledge(service) == before
+
+
 def test_duplicate_global_note_keys_and_request_ids_reject_before_prepare(service, monkeypatch):
     request = items(service.context_many((A, B)))
     before = knowledge(service)
