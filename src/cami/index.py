@@ -174,6 +174,15 @@ def module_class_globals(nodes: Iterable[ast.AST]) -> set[str]:
     return names
 
 
+def _has_ambiguous_scope(qualname: str | None, ambiguous_scopes: set[str]) -> bool:
+    """Check the exact name and its dotted ancestors, including <locals> scopes."""
+    while qualname:
+        if qualname in ambiguous_scopes:
+            return True
+        qualname = qualname.rpartition(".")[0]
+    return False
+
+
 def parse_module(blob: Blob, name: str) -> Module:
     if blob.limitation:
         return Module(blob.path, name, (), (), (), blob.limitation, "")
@@ -283,10 +292,12 @@ def parse_module(blob: Blob, name: str) -> Module:
         counts[definition.node] = counts.get(definition.node, 0) + 1
     from dataclasses import replace
     ambiguous_scopes = {name for name, count in scope_counts.items() if count > 1} | assignments
-    definitions = [replace(d, ambiguous=d.ambiguous or counts[d.node] > 1
-                          or any(symbol == "*" for _, _, symbol in imports) or any(
-        d.node.qualname == scope or (d.node.qualname or "").startswith(scope + ".") for scope in ambiguous_scopes))
-                   for d in definitions]
+    wildcard_import = any(symbol == "*" for _, _, symbol in imports)
+    definitions = [
+        replace(d, ambiguous=d.ambiguous or counts[d.node] > 1 or wildcard_import
+                or _has_ambiguous_scope(d.node.qualname, ambiguous_scopes))
+        for d in definitions
+    ]
     for name_assigned in assignments:
         unresolved.add(Node(path=blob.path, qualname=name_assigned))
     return Module(blob.path, name, tuple(definitions), tuple(imports), tuple(unresolved), None, source)

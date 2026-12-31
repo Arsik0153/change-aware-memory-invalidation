@@ -1,4 +1,4 @@
-from cami.index import IndexConfig, build_index, compare_indexes, impacted
+from cami.index import IndexConfig, _has_ambiguous_scope, build_index, compare_indexes, impacted
 from cami.models import Node, RepoLocation
 from cami.repository import read_snapshot
 
@@ -75,6 +75,55 @@ def test_repeated_enclosing_class_and_function(repo):
     a = repo.commit({"module.py": "class C:\n    def f(self): return 1\nclass C:\n    def g(self): return 2\ndef outer():\n    def inner(): pass\ndef outer(): pass\n"})
     index = build_index(snapshot(repo, a))
     assert all(d.ambiguous for d in index.modules[0].definitions)
+
+
+def test_ambiguity_follows_dotted_scopes_and_preserves_definition_order(repo):
+    source = """\
+def outer():
+    def run():
+        class Job:
+            async def start(self): pass
+    def runner(): pass
+    run = None
+def run(): pass
+class Box:
+    def open(self): pass
+class Boxed:
+    def open(self): pass
+from tools import Container as Box
+"""
+    revision = repo.commit({"module.py": source})
+    module = build_index(snapshot(repo, revision)).modules[0]
+    assert [(d.node.qualname, d.ambiguous) for d in module.definitions] == [
+        ("outer", False),
+        ("outer.<locals>.run", True),
+        ("outer.<locals>.run.<locals>.Job.start", True),
+        ("outer.<locals>.runner", False),
+        ("run", False),
+        ("Box.open", True),
+        ("Boxed.open", False),
+    ]
+    assert module.imports == (("Box", "tools", "Container"),)
+
+
+def test_ambiguity_lookup_does_not_scan_unrelated_scopes():
+    class MembershipOnly(set):
+        def __iter__(self):
+            raise AssertionError("ambiguity lookup scanned the scope set")
+
+    scopes = MembershipOnly({"outer.<locals>.run", "unrelated"})
+    assert _has_ambiguous_scope("outer.<locals>.run.<locals>.inner", scopes)
+    assert not _has_ambiguous_scope("outer.<locals>.runner", scopes)
+
+
+def test_late_wildcard_import_marks_all_definitions_ambiguous(repo):
+    source = "def f(): pass\nclass C:\n    def method(self): pass\nfrom tools import *\n"
+    revision = repo.commit({"module.py": source})
+    module = build_index(snapshot(repo, revision)).modules[0]
+    assert [(d.node.qualname, d.ambiguous) for d in module.definitions] == [
+        ("f", True), ("C.method", True),
+    ]
+    assert Node(path="module.py") in module.unresolved
 
 
 def test_rebound_import_is_unresolved(repo):
