@@ -1,4 +1,4 @@
-import time
+import os
 
 import pytest
 
@@ -10,19 +10,23 @@ def test_full_run_cost_includes_output_publication(repo, monkeypatch):
     a = repo.commit({'module.py': 'def f(): return 1\n'})
     b = repo.commit({'notes.txt': 'unrelated'})
     config = repo.config(a, [b], policy='keep_all')
-    original = engine.write_jsonl
+    clock = 0.0
+    original = os.replace
 
-    def slow_publication(*args, **kwargs):
-        time.sleep(0.01)
-        return original(*args, **kwargs)
+    def slow_publication(src, path):
+        nonlocal clock
+        if path.suffix == '.jsonl':
+            clock += 1.0
+        return original(src, path)
 
-    monkeypatch.setattr(engine, 'write_jsonl', slow_publication)
+    monkeypatch.setattr(engine.time, 'perf_counter', lambda: clock)
+    monkeypatch.setattr(os, 'replace', slow_publication)
     out = config.parent / 'out'
     engine.run_experiment(config, out)
     manifest = read_json(out / 'manifest.json')
     components = sum(row['wall_seconds'] for row in read_jsonl(out / 'costs.jsonl'))
-    assert manifest['end_to_end_seconds'] >= components + 0.045
-    assert manifest['overhead_seconds'] >= 0.045
+    assert manifest['end_to_end_seconds'] == components + 5.0
+    assert manifest['overhead_seconds'] == 5.0
 
 
 def test_pareto_cost_accounts_for_preflight(repo):
