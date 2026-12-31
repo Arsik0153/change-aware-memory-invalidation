@@ -575,6 +575,12 @@ available for Code Mode. The four direct CAMI tools, shell, patch, user skills,
 permissions and archive checks are unchanged. These exclusions add no sandbox
 for shell commands or other plugins.
 
+In a [three-task pilot](../../reports/10wh-catalog-pilot-20261231.csv), applying
+the exclusions to the benchmark agent reduced total time by 10.75% and session
+tokens by 42.23% versus the original working set. One task took longer.
+The benchmark used OpenCode 2.2.5 with one attempt per task and configuration.
+Its system prompt differs from the distributed template.
+
 ## Verification and measurement
 
 The focused Rust tests cover live dirty edits and rename, ignore rules, traversal
