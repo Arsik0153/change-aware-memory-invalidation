@@ -190,10 +190,13 @@ def parse_module(blob: Blob, name: str) -> Module:
     source_lines: list[str] = []
     source_line_iterator: Iterator[str] | None = None
 
-    def visit(body: list[ast.stmt], prefix: str, in_class: bool, conditional: bool) -> None:
+    def visit(body: list[ast.stmt], prefix: str, in_class: bool, conditional: bool,
+              *, bindings_scanned: bool = False) -> None:
         nonlocal source_line_iterator
         for statement in body:
-            assignments.update(prefix + name for name in bound_names(scope_nodes((statement,))))
+            # scope_nodes covers nested control flow, but stops at function and class bodies.
+            if not bindings_scanned:
+                assignments.update(prefix + name for name in bound_names(scope_nodes((statement,))))
             if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 if source_line_iterator is None:
                     source_line_iterator = _source_lines(source)
@@ -267,13 +270,13 @@ def parse_module(blob: Blob, name: str) -> Module:
             else:
                 for field, value in ast.iter_fields(statement):
                     if field in {"body", "orelse", "finalbody"} and isinstance(value, list):
-                        visit(value, prefix, in_class, True)
+                        visit(value, prefix, in_class, True, bindings_scanned=True)
                     elif field == "handlers" and isinstance(value, list):
                         for handler in value:
-                            visit(handler.body, prefix, in_class, True)
+                            visit(handler.body, prefix, in_class, True, bindings_scanned=True)
                     elif field == "cases" and isinstance(value, list):
                         for case in value:
-                            visit(case.body, prefix, in_class, True)
+                            visit(case.body, prefix, in_class, True, bindings_scanned=True)
 
     visit(tree.body, "", False, False)
     source_lines.clear()
