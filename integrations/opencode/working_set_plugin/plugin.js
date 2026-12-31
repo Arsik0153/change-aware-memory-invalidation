@@ -15,6 +15,7 @@ function companion(binary, root, archive, prefix) {
     const running = spawn(binary, ['--root', root, '--history-root', archive, '--retention-stdio', '--tool-prefix', prefix],
       { stdio: ['pipe', 'pipe', 'pipe'], env: { PATH: process.env.PATH || '/usr/bin:/bin',
         ...(process.env.LD_LIBRARY_PATH ? { LD_LIBRARY_PATH: process.env.LD_LIBRARY_PATH } : {}) } });
+    const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
     let pending;
     const connection = { request, disconnect };
     function disconnect(reason) {
@@ -27,7 +28,7 @@ function companion(binary, root, archive, prefix) {
     function request(id, message) {
       const timer = setTimeout(() => disconnect('companion timeout'), 10000);
       return new Promise((resolve, reject) => {
-        pending = { id, resolve, reject, chunks: [], bytes: 0 };
+        pending = { id, resolve, reject, bytes: 0 };
         try {
           running.stdin.write(message, error => { if (error) disconnect('companion write'); });
         } catch { disconnect('companion write'); }
@@ -38,15 +39,20 @@ function companion(binary, root, archive, prefix) {
       if (!pending) return disconnect('unsolicited companion response');
       pending.bytes += chunk.length;
       if (pending.bytes > FRAME) return disconnect('companion response limit');
-      // Only one request is outstanding. Count the LF and scan each byte just once.
+      // One request is outstanding. LF must be the last byte in its final chunk.
       const end = chunk.indexOf(0x0a);
-      pending.chunks.push(chunk);
-      if (end < 0) return;
-      if (end !== chunk.length - 1) return disconnect('extra companion output');
-      const frame = pending.chunks.length === 1 ? chunk : Buffer.concat(pending.chunks, pending.bytes);
+      if (end >= 0 && end !== chunk.length - 1) return disconnect('extra companion output');
       let response;
-      try { response = JSON.parse(frame.toString('utf8', 0, pending.bytes - 1)); }
-      catch { return disconnect('companion JSON'); }
+      try {
+        // Carry incomplete UTF-8 sequences across reads, flush at LF and join at most once.
+        let text = decoder.decode(chunk, { stream: end < 0 });
+        if (end < 0 || pending.parts) {
+          (pending.parts ??= []).push(text);
+          if (end < 0) return;
+          text = pending.parts.join('');
+        }
+        response = JSON.parse(text);
+      } catch { return disconnect('companion JSON'); }
       if (response?.id !== pending.id || !Array.isArray(response.result?.messages)) {
         return disconnect('companion response identity');
       }
@@ -69,7 +75,8 @@ function companion(binary, root, archive, prefix) {
       const next = queue.then(async () => {
         if (stopped) throw new Error('companion stopped');
         const id = ++sequence; const message = JSON.stringify({ ...value, id }) + '\n';
-        if (Buffer.byteLength(message) > FRAME) throw new Error('companion request limit');
+        // UTF-8 uses at most three bytes per UTF-16 code unit (four per surrogate pair).
+        if (message.length * 3 > FRAME && Buffer.byteLength(message) > FRAME) throw new Error('companion request limit');
         active ??= start();
         return active.request(id, message);
       });
