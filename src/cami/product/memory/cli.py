@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
-from typing import get_args
 
-from cami.product.memory.models import AgentContext, MemoryGeneration, MemoryKind, MutationReceipt, RecordHistory
+# Avoid importing models to build the parser. Tests check these choices against MemoryKind.
+_MEMORY_KINDS = ("symbol_exists", "signature_equals", "note", "source_excerpt_equals")
 
 
 def add_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
@@ -19,7 +18,7 @@ def add_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None
         command.add_argument("--exclude", action="append", default=[])
         if name in ("context", "remember"):
             if name == "remember":
-                command.add_argument("kind", choices=get_args(MemoryKind))
+                command.add_argument("kind", choices=_MEMORY_KINDS)
             command.add_argument("symbol")
         if name in ("remember", "update"):
             command.add_argument("--from-context", type=Path, required=True)
@@ -34,7 +33,12 @@ def add_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None
 
 
 def execute(args: argparse.Namespace) -> None:
+    import json
+
     from cami.errors import IncompleteError
+    from cami.product.memory.models import (
+        AgentContext, MemoryGeneration, MutationReceipt, RecordHistory,
+    )
     from cami.product.memory.store import read_evidence
     from cami.product.service import ProductMemory
     from cami.product.store import CacheCorrupt
