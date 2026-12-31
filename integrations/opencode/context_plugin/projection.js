@@ -6,8 +6,6 @@ const originals = new WeakMap();
 const sourceParts = new WeakMap();
 const bytes = text => Buffer.byteLength(text, 'utf8');
 const hash = text => createHash('sha256').update(text).digest('hex');
-const key = (file, number, text) => JSON.stringify([file, number, text]);
-const coordinate = (file, number) => JSON.stringify([file, number]);
 
 function canonical(file, workspace) {
   if (typeof file !== 'string' || !file || /[\\\r\n\0]/u.test(file)) return null;
@@ -63,7 +61,7 @@ function nativeRead(part, calls, workspace) {
   const value = part.result.value;
   // Recognizable CR formats supply conflict evidence without authorizing reuse.
   const witness = !value.includes('\r');
-  const raw = value.split(/\r\n|\r|\n/u);
+  const raw = witness ? value.split('\n') : value.split(/\r\n|\r|\n/u);
   const originalHeader = raw[0];
   const header = /^Read file (.+), lines ([1-9]\d*)-([1-9]\d*)$/u.exec(raw.shift());
   if (!header) return null;
@@ -76,9 +74,9 @@ function nativeRead(part, calls, workspace) {
   if (raw.length !== last - first + 1) return null;
   const lines = [];
   for (let i = 0; i < raw.length; i++) {
-    const match = /^(\d+): ([^\n]*)$/u.exec(raw[i]);
-    if (!match || match[1] !== String(first + i)) return null;
-    lines.push(match[2]);
+    const prefix = `${first + i}: `;
+    if (!raw[i].startsWith(prefix)) return null;
+    lines.push(raw[i].slice(prefix.length));
   }
   return { path: file, first, last, lines, raw, header: originalHeader, trailing, witness };
 }
@@ -114,27 +112,36 @@ function origins(messages, trusted, workspace) {
   return { sources: found, uncertainPaths };
 }
 
-function coverageOf(found) {
-  const coverage = new Map();
-  for (const origin of found) if (origin.witness) origin.lines.forEach((text, offset) => {
-    const identity = key(origin.path, origin.first + offset, text);
-    if (!coverage.has(identity)) coverage.set(identity, origin);
+// Index exact strings by canonical path and physical line without serializing tuples.
+function addVersions(index, origin, omitted) {
+  if (!index.has(origin.path)) index.set(origin.path, new Map());
+  const file = index.get(origin.path);
+  origin.lines.forEach((text, offset) => {
+    if (omitted?.[offset]) return;
+    const number = origin.first + offset;
+    if (!file.has(number)) file.set(number, new Set());
+    file.get(number).add(text);
   });
+  return file;
+}
+
+function coverageOf(found, removedByPart) {
+  const coverage = new Map();
+  for (const origin of found) if (origin.witness) addVersions(coverage, origin, removedByPart?.get(origin.part)?.covered);
   return coverage;
 }
 
-function addVersions(versions, origin) {
-  origin.lines.forEach((text, offset) => {
-    const position = coordinate(origin.path, origin.first + offset);
-    if (!versions.has(position)) versions.set(position, new Set());
-    versions.get(position).add(text);
-  });
-}
-
-function versionsOf(found) {
-  const versions = new Map();
-  for (const origin of found) addVersions(versions, origin);
-  return versions;
+function repetitionCandidates(found, countPairs) {
+  // Without token counts no replacement can satisfy the strict savings check.
+  if (typeof countPairs !== 'function') return [];
+  const witnessed = new Set(), repeated = new Set();
+  for (const origin of found) {
+    if (!origin.witness) continue;
+    if (origin.native && witnessed.has(origin.path)) repeated.add(origin.path);
+    witnessed.add(origin.path);
+  }
+  // Keep the entire history of each candidate path, including non-witness conflicts.
+  return found.filter(origin => repeated.has(origin.path));
 }
 
 const containsPacket = (message, packet) => message?.role === 'user' && message.content?.some?.(part => part.type === 'text' && part.text === packet);
@@ -199,16 +206,22 @@ export async function projectContext(messages, { workspace, initial = null, curr
       audit.emittedLines += baseline.sources.reduce((n, source) => n + spanSize(source), 0);
     }
   }
-  const retainedEvidence = origins(assembled, trusted, workspace);
-  const retainedOrigins = retainedEvidence.sources;
-  const retainedVersions = versionsOf(retainedOrigins);
+  let evidence = origins(assembled, trusted, workspace);
+  const selectedPaths = fresh && new Set(fresh.sources.map(source => source.path));
+  const retainedOrigins = selectedPaths ? evidence.sources.filter(origin => selectedPaths.has(origin.path)) : [];
+  const retainedVersions = new Map();
+  for (const origin of retainedOrigins) addVersions(retainedVersions, origin);
   const unambiguous = source => (source.lines ?? conflictLines(source)).every((text, offset) => {
-    const versions = retainedVersions.get(coordinate(source.path, source.first + offset));
-    return !retainedEvidence.uncertainPaths.has(source.path) && versions?.size === 1 && versions.has(text);
+    const versions = retainedVersions.get(source.path)?.get(source.first + offset);
+    return !evidence.uncertainPaths.has(source.path) && versions?.size === 1 && versions.has(text);
   });
   if (fresh && baseline && fresh.snapshot === baseline.snapshot && fresh.packet === baseline.packet && assembled.some(message => containsPacket(message, fresh.packet)) && fresh.sources.every(unambiguous)) {
     // The full current packet was just verified or reinserted in this request.
-    if (!containsStamp(assembled.at(-1), stamp)) assembled.push(sourceMessage(stamp, []));
+    if (!containsStamp(assembled.at(-1), stamp)) {
+      assembled.push(sourceMessage(stamp, []));
+      // Only a stamp that is itself a trusted packet can contribute new origins.
+      if (stamp === fresh.packet) evidence = origins(assembled, trusted, workspace);
+    }
     audit.sourceUpdate = 'already-current';
     audit.reusedLines += fresh.sources.reduce((n, source) => n + spanSize(source), 0);
   } else if (fresh) {
@@ -216,10 +229,13 @@ export async function projectContext(messages, { workspace, initial = null, curr
     const missing = [], receipts = [];
     for (const source of fresh.sources) {
       if (!source.lines) continue;
+      const versions = retainedVersions.get(source.path);
+      const witnesses = retained.get(source.path);
+      const uncertain = evidence.uncertainPaths.has(source.path);
       let run = null;
       source.lines.forEach((text, offset) => {
         const number = source.first + offset;
-        if (!retainedEvidence.uncertainPaths.has(source.path) && retainedVersions.get(coordinate(source.path, number))?.size === 1 && retained.has(key(source.path, number, text))) { receipts.push(number); run = null; return; }
+        if (!uncertain && versions?.get(number)?.size === 1 && witnesses?.get(number)?.has(text)) { receipts.push(number); run = null; return; }
         if (!run) { run = { path: source.path, first: number, last: number, lines: [] }; missing.push(run); }
         run.last = number; run.lines.push(text);
       });
@@ -232,17 +248,23 @@ export async function projectContext(messages, { workspace, initial = null, curr
     audit.sourceUpdate = useDelta ? (missing.length ? 'delta' : 'unchanged') : 'full-fallback';
     audit.emittedLines += (useDelta ? chunks : fresh.sources).reduce((n, source) => n + spanSize(source), 0);
     audit.reusedLines += useDelta ? receipts.length : 0;
+    evidence = origins(assembled, trusted, workspace);
   }
-  const evidence = origins(assembled, trusted, workspace);
   const found = evidence.sources;
   audit.uncertainPaths = [...evidence.uncertainPaths].sort();
   // References point above, so later versions do not invalidate earlier ones.
   const versions = new Map();
   const retained = new Map(), proposals = [];
-  for (const origin of found) {
-    addVersions(versions, origin);
+  const candidates = repetitionCandidates(found, countPairs);
+  for (const origin of candidates) {
+    const file = addVersions(versions, origin);
     if (!origin.witness) continue;
-    const covered = origin.lines.map((text, offset) => !evidence.uncertainPaths.has(origin.path) && versions.get(coordinate(origin.path, origin.first + offset)).size === 1 && retained.has(key(origin.path, origin.first + offset, text)));
+    const prior = retained.get(origin.path);
+    const uncertain = evidence.uncertainPaths.has(origin.path);
+    const covered = origin.lines.map((text, offset) => {
+      const number = origin.first + offset;
+      return !uncertain && file.get(number).size === 1 && prior?.get(number)?.has(text) === true;
+    });
     if (origin.native && covered.some(Boolean)) {
       const rendered = [], removed = [];
       for (let i = 0; i < covered.length;) {
@@ -255,21 +277,20 @@ export async function projectContext(messages, { workspace, initial = null, curr
       const after = origin.header + '\n' + rendered.join('\n') + (origin.trailing ? '\n' : '');
       proposals.push({ origin, before: origin.part.result.value, after, covered, removed });
       // Only unremoved lines become witnesses for later proposals.
-      origin.lines.forEach((text, offset) => { if (!covered[offset]) retained.set(key(origin.path, origin.first + offset, text), origin); });
-    } else origin.lines.forEach((text, offset) => {
-      const identity = key(origin.path, origin.first + offset, text);
-      if (!retained.has(identity)) retained.set(identity, origin);
-    });
+      addVersions(retained, origin, covered);
+    } else addVersions(retained, origin);
   }
   const costs = await counts(countPairs, proposals.map(({ before, after }) => ({ before, after })));
   const accepted = proposals.filter((proposal, index) => bytes(proposal.after) < bytes(proposal.before) && costs[index].after < costs[index].before);
   const removedByPart = new Map(accepted.map(proposal => [proposal.origin.part, proposal]));
-  const finalCoverage = new Map();
-  for (const origin of found) if (origin.witness) origin.lines.forEach((text, offset) => {
-    if (!removedByPart.get(origin.part)?.covered[offset]) finalCoverage.set(key(origin.path, origin.first + offset, text), origin);
-  });
-  if (accepted.some(({ origin, covered }) => covered.some((isRemoved, offset) => isRemoved && !finalCoverage.has(key(origin.path, origin.first + offset, origin.lines[offset]))))) {
-    return { messages, audit: { ...audit, status: 'invalid-final-origin' } };
+  if (accepted.length) {
+    const finalCoverage = coverageOf(candidates, removedByPart);
+    for (const { origin, covered } of accepted) {
+      const file = finalCoverage.get(origin.path);
+      if (covered.some((isRemoved, offset) => isRemoved && !file?.get(origin.first + offset)?.has(origin.lines[offset]))) {
+        return { messages, audit: { ...audit, status: 'invalid-final-origin' } };
+      }
+    }
   }
   const output = assembled.map(message => {
     if (!Array.isArray(message.content)) return message;

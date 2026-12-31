@@ -52,6 +52,59 @@ test('partial overlap retains raw numbering and changed source/path/coordinates'
   for (const id of ['changed', 'path', 'moved']) assert.deepEqual(result(projected.messages, id), result(messages, id));
 });
 
+test('duplicate paths in one packet keep competing versions separate from witnesses on adjacent lines', async () => {
+  const file = 'src/a:1,["é"].py';
+  const original = [line(1), line(2), line(3)];
+  const sources = [
+    selected(file, 1, original).sources[0],
+    selected(file, 2, [line(2) + ' changed']).sources[0],
+  ];
+  const initial = { snapshot: 'A', sources, packet: sources.map(source => source.rendered).join('') };
+  const messages = [...read('other', 'a.py', 1, original), ...read('same', '/workspace/' + file, 1, original)];
+  const projected = await projectContext(messages, { ...options, initial, current: selected(file, 1, original, 'B') });
+  assert.equal(projected.audit.sourceUpdate, 'delta');
+  assert.ok(projected.messages.at(-1).content[0].text.includes(`source ${file}:2-2\n${line(2)}\n`));
+  assert.deepEqual(result(projected.messages, 'other'), result(messages, 'other'));
+  assert.equal(result(projected.messages, 'same').result.value.split('\n')[2], `2: ${line(2)}`);
+  assert.deepEqual(projected.audit.removals.map(r => r.intervals.map(i => [i.first, i.last])), [[[1, 1], [3, 3]]]);
+  assert.equal(projected.audit.reusedLines, 4);
+});
+
+test('a shared result object cannot witness its own removal even with another version at that coordinate', async () => {
+  const [call, answer] = read('same', 'a.py', 1, [line(1)]);
+  const messages = [call, answer, answer, ...read('changed', 'a.py', 1, [line(1) + ' changed'])];
+  const projected = await projectContext(messages, options);
+  assert.equal(projected.messages, messages);
+  assert.equal(projected.audit.status, 'invalid-final-origin');
+  assert.deepEqual(projected.audit.removals, []);
+});
+
+test('native numbering must match every physical line exactly, including the separator', async () => {
+  for (const prefix of ['01: ', '2: ', '1:', '1:\t', ' 1: ']) {
+    const malformed = read('malformed', 'a.py', 1, [line(1)]);
+    const part = result(malformed, 'malformed');
+    part.result.value = part.result.value.replace('\n1: ', '\n' + prefix);
+    const messages = [...read('first', 'a.py', 1, [line(1)]), ...malformed, ...read('last', 'a.py', 1, [line(1)])];
+    const projected = await projectContext(messages, options);
+    assert.deepEqual(projected.messages, messages);
+    assert.deepEqual(projected.audit.uncertainPaths, ['a.py']);
+    assert.equal(projected.audit.origins.length, 2);
+  }
+});
+
+test('without a counter all native copies stay visible and audited, including empty lines', async () => {
+  const lines = ['', line(1) + '\0\u2028\u2029', ''];
+  const messages = [...read('first', '__proto__', 4, lines), ...read('second', '__proto__', 4, lines)];
+  const projected = await projectContext(messages, { workspace });
+  assert.deepEqual(projected.messages, messages);
+  assert.deepEqual(projected.audit.removals, []);
+  assert.equal(projected.audit.emittedLines, 6);
+  assert.deepEqual(projected.audit.origins.map(o => [o.path, o.first, o.last, o.witness]), [
+    ['__proto__', 4, 6, true], ['__proto__', 4, 6, true],
+  ]);
+  assert.equal(projected.audit.beforeBytes, projected.audit.afterBytes);
+});
+
 test('A to B to A reads retain raw source when the coordinate has multiple versions', async () => {
   const messages = [...read('first-a', 'a.py', 1, [line(1)]), ...read('b', 'a.py', 1, [line(1) + ' changed']), ...read('last-a', 'a.py', 1, [line(1)])];
   const projected = await projectContext(messages, options);
@@ -276,6 +329,15 @@ test('an identical current packet is present once, even when shorter than a rece
   assert.deepEqual(again.messages, projected.messages);
   assert.equal(again.messages.filter(message => message.content?.[0]?.text === initial.packet).length, 1);
   assert.equal(tokenizerCalls, 0);
+});
+
+test('a snapshot stamp equal to the trusted packet remains an audited origin', async () => {
+  const packet = 'CAMI current source snapshot A\n';
+  const initial = { snapshot: 'A', packet, sources: [{ path: 'a.py', first: 1, last: 1, text: packet, rendered: packet }] };
+  const task = { role: 'user', content: [{ type: 'text', text: 'task' }] };
+  const projected = await projectContext([task], { ...options, initial, current: initial });
+  assert.equal(projected.audit.sourceUpdate, 'already-current');
+  assert.deepEqual(projected.audit.origins.map(o => o.message), [0, 2]);
 });
 
 test('current updates retransmit changed coordinates for both A to B and external ABA histories', async () => {
