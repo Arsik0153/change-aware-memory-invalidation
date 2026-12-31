@@ -166,6 +166,69 @@ def test_gitignore_hard_excludes_source_roots_and_configured_paths(repo):
     assert changed_policy["status"] == "found"
 
 
+def test_capture_checks_only_untracked_candidates_and_keeps_probes(repo, monkeypatch):
+    repo.commit({".gitignore": "", "pkg/a.py": "pass\n", "pkg/nested/b.py": "pass\n"})
+    (repo.root / ".gitignore").write_text("pkg/nested/\n*.tmp.py\n")
+    checks = []
+    check = worktree._ignored_paths
+
+    def recording(root, paths):
+        checks.append(paths)
+        return check(root, paths)
+
+    monkeypatch.setattr(worktree, "_ignored_paths", recording)
+    tracked = worktree.capture(repo.root, None, (), store.state_base())
+    assert checks == []
+    assert [entry.path for entry in tracked.entries] == ["pkg/a.py", "pkg/nested/b.py"]
+
+    (repo.root / "pkg/new.py").write_text("pass\n")
+    (repo.root / "pkg/nested/ignored.py").write_text("pass\n")
+    probes = ("missing.tmp.py", "pkg/nested/b.py", "pkg/nested/ignored.py", "pkg/new.py")
+    mixed = worktree.capture(repo.root, None, (), store.state_base(), probes)
+    assert checks == [("pkg/new.py",), ("pkg/nested/ignored.py",), probes]
+    assert [item.status for item in mixed.path_coverage] == [
+        "ignored", "present", "ignored", "present"]
+    assert [entry.path for entry in mixed.entries] == ["pkg/a.py", "pkg/nested/b.py", "pkg/new.py"]
+
+
+def test_capture_uses_worktree_types_for_tracked_paths_and_parents(repo, tmp_path):
+    repo.commit({".gitignore": "drop.py\n", "replaced": "old\n", "pkg/a.py": "pass\n"})
+    replaced = repo.root / "replaced"
+    replaced.unlink()
+    replaced.mkdir()
+    (replaced / "keep.py").write_text("pass\n")
+    (replaced / "drop.py").write_text("pass\n")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "leaked.py").write_text("pass\n")
+    shutil.rmtree(repo.root / "pkg")
+    (repo.root / "pkg").symlink_to(outside, target_is_directory=True)
+
+    captured = worktree.capture(repo.root, None, (), store.state_base())
+    assert [(entry.path, entry.limitation) for entry in captured.entries] == [
+        ("pkg", "symlink_unsupported"), ("replaced/keep.py", None)]
+
+
+@pytest.mark.parametrize("case", ["untracked", "pathspec", "symlink_ignore"])
+def test_capture_preserves_git_ignore_diagnostics(repo, monkeypatch, case):
+    name = ":(invalid)a.py" if case == "pathspec" else "a.py"
+    repo.commit({name: "pass\n"})
+    if case == "untracked":
+        (repo.root / "new.py").touch()
+    if case == "symlink_ignore":
+        (repo.root / ".gitignore").symlink_to("missing")
+    run = subprocess.run
+
+    def warning(args, **kwargs):
+        if "check-ignore" in args:
+            return subprocess.CompletedProcess(args, 1, b"", b"controlled warning")
+        return run(args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", warning)
+    with pytest.raises(IncompleteError, match="capture_ignore_error: controlled warning"):
+        worktree.capture(repo.root, None, (".gitignore",), store.state_base())
+
+
 def test_global_and_repository_info_excludes_are_part_of_capture(repo, tmp_path):
     repo.commit({"a.py": "def target(): pass\n"})
     (repo.root / "global.py").write_text("def global_symbol(): pass\n")
