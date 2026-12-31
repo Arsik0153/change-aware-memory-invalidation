@@ -10,47 +10,72 @@ const FRAME = 8 * 1024 * 1024;
 const sha = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 function companion(binary, root, archive, prefix) {
-  let child, buffer = '', pending, sequence = 0, queue = Promise.resolve();
-  const stop = () => { child?.kill('SIGKILL'); child = undefined; buffer = ''; };
+  let active, stopped = false, sequence = 0, queue = Promise.resolve();
   const start = () => {
-    if (child) return;
     const running = spawn(binary, ['--root', root, '--history-root', archive, '--retention-stdio', '--tool-prefix', prefix],
       { stdio: ['pipe', 'pipe', 'pipe'], env: { PATH: process.env.PATH || '/usr/bin:/bin',
         ...(process.env.LD_LIBRARY_PATH ? { LD_LIBRARY_PATH: process.env.LD_LIBRARY_PATH } : {}) } });
-    child = running;
-    running.stdout.setEncoding('utf8');
+    let pending;
+    const connection = { request, disconnect };
+    function disconnect(reason) {
+      if (active !== connection) return;
+      active = undefined;
+      pending?.reject(new Error(reason));
+      pending = undefined;
+      running.kill('SIGKILL');
+    }
+    function request(id, message) {
+      const timer = setTimeout(() => disconnect('companion timeout'), 10000);
+      return new Promise((resolve, reject) => {
+        pending = { id, resolve, reject, chunks: [], bytes: 0 };
+        try {
+          running.stdin.write(message, error => { if (error) disconnect('companion write'); });
+        } catch { disconnect('companion write'); }
+      }).finally(() => clearTimeout(timer));
+    }
     running.stdout.on('data', chunk => {
-      if (child !== running) return;
-      buffer += chunk;
-      if (Buffer.byteLength(buffer) > FRAME) { pending?.reject(new Error('companion response limit')); stop(); return; }
-      const end = buffer.indexOf('\n');
+      if (active !== connection) return;
+      if (!pending) return disconnect('unsolicited companion response');
+      pending.bytes += chunk.length;
+      if (pending.bytes > FRAME) return disconnect('companion response limit');
+      // Only one request is outstanding. Count the LF and scan each byte just once.
+      const end = chunk.indexOf(0x0a);
+      pending.chunks.push(chunk);
       if (end < 0) return;
-      const line = buffer.slice(0, end); buffer = buffer.slice(end + 1);
-      try { pending?.resolve(JSON.parse(line)); } catch { pending?.reject(new Error('companion JSON')); }
+      if (end !== chunk.length - 1) return disconnect('extra companion output');
+      const frame = pending.chunks.length === 1 ? chunk : Buffer.concat(pending.chunks, pending.bytes);
+      let response;
+      try { response = JSON.parse(frame.toString('utf8', 0, pending.bytes - 1)); }
+      catch { return disconnect('companion JSON'); }
+      if (response?.id !== pending.id || !Array.isArray(response.result?.messages)) {
+        return disconnect('companion response identity');
+      }
+      pending.resolve(response.result);
+      pending = undefined;
     });
     // Never log source or transport data from stderr.
     running.stderr.resume();
-    running.on('error', () => { if (child !== running) return; pending?.reject(new Error('companion spawn')); stop(); });
-    running.on('exit', () => { if (child !== running) return; pending?.reject(new Error('companion exit')); child = undefined; });
+    running.stdin.on('error', () => disconnect('companion write'));
+    running.stdout.on('error', () => disconnect('companion read'));
+    running.stderr.on('error', () => disconnect('companion stderr'));
+    running.on('error', () => disconnect('companion spawn'));
+    // The process can exit before the last stdout bytes reach the reader.
+    running.stdout.on('end', () => disconnect('companion EOF'));
+    running.on('close', () => disconnect('companion exit'));
+    return connection;
   };
   return {
     prepare(value) {
       const next = queue.then(async () => {
-        start(); const id = ++sequence; const message = JSON.stringify({ ...value, id }) + '\n';
+        if (stopped) throw new Error('companion stopped');
+        const id = ++sequence; const message = JSON.stringify({ ...value, id }) + '\n';
         if (Buffer.byteLength(message) > FRAME) throw new Error('companion request limit');
-        let timer;
-        try {
-          const response = await new Promise((resolve, reject) => {
-            pending = { resolve, reject };
-            timer = setTimeout(() => { reject(new Error('companion timeout')); stop(); }, 10000);
-            child.stdin.write(message, error => { if (error) reject(new Error('companion write')); });
-          });
-          if (response.id !== id || !response.result || !Array.isArray(response.result.messages)) throw new Error('companion response identity');
-          return response.result;
-        } finally { clearTimeout(timer); pending = undefined; }
+        active ??= start();
+        return active.request(id, message);
       });
       queue = next.catch(() => {}); return next;
-    }, stop,
+    },
+    stop() { stopped = true; active?.disconnect('companion stopped'); },
   };
 }
 
