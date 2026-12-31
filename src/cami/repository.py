@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import subprocess
 from dataclasses import dataclass
+from itertools import batched, pairwise
 from pathlib import Path
 
 from cami.errors import InputError, ResourceError
@@ -57,8 +59,32 @@ def resolve(repo: Path, revision: str) -> str:
     return git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{commit}").decode().strip()
 
 
+def _matches_chain(repo: Path, base: str, children: tuple[str, ...]) -> bool:
+    if any(len(child) != len(base) or not re.fullmatch("[0-9a-f]+", child) for child in children):
+        return False
+
+    # Keep the ID arguments under 21 KiB for both SHA-1 and SHA-256. Passing
+    # each ID on the command line preserves Git's ambiguous-filename checks.
+    for batch in batched(children, 512 if len(base) == 40 else 256):
+        # A commit graph can still list a missing object. Read the commits.
+        try:
+            rows = git(repo, "-c", "core.commitGraph=false", "rev-list", "--parents",
+                       "--no-walk=unsorted", *batch)
+        except (InputError, ResourceError, OSError):
+            return False
+        expected = "".join(f"{child} {parent}\n" for parent, child in pairwise((base, *batch)))
+        if rows != expected.encode():
+            return False
+        base = batch[-1]
+    return True
+
+
 def chain(repo: Path, parent: str, children: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
     base = resolve(repo, parent)
+    if isinstance(children, tuple) and _matches_chain(repo, base, children):
+        return base, children
+
+    # Resolve every child before reporting the first bad edge, as for named refs.
     revisions = tuple(resolve(repo, child) for child in children)
     previous = base
     for revision in revisions:
