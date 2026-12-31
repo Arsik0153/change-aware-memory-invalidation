@@ -9,6 +9,7 @@ No provider request is retried by this runner. Recovery only preserves and grade
 from __future__ import annotations
 
 import argparse
+from contextlib import closing, contextmanager
 import json
 import os
 from pathlib import Path
@@ -43,13 +44,32 @@ class Journal:
                 (time.time_ns(), kind, json.dumps(data, sort_keys=True)),
             )
 
-    def events(self):
+    @contextmanager
+    def read_events(self):
+        """Consume the full ordered stream before writing or contacting a service."""
         if self.db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise ValueError("journal integrity check failed")
-        return [
-            (kind, json.loads(data))
-            for kind, data in self.db.execute("SELECT kind,data FROM events ORDER BY seq")
-        ]
+        with closing(self.db.execute("SELECT kind,data FROM events ORDER BY seq")) as cursor:
+            yield ((kind, json.loads(data)) for kind, data in cursor)
+
+    def events(self):
+        with self.read_events() as events:
+            return list(events)
+
+    def task_state(self):
+        # Decode even unrelated rows and rows after a terminal before trusting the journal.
+        state = {}
+        with self.read_events() as events:
+            for kind, data in events:
+                if kind == "prepared":
+                    state.setdefault(kind, data)
+                elif kind == "terminal":
+                    state[kind] = data
+                elif kind == "replay_materialized":
+                    state[kind] = True
+        if "prepared" not in state:
+            raise StopIteration("missing prepared event")
+        return state
 
     def close(self):
         self.db.close()
@@ -86,7 +106,7 @@ def snapshot(source, target):
 
 
 def telemetry(events):
-    started, finished, errors = {}, {}, []
+    started, finished, errors = set(), {}, []
     observed, reported = {}, set()
     for kind, data in events:
         if kind != "response":
@@ -102,7 +122,7 @@ def telemetry(events):
             if not isinstance(key, str) or not key or key in started:
                 errors.append("invalid_or_duplicate_request_start")
             else:
-                started[key] = item
+                started.add(key)
         if item.get("type") in {"request_finished", "provider_error"}:
             key, usage = item.get("id"), item.get("usage")
             if not isinstance(key, str) or key not in started or key in reported:
@@ -123,7 +143,7 @@ def telemetry(events):
                 errors.append("missing_or_invalid_usage")
             else:
                 finished[key] = usage
-    missing = sorted(set(started) - set(finished))
+    missing = sorted(started - finished.keys())
     complete = bool(started) and not missing and not errors
     return {
         "complete": complete,
@@ -140,15 +160,32 @@ def telemetry(events):
     }
 
 
+def _agent_result(events):
+    returncode = None
+    timed_out = False
+
+    def responses():
+        nonlocal returncode, timed_out
+        for kind, data in events:
+            if kind == "agent_finished":
+                returncode = data["returncode"]
+            elif kind == "agent_timeout":
+                timed_out = True
+            elif kind == "response":
+                yield kind, data
+
+    usage = telemetry(responses())
+    return returncode == 0 and not timed_out, usage
+
+
 def finish(directory, journal):
-    events = journal.events()
-    config = next(data for kind, data in events if kind == "prepared")
-    terminal = [d for k, d in events if k == "terminal"]
-    if terminal:
-        return terminal[-1]
+    state = journal.task_state()
+    config = state["prepared"]
+    if "terminal" in state:
+        return state["terminal"]
     # Caller must stop any orphan agent before recovery. Never repeat a provider call.
     journal.append("capture_started", {})
-    replayed = any(k == "replay_materialized" for k, _ in events)
+    replayed = "replay_materialized" in state
     candidate = directory / "solution"
     if not candidate.exists():
         snapshot(Path(config["workspace"]), candidate)
@@ -174,13 +211,11 @@ def finish(directory, journal):
     if replay.inventory(candidate) != files:
         quality = False  # grader must not alter the submitted artifact
     journal.append("grade_finished", {"returncode": result.returncode, "quality": quality})
-    events = journal.events()
-    exits = [d["returncode"] for k, d in events if k == "agent_finished"]
-    usage = telemetry(events)
+    with journal.read_events() as events:
+        execution, usage = _agent_result(events)
     if replayed:
         usage = {**usage, "complete": True, "requests": 0,
                  "total": {k: 0 for k in FIELDS}, "scope": "exact replay; no provider invocation"}
-    execution = bool(exits) and exits[-1] == 0 and not any(k == "agent_timeout" for k, _ in events)
     # An explicit caller declaration is required, and does not prove foreign API coverage.
     eligible = quality and execution and usage["complete"] and config["request_coverage"]
     terminal = {

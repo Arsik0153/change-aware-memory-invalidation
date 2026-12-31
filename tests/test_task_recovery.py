@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -158,6 +159,84 @@ def test_recovery_refuses_active_launcher(tmp_path, monkeypatch):
     monkeypatch.setattr(subject, "api_client", lambda: pytest.fail("must not reach API"))
     with pytest.raises(ValueError, match="still running"):
         subject.recover(directory)
+
+
+def test_recovery_resumes_after_dropped_page_without_repeating_usage(tmp_path, monkeypatch):
+    work = tmp_path / "work"
+    work.mkdir()
+    model = "mock/model"
+    binding = {
+        "schema": "cami-opencode-session/1",
+        "workspace": str(work),
+        "model": subject.model_ref(model),
+        "session_id": "s1",
+    }
+    subject.persist_binding(tmp_path, binding)
+    path = tmp_path / "events.sqlite"
+    journal = capture.Journal(path)
+    try:
+        journal.append(
+            "prepared",
+            {
+                "workspace": str(work),
+                "context": json.dumps({"model": model}),
+                "key": "task",
+                "grade": [sys.executable, "-c", "pass"],
+                "request_coverage": True,
+            },
+        )
+        journal.append("response", {"line": '{"type":"request_started","id":"a"}'})
+        journal.append("response", {"line": "opaque log"})
+    finally:
+        journal.close()
+
+    calls = []
+    session = {"location": {"directory": str(work)}, "model": binding["model"], "time": {}}
+    message = {
+        "id": "a",
+        "type": "assistant",
+        "time": {"completed": 1},
+        "tokens": {"input": 7, "output": 1, "reasoning": 0, "cache": {"read": 0, "write": 0}},
+    }
+
+    def request(method, url, payload=None):
+        # A live SQLite reader would block a separate writer during the API call.
+        writer = sqlite3.connect(path, timeout=0)
+        try:
+            writer.execute("BEGIN EXCLUSIVE")
+        finally:
+            writer.close()
+        calls.append((method, url))
+        if method == "POST":
+            assert url == "/api/session/s1/interrupt"
+            session["time"]["idle"] = 1
+            return {}
+        if url == "/api/session/s1":
+            return {"data": session}
+        assert "/message?" in url
+        if "cursor=next" in url:
+            if calls.count((method, url)) == 1:
+                raise ConnectionResetError
+            return {"data": [{**message, "id": "b", "error": {"type": "provider.transport"}}]}
+        return {"data": [message], "cursor": {"next": "next"}}
+
+    monkeypatch.setattr(subject, "api_client", lambda: request)
+    with pytest.raises(ConnectionResetError):
+        subject.recover(tmp_path)
+    assert not (tmp_path / "solution").exists()
+    result = subject.recover(tmp_path)
+    assert result["execution"] == "failed_or_interrupted"
+    assert not result["cache_eligible"]
+    usage = result["telemetry"]
+    assert usage["requests"] == 2
+    assert usage["errors"] == ["provider_error"]
+    assert usage["missing_usage"] == ["b"]
+    assert usage["total"] is None
+    assert usage["known_subtotal"]["input"] == 14
+    assert calls.count(("POST", "/api/session/s1/interrupt")) == 1
+    count = len(calls)
+    assert subject.recover(tmp_path) == result
+    assert len(calls) == count
 
 
 def test_cooperative_timeout_is_not_reported_success(tmp_path):

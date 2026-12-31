@@ -288,10 +288,10 @@ def recover(directory):
     directory = Path(directory).resolve()
     journal = task_session.Journal(directory / "events.sqlite")
     try:
-        events = journal.events()
-        if any(kind == "terminal" for kind, _ in events):
-            return task_session.finish(directory, journal)
-        config = next(data for kind, data in events if kind == "prepared")
+        state = journal.task_state()
+        if "terminal" in state:
+            return state["terminal"]
+        config = state["prepared"]
         path = directory / "api-session.json"
         if path.exists():
             binding = json.loads(path.read_text())
@@ -323,17 +323,18 @@ def recover(directory):
                 else:
                     raise TimeoutError("session writers did not stop; solution not captured")
             seen, finished = set(), set()
-            for kind, data in events:
-                if kind != "response":
-                    continue
-                try:
-                    value = json.loads(data["line"])
-                except ValueError:
-                    continue
-                if value.get("type") == "request_started":
-                    seen.add(value["id"])
-                if value.get("type") in {"request_finished", "provider_error"}:
-                    finished.add(value["id"])
+            with journal.read_events() as events:
+                for kind, data in events:
+                    if kind != "response":
+                        continue
+                    try:
+                        value = json.loads(data["line"])
+                    except ValueError:
+                        continue
+                    if value.get("type") == "request_started":
+                        seen.add(value["id"])
+                    if value.get("type") in {"request_finished", "provider_error"}:
+                        finished.add(value["id"])
             observe_requests(
                 request,
                 binding["session_id"],
