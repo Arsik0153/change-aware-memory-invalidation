@@ -8,7 +8,9 @@ from typing import Literal
 
 from cami.ecma_models import EcmaRelation
 from cami.errors import InputError, ResourceError
-from cami.index import INDEX_VERSION, CodeIndex, IndexConfig, Module, bound_names, build_index, scope_nodes
+from cami.index import (
+    INDEX_VERSION, CodeIndex, Definition, IndexConfig, Module, bound_names, build_index, scope_nodes,
+)
 from cami.models import Dependency, Node, safe_path
 from cami.product.models import (
     EcmaMatch, EcmaNotPresent, EcmaReady, EcmaUnavailable, FindResult, GitSnapshot, Observation,
@@ -149,8 +151,11 @@ def find_symbols(repo: Path, query: str, revision: str | None = None,
             base_commit=indexed.capture.base_commit, source_roots=indexed.capture.policy.source_roots,
             policy=indexed.capture.policy, fingerprint=indexed.generation.manifest.fingerprint,
             index_version=INDEX_VERSION, python_version=platform.python_version())
-    edges = index.edges
-    matches: list[SearchMatch] = []
+
+    # Keep every matching definition, even when repeated bindings share a graph node.
+    candidates: list[tuple[Module, Definition, str]] = []
+    incoming: dict[Node, list[Dependency]] = {}
+    outgoing: dict[Node, list[Dependency]] = {}
     for module in index.modules:
         for definition in module.definitions:
             qualname = definition.node.qualname or ""
@@ -158,16 +163,30 @@ def find_symbols(repo: Path, query: str, revision: str | None = None,
             identifiers = {qualname, qualified_name, f"{module.path}:{qualname}"}
             if "." not in query and ":" not in query:
                 identifiers.add(qualname.rsplit(".", 1)[-1])
-            if query not in identifiers:
-                continue
-            matches.append(SymbolMatch(
-                path=module.path, qualname=qualname, module=module.module_name,
-                qualified_name=qualified_name, node_kind=definition.node_kind,
-                start_line=definition.start_line, end_line=definition.end_line,
-                signature=definition.signature, signature_text=_signature_text(definition.source),
-                ambiguous=definition.ambiguous,
-                incoming=tuple(edge for edge in edges if edge.target == definition.node),
-                outgoing=tuple(edge for edge in edges if edge.source == definition.node)))
+            if query in identifiers:
+                candidates.append((module, definition, qualified_name))
+                incoming[definition.node] = []
+                outgoing[definition.node] = []
+
+    if candidates:
+        for edge in index.edges:
+            target_edges = incoming.get(edge.target)
+            if target_edges is not None:
+                target_edges.append(edge)
+            source_edges = outgoing.get(edge.source)
+            if source_edges is not None:
+                source_edges.append(edge)
+
+    matches: list[SearchMatch] = []
+    for module, definition, qualified_name in candidates:
+        node = definition.node
+        matches.append(SymbolMatch(
+            path=module.path, qualname=node.qualname or "", module=module.module_name,
+            qualified_name=qualified_name, node_kind=definition.node_kind,
+            start_line=definition.start_line, end_line=definition.end_line,
+            signature=definition.signature, signature_text=_signature_text(definition.source),
+            ambiguous=definition.ambiguous,
+            incoming=tuple(incoming[node]), outgoing=tuple(outgoing[node])))
     if isinstance(typescript, EcmaReady):
         matches.extend(find_matches(typescript.analysis, query))
     if isinstance(typescript, EcmaUnavailable) and not matches:

@@ -4,10 +4,12 @@ import json
 import os
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
+from cami import symbol_search
 from cami.index import build_index
 from cami.models import RepoLocation
 from cami.repository import read_snapshot
@@ -107,6 +109,53 @@ def test_repeated_and_conditional_bindings_remain_ambiguous(repo):
     conditional = lookup(repo.root, "conditional")
     assert conditional["status"] == "ambiguous"
     assert len(conditional["matches"]) == 1
+
+
+@pytest.mark.parametrize("query, count, scans", [("run", 8, 1), ("m0.run", 1, 1), ("absent", 0, 0)])
+def test_python_edges_are_scanned_once_only_for_hits(repo, monkeypatch, query, count, scans):
+    repo.commit({f"m{i}.py": "def run(): return run()\n" for i in range(8)})
+    search_index = symbol_search._search_index
+    iterations = 0
+
+    class CountingEdges(tuple):
+        def __iter__(self):
+            nonlocal iterations
+            iterations += 1
+            return super().__iter__()
+
+    def tracking_index(snapshot, config):
+        index = search_index(snapshot, config)
+        return replace(index, edges=CountingEdges(index.edges))
+
+    monkeypatch.setattr(symbol_search, "_search_index", tracking_index)
+    result = symbol_search.find_symbols(repo.root, query, "HEAD")
+    assert len(result.matches) == count
+    assert iterations == scans
+
+
+def test_partial_mixed_search_preserves_ordered_edges_and_repeated_definitions(repo):
+    repo.commit({
+        "a.py": "def run(): return run(), helper()\ndef helper(): pass\ndef caller(): run()\n",
+        "b.py": "from a import run as forward\ndef run(): return forward()\n",
+        "b.ts": "export function run() {}\nrun()\n",
+        "c.py": "def run(): zulu()\ndef run(): alpha()\ndef zulu(): pass\ndef alpha(): pass\n",
+        "broken.py": "def broken(\n",
+    })
+    result = symbol_search.find_symbols(repo.root, "run")
+    assert result.status == "ambiguous" and result.coverage == "partial"
+    assert [(m.path, m.start_line) for m in result.matches] == [
+        ("a.py", 1), ("b.py", 2), ("b.ts", 1), ("c.py", 1), ("c.py", 2)]
+    recursive, forward, ts, first, second = result.matches
+    assert [(e.source.path, e.source.qualname, e.relation) for e in recursive.incoming] == [
+        ("a.py", "caller", "calls"), ("a.py", "run", "calls"),
+        ("b.py", None, "imports"), ("b.py", "run", "calls")]
+    assert [e.target.qualname for e in recursive.outgoing] == ["helper", "run"]
+    assert recursive.incoming[1] == recursive.outgoing[1]
+    assert not forward.incoming and forward.outgoing == (recursive.incoming[-1],)
+    assert [e.kind for e in ts.incoming] == ["calls"]
+    assert first.ambiguous and second.ambiguous
+    assert first.outgoing == second.outgoing
+    assert [e.target.qualname for e in first.outgoing] == ["alpha", "zulu"]
 
 
 def test_revision_rename_delete_and_dirty_checkout_are_independent(repo):
