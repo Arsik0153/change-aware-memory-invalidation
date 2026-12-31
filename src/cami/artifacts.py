@@ -26,7 +26,16 @@ def digest(value: Any) -> str:
 
 
 def file_hash(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    hasher = hashlib.sha256()
+    # Start small for receipts and grow to 64 KiB for archives.
+    chunk_size = 4096
+    with path.open("rb", buffering=0) as stream:
+        while chunk := stream.read(chunk_size):
+            hasher.update(chunk)
+            if len(chunk) == chunk_size and chunk_size < 64 * 1024:
+                chunk_size *= 2
+            del chunk  # Release this block before allocating the next one.
+    return hasher.hexdigest()
 
 
 def _pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
