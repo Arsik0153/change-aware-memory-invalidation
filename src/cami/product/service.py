@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -17,7 +17,7 @@ from cami.product.memory.models import (
     AgentContext, AvailableRecord, CodeView, DefinitionFact, ExistsPayload, MemoryGeneration,
     MutationReceipt, MutationRequest, NotePayload, NoteState, Payload, RecordHistory,
     MemoryKind, PythonExcerptReady, PythonExcerptUnavailable, RecordState, RecordRevision, RememberInput, SignaturePayload,
-    SourceExcerptPayload, SourceRef, WithheldRecord,
+    SourceExcerptPayload, SourceRef, SymbolKey, WithheldRecord,
 )
 from cami.product.memory.python_excerpt import (
     ExcerptUnavailable, PythonExcerptSource, origin_literal_from_certificate,
@@ -27,10 +27,26 @@ from cami.product.memory.store import MemoryStore
 from cami.product.memory.validation import VALIDATOR_FINGERPRINT, availability, transition_many
 
 
+def _selectors(subject: SymbolKey) -> tuple[str, ...]:
+    name = subject.qualname
+    return f"{subject.path}:{name}", name, name.rsplit(".", 1)[-1]
+
+
 def select(view: CodeView, query: str) -> tuple[DefinitionFact, ...]:
-    return tuple(d for d in view.definitions if query in (
-        f"{d.subject.path}:{d.subject.qualname}", d.subject.qualname,
-        d.subject.qualname.rsplit(".", 1)[-1]))
+    return tuple(d for d in view.definitions if query in _selectors(d.subject))
+
+
+def _selector_index[T](queries: set[str], items: tuple[T, ...],
+                       subject: Callable[[T], SymbolKey]) -> dict[str, tuple[T, ...]]:
+    grouped: dict[str, list[T]] = {}
+    for item in items:
+        # A top-level name is also its own short name. Deduplicate aliases, never rows.
+        for query in queries.intersection(_selectors(subject(item))):
+            grouped.setdefault(query, []).append(item)
+    return {query: tuple(matches) for query, matches in grouped.items()}
+
+
+_Origin = tuple[CodeView, dict[str, tuple[DefinitionFact, ...]] | None]
 
 
 def identity(worktree_key: str, payload: Payload) -> str:
@@ -204,17 +220,21 @@ class ProductMemory:
             if not isinstance(query, str) or not query.strip() or "\x00" in query:
                 raise InputError("symbol must be nonempty and contain no NUL characters")
         generation, view, observation, _ = self._coordinate(queries, None)
-        return tuple(self._context(query, generation, view, observation) for query in queries)
+        if len(queries) > 1 and all(type(q) is str for q in queries):
+            wanted = set(queries)
+            code = _selector_index(wanted, view.definitions, lambda d: d.subject)
+            # Match records independently so vanished definitions still expose withheld records.
+            records = _selector_index(wanted, generation.states, lambda s: s.record.payload.subject)
+            return tuple(self._context(q, generation, view, observation,
+                                       code.get(q, ()), records.get(q, ())) for q in queries)
+        return tuple(self._context(q, generation, view, observation, select(view, q),
+                                   tuple(s for s in generation.states
+                                         if q in _selectors(s.record.payload.subject)))
+                     for q in queries)
 
     def _context(self, query: str, generation: MemoryGeneration, view: CodeView,
-                 observation: Observation) -> AgentContext:
-        code = select(view, query)
-        # Exact selectors continue to expose withheld records when their definitions disappear.
-        selected = {d.subject for d in code}
-        relevant = [s for s in generation.states if s.record.payload.subject in selected
-                    or query in (f"{s.record.payload.subject.path}:{s.record.payload.subject.qualname}",
-                                 s.record.payload.subject.qualname,
-                                 s.record.payload.subject.qualname.rsplit(".", 1)[-1])]
+                 observation: Observation, code: tuple[DefinitionFact, ...],
+                 relevant: tuple[RecordState, ...]) -> AgentContext:
         facts: list[AvailableRecord] = []
         notes: list[AvailableRecord] = []
         withheld: list[WithheldRecord] = []
@@ -247,23 +267,33 @@ class ProductMemory:
     def _request(self, db: sqlite3.Connection, kind: str | None, query: str | None,
                  context: AgentContext, request_id: str, note_key: str | None,
                  text: str | None, memory_id: str | None, expected_revision: int | None,
-                 origins: dict[str, CodeView], context_indexes: dict[str, object],
-                 excerpt_sources: dict[SourceRef, PythonExcerptSource]) -> MutationRequest:
+                 origins: dict[str, _Origin], context_indexes: dict[str, object],
+                 excerpt_sources: dict[SourceRef, PythonExcerptSource],
+                 queries: set[str] | None = None) -> MutationRequest:
         if context.index.generation_id not in origins:
-            origins[context.index.generation_id] = self.store.view(db, context.index.generation_id)
-        origin = origins[context.index.generation_id]
+            view = self.store.view(db, context.index.generation_id)
+            matches = (_selector_index(queries, view.definitions, lambda d: d.subject)
+                       if queries is not None else None)
+            origins[context.index.generation_id] = view, matches
+        origin, matches = origins[context.index.generation_id]
+
+        def resolve(selector: str) -> tuple[DefinitionFact, ...]:
+            if matches is None or type(selector) is not str:
+                return select(origin, selector)
+            return matches.get(selector, ())
+
         if context.memory_generation_id not in context_indexes:
             generation = self.store.generation(db, context.memory_generation_id)
             context_indexes[context.memory_generation_id] = generation.index if generation else None
         if (origin.index != context.index
                 or context_indexes[context.memory_generation_id] != context.index
-                or select(origin, context.query) != context.code):
+                or resolve(context.query) != context.code):
             raise InputError("context_mismatch: context differs from immutable backend")
         if len(context.code) != 1 or context.code[0].ambiguous \
                 or context.code[0].identity_uncertain:
             raise InputError("registration requires one exact unique symbol")
         fact = context.code[0]
-        if query is not None and select(origin, query) != context.code:
+        if query is not None and resolve(query) != context.code:
             raise InputError("symbol does not match pinned context")
         if memory_id is not None:
             records = self.store.revisions(db)
@@ -343,12 +373,15 @@ class ProductMemory:
                     raise InputError("note requires --note-key and nonempty --text")
                 note_keys.add(item.note_key)
         with self._session() as db:
-            origins: dict[str, CodeView] = {}
+            origins: dict[str, _Origin] = {}
             context_indexes: dict[str, object] = {}
             excerpt_sources: dict[SourceRef, PythonExcerptSource] = {}
+            queries = ({q for item in items for q in (item.query, item.context.query)
+                        if type(q) is str} if len(items) > 1 else None)
             requests = tuple(self._request(
                 db, item.kind, item.query, item.context, item.request_id, item.note_key,
-                item.text, None, None, origins, context_indexes, excerpt_sources) for item in items)
+                item.text, None, None, origins, context_indexes, excerpt_sources, queries)
+                for item in items)
             _, _, _, receipts = self._coordinate_many_locked(db, None, requests)
             return receipts
 
