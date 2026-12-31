@@ -59,6 +59,36 @@ def test_map_miss_and_tests_have_reserved_space(work, tmp_path):
     assert 'tests/test_arithmetic.py' in packet and 'assert add(2, 3) == 5' in packet
 
 
+def test_scoring_splits_each_module_with_definitions_once(work, tmp_path, monkeypatch):
+    fields = ''.join(f'def field_{i}():\n    return {i}\n' for i in range(4))
+    (work / 'src/fields.py').write_text(fields)
+    (work / 'src/constants.py').write_text('DEFAULT = 42\n')
+    split = context.physical_lines
+    calls = []
+
+    def track(source):
+        calls.append(source)
+        return split(source)
+
+    monkeypatch.setattr(context, 'physical_lines', track)
+    result = context.select_source(work, 'field', tmp_path / 'state')
+    # A map renders no excerpts, isolating the splits used for scoring.
+    assert result['mode'] == 'map'
+    assert sorted(calls) == sorted([fields, (work / 'src/arithmetic.py').read_text()])
+
+
+def test_scoring_includes_trailing_comments_on_physical_lines(work, tmp_path):
+    first = 'def field_one():\r\n    return "one\u2028two\fthree"\r'
+    second = 'def field_two():\n    return 2  # urgent'
+    (work / 'src/arithmetic.py').write_bytes((first + second).encode())
+    result = context.select_source(work, 'field urgent', tmp_path / 'state')
+    assert result['audit']['ranking'] == [
+        ('src/arithmetic.py:field_two', 10),
+        ('src/arithmetic.py:field_one', 9),
+    ]
+    assert [s['text'] for s in result['sources']] == [second, first]
+
+
 def test_worktree_isolation_and_check_invalidation(work, tmp_path):
     _, audit = get(work, tmp_path)
     context.record_check(tmp_path / 'state', work, 'conversation-1', ['pytest'], 0, audit['versions'])

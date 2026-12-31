@@ -160,10 +160,13 @@ def _select(workspace, task, state, *, budget, incremental, epoch, seen, checks)
         if test_code and module.path not in explicit:
             continue  # Relevant tests receive their reserved budget after source.
         primary_modules.append(module)
+        if not module.definitions:
+            continue
+        lines = physical_lines(module.source)
         for definition in module.definitions:
             selector = f'{module.path}:{definition.node.qualname}'
             identity = words(selector)
-            body = ''.join(physical_lines(module.source)[definition.start_line-1:definition.end_line])
+            body = ''.join(lines[definition.start_line-1:definition.end_line])
             score = 8 * len(query & identity) + min(3, len(query & words(body)))
             if any(terms <= identity for terms in quoted):
                 score += 24
@@ -176,6 +179,7 @@ def _select(workspace, task, state, *, budget, incremental, epoch, seen, checks)
                 score += 20
             if score >= 8:
                 candidates.append((score, selector, module, definition))
+        del lines, body  # Release temporary source text before splitting the next module.
     candidates.sort(key=lambda x: (-x[0], x[1]))
     strong = [c for c in candidates if c[0] >= max(8, candidates[0][0] * .75)] if candidates else []
     mode = 'direct' if explicit or len(strong) == 1 else 'local' if len(strong) <= 3 and strong else 'map'
