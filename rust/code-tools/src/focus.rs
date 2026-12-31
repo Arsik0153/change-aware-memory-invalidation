@@ -1,6 +1,6 @@
 //! Call-local Python landmarks. No binding inference or target imports.
 use crate::{
-    named_context::{python_files, validate_names, MAX_SCAN_BYTES},
+    named_context::{validate_names, MAX_SCAN_BYTES},
     syntax::{Definition, Resolution, Resolver},
     workspace::{Result, Workspace, MAX_FILE},
 };
@@ -209,13 +209,13 @@ fn candidates(
 }
 
 fn tests(
-    hits: &mut Vec<Hit>,
+    hits: &mut [Vec<Hit>],
     path: &str,
     text: &str,
     words: &Regex,
     ranks: &BTreeMap<&str, usize>,
 ) {
-    let mut best: Vec<Hit> = Vec::new();
+    let mut best: Vec<Vec<Hit>> = (0..hits.len()).map(|_| Vec::new()).collect();
     for (i, line) in text.lines().enumerate() {
         if line.len() > 320 {
             continue;
@@ -228,13 +228,14 @@ fn tests(
             continue;
         }
         let import = trimmed.starts_with("import ") || trimmed.starts_with("from ");
+        let best = &mut best[rank / 2];
         let rank = usize::from(import) * 64
             + usize::from(!test_file(path)) * 32
             + rank * 2
             + usize::from(!line.contains('('));
         if best.len() < 2 || best[1].rank > rank {
             keep(
-                &mut best,
+                best,
                 Hit {
                     rank,
                     title: format!("test {}:{}\n", json!(path), i + 1),
@@ -244,8 +245,10 @@ fn tests(
             );
         }
     }
-    for hit in best {
-        keep(hits, hit, MAX_TESTS);
+    for (out, group) in hits.iter_mut().zip(best) {
+        for hit in group {
+            keep(out, hit, MAX_TESTS);
+        }
     }
 }
 
@@ -277,13 +280,11 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
     ))
     .map_err(|e| e.to_string())?;
     let mut resolver = Resolver::default();
-    let (mut defs, mut examples) = (Vec::new(), Vec::new());
+    let mut defs = Vec::new();
+    let mut examples = Vec::new();
+    examples.resize_with(a.names.len(), Vec::new);
     let (mut scanned, mut parses, mut skipped) = (0, 0, 0);
-    workspace.check_root()?;
-    for path in python_files(workspace, &[], true)? {
-        if path.split('/').any(|p| p.starts_with('.')) {
-            continue;
-        }
+    for path in workspace.focus_files()? {
         if scanned >= MAX_SCAN_BYTES {
             skipped += 1;
             continue;
@@ -302,19 +303,22 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
             Err(e) => return Err(e),
         };
         scanned += text.len();
+        let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
         if scanned > MAX_SCAN_BYTES {
             skipped += 1;
-        } else if test_file(&path) || path.split('/').any(|p| matches!(p, "test" | "tests")) {
-            tests(&mut examples, &path, &text, &words, &ranks);
-        } else if decl.is_match(&text) {
+        } else if path.ends_with(".py")
+            && (test_file(&path) || path.split('/').any(|p| matches!(p, "test" | "tests")))
+        {
+            tests(&mut examples, &path, text, &words, &ranks);
+        } else if decl.is_match(text) {
             if parses == MAX_PARSES {
                 skipped += 1;
                 continue;
             }
             parses += 1;
-            match resolver.resolve_python(&text) {
-                Resolution::Parsed(items) => definitions(&mut defs, &a.names, &path, &text, &items),
-                Resolution::Fallback(_) => candidates(&mut defs, &path, &text, &decl, &ranks),
+            match resolver.resolve_python(text) {
+                Resolution::Parsed(items) => definitions(&mut defs, &a.names, &path, text, &items),
+                Resolution::Fallback(_) => candidates(&mut defs, &path, text, &decl, &ranks),
             }
         }
     }
@@ -324,11 +328,23 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
     );
     let budget = a.max_bytes - crate::display_result(&result).len() - text.len();
     let mut tail = String::new();
-    let best = examples.first().map_or(0, |h| h.rank);
-    for hit in examples.into_iter().take_while(|h| h.rank <= best + 1) {
-        if tail.len() + hit.title.len() + hit.body.len() <= budget / 4 {
-            tail.push_str(&hit.title);
-            tail.push_str(&hit.body);
+    // Give each query its first example before adding repeats.
+    let mut used = 0;
+    for index in 0..MAX_TESTS {
+        for group in &examples {
+            let Some(hit) = group.get(index) else {
+                continue;
+            };
+            if used == MAX_TESTS {
+                break;
+            }
+            if hit.rank <= group[0].rank + 1
+                && tail.len() + hit.title.len() + hit.body.len() <= budget / 4
+            {
+                tail.push_str(&hit.title);
+                tail.push_str(&hit.body);
+                used += 1;
+            }
         }
     }
     let mut left = budget - tail.len();

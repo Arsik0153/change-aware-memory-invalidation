@@ -18,7 +18,15 @@ fn cstr(s: &std::ffi::OsStr) -> Result<CString> {
     CString::new(s.as_bytes()).map_err(|_| "NUL in path".into())
 }
 fn open_at(parent: &File, name: &std::ffi::OsStr, flags: i32, mode: u32) -> Result<File> {
-    let name = cstr(name)?;
+    io(open_at_io(parent, name, flags, mode))
+}
+fn open_at_io(
+    parent: &File,
+    name: &std::ffi::OsStr,
+    flags: i32,
+    mode: u32,
+) -> std::io::Result<File> {
+    let name = CString::new(name.as_bytes())?;
     // SAFETY: parent and name remain valid for openat; a successful fd is owned exactly once.
     let fd = unsafe {
         libc::openat(
@@ -29,7 +37,7 @@ fn open_at(parent: &File, name: &std::ffi::OsStr, flags: i32, mode: u32) -> Resu
         )
     };
     if fd < 0 {
-        Err(std::io::Error::last_os_error().to_string())
+        Err(std::io::Error::last_os_error())
     } else {
         Ok(unsafe { File::from_raw_fd(fd) })
     }
@@ -37,6 +45,9 @@ fn open_at(parent: &File, name: &std::ffi::OsStr, flags: i32, mode: u32) -> Resu
 fn io<T>(r: std::io::Result<T>) -> Result<T> {
     r.map_err(|e| e.to_string())
 }
+#[path = "focus_files.rs"]
+mod focus_files;
+
 pub struct Workspace {
     pub root: PathBuf,
     root_fd: File,

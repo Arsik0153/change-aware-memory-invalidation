@@ -252,3 +252,104 @@ fn work_and_output_are_bounded_with_visible_partial_fallbacks() {
         assert!(text.contains("\"skipped_count\":2"));
     }
 }
+
+#[test]
+fn selects_test_examples_per_name_and_parses_bom_and_stubs_under_tests() {
+    let d = tempdir().unwrap();
+    let mut s = Server::new(d.path(), true);
+    let work = d.path().join("work");
+    fs::create_dir(work.join("tests")).unwrap();
+    fs::write(work.join("api.py"), "\u{feff}def send(): pass\n").unwrap();
+    fs::write(
+        work.join("test_api.pyi"),
+        "\u{feff}def send() -> None: ...\n",
+    )
+    .unwrap();
+    fs::write(work.join("tests/fixture.pyi"), "def recv() -> bytes: ...\n").unwrap();
+    fs::write(
+        work.join("tests/test_api.py"),
+        "send(1)\nsend(2)\nsend(3)\nrecv()\n",
+    )
+    .unwrap();
+    for names in [["send", "recv"], ["recv", "send"]] {
+        let text = s.focus(json!({"names":names}), false);
+        assert!(text.contains("function send \"api.py\":1-1"), "{text}");
+        assert!(text.contains("stub send \"test_api.pyi\":1-1"), "{text}");
+        assert!(
+            text.contains("stub recv \"tests/fixture.pyi\":1-1"),
+            "{text}"
+        );
+        assert!(
+            text.contains("test \"tests/test_api.py\":1\nsend(1)"),
+            "{text}"
+        );
+        assert!(
+            text.contains("test \"tests/test_api.py\":4\nrecv()"),
+            "{text}"
+        );
+        assert!(text.matches("test \"").count() <= 3);
+    }
+}
+
+#[test]
+fn refuses_indirect_or_oversized_ignore_rules_without_disclosing_files() {
+    let d = tempdir().unwrap();
+    let mut s = Server::new(d.path(), true);
+    let work = d.path().join("work");
+    let outside = d.path().join("outside");
+    fs::write(&outside, "other.py\n").unwrap();
+    fs::create_dir_all(work.join("sub/.git/info")).unwrap();
+    fs::write(work.join("sub/api.py"), "def target(): return 'secret'\n").unwrap();
+    let args = json!({"names":["target"]});
+    for name in ["sub/.ignore", "sub/.gitignore", "sub/.git/info/exclude"] {
+        let file = work.join(name);
+        symlink(&outside, &file).unwrap();
+        let err = s.focus(args.clone(), true);
+        assert!(
+            err.contains("cannot load") && !err.contains("secret"),
+            "{err}"
+        );
+        fs::remove_file(file).unwrap();
+    }
+    symlink("sub/.git", work.join(".git")).unwrap();
+    s.focus(args.clone(), true);
+    fs::remove_file(work.join(".git")).unwrap();
+    fs::write(work.join(".git"), "gitdir: ../outside\n").unwrap();
+    assert!(s.focus(args.clone(), false).contains("secret"));
+    fs::File::create(work.join(".ignore"))
+        .unwrap()
+        .set_len(1048577)
+        .unwrap();
+    assert!(s.focus(args, true).contains("1 MiB"));
+}
+
+#[test]
+fn local_ignore_precedence_is_scoped_to_ancestors() {
+    let d = tempdir().unwrap();
+    let mut s = Server::new(d.path(), true);
+    let work = d.path().join("work");
+    fs::create_dir_all(work.join(".git/info")).unwrap();
+    fs::create_dir_all(work.join("pkg/cache")).unwrap();
+    fs::write(work.join(".git/info/exclude"), "private.py\nkeep.py\n").unwrap();
+    fs::write(work.join(".gitignore"), "!keep.py\nvisible.py\n").unwrap();
+    fs::write(work.join(".ignore"), "private2.py\n").unwrap();
+    fs::write(
+        work.join("pkg/.gitignore"),
+        "!visible.py\n!private2.py\n/cache/\n",
+    )
+    .unwrap();
+    for f in [
+        "private.py",
+        "pkg/private2.py",
+        "pkg/cache/sensitive.py",
+        "visible.py",
+    ] {
+        fs::write(work.join(f), "def target(): return 'secret'\n").unwrap();
+    }
+    for f in ["keep.py", "pkg/visible.py"] {
+        fs::write(work.join(f), "def target(): return 'public'\n").unwrap();
+    }
+    let text = s.focus(json!({"names":["target"]}), false);
+    assert_eq!(text.matches("public").count(), 2, "{text}");
+    assert!(!text.contains("secret"), "{text}");
+}

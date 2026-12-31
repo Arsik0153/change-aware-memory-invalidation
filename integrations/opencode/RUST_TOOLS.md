@@ -612,11 +612,16 @@ archive settings and leave the retention companion command unchanged.
   --history-root /ABS/PRIVATE_CAMI_HISTORY --focus
 ```
 
+The task pilot used this flag and the following hint appended to the agent's
+existing system instruction after a blank line. The hint is optional.
+
+> For named Python changes, start with code_focus on the relevant names to locate source, stubs and tests together. Read any missing details before editing.
+
 This adds one read-only tool, `cami_code_code_focus` with the template's prefix.
 It uses ordinary MCP permissions and scans only on explicit calls. The existing
 retention policy leaves exchanges containing `code_focus` in the outgoing
-context. Without the flag the original catalog is unchanged. The flag is rejected in
-other profiles and in `--retention-stdio` mode.
+context. Without the flag the original catalog is unchanged. Other profiles and
+`--retention-stdio` mode reject the flag.
 
 Pass 1–8 Python names in priority order, for example
 
@@ -641,9 +646,42 @@ unrelated objects. Use `code_read` for more lines or a fresh hash for
 There is no continuation or automatic insertion into model requests.
 
 The text budget includes the footer and defaults to 7168 bytes (512–8192).
-Discovery uses the same workspace and ignore rules as named context, excluding
-hidden paths and symlinks. It visits up to 20,000 files, scans up to 64 MiB
+Hidden paths and symlinks are excluded. Discovery reads in-workspace
+`.ignore`, `.gitignore` and `.git/info/exclude` in that priority order.
+For each kind, nearer rules take priority. There are no global rules or
+external gitdir redirects. Symlinked rules, unreadable or malformed rules
+and rule files exceeding 1 MiB in total fail the lookup. Use explicit
+`code_read` paths in that case. These safeguards apply to `code_focus`.
+
+Discovery visits up to 20,000 regular files, scans up to 64 MiB
 of Python source and attempts at most 24 parses. Binary, invalid UTF-8 and
 oversized inputs are skipped and conservatively charged 4 MiB each. The
 footer's `skipped_count` includes files skipped for work limits. At most
 12 source matches and three test lines are selected, subject to the budget.
+
+On workspaces above the discovery limit, switch to `code_context` with
+`paths` set to the relevant directories. `code_focus` itself accepts only
+`names` and `max_bytes`. For a restricted context window, account for the
+additional tool schema and the optional hint before enabling this profile.
+
+### Task pilot
+
+The [per-task measurements](../../reports/10wh-focus-20261231.csv) use
+OpenCode 2.2.5 with `openai/gpt-6.1-sol#high`. The two discovery tasks
+reused controls from the first pilot. All three conditions ran fresh on
+the third repository. Each condition has one observation per task.
+The pilot used the common benchmark agent, the flag and the hint together.
+
+Across these three tasks the experimental profile used 311,393 total
+tokens and 27 model turns, compared with 366,889 and 31 for the original
+working set. Excluding cache reads, usage grew 3.9%. Total time differed
+by under one second. On the third repository the experimental profile
+took 14.5 seconds longer. The native baseline used 355,415 tokens and
+26 turns. The combined profile also changes the catalog and workflow
+instruction and was slower on both discovery tasks than focus alone.
+
+The measured binary predates the ignore, BOM, stub and multi-name fixes.
+Replaying all five focus requests with the final code reproduced four
+responses byte for byte. The third repository's query now shows test
+examples for more of the requested methods. The times describe the pilot
+build. The replay measures tool replies only.

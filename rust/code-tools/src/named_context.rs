@@ -147,53 +147,45 @@ fn declaration_candidate(text: &str, name: &str) -> bool {
         })
     })
 }
-pub(crate) fn python_files(
-    workspace: &Workspace,
-    paths: &[String],
-    include_stubs: bool,
-) -> Result<BTreeSet<String>> {
-    let mut files = BTreeSet::new();
-    let mut visited = 0;
-    for entry in WalkBuilder::new(&workspace.root)
-        .hidden(true)
-        .parents(false)
-        .git_global(false)
-        .require_git(false)
-        .follow_links(false)
-        .filter_entry(|e| e.file_name() != ".git")
-        .build()
-    {
-        let entry = entry.map_err(|e| e.to_string())?;
-        if !entry.file_type().map(|f| f.is_file()).unwrap_or(false) {
-            continue;
-        }
-        let path = entry
-            .path()
-            .strip_prefix(&workspace.root)
-            .map_err(|e| e.to_string())?
-            .to_str()
-            .ok_or("non UTF-8 filename")?
-            .to_owned();
-        if !paths.is_empty()
-            && !paths
-                .iter()
-                .any(|p| p.is_empty() || path == *p || std::path::Path::new(&path).starts_with(p))
-        {
-            continue;
-        }
-        visited += 1;
-        if visited > 20000 {
-            return Err("context discovery exceeds 20000 files; restrict paths".into());
-        }
-        if path.ends_with(".py") || (include_stubs && path.ends_with(".pyi")) {
-            files.insert(path);
-        }
-    }
-    Ok(files)
-}
 impl<'a> Session<'a> {
     fn new(workspace: &'a Workspace, paths: &[String]) -> Result<Self> {
-        let files = python_files(workspace, paths, false)?;
+        let mut files = BTreeSet::new();
+        let mut visited = 0;
+        for entry in WalkBuilder::new(&workspace.root)
+            .hidden(true)
+            .parents(false)
+            .git_global(false)
+            .require_git(false)
+            .follow_links(false)
+            .filter_entry(|e| e.file_name() != ".git")
+            .build()
+        {
+            let entry = entry.map_err(|e| e.to_string())?;
+            if !entry.file_type().map(|f| f.is_file()).unwrap_or(false) {
+                continue;
+            }
+            let path = entry
+                .path()
+                .strip_prefix(&workspace.root)
+                .map_err(|e| e.to_string())?
+                .to_str()
+                .ok_or("non UTF-8 filename")?
+                .to_owned();
+            if !paths.is_empty()
+                && !paths.iter().any(|p| {
+                    p.is_empty() || path == *p || std::path::Path::new(&path).starts_with(p)
+                })
+            {
+                continue;
+            }
+            visited += 1;
+            if visited > 20000 {
+                return Err("context discovery exceeds 20000 files; restrict paths".into());
+            }
+            if path.ends_with(".py") {
+                files.insert(path);
+            }
+        }
         let mut roots = vec![String::new()];
         if files.iter().any(|p| p.starts_with("src/")) {
             roots.push("src".into());
