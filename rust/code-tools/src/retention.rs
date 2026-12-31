@@ -237,6 +237,9 @@ fn groups(request: &Value, prefix: &str) -> Result<Vec<Group>> {
         .enumerate()
         .map(|(i, m)| (field(m, "id").unwrap_or(""), i))
         .collect();
+    // boundary verified unique raw IDs. Record matches here, but report missing
+    // protected messages only after validating all outgoing IDs and their order.
+    let mut retained = vec![false; raw.len()];
     let mut previous = None;
     for message in messages {
         if let Some(id) = message["id"].as_str() {
@@ -244,18 +247,17 @@ fn groups(request: &Value, prefix: &str) -> Result<Vec<Group>> {
             if previous.map(|p| index <= p).unwrap_or(false) {
                 return Err("outgoing raw-message order mismatch".into());
             }
+            retained[index] = true;
             previous = Some(index);
         }
     }
-    for source in raw.iter().filter(|m| {
-        m["type"] == "user"
-            || m["type"] == "synthetic"
-            || m["type"] == "assistant" && m["finish"] == "stop"
+    if raw.iter().enumerate().any(|(i, m)| {
+        !retained[i]
+            && (m["type"] == "user"
+                || m["type"] == "synthetic"
+                || m["type"] == "assistant" && m["finish"] == "stop")
     }) {
-        let original_id = field(source, "id")?;
-        if !messages.iter().any(|m| m["id"] == original_id) {
-            return Err("protected message not retained".into());
-        }
+        return Err("protected message not retained".into());
     }
     let by_id: BTreeMap<_, _> = raw
         .iter()

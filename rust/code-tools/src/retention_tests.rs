@@ -132,6 +132,49 @@ fn retention_archives_whole_old_pairs_and_preserves_user_final_synthetic_and_act
     assert!(result["messages"].to_string().contains("CURRENT ERROR"));
 }
 #[test]
+fn missing_protected_ids_prevent_projection_and_preserve_the_outgoing_messages() {
+    let (_d, _w, archive, _path) = setup();
+    for id in ["msg_user1", "msg_final1", "msg_synthetic", "msg_user2"] {
+        let mut request = fixture(1, 20000);
+        request["messages"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|m| m["id"] != id);
+        let result = retention::prepare(&archive, request.clone(), "cami_code_");
+        assert_eq!(result["messages"], request["messages"], "{id}");
+        assert_eq!(
+            result["audit"],
+            json!({
+                "status": "no-op",
+                "reason": "protected message not retained",
+                "budget_bytes": retention::BUDGET,
+                "raw_history_modified": false
+            }),
+            "{id}"
+        );
+    }
+}
+
+#[test]
+fn outgoing_id_errors_take_precedence_over_a_missing_protected_id() {
+    let (_d, _w, archive, _path) = setup();
+    for (last_id, reason) in [
+        ("msg_user2", "protected message not retained"),
+        ("msg_unknown", "unknown outgoing message ID"),
+        ("msg_synthetic", "outgoing raw-message order mismatch"),
+        ("msg_fence1", "outgoing raw-message order mismatch"),
+    ] {
+        let mut request = fixture(0, 0);
+        request["messages"][0]["id"] = Value::Null;
+        request["messages"][3]["id"] = json!(last_id);
+        let result = retention::prepare(&archive, request.clone(), "cami_code_");
+        assert_eq!(result["messages"], request["messages"], "{last_id}");
+        assert_eq!(result["audit"]["status"], "no-op");
+        assert_eq!(result["audit"]["reason"], reason, "{last_id}");
+    }
+}
+
+#[test]
 fn corruption_quota_and_restart_never_project_dangling_handles() {
     let (_d, w, mut archive, path) = setup();
     let request = fixture(3, 10000);
