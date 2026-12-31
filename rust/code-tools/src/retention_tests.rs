@@ -202,3 +202,134 @@ fn negative_event_without_raw_marker_disables_projection() {
         assert_eq!(result["audit"]["status"], "no-op");
     }
 }
+
+fn fill(path: &std::path::Path, count: usize) {
+    for index in 0..count {
+        fs::write(path.join(format!("{index:064x}.json")), "{}").unwrap();
+    }
+}
+
+#[test]
+fn archive_object_quota_matches_path_extensions_at_the_last_slot() {
+    use std::{ffi::OsStr, os::unix::ffi::OsStrExt, path::Path};
+    let (_d, _w, archive, path) = setup();
+    fill(&path, 4095);
+    for bytes in [
+        &b".json"[..],
+        b"..json",
+        b".hidden.json",
+        b"x.json.json",
+        b"x.JSON",
+        b"x.json.",
+        b"unrelated",
+        b"audit.jsonl",
+        b"\xff.json",
+        b".json\xff",
+    ] {
+        let name = OsStr::from_bytes(bytes);
+        let last = path.join(name);
+        fs::write(&last, "x").unwrap();
+        let put = archive.put("ses_owned", json!(1));
+        if Path::new(name).extension() == Some(OsStr::new("json")) {
+            assert_eq!(
+                put.unwrap_err(),
+                "history quota reached; no records evicted",
+                "{name:?}"
+            );
+        } else {
+            let reference = put.unwrap();
+            fs::remove_file(path.join(format!("{reference}.json"))).unwrap();
+        }
+        fs::remove_file(last).unwrap();
+    }
+}
+
+#[test]
+fn archive_byte_quota_includes_unlocked_audit_growth_and_unrelated_files() {
+    let (_d, _w, mut archive, path) = setup();
+    let first = archive.put("ses_owned", json!(1)).unwrap();
+    let size = path.join(format!("{first}.json")).metadata().unwrap().len();
+    let log = path.join("audit.jsonl");
+    fs::write(&log, "x").unwrap();
+    fs::write(path.join("unrelated"), "other").unwrap();
+    archive.set_test_quota(32 + 2 * size + 6);
+    fs::OpenOptions::new()
+        .append(true)
+        .open(&log)
+        .unwrap()
+        .write_all(b"x")
+        .unwrap();
+    assert_eq!(
+        archive.put("ses_owned", json!(2)).unwrap_err(),
+        "history quota reached; no records evicted"
+    );
+    fs::write(&log, "x").unwrap();
+    archive.put("ses_owned", json!(2)).unwrap();
+    assert_eq!(archive.get(&first).unwrap()["value"], 1);
+}
+
+#[test]
+fn large_archive_concurrent_prepares_respect_last_slots_and_restart() {
+    let (_d, w, archive, path) = setup();
+    // Forty distinct records compete for the last 39 slots in either lock order.
+    fill(&path, 4096 - 39);
+    let other = history::Archive::open(&path, &w).unwrap();
+    let req = fixture(20, 8000);
+    let mut second = req.clone();
+    second["session_id"] = json!("ses_other");
+    second["events"][0]["data"]["sessionID"] = json!("ses_other");
+    second["events"][0]["durable"]["aggregateID"] = json!("ses_other");
+    let start = std::sync::Barrier::new(2);
+    let run = |a: &history::Archive, request: &Value| {
+        start.wait();
+        retention::prepare(a, request.clone(), "cami_code_")
+    };
+    let results = std::thread::scope(|scope| {
+        let left = scope.spawn(|| run(&archive, &req));
+        let right = run(&other, &second);
+        [left.join().unwrap(), right]
+    });
+    drop(archive);
+    drop(other);
+    let reopened = history::Archive::open(&path, &w).unwrap();
+    assert_eq!(fs::read_dir(&path).unwrap().count(), 4097);
+    let mut projected = 0;
+    for (request, result) in [&req, &second].into_iter().zip(&results) {
+        if result["audit"]["status"] == "projected" {
+            projected += 1;
+            let ids = refs(result);
+            assert_eq!(ids.len(), 20);
+            for (i, id) in ids.into_iter().enumerate() {
+                let value = reopened.get(&id).unwrap();
+                assert_eq!(value["session_id"], request["session_id"]);
+                assert_eq!(value["value"]["raw_assistant"], request["raw"][i + 1]);
+            }
+        } else {
+            assert_eq!(result["audit"]["status"], "failed-open");
+            assert_eq!(
+                result["audit"]["reason"],
+                "history quota reached; no records evicted"
+            );
+            assert_eq!(result["messages"], request["messages"]);
+        }
+        assert_eq!(
+            &retention::prepare(&reopened, request.clone(), "cami_code_"),
+            result
+        );
+    }
+    assert_eq!(projected, 1);
+}
+
+#[test]
+fn unprofitable_groups_still_consume_slots_without_projecting() {
+    let (_d, _w, archive, path) = setup();
+    let request = fixture(40, 0);
+    let result = retention::prepare(&archive, request.clone(), "cami_code_");
+    assert_eq!(result["audit"]["status"], "failed-open");
+    assert_eq!(
+        result["audit"]["reason"],
+        "budget cannot be reached without protected or unprofitable content"
+    );
+    assert_eq!(result["messages"], request["messages"]);
+    assert_eq!(fs::read_dir(&path).unwrap().count(), 1 + 40);
+}
