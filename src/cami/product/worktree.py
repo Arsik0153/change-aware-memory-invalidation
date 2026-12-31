@@ -194,6 +194,7 @@ def _capture(root: Path, source_roots: tuple[str, ...] | None,
             children = sorted(scan, key=lambda entry: entry.name)
         directories[prefix] = {child.name for child in children}
         candidates: list[tuple[str, os.DirEntry[str]]] = []
+        symlink_ignore = False
         for child in children:
             path = f"{prefix}/{child.name}" if prefix else child.name
             try:
@@ -212,6 +213,7 @@ def _capture(root: Path, source_roots: tuple[str, ...] | None,
                     _, ignore_sha, _ = _read_file(fd, child.name)
                     ignore_inputs.append((path, ignore_sha))
                 elif stat.S_ISLNK(info.st_mode):
+                    symlink_ignore = True
                     ignore_inputs.append((path, "symlink_not_used_by_git"))
                 else:
                     raise IncompleteError(f"capture_ignore_unsupported: {path}: "
@@ -221,9 +223,12 @@ def _capture(root: Path, source_roots: tuple[str, ...] | None,
             if not any(_within(path, item) or _within(item, path) for item in roots):
                 continue
             candidates.append((path, child))
-        ignored: set[str] = set()
-        if candidates:
-            ignored = _ignored_paths(root, tuple(path for path, _ in candidates))
+        # Only untracked paths can be pruned. Keep Git's diagnostics for symlinked
+        # .gitignore files and leading ':' pathspec magic, even for tracked paths.
+        check_paths = tuple(path for path, _ in candidates
+                            if (path not in tracked and path not in tracked_parents)
+                            or symlink_ignore or path.startswith(":"))
+        ignored = _ignored_paths(root, check_paths) if check_paths else set()
         for path, child in candidates:
             if path in ignored and path not in tracked and path not in tracked_parents:
                 ignored_prefixes.add(path)
