@@ -2,13 +2,10 @@ from __future__ import annotations
 
 import argparse
 from importlib import import_module
-import json
 import sys
 from pathlib import Path
 
-from pydantic import ValidationError
-
-from cami.errors import IncompleteError, InputError, ResourceError
+from cami.errors import IncompleteError, ResourceError
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -121,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
 
             execute(args)
         elif args.command == "find":
+            import json
+
             from cami.symbol_search import find_symbols, format_text
 
             result = find_symbols(
@@ -195,7 +194,8 @@ def main(argv: list[str] | None = None) -> int:
 
             compare_runs(args.runs, args.labels, args.out)
         return 0
-    except (InputError, ValidationError, ValueError, OSError) as exc:
+    except (ValueError, OSError) as exc:
+        # Both InputError and Pydantic's ValidationError inherit from ValueError.
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     except ResourceError as exc:
