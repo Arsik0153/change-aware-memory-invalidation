@@ -508,9 +508,19 @@ function analyze(request) {
   const failure = (reason, candidates = []) => ({reason, candidates: [...new Set(candidates)].sort()});
   const success = d => d.ambiguous || !d.implementation ? failure('ambiguous_declaration', [d.id]) :
     {reason: null, candidates: [d.id]};
+  // Within this capture a module specifier node fixes the importer and resolution mode.
+  // Export names and cycle detection still depend on the individual traversal.
+  const moduleResolutions = new Map();
   function resolveModule(module, specifier, node) {
     if (!configValid) return {reason: 'invalid_config'};
     const usage = ts.isExportSpecifier(node) ? node.parent.parent.moduleSpecifier : node.moduleSpecifier;
+    const cached = moduleResolutions.get(usage);
+    if (cached) return cached;
+    const result = lookupModule(module, specifier, usage);
+    moduleResolutions.set(usage, result);
+    return result;
+  }
+  function lookupModule(module, specifier, usage) {
     const mode = ts.getModeForUsageLocation(module.sf, usage, options);
     const result = ts.resolveModuleName(specifier, module.sf.fileName, options, virtualHost,
       undefined, undefined, mode).resolvedModule;
