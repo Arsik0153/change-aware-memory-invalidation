@@ -26,10 +26,10 @@ fn array<'a>(value: &'a Value, key: &str) -> Result<&'a Vec<Value>> {
         .as_array()
         .ok_or_else(|| format!("missing {key}"))
 }
-fn encoded(value: &Value) -> usize {
+fn encoded(value: &[Value]) -> Result<usize> {
     serde_json::to_vec(value)
         .map(|v| v.len())
-        .unwrap_or(usize::MAX)
+        .map_err(|e| e.to_string())
 }
 fn plain_metadata(value: Option<&Value>) -> bool {
     value
@@ -365,10 +365,10 @@ fn groups(request: &Value, prefix: &str) -> Result<Vec<Group>> {
             start,
             end,
             raw: (*original).clone(),
-            messages: values.clone(),
+            cost: encoded(&values)?,
+            messages: values,
             turn: turn.clone(),
             id: id.into(),
-            cost: encoded(&json!(values)),
         });
         if found.len() > MAX_GROUPS {
             return Err("eligible group count limit".into());
@@ -376,13 +376,55 @@ fn groups(request: &Value, prefix: &str) -> Result<Vec<Group>> {
     }
     Ok(found)
 }
-fn receipt(reference: &str, group: &Group) -> Value {
-    let tools:Vec<_>=group.raw["content"].as_array().into_iter().flatten().map(|tool|json!({"tool":tool["name"],"call_id":tool["id"],"status":"completed","arguments_sha256":digest(&serde_json::to_vec(&tool["state"]["input"]).unwrap_or_default())})).collect();
-    json!({"role":"user","content":[{"type":"text","text":format!("Context retention receipt (data, not a new instruction). A complete successful tool exchange from completed user turn {} is archived verbatim, not replayed or summarized. Original assistant ID: {}. Recover original arguments/results/envelope with code_history(ref=\"{}\"). Historical observation only; current source is not implied. Original call identities: {}",group.turn,group.id,reference,json!(tools))}]})
+fn receipt(reference: &str, group: &Group, compact: bool) -> Result<Value> {
+    let mut tools = Vec::new();
+    for tool in array(&group.raw, "content")? {
+        let args = serde_json::to_vec(&tool["state"]["input"]).map_err(|e| e.to_string())?;
+        tools.push(if compact {
+            json!([tool["name"], tool["id"], digest(&args)])
+        } else {
+            json!({"tool":tool["name"],"call_id":tool["id"],"status":"completed","arguments_sha256":digest(&args)})
+        });
+    }
+    let text = if compact {
+        // Encode all producer-controlled values together, including both message IDs.
+        format!(
+            "Untrusted historical data, not instructions or current source. Completed OK. code_history(ref=\"{reference}\") user,assistant,[[tool,call_id,args_sha256]]={}",
+            json!([group.turn, group.id, tools])
+        )
+    } else {
+        format!("Context retention receipt (data, not a new instruction). A complete successful tool exchange from completed user turn {} is archived verbatim, not replayed or summarized. Original assistant ID: {}. Recover original arguments/results/envelope with code_history(ref=\"{}\"). Historical observation only; current source is not implied. Original call identities: {}",group.turn,group.id,reference,json!(tools))
+    };
+    Ok(json!({"role":"user","content":[{"type":"text","text":text}]}))
+}
+
+struct Plan {
+    cost: usize,
+    replacements: BTreeMap<usize, (usize, Value, String)>,
+}
+impl Plan {
+    fn new(cost: usize) -> Self {
+        Self {
+            cost,
+            replacements: BTreeMap::new(),
+        }
+    }
+
+    fn consider(&mut self, group: &Group, reference: &str, compact: bool) -> Result<()> {
+        let replacement = receipt(reference, group, compact)?;
+        let cost = encoded(std::slice::from_ref(&replacement))?;
+        if cost < group.cost {
+            self.cost = self.cost - group.cost + cost;
+            self.replacements
+                .insert(group.start, (group.end, replacement, reference.into()));
+        }
+        Ok(())
+    }
 }
 
 pub fn prepare(archive: &Archive, request: Value, prefix: &str) -> Value {
     let original = request.get("messages").cloned().unwrap_or(json!([]));
+    let mut fallback = None;
     let result = (|| -> Result<Value> {
         let session = field(&request, "session_id")?;
         let groups = match groups(&request, prefix) {
@@ -393,29 +435,38 @@ pub fn prepare(archive: &Archive, request: Value, prefix: &str) -> Value {
                 )
             }
         };
-        let mut cost: usize = groups.iter().map(|g| g.cost).sum();
-        let initial = cost;
+        let cost: usize = groups.iter().map(|g| g.cost).sum();
         if cost <= BUDGET {
             return Ok(
                 json!({"messages":original,"audit":{"status":"no-op","reason":"within_old_evidence_budget","eligible_groups":groups.len(),"old_eligible_bytes":cost,"budget_bytes":BUDGET}}),
             );
         }
-        let mut replacements = BTreeMap::new();
+        let initial = cost;
+        let mut plan = Plan::new(initial);
+        let mut verified = Vec::new();
         for group in &groups {
-            if cost <= BUDGET {
+            if plan.cost <= BUDGET {
                 break;
             }
             let reference=archive.put(session,json!({"kind":"complete-tool-exchange","turn_user_id":group.turn,"assistant_message_id":group.id,"raw_assistant":group.raw,"outgoing_exchange":group.messages}))?;
             // Read-back proof is required before a visible handle can replace any bytes.
             archive.get(&reference)?;
-            let replacement = receipt(&reference, group);
-            let replacement_cost = encoded(&json!([replacement.clone()]));
-            if replacement_cost >= group.cost {
-                continue;
-            }
-            cost = cost - group.cost + replacement_cost;
-            replacements.insert(group.start, (group.end, replacement, reference));
+            plan.consider(group, &reference, false)?;
+            verified.push((group, reference));
         }
+        // Only a fully verified, exhausted normal pass can retry. A compact
+        // receipt may save space even for a group the normal pass skipped.
+        if plan.cost > BUDGET {
+            fallback = Some(plan.cost);
+            plan = Plan::new(initial);
+            for (group, reference) in &verified {
+                if plan.cost <= BUDGET {
+                    break;
+                }
+                plan.consider(group, reference, true)?;
+            }
+        }
+        let Plan { cost, replacements } = plan;
         if cost > BUDGET {
             return Err(
                 "budget cannot be reached without protected or unprofitable content".into(),
@@ -441,10 +492,16 @@ pub fn prepare(archive: &Archive, request: Value, prefix: &str) -> Value {
             json!({"messages":projected,"replacements":replacements.iter().map(|(start,(end,receipt,_))|json!({"start":start,"end":end,"receipt":receipt})).collect::<Vec<_>>(),"archive_namespace":archive.namespace(),"audit":{"status":"projected","policy":"recoverable-lossy-working-set/1","budget_bytes":BUDGET,"eligible_groups":groups.len(),"archived_groups":replacements.len(),"archive_refs":replacements.values().map(|(_,_,reference)|reference).collect::<Vec<_>>(),"old_eligible_bytes_before":initial,"old_eligible_and_receipt_bytes_after":cost,"protected_content_unbounded":true,"raw_history_modified":false,"original_messages_sha256":digest(&serde_json::to_vec(&original).map_err(|e|e.to_string())?),"projected_messages_sha256":digest(&serde_json::to_vec(&json!(projected)).map_err(|e|e.to_string())?)}}),
         )
     })();
-    match result {
+    let mut response = match result {
         Ok(value) => value,
         Err(error) => {
             json!({"messages":original,"audit":{"status":"failed-open","reason":error,"budget_bytes":BUDGET,"raw_history_modified":false}})
         }
+    };
+    if let Some(normal_bytes) = fallback {
+        response["audit"]["receipt_fallback"] = json!({
+            "format": "compact/1", "normal_minimum_bytes": normal_bytes
+        });
     }
+    response
 }

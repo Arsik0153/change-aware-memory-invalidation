@@ -510,6 +510,15 @@ text results matching the raw producer conversion are eligible. Native shell
 requires recorded exit 0. No result-header parsing, source-code regex, alias
 merging, redaction reversal or current-file inference is involved.
 
+If all profitable standard receipts still exceed 16 KiB, retention retries
+oldest first with compact receipts for the same verified exchanges. Each marks
+successful completion and labels the history as untrusted data. A JSON array
+holds the user and assistant IDs plus each tool name, call ID and full argument
+SHA-256. The audit records the format and minimum standard cost under
+`receipt_fallback`. Every advertised reference still requires read-back and
+permission checks. Any failure or remaining overflow preserves the original
+messages.
+
 Boundaries come from supported session/context/event APIs, genuine raw user
 messages and correlated durable execution-success/idle records. Normal serial
 turns are supported. Any observed compaction, interrupted/failed execution,
