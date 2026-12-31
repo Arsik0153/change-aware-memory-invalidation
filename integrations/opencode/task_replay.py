@@ -68,15 +68,24 @@ def publish(target, encoded):
         Path(temporary).unlink(missing_ok=True)
 
 
+def _workspace_paths(root):
+    for directory, dirs, files in root.walk(follow_symlinks=False):
+        if directory == root:
+            # Prune dirs in place before descent. Linked worktrees use a .git file.
+            for names in (dirs, files):
+                if ".git" in names:
+                    names.remove(".git")
+        for name in dirs + files:
+            yield directory / name
+
+
 def inventory(root):
     root = Path(root)
     if root.is_symlink() or not root.is_dir():
         raise ValueError("regular workspace directory required")
     result, total = {}, 0
-    for path in sorted(root.rglob("*")):
+    for path in sorted(_workspace_paths(root)):
         relative = path.relative_to(root)
-        if relative.parts[0] == ".git":
-            continue
         info = path.lstat()
         if stat.S_ISDIR(info.st_mode):
             continue
