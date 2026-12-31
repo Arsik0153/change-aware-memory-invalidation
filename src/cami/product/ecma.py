@@ -41,21 +41,27 @@ def signature_text(name: str, kind: str, signature: EcmaSignature) -> str:
 
 
 def find_matches(analysis: EcmaAnalysis, query: str) -> tuple[EcmaMatch, ...]:
+    by_path = ":" in query
+    bare = not by_path and "." not in query
+    export_ids: set[str] = set()
+    if bare or by_path:
+        for export in analysis.exports:
+            identifier = export.name if bare else f"{export.path}:{export.name}"
+            if identifier != query:
+                continue
+            if export.target is not None:
+                export_ids.add(export.target)
+            export_ids.update(export.candidates)
+
     matches = []
     for definition in analysis.definitions:
         path, qualname = definition.key.path, definition.key.qualname
         module_name = path.rsplit(".", 1)[0].replace("/", ".")
         qualified_name = module_name + "." + qualname
         identifiers = {qualname, qualified_name, f"{path}:{qualname}"}
-        if "." not in query and ":" not in query:
+        if bare:
             identifiers.add(definition.name)
-            identifiers.update(export.name for export in analysis.exports
-                               if export.target == definition.id
-                               or definition.id in export.candidates)
-        identifiers.update(f"{export.path}:{export.name}" for export in analysis.exports
-                           if export.target == definition.id
-                           or definition.id in export.candidates)
-        if query not in identifiers:
+        if query not in identifiers and definition.id not in export_ids:
             continue
         matches.append(EcmaMatch(
             language=definition.language, path=path, qualname=qualname, module=module_name,
