@@ -263,6 +263,7 @@ fn compact_read_reconstructs_raw_unicode_crlf_and_preserves_hash_freshness() {
         let r = tools::read_compact(&w, args.clone()).unwrap();
         let text = r["text"].as_str().unwrap();
         assert_eq!(text.matches("sha256=").count(), 1);
+        assert_eq!(r["returned"], text.matches(" file_lines=151 ").count());
         assert!(!text.contains("source_omitted=true"));
         all.push_str(&source_bodies(text).join(""));
         if r["continuation"].is_null() {
@@ -278,11 +279,10 @@ fn compact_read_reconstructs_raw_unicode_crlf_and_preserves_hash_freshness() {
     args["cursor"] = first_cursor.unwrap();
     assert!(tools::read_compact(&w, args).unwrap_err().contains("stale"));
     let r=tools::read_compact(&w,json!({"files":[{"path":"a.txt","start_line":1,"end_line":2},{"path":"a.txt","start_line":3,"end_line":4}]})).unwrap();
-    assert_eq!(r["text"].as_str().unwrap().matches("sha256=").count(), 1);
-    assert_eq!(
-        source_bodies(r["text"].as_str().unwrap()).join(""),
-        "λ\r\n".repeat(4)
-    );
+    let text = r["text"].as_str().unwrap();
+    assert_eq!(text.matches("sha256=").count(), 1);
+    assert_eq!(text.matches(" file_lines=151 ").count(), 2);
+    assert_eq!(source_bodies(text).join(""), "λ\r\n".repeat(4));
     put(d.path(), "empty.txt", "");
     let r = tools::read_compact(&w, json!({"files":[{"path":"empty.txt"}]})).unwrap();
     assert!(r["text"]

@@ -6,10 +6,10 @@ const READ_BYTES: usize = 16 * 1024 * 1024;
 fn block(
     path: &str,
     source: &crate::workspace::Source,
-    start: usize,
-    end: usize,
+    (start, end): (usize, usize),
     first: usize,
     last: usize,
+    file_lines: usize,
     raw: bool,
 ) -> Block {
     Block {
@@ -19,7 +19,7 @@ fn block(
         end,
         first_line: first,
         last_line: last,
-        file_lines: source.text.split_inclusive('\n').count(),
+        file_lines,
         whole_file: start == 0 && end == source.text.len(),
         eof: end == source.text.len(),
         label: if raw { "raw" } else { "source" }.into(),
@@ -79,6 +79,18 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
             if spec.start_line != 1 || spec.end_line != usize::MAX {
                 return Err("raw cannot combine with line bounds".into());
             }
+            let file_lines = source.text.split_inclusive('\n').count();
+            let raw_unit = |start, end| {
+                unit(block(
+                    &spec.path,
+                    source,
+                    (start, end),
+                    0,
+                    0,
+                    file_lines,
+                    true,
+                ))
+            };
             let mut start = 0;
             loop {
                 let mut end = (start + a.max_bytes.saturating_sub(spec.path.len() + 400).max(4))
@@ -86,13 +98,13 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
                 while !source.text.is_char_boundary(end) {
                     end -= 1;
                 }
-                let mut item = unit(block(&spec.path, source, start, end, 0, 0, true));
+                let mut item = raw_unit(start, end);
                 while crate::evidence::full_size(&item) > a.max_bytes && end > start {
                     end -= 1;
                     while !source.text.is_char_boundary(end) {
                         end -= 1;
                     }
-                    item = unit(block(&spec.path, source, start, end, 0, 0, true));
+                    item = raw_unit(start, end);
                 }
                 if crate::evidence::full_size(&item) > a.max_bytes
                     || (end == start && start < source.text.len())
@@ -123,10 +135,10 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
                 units.push(unit(block(
                     &spec.path,
                     source,
-                    source.text.len(),
-                    source.text.len(),
+                    (source.text.len(), source.text.len()),
                     if lines.is_empty() { 0 } else { at + 1 },
                     end,
+                    lines.len(),
                     false,
                 )));
             }
@@ -135,10 +147,10 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
                 let mut item = unit(block(
                     &spec.path,
                     source,
-                    lines[at].0,
-                    lines[at].1,
+                    lines[at],
                     at + 1,
                     next,
+                    lines.len(),
                     false,
                 ));
                 if crate::evidence::full_size(&item) > a.max_bytes {
@@ -157,10 +169,10 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
                 item = unit(block(
                     &spec.path,
                     source,
-                    lines[at].0,
-                    lines[next - 1].1,
+                    (lines[at].0, lines[next - 1].1),
                     at + 1,
                     next,
+                    lines.len(),
                     false,
                 ));
                 while crate::evidence::full_size(&item) > a.max_bytes && next > at + 1 {
@@ -168,10 +180,10 @@ pub(super) fn run(workspace: &Workspace, args: Value) -> Result<Value> {
                     item = unit(block(
                         &spec.path,
                         source,
-                        lines[at].0,
-                        lines[next - 1].1,
+                        (lines[at].0, lines[next - 1].1),
                         at + 1,
                         next,
+                        lines.len(),
                         false,
                     ));
                 }
