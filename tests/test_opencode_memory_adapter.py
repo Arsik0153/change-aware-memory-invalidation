@@ -121,6 +121,14 @@ def test_no_stale_fallback_after_refresh_failure(workspace, monkeypatch):
     assert "query" not in traces[-1]
 
 
+def test_warm_lookup_still_checks_unmatched_cami_revisions(workspace):
+    backend = Backend(prepared(workspace, "cami") / "binding.json")
+    assert backend.lookup("help")[0]["entries"]
+    backend.binding["mapping"]["help-note"]["revision"] += 1
+    with pytest.raises(ValueError, match="current memory differs from frozen catalog"):
+        backend.lookup("unrelated")
+
+
 def test_wrong_origin_tamper_and_state_isolation(workspace):
     root, repo, _ = workspace
     output = prepared(workspace, "cami")
@@ -151,11 +159,72 @@ def test_matching_is_shared_stable_and_budget_precedes_availability(workspace):
     selected, total = rank(catalog, "where help option lives", 5)
     assert total == 6 and [r["id"] for r in selected] == ["note-00", "note-01"]
     assert sum(len(canonical(r)) for r in selected) <= 16384
+    backend = Backend(static / "binding.json")
+    assert backend.lookup("note-05", 1)[0]["entries"][0]["id"] == "note-05"
+    warm, _ = backend.lookup("where help option lives")
+    assert warm["matched_records"] == total
+    assert [entry["id"] for entry in warm["entries"]] == [r["id"] for r in selected]
+    assert warm["selection_budget"]["used_bytes"] == sum(len(canonical(r)) for r in selected)
     with pytest.raises(ValueError):
         rank(catalog, "help", True)
     with pytest.raises(ValueError):
         rank(catalog, "...", 5)
     assert root.is_dir()
+
+
+def test_backend_reuses_only_unchanged_catalog_strings(workspace, monkeypatch):
+    import memory_backend
+
+    calls = []
+    features = memory_backend._record_features
+
+    def observe(*args):
+        calls.append(args)
+        return features(*args)
+
+    monkeypatch.setattr(memory_backend, "_record_features", observe)
+    binding = prepared(workspace, "static") / "binding.json"
+    first, second = Backend(binding), Backend(binding)
+    for query, limit in [("...", 5), ("help", True), ("bad\0query", 1), ("x" * 1001, 1)]:
+        with pytest.raises(ValueError):
+            first.lookup(query, limit)
+    assert not calls
+    assert not first.lookup("unknown_phrase")[0]["entries"]
+    assert first.lookup("ORIGIN_SENTINEL")[0]["entries"]
+    assert len(calls) == 1
+    assert second.lookup("original")[0]["entries"]
+    assert len(calls) == 2
+
+    # Even a direct Python caller changing a nested payload must not get stale tokens.
+    first.catalog["records"][0]["payload"]["text"] = "replacement"
+    assert not first.lookup("ORIGIN_SENTINEL")[0]["entries"]
+    assert first.lookup("replacement")[0]["entries"]
+    assert second.lookup("ORIGIN_SENTINEL")[0]["entries"]
+    assert len(calls) == 3
+
+
+@pytest.mark.parametrize("word_count", [20, 200, 600])
+def test_catalog_tokens_keep_word_boundaries_and_weights(workspace, word_count):
+    _, _, spec_path = workspace
+    spec = load(spec_path)
+    base = spec["records"][0]
+    dense = " ".join(f"token{i}" for i in range(100, 100 + word_count))
+    spec["records"] = [
+        dict(base, id="z", note_key="café_key", text=dense + " Straße Straße 東京"),
+        dict(base, id="a", note_key="second", text="strasse 東京"),
+        dict(base, id="b-Straße", note_key="third", text="東京"),
+    ]
+    save(spec_path, spec)
+    backend = Backend(prepared(workspace, "static") / "binding.json")
+
+    def ids(query):
+        return [entry["id"] for entry in backend.lookup(query)[0]["entries"]]
+
+    assert ids("STRASSE_東京 strasse") == ["b-Straße", "a", "z"]
+    assert ids("CAFÉ") == ["z"]
+    assert ids("token10") == []
+    assert ids("token100") == ["z"]
+    assert ids("東京 " + " ".join(f"token{i}" for i in range(100, 120))) == ["z", "a", "b-Straße"]
 
 
 class Client:

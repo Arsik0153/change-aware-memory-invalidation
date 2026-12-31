@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -288,7 +289,46 @@ def mention_priority(subject, mentions):
     return 2
 
 
+def _record_tokens(folded):
+    words = re.findall(r"[^\W_]+", folded)
+    # Bound both temporary and retained sets. A single 4 MiB note can
+    # contain hundreds of thousands of distinct words.
+    if len(words) <= 512:
+        words = frozenset(words)
+        if len(words) <= 128:
+            return words
+    # Spaces never occur in a token. Only distinct query tokens are counted.
+    return " " + " ".join(words) + " "
+
+
+def _overlap(tokens, words):
+    if isinstance(words, str):
+        if len(tokens) <= 16:
+            return sum(f" {token} " in words for token in tokens)
+        # Avoid scanning the whole row once per word of a long query.
+        return len(tokens.intersection(words.split()))
+    return len(tokens & words)
+
+
+def _record_features(record_id, path, qualname, text, note_key):
+    record_id = record_id.casefold()
+    selector = (path + ":" + qualname).casefold()
+    exact = (
+        record_id,
+        qualname.casefold(),
+        qualname.rsplit(".", 1)[-1].casefold(),
+        selector,
+    )
+    # The selector already contains all qualified name and basename tokens.
+    identity = _record_tokens(record_id + " " + selector)
+    return exact, identity, _record_tokens((text + " " + note_key).casefold())
+
+
 def rank(catalog, query, limit, *, ranking_policy=LEXICAL_RANKING):
+    return _rank(catalog, query, limit, ranking_policy, _record_features)
+
+
+def _rank(catalog, query, limit, ranking_policy, features):
     check(ranking_policy in RANKING_POLICIES, "unsupported ranking policy")
     check(
         isinstance(query, str) and 0 < len(query.strip()) <= 1000 and "\x00" not in query,
@@ -302,23 +342,20 @@ def rank(catalog, query, limit, *, ranking_policy=LEXICAL_RANKING):
     results = []
     for record in catalog["records"]:
         payload, subject = record["payload"], record["payload"]["subject"]
-        exact = [
-            record["id"],
-            subject["qualname"],
-            subject["qualname"].rsplit(".", 1)[-1],
-            subject["path"] + ":" + subject["qualname"],
-        ]
-        identity_tokens = set(re.findall(r"[^\W_]+", " ".join(exact).casefold()))
         literal_text = (
             payload["expected"]["text"]
             if payload["type"] == "source_excerpt_equals"
             else payload.get("text", "")
         )
-        text_tokens = set(
-            re.findall(r"[^\W_]+", (literal_text + " " + payload.get("note_key", "")).casefold())
+        exact, identity_tokens, text_tokens = features(
+            record["id"],
+            subject["path"],
+            subject["qualname"],
+            literal_text,
+            payload.get("note_key", ""),
         )
-        overlap = len(tokens & identity_tokens) * 4 + len(tokens & text_tokens)
-        is_exact = query in [item.casefold() for item in exact]
+        overlap = _overlap(tokens, identity_tokens) * 4 + _overlap(tokens, text_tokens)
+        is_exact = query in exact
         if is_exact or overlap:
             priority = mention_priority(subject, mentions) if mentions is not None else 2
             results.append((0 if is_exact else 1, priority, -overlap, record["id"], record))
@@ -655,6 +692,9 @@ class Backend:
         check(
             digest(self.catalog) == self.binding["catalog_sha256"], "frozen catalog hash mismatch"
         )
+        # Lazy, per backend, keyed only by immutable catalog strings. Never
+        # retain a query, selected records or any live availability decisions.
+        self._features = lru_cache(maxsize=len(self.catalog["records"]))(_record_features)
         self.service = None
         self.last_generation = None
         if self.binding["backend"] == "cami":
@@ -669,7 +709,7 @@ class Backend:
             )
 
     def lookup(self, query, limit=5):
-        selected, total = rank(self.catalog, query, limit, ranking_policy=self.ranking_policy)
+        selected, total = _rank(self.catalog, query, limit, self.ranking_policy, self._features)
         states, generation = {}, None
         if self.binding["backend"] == "cami":
             with isolated_state(Path(self.binding["state_home"])):
