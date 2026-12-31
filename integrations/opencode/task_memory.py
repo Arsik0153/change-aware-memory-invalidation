@@ -89,15 +89,20 @@ def reusable(state, key, context):
     if not dbpath.is_file():
         return False
     db = sqlite3.connect(f'file:{dbpath}?mode=ro', uri=True)
+    latest = {}
     try:
-        events = [(k, json.loads(d)) for k, d in db.execute('select kind,data from events order by seq')]
+        for kind, data in db.execute('select kind,data from events order by seq'):
+            # Malformed JSON anywhere in the journal must still fail admission.
+            data = json.loads(data)
+            if kind in ('terminal', 'prepared'):
+                latest[kind] = data
     finally:
         db.close()
-    terminal = [d for k, d in events if k == 'terminal']
-    prepared = [d for k, d in events if k == 'prepared']
-    return bool(terminal and prepared and terminal[-1]['cache_eligible']
-                and terminal[-1]['cache_recorded'] and terminal[-1]['quality'] == 'pass'
-                and terminal[-1]['execution'] == 'success' and terminal[-1]['telemetry']['complete']
-                and terminal[-1]['input_key'] == key and prepared[-1]['context'] == context
-                and prepared[-1]['request_coverage'] is True
-                and Path(prepared[-1]['v2_state']).resolve() == Path(state).resolve())
+    if 'terminal' not in latest or 'prepared' not in latest:
+        return False
+    terminal, prepared = latest['terminal'], latest['prepared']
+    return bool(terminal['cache_eligible'] and terminal['cache_recorded']
+                and terminal['quality'] == 'pass' and terminal['execution'] == 'success'
+                and terminal['telemetry']['complete'] and terminal['input_key'] == key
+                and prepared['context'] == context and prepared['request_coverage'] is True
+                and Path(prepared['v2_state']).resolve() == Path(state).resolve())

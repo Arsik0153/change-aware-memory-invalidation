@@ -1,3 +1,4 @@
+import json
 import shutil
 import subprocess
 import sys
@@ -77,6 +78,81 @@ def test_unadmitted_replay_runs_agent(tmp_path):
                               cache=state / 'replay', v2_state=state)
     assert result['quality'] == 'pass' and not result['replayed']
     assert not (tmp_path / 'run/rejected-replay').exists()
+
+
+@pytest.fixture
+def admitted_replay(tmp_path):
+    work, grade = project(tmp_path)
+    state = task_memory.namespace(tmp_path / 'memory', work)
+    result = task_session.run(tmp_path / 'seed', work, 'sum', 'env', agent(), grade,
+                              v2_state=state, request_coverage=True)
+    key = result['input_key']
+    assert task_memory.reusable(state, key, 'env')
+    journal = task_session.Journal(tmp_path / 'seed/events.sqlite')
+    try:
+        yield state, key, journal
+    finally:
+        journal.close()
+
+
+def test_reusable_checks_latest_terminal_and_prepared_independently(admitted_replay):
+    state, key, journal = admitted_replay
+    events = dict(journal.events())
+    journal.append('terminal', {**events['terminal'], 'cache_recorded': False})
+    journal.append('prepared', None)  # Not inspected when the terminal rejects replay.
+    assert task_memory.reusable(state, key, 'env') is False
+    journal.append('terminal', events['terminal'])
+    journal.append('prepared', {**events['prepared'], 'request_coverage': 1})
+    assert task_memory.reusable(state, key, 'env') is False
+    journal.append('prepared', {**events['prepared'], 'v2_state': str(state.parent)})
+    assert task_memory.reusable(state, key, 'env') is False
+    journal.append('prepared', events['prepared'])
+    assert task_memory.reusable(state, key, 'env') is True
+
+
+@pytest.mark.parametrize('kind', ['terminal', 'prepared'])
+def test_reusable_distinguishes_missing_and_invalid_rows(admitted_replay, kind):
+    state, key, journal = admitted_replay
+    with journal.db:
+        journal.db.execute('delete from events where kind = ?', (kind,))
+    assert task_memory.reusable(state, key, 'env') is False
+    for data, error in [(None, TypeError), (False, TypeError), ({}, KeyError)]:
+        journal.append(kind, data)
+        with pytest.raises(error):
+            task_memory.reusable(state, key, 'env')
+
+
+def test_reusable_decodes_unrelated_rows_before_checking_fields(admitted_replay, tmp_path):
+    state, key, journal = admitted_replay
+    journal.append('terminal', None)
+    with journal.db:
+        journal.db.execute("insert into events(time_ns,kind,data) values (0,'response','{')")
+    with pytest.raises(json.JSONDecodeError):
+        task_memory.reusable(state, key, 'env')
+    # Unverified records are rejected before the journal is consulted.
+    for path in (tmp_path / 'seed/verified-grade.log', state / 'replay' / (key + '.json')):
+        original = path.read_bytes()
+        path.write_bytes(b'changed')
+        assert task_memory.reusable(state, key, 'env') is False
+        path.write_bytes(original)
+
+
+def test_reusable_does_not_retain_response_history(admitted_replay):
+    state, key, journal = admitted_replay
+    line = 'x' * 65536
+    for _ in range(32):
+        journal.append('response', {'line': line})
+    # Isolate the allocation check from pytest and any tracing in the parent.
+    probe = """
+import sys, tracemalloc
+from integrations.opencode import task_memory
+tracemalloc.stop()
+tracemalloc.start()
+assert task_memory.reusable(sys.argv[1], sys.argv[2], 'env')
+print(tracemalloc.get_traced_memory()[1])
+"""
+    peak = int(subprocess.check_output([sys.executable, '-c', probe, str(state), key]))
+    assert peak < 16 * len(line)  # Less than half the response payload.
 
 
 def test_context_selects_suffix_and_omits_unrelated(tmp_path):
