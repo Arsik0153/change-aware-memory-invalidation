@@ -11,8 +11,10 @@ import pytest
 
 from cami.errors import ResourceError
 from cami.product import store
+from cami.product.ecma import find_matches
 from cami.product.models import EcmaMatch, EcmaReady
 from cami.symbol_search import find_symbols, format_text
+from cami.typescript_analyzer import analyze_typescript
 from cami.typescript_runtime import compiler_path
 
 FIXTURE = Path(__file__).parent / "fixtures" / "typescript_next"
@@ -147,6 +149,44 @@ def test_barrel_retarget_keeps_unchanged_consumer_honest(repo):
     (repo.root / "barrel.ts").write_text("export {second as publicName} from './b'")
     assert search(repo, "publicName")["matches"][0]["qualname"] == "second"
     assert not search(repo, "first")["matches"][0]["incoming"]
+
+
+def test_export_candidates_and_direct_matches_keep_definition_order_and_relations():
+    analysis = analyze_typescript({
+        "barrel.ts": "export {second as shared, first as shared} from './src/api'",
+        "other.ts": "function shared() {}",
+        "src/api.ts": "export function first() { second() } export function second() {}",
+    })
+    direct, = find_matches(analysis, "other.ts:shared")
+    first, = find_matches(analysis, "src.api.first")
+    second, = find_matches(analysis, "src/api.ts:second")
+    assert [edge.kind for edge in first.outgoing] == ["calls"]
+    assert second.incoming == first.outgoing
+    assert find_matches(analysis, "barrel.ts:shared") == (first, second)
+    assert find_matches(analysis, "shared") == (direct, first, second)
+    assert not find_matches(analysis, "barrel.shared")
+
+
+def test_find_matches_scans_exports_at_most_once_per_query():
+    analysis = analyze_typescript({
+        "api.ts": 'function impl() {} function other() {} export {impl as alias, impl as "a.b"}',
+    })
+
+    class CountedExports(tuple):
+        scans = 0
+
+        def __iter__(self):
+            self.scans += 1
+            return super().__iter__()
+
+    # A resolved target need not also be listed as a candidate.
+    exports = [export.model_copy(update={"candidates": ()}) for export in analysis.exports]
+    for query in ("alias", "api.ts:alias", "api.ts:a.b", "a.b", "missing"):
+        counted = CountedExports(exports)
+        matches = find_matches(analysis.model_copy(update={"exports": counted}), query)
+        expected = [] if query in ("a.b", "missing") else ["impl"]
+        assert [match.qualname for match in matches] == expected
+        assert counted.scans <= 1
 
 
 def test_syntax_failure_other_definitions_and_recovery(repo):
