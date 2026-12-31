@@ -158,6 +158,74 @@ def test_carry_recheck_recovery_and_sticky_notes_match_scan_history(scan_referen
         previous_view = current
 
 
+def test_excerpt_membership_uses_complete_source_and_current_view(scan_reference):
+    class DerivedSource(SourceRef):
+        pass
+
+    origin = view()
+    items = records(origin)
+    prior = {s.record.memory_id: s for s in validation.transition_many(items, origin, {}, None, "first")}
+    fact = origin.definitions[0]
+    source = fact.source
+    copied = source.model_copy(deep=True)
+    other_size = source.model_copy(update={"size": source.size + 1})
+    other_hash = source.model_copy(update={"sha256": digest("other")})
+    other_index = source.model_copy(update={"index": view(tag="other").index})
+    other_path = source.model_copy(update={"path": "other.py"})
+    derived = DerivedSource(**source.model_dump())
+    for candidate, sources, bound in (
+        (source, (other_size, copied, other_hash, other_hash), True),
+        (source, (other_size, other_hash, other_index, derived), False),
+        (other_index, (other_index,), False),
+        (other_path, (other_path,), False),
+    ):
+        definition = fact.model_copy(update={"source": candidate})
+        current = origin.model_copy(update={"definitions": (definition,), "sources": sources})
+        assert validation.excerpt_source_bound(definition, current) is bound
+        actual = validation.transition_many(items, current, prior, origin, "next")
+        expected = tuple(scan_reference.transition(item, current, prior[item.memory_id], origin, "next")
+                         for item in items)
+        assert serialized(actual) == serialized(expected)
+        assert actual[-1].dependencies.certain is bound
+        assert actual[-1].state.type == ("carried" if bound else "checked")
+
+
+@pytest.mark.parametrize("statuses", [(), ("present", "excluded"), ("unavailable", "present"),
+                                      ("present", "absent")])
+def test_batch_preserves_first_and_last_coverage(scan_reference, statuses):
+    origin = view()
+    items = records(origin)
+    coverage = tuple(PathCoverage(path="api.py", status=status) for status in statuses)
+    current = origin.model_copy(update={"coverage": coverage})
+    actual = validation.transition_many(items, current, {}, None, "coverage")
+    expected = tuple(scan_reference.transition(item, current, None, None, "coverage") for item in items)
+    assert serialized(actual) == serialized(expected)
+
+
+def test_excerpt_batch_indexes_sources_and_coverage_once():
+    class CountedTuple(tuple):
+        scans = 0
+
+        def __iter__(self):
+            self.scans += 1
+            return super().__iter__()
+
+        def __contains__(self, value):
+            self.scans += 1
+            return super().__contains__(value)
+
+    origin = view()
+    exists, _, _, excerpt = records(origin)
+    sources = CountedTuple(origin.sources)
+    coverage = CountedTuple(origin.coverage)
+    current = origin.model_copy(update={"sources": sources, "coverage": coverage})
+    validation.transition_many((exists,) * 8, current, {}, None, "exists")
+    assert sources.scans == 0 and coverage.scans == 1
+    result = validation.transition_many((excerpt,) * 8, current, {}, None, "excerpt")
+    assert len(result) == 8 and all(s.state.check.verdict == "supported" for s in result)
+    assert sources.scans == 1 and coverage.scans == 2
+
+
 def test_ordered_duplicates_and_pydantic_key_type_equality_remain_exact(scan_reference):
     class DerivedKey(SymbolKey):
         pass

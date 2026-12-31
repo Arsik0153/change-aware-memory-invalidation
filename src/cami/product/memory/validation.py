@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import UTC, datetime
+from functools import cached_property
 import hashlib
 from pathlib import Path
 from typing import Literal
@@ -34,6 +35,21 @@ def _definition_index(view: CodeView) -> dict[SymbolKey, tuple[DefinitionFact, .
     return {subject: tuple(definitions) for subject, definitions in grouped.items()}
 
 
+class _BatchLookup:
+    def __init__(self, view: CodeView) -> None:
+        self.view = view
+        # Dependencies use the first matching status. Checks and notes use the last.
+        self.first_coverage: dict[str, str] = {}
+        self.last_coverage: dict[str, str] = {}
+        for entry in view.coverage:
+            self.first_coverage.setdefault(entry.path, entry.status)
+            self.last_coverage[entry.path] = entry.status
+
+    @cached_property
+    def sources(self) -> frozenset[SourceRef]:
+        return frozenset(self.view.sources)
+
+
 def identity_uncertainty(view: CodeView, subject: SymbolKey) -> bool:
     return subject.language in ("js", "jsx", "ts", "tsx") and any(
         g.covers(subject.path, subject.qualname, subject.node_kind)
@@ -41,9 +57,14 @@ def identity_uncertainty(view: CodeView, subject: SymbolKey) -> bool:
 
 
 def excerpt_source_bound(definition: DefinitionFact, view: CodeView) -> bool:
+    return _excerpt_source_bound(definition, view, None)
+
+
+def _excerpt_source_bound(definition: DefinitionFact, view: CodeView,
+                          batch: _BatchLookup | None) -> bool:
     return (definition.source.index == view.index
             and definition.source.path == definition.subject.path
-            and definition.source in view.sources)
+            and definition.source in (batch.sources if batch else view.sources))
 
 
 def dependencies(record: RecordRevision, view: CodeView) -> DependencyStamp:
@@ -51,10 +72,12 @@ def dependencies(record: RecordRevision, view: CodeView) -> DependencyStamp:
 
 
 def _dependencies(record: RecordRevision, view: CodeView,
-                  found: tuple[DefinitionFact, ...]) -> DependencyStamp:
+                  found: tuple[DefinitionFact, ...],
+                  batch: _BatchLookup | None = None) -> DependencyStamp:
     payload = record.payload
     subject = payload.subject
-    coverage = next((c.status for c in view.coverage if c.path == subject.path), "unavailable")
+    coverage = (batch.first_coverage.get(subject.path, "unavailable") if batch else
+                next((c.status for c in view.coverage if c.path == subject.path), "unavailable"))
     errors = tuple(error for path, error in view.path_errors if path == subject.path)
     if identity_uncertainty(view, subject):
         errors += ("binding_unresolved",)
@@ -73,11 +96,12 @@ def _dependencies(record: RecordRevision, view: CodeView,
             values.append({"subject": definition.subject.model_dump(mode="json"),
                            "ambiguous": definition.ambiguous,
                            "uncertain": definition.identity_uncertain,
-                           "source_bound": excerpt_source_bound(definition, view), "excerpt": excerpt})
+                           "source_bound": _excerpt_source_bound(definition, view, batch),
+                           "excerpt": excerpt})
         certain = (not errors and coverage in ("present", "absent")
                    and (not found or len(found) == 1 and not found[0].ambiguous
                         and not found[0].identity_uncertain
-                        and excerpt_source_bound(found[0], view)
+                        and _excerpt_source_bound(found[0], view, batch)
                         and isinstance(found[0].python_excerpt, PythonExcerptReady)))
         return DependencyStamp(fingerprint=digest([
             "source-excerpt-inputs/1", VALIDATOR_FINGERPRINT,
@@ -113,19 +137,20 @@ def transition(record: RecordRevision, view: CodeView, previous: RecordState | N
 def transition_many(records: tuple[RecordRevision, ...], view: CodeView,
                     previous: Mapping[str, RecordState], previous_index: CodeView | None,
                     transition_id: str) -> tuple[RecordState, ...]:
-    """Transition in input order using an exact-subject index owned by this operation."""
+    """Transition in input order using indexes owned by this operation."""
     if not records:
         return ()
     definitions = _definition_index(view)
+    batch = _BatchLookup(view) if len(records) > 1 else None
     return tuple(_transition(record, view, previous.get(record.memory_id), previous_index,
-                             transition_id, definitions.get(record.payload.subject, ()))
+                             transition_id, definitions.get(record.payload.subject, ()), batch)
                  for record in records)
 
 
 def _transition(record: RecordRevision, view: CodeView, previous: RecordState | None,
                 previous_index: CodeView | None, transition_id: str,
-                found: tuple[DefinitionFact, ...]) -> RecordState:
-    stamp = _dependencies(record, view, found)
+                found: tuple[DefinitionFact, ...], batch: _BatchLookup | None = None) -> RecordState:
+    stamp = _dependencies(record, view, found, batch)
     scopes = set(stamp.scopes)
     if previous:
         scopes.update(previous.dependencies.scopes)
@@ -136,7 +161,7 @@ def _transition(record: RecordRevision, view: CodeView, previous: RecordState | 
     payload = record.payload
     if isinstance(payload, NotePayload):
         current = {s.path: s for s in view.sources}
-        coverage = {c.path: c.status for c in view.coverage}
+        coverage = batch.last_coverage if batch else {c.path: c.status for c in view.coverage}
         source_state: Literal["unchanged", "changed", "missing", "uncertain"] = "unchanged"
         if any(coverage.get(s.path) == "absent" for s in payload.sources):
             source_state = "missing"
@@ -162,7 +187,7 @@ def _transition(record: RecordRevision, view: CodeView, previous: RecordState | 
                 from_index=previous.state.check.index, to_index=view.index,
                 dependency_fingerprint=stamp.fingerprint))
     else:
-        state_claim = CheckedClaim(check=_check(record, view, transition_id, found))
+        state_claim = CheckedClaim(check=_check(record, view, transition_id, found, batch))
     return RecordState(record=record, state=state_claim, dependencies=stamp,
                        invalidation_scopes=tuple(sorted(scopes)))
 
@@ -172,11 +197,11 @@ def check(record: RecordRevision, view: CodeView, transition_id: str) -> CheckRe
 
 
 def _check(record: RecordRevision, view: CodeView, transition_id: str,
-           found: tuple[DefinitionFact, ...]) -> CheckRef:
+           found: tuple[DefinitionFact, ...], batch: _BatchLookup | None = None) -> CheckRef:
     payload = record.payload
     subject = payload.subject
     errors = dict(view.path_errors)
-    coverage = {c.path: c.status for c in view.coverage}
+    coverage = batch.last_coverage if batch else {c.path: c.status for c in view.coverage}
     verdict: Literal["supported", "contradicted", "insufficient_evidence"] = "insufficient_evidence"
     reason = "scope_uncovered"
     evidence: tuple[SourceRef | AbsenceWitness, ...] = tuple(d.source for d in found)
@@ -203,7 +228,7 @@ def _check(record: RecordRevision, view: CodeView, transition_id: str,
             else "symbol_absent_in_parsed_file"),)
     elif isinstance(payload, SourceExcerptPayload):
         projection = found[0].python_excerpt
-        if not excerpt_source_bound(found[0], view):
+        if not _excerpt_source_bound(found[0], view, batch):
             reason = "source_excerpt_unavailable"
         elif not isinstance(projection, PythonExcerptReady):
             reason = projection.reason if projection else "source_excerpt_unavailable"
