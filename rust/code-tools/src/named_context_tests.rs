@@ -14,7 +14,7 @@ fn scoped_discovery_keeps_ancestors_and_applies_their_ignores_in_both_profiles()
     let d = tempdir().unwrap();
     let root = d.path();
     put(root, ".gitignore", "/src/pkg/ignored.py\n");
-    put(root, "src/.ignore", "/pkg/excluded/\n");
+    put(root, "src/.ignore", "/pkg/excluded/\n!/pkg/.git/\n");
     put(root, "src/pkg/sub/one.py", "def first(): return 1\n");
     put(root, "lib/two.py", "def second(): return 2\n");
     for path in [
@@ -46,8 +46,14 @@ fn scoped_discovery_keeps_ancestors_and_applies_their_ignores_in_both_profiles()
         named_context::run(&w, json!({"names":["first","second"],"paths":paths})).unwrap();
     assert_eq!(context["context"]["statuses"]["resolved_static"], 2);
 }
+fn discover(w: &Workspace, paths: Value) -> [Result<Value>; 2] {
+    [
+        tools::find(w, json!({"paths":paths})),
+        named_context::run(w, json!({"names":["first"],"paths":paths})),
+    ]
+}
 #[test]
-fn scoped_discovery_rejects_invalid_filenames_only_within_scope() {
+fn scoped_discovery_preserves_filename_errors_until_a_directory_is_pruned() {
     use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
     let d = tempdir().unwrap();
     let root = d.path();
@@ -55,37 +61,98 @@ fn scoped_discovery_rejects_invalid_filenames_only_within_scope() {
     let invalid = OsStr::from_bytes(b"bad-\xff.py");
     fs::create_dir(root.join("src/pkg_more")).unwrap();
     fs::write(root.join("src/pkg_more").join(invalid), "").unwrap();
-    fs::write(root.join("src").join(invalid), "").unwrap();
     let w = Workspace::new(root).unwrap();
     // Filtering just the files would hide the bad name but still walk the sibling tree.
     let sibling = root.join("src/pkg_more");
     assert!(w
         .search_walk(&["src/pkg".into()])
+        .unwrap()
         .all(|entry| entry.unwrap().path() != sibling));
     for paths in [json!(["src/pkg"]), json!(["src/pkg/one.py"])] {
-        assert!(tools::find(&w, json!({"paths":paths})).is_ok());
-        assert!(named_context::run(&w, json!({"names":["first"],"paths":paths})).is_ok());
+        for result in discover(&w, paths) {
+            result.unwrap();
+        }
     }
     for paths in [json!(["src/pkg_more"]), json!(["src/pkg", ""]), json!([])] {
-        assert_eq!(
-            tools::find(&w, json!({"paths":paths})).unwrap_err(),
-            "non UTF-8 filename"
-        );
-        assert_eq!(
-            named_context::run(&w, json!({"names":["first"],"paths":paths})).unwrap_err(),
-            "non UTF-8 filename"
-        );
+        for result in discover(&w, paths) {
+            assert_eq!(result.unwrap_err(), "non UTF-8 filename");
+        }
     }
+    // A regular file beside the selection is still seen while enumerating src.
+    let bad = root.join("src").join(invalid);
+    fs::write(&bad, "").unwrap();
+    for result in discover(&w, json!(["src/pkg"])) {
+        assert_eq!(result.unwrap_err(), "non UTF-8 filename");
+    }
+    // As before, a non-UTF-8 directory only fails once it contributes a regular file.
+    fs::remove_file(&bad).unwrap();
+    fs::create_dir(&bad).unwrap();
+    for result in discover(&w, json!(["src/pkg"])) {
+        result.unwrap();
+    }
+    fs::write(bad.join("child.txt"), "").unwrap();
+    for result in discover(&w, json!(["src/pkg"])) {
+        assert_eq!(result.unwrap_err(), "non UTF-8 filename");
+    }
+}
+#[test]
+fn scoped_discovery_preserves_directory_open_errors_but_skips_descendants_and_ignores() {
+    use std::os::unix::fs::PermissionsExt;
+    let d = tempdir().unwrap();
+    let root = d.path();
+    put(root, "src/pkg/one.py", "def first(): return 1\n");
+    let nested = root.join("src/pkg_more/blocked");
+    fs::create_dir_all(&nested).unwrap();
+    fs::set_permissions(&nested, fs::Permissions::from_mode(0)).unwrap();
+    // Privileged test runners can read mode-000 directories.
+    if fs::read_dir(&nested).is_ok() {
+        fs::set_permissions(&nested, fs::Permissions::from_mode(0o700)).unwrap();
+        return;
+    }
+    let w = Workspace::new(root).unwrap();
+    for result in discover(&w, json!(["src/pkg"])) {
+        result.unwrap();
+    }
+    for paths in [
+        json!(["src/pkg_more"]),
+        json!([".", "src/pkg_more/blocked"]),
+        json!([]),
+    ] {
+        for result in discover(&w, paths) {
+            assert!(result.unwrap_err().contains("src/pkg_more/blocked"));
+        }
+    }
+    fs::set_permissions(&nested, fs::Permissions::from_mode(0o700)).unwrap();
+    let sibling = root.join("src/blocked");
+    fs::create_dir(&sibling).unwrap();
+    fs::set_permissions(&sibling, fs::Permissions::from_mode(0)).unwrap();
+    for result in discover(&w, json!(["src/pkg"])) {
+        assert!(result.unwrap_err().contains("src/blocked"));
+    }
+    put(root, "src/.ignore", "/blocked/\n");
+    for result in discover(&w, json!(["src/pkg"])) {
+        result.unwrap();
+    }
+    fs::set_permissions(&sibling, fs::Permissions::from_mode(0o700)).unwrap();
 }
 #[test]
 fn root_scope_does_not_bypass_other_path_checks() {
     let d = tempdir().unwrap();
     put(d.path(), "a.py", "def first(): return 1\n");
     std::os::unix::fs::symlink("a.py", d.path().join("link.py")).unwrap();
+    std::os::unix::fs::symlink(".", d.path().join("alias")).unwrap();
     let w = Workspace::new(d.path()).unwrap();
-    for bad in ["missing", "link.py", ".git", "../outside"] {
-        assert!(tools::find(&w, json!({"paths":[".",bad]})).is_err());
-        assert!(named_context::run(&w, json!({"names":["first"],"paths":[".",bad]})).is_err());
+    for bad in [
+        "missing",
+        "link.py",
+        "alias",
+        "alias/a.py",
+        ".git",
+        "../outside",
+    ] {
+        for result in discover(&w, json!([".", bad])) {
+            assert!(result.is_err(), "{bad}");
+        }
     }
 }
 #[test]

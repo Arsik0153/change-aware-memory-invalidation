@@ -92,14 +92,27 @@ omit them.
 All schemas, wrappers, metadata, and continuation calls are model-visible and must
 be charged in measurements.
 
+### Search paths and discovery errors
+
 For `code_find` and `code_context`, `paths` selects individual files or whole
 directories. An omitted or empty list, or any workspace root entry (`""`, `"."`,
-or the absolute root), selects the whole workspace. Each supplied path is still
-validated. Discovery starts at the workspace root to honor ancestor ignore rules
-and skips unrelated subtrees. A scoped call no longer fails on an unrelated
-file's non-UTF-8 name or an unreadable directory it skips. A non-UTF-8 path on a
-selected file still fails the call, as do errors encountered while enumerating
-selected directories or their ancestors.
+or the absolute root), selects the whole workspace. Every supplied path must
+pass validation, even if another selection already covers it. Overlapping
+selections visit each file once.
+
+Discovery starts at the workspace root and honors ignore rules along the way.
+While enumerating a directory, both tools still report errors opening visible
+child directories and reject regular files with non-UTF-8 paths, even beside
+a selection. A non-UTF-8 directory name alone is allowed. The walker continues
+into such directories to check the paths of any visible regular files.
+
+The walker skips the contents of readable directories with UTF-8 paths outside
+the selection and its ancestors. For example, with `paths=["src/pkg"]`, an
+unreadable `src/other` still fails discovery. If `src/other` is readable, an
+unreadable directory or invalid filename **inside** it goes unobserved.
+Previously either could fail the call. Select `src` to include both subtrees.
+Explicitly selecting an ignored or hidden path still subjects it to discovery
+filters. Use `code_read` for direct access to a known file.
 
 ### Named Python context profile
 

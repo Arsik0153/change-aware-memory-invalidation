@@ -233,7 +233,7 @@ pub fn find(workspace: &Workspace, args: Value) -> Result<Value> {
         workspace.check_search_path(path)?;
     }
     let mut paths = Vec::new();
-    for entry in workspace.search_walk(&a.paths) {
+    for entry in workspace.search_walk(&a.paths)? {
         let entry = entry.map_err(|e| format!("directory walk: {e}"))?;
         if !entry.file_type().map(|t| t.is_file()).unwrap_or(false) {
             continue;

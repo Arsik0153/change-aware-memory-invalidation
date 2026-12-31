@@ -38,6 +38,16 @@ fn open_at(parent: &File, name: &std::ffi::OsStr, flags: i32, mode: u32) -> Resu
 fn io<T>(r: std::io::Result<T>) -> Result<T> {
     r.map_err(|e| e.to_string())
 }
+fn open_directory(root: &File, relative: &Path) -> Result<File> {
+    let mut dir = io(root.try_clone())?;
+    for component in relative.components() {
+        let Component::Normal(name) = component else {
+            return Err("expected a workspace-relative directory".into());
+        };
+        dir = open_at(&dir, name, libc::O_RDONLY | libc::O_DIRECTORY, 0)?;
+    }
+    Ok(dir)
+}
 pub struct Workspace {
     pub root: PathBuf,
     root_fd: File,
@@ -119,46 +129,52 @@ impl Workspace {
         Ok(())
     }
     /// Walk from the root so ancestor ignore files still apply to explicit scopes.
-    pub fn search_walk(&self, paths: &[String]) -> Walk {
-        // All paths have been normalized and checked, including any alongside a root scope.
-        let scopes: Vec<_> = if paths.iter().any(String::is_empty) {
-            Vec::new()
-        } else {
-            paths.iter().map(|path| self.root.join(path)).collect()
-        };
-        WalkBuilder::new(&self.root)
+    pub fn search_walk(&self, paths: &[String]) -> Result<Walk> {
+        let mut builder = WalkBuilder::new(&self.root);
+        builder
             .hidden(true)
             .parents(false)
             .git_global(false)
             .require_git(false)
-            .follow_links(false)
+            .follow_links(false);
+        // The callers validate every path, even those supplied alongside a root scope.
+        if paths.is_empty() || paths.iter().any(String::is_empty) {
+            return Ok(builder.filter_entry(|e| e.file_name() != ".git").build());
+        }
+        let root = self.root.clone();
+        let root_fd = io(self.root_fd.try_clone())?;
+        let scopes: Vec<_> = paths.iter().map(PathBuf::from).collect();
+        Ok(builder
             .filter_entry(move |entry| {
                 if entry.file_name() == ".git" {
                     return false;
                 }
-                scopes.is_empty()
-                    || scopes.iter().any(|scope| {
-                        entry.path().starts_with(scope)
-                            || (entry.file_type().is_some_and(|t| t.is_dir())
-                                && scope.starts_with(entry.path()))
-                    })
+                // Preserve the caller's filename checks on entries we actually encounter.
+                let Ok(path) = entry.path().strip_prefix(&root) else {
+                    return true;
+                };
+                if path.to_str().is_none() {
+                    return true;
+                }
+                let dir = entry.file_type().is_some_and(|t| t.is_dir());
+                if scopes
+                    .iter()
+                    .any(|scope| path.starts_with(scope) || (dir && scope.starts_with(path)))
+                {
+                    return true;
+                }
+                // walkdir queues a directory-open failure until the next iteration.
+                // Pruning would discard that error. Only prune directories we can open
+                // without following symlinks, so the walker reports its original error.
+                dir && open_directory(&root_fd, path).is_err()
             })
-            .build()
+            .build())
     }
     pub fn parent(&self, path: &str) -> Result<(File, std::ffi::OsString)> {
         self.check_root()?;
         let path = PathBuf::from(self.normalize(path, false)?);
-        let mut dir = io(self.root_fd.try_clone())?;
-        let parts: Vec<_> = path.components().collect();
-        for part in &parts[..parts.len() - 1] {
-            dir = open_at(
-                &dir,
-                part.as_os_str(),
-                libc::O_RDONLY | libc::O_DIRECTORY,
-                0,
-            )?;
-        }
-        Ok((dir, parts.last().unwrap().as_os_str().to_owned()))
+        let dir = open_directory(&self.root_fd, path.parent().unwrap())?;
+        Ok((dir, path.file_name().unwrap().to_owned()))
     }
     pub fn read(&self, path: &str) -> Result<Source> {
         let (dir, name) = self.parent(path)?;

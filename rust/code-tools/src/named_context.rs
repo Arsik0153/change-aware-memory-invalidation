@@ -139,7 +139,7 @@ impl<'a> Session<'a> {
     fn new(workspace: &'a Workspace, paths: &[String]) -> Result<Self> {
         let mut files = BTreeSet::new();
         let mut visited = 0;
-        for entry in workspace.search_walk(paths) {
+        for entry in workspace.search_walk(paths)? {
             let entry = entry.map_err(|e| e.to_string())?;
             if !entry.file_type().map(|f| f.is_file()).unwrap_or(false) {
                 continue;
