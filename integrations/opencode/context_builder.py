@@ -6,12 +6,25 @@ import os
 from pathlib import Path
 import sys
 
+import tiktoken
+
 try:
     from . import selective_context as context
 except ImportError:
     import selective_context as context
 
 MAX_INPUT = 4 * 1024 * 1024
+
+
+def _count_runtime():
+    # Only the pinned proxy opts into reuse. Both operations run in fresh
+    # interpreters, so identify the installed runtime on each invocation.
+    if context.ENCODING.name != 'o200k_base' or getattr(tiktoken, '__version__', None) != '0.12.0':
+        return None
+    return context.digest(json.dumps([
+        'cami-token-pairs/1', sys.executable, sys.version, tiktoken.__file__,
+        tiktoken.__version__, context.ENCODING.name, 'disallowed_special=()',
+    ]))
 
 
 def handle(request):
@@ -26,6 +39,7 @@ def handle(request):
                or not isinstance(p.get('after'), str) for p in pairs):
             raise ValueError('token pairs must contain strings')
         return {'schema': 'cami-token-pairs/1', 'tokenizer': context.ENCODING.name,
+                'countRuntime': _count_runtime(),
                 'counts': [{'before': context.count(p['before']), 'after': context.count(p['after'])}
                            for p in pairs]}
     if operation != 'select':
@@ -40,7 +54,8 @@ def handle(request):
     if state.is_relative_to(workspace) or workspace.is_relative_to(state):
         raise ValueError('context state must be outside workspace')
     os.environ['XDG_STATE_HOME'] = str(state / 'index')
-    return context.select_source(workspace, task, state, budget=budget, incremental=incremental)
+    selection = context.select_source(workspace, task, state, budget=budget, incremental=incremental)
+    return {**selection, 'countRuntime': _count_runtime()}
 
 
 def main():

@@ -2,14 +2,22 @@ import { spawn } from 'node:child_process';
 import { appendFile, readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { projectContext } from './projection.js';
+import { projectContext, validateCounts } from './projection.js';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 
-export function pythonBridge(request, python = process.env.CAMI_CONTEXT_PYTHON || 'python3') {
+function encodeRequest(request) {
+  const input = JSON.stringify(request);
+  if (Buffer.byteLength(input) > 4 * 1024 ** 2) throw new Error('bridge input bound');
+  return input;
+}
+
+export async function pythonBridge(request, python = process.env.CAMI_CONTEXT_PYTHON || 'python3') {
+  return runPython(encodeRequest(request), python);
+}
+
+function runPython(input, python) {
   return new Promise((resolve, reject) => {
-    const input = JSON.stringify(request);
-    if (Buffer.byteLength(input) > 4 * 1024 ** 2) return reject(new Error('bridge input bound'));
     const child = spawn(python, ['-I', '-B', '-m', 'cami.opencode.context_builder'], { stdio: ['pipe', 'pipe', 'pipe'] });
     const chunks = [];
     let size = 0, errorSize = 0;
@@ -29,6 +37,31 @@ export function pythonBridge(request, python = process.env.CAMI_CONTEXT_PYTHON |
     child.stdin.on('error', () => {});
     child.stdin.end(input);
   });
+}
+
+async function countBatch(cache, bridge, activation, python, current, pairs) {
+  const request = { op: 'count', pairs };
+  // Only the built-in bridge can promise deterministic counts. Require a
+  // fresh selection from the pinned runtime, even for an exact batch hit.
+  const runtime = current?.countRuntime;
+  const reusable = bridge === pythonBridge && path.isAbsolute(python) &&
+    python === process.env.CAMI_CONTEXT_PYTHON && current?.audit?.tokenizer === 'o200k_base' &&
+    typeof runtime === 'string' && /^[a-f0-9]{64}$/u.test(runtime) && pairs.length <= 128;
+  const input = reusable ? encodeRequest(request) : null;
+  const key = reusable ? hash(JSON.stringify([activation, python, runtime, hash(input)])) : null;
+  if (key && cache.has(key)) return cache.get(key);
+
+  const result = reusable ? await runPython(input, python) : await bridge(request);
+  if (result.schema !== 'cami-token-pairs/1') throw new Error('token schema');
+  if (bridge === pythonBridge && (result.tokenizer !== 'o200k_base' ||
+      (reusable && result.countRuntime !== runtime))) throw new Error('token runtime');
+  if (key) {
+    validateCounts(result.counts, pairs.length);
+    // Keep only completed numeric results, never source, promises or extra response fields.
+    if (cache.size >= 8) cache.delete(cache.keys().next().value);
+    cache.set(key, result.counts.map(({ before, after }) => ({ before, after })));
+  }
+  return result.counts;
 }
 
 async function registryProfile(event) {
@@ -59,6 +92,7 @@ export function createContextPlugin({ resolveProfile = registryProfile, bridge =
     if (profile?.auditFile) await appendFile(profile.auditFile, JSON.stringify(audit) + '\n', { mode: 0o600 });
   } } = {}) {
   const initial = new Map();
+  const countCache = new Map();
   // Operational audit sinks only; never a source-delivery or coverage ledger.
   const registered = new Map();
   return { id: 'cami.source_context', setup: async api => {
@@ -92,6 +126,8 @@ export function createContextPlugin({ resolveProfile = registryProfile, bridge =
         }
         const request = { op: 'select', workspace: profile.workspace, state: profile.state,
           task: profile.task, budget: profile.budget, incremental: profile.mode === 'incremental' };
+        const python = process.env.CAMI_CONTEXT_PYTHON ?? '';
+        const activation = hash(identity);
         const cold = !initial.has(identity);
         if (cold) {
           if (initial.size >= 128) initial.delete(initial.keys().next().value);
@@ -100,17 +136,13 @@ export function createContextPlugin({ resolveProfile = registryProfile, bridge =
         }
         const baseline = await initial.get(identity);
         const current = profile.mode === 'initial' ? null : cold ? baseline : await bridge(request);
-        const countPairs = async pairs => {
-          const result = await bridge({ op: 'count', pairs });
-          if (result.schema !== 'cami-token-pairs/1') throw new Error('token schema');
-          return result.counts;
-        };
+        const countPairs = pairs => countBatch(countCache, bridge, activation, python, current, pairs);
         const result = await projectContext(event.messages, { workspace: profile.workspace,
           initial: baseline, current, budget: profile.budget, task: profile.task,
           // Initial is the selective-only ablation: native results stay intact.
           countPairs: profile.mode === 'initial' ? undefined : countPairs });
         if (result.audit.status !== 'projected') throw new Error('projection rejected');
-        await record({ ...result.audit, activation: hash(identity),
+        await record({ ...result.audit, activation,
           mode: profile.mode, snapshot: current?.snapshot ?? baseline.snapshot,
           retrievalMode: (current ?? baseline).mode,
           packetTokens: (current ?? baseline).audit?.tokens,
