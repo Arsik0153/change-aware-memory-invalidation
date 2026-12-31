@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import difflib
+import heapq
 import json
 import sqlite3
 from pathlib import Path
@@ -16,16 +17,24 @@ def namespace(root, workspace):
     return Path(root).resolve() / 'task-v2' / replay.digest(str(Path(workspace).resolve()).encode())
 
 
-def hints(state, task, limit=2):
-    words = set(task.casefold().split())
-    found = []
+def _matching_methods(state, words):
     for path in (Path(state) / 'methods').glob('*.json'):
         value = json.loads(path.read_text())
         overlap = len(words & set(value['symptom'].casefold().split()))
         if overlap:
-            found.append((-overlap, path.name, value))
+            yield -overlap, path.name, value
+
+
+def hints(state, task, limit=2):
+    matches = _matching_methods(state, set(task.casefold().split()))
+    if type(limit) is int and limit >= 0:
+        # nsmallest(0, ...) would skip the scan and hide read or parse errors.
+        found = heapq.nsmallest(max(1, limit), matches)
+    else:
+        # Keep Python's slice semantics for negative, None and custom limits.
+        found = sorted(matches)
     result = []
-    for _, _, value in sorted(found)[:limit]:
+    for _, _, value in found[:limit]:
         if len(value['patch'].encode()) > 4000:
             value = {**value, 'patch': None, 'patch_omitted': 'read verified artifact via provenance'}
         result.append(value)
