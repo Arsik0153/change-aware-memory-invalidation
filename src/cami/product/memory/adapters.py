@@ -4,6 +4,7 @@ import ast
 import hashlib
 import json
 import subprocess
+from bisect import bisect_right
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,7 +12,7 @@ from typing import Protocol
 
 from pydantic import TypeAdapter, ValidationError
 
-from cami.ecma_models import EcmaAnalysis, EcmaDefinition, EcmaIdentityGap
+from cami.ecma_models import EcmaAnalysis, EcmaDefinition, EcmaIdentityGap, EcmaSymbolKey
 from cami.errors import IncompleteError
 from cami.product.memory.models import (
     CodeView, DefinitionFact, EcmaSignatureSyntax, IndexRef,
@@ -131,6 +132,33 @@ def ecma_signatures(definitions: tuple[EcmaDefinition, ...], *,
         raise TypeScriptAnalyzerError("Invalid normalized compiler signatures") from exc
 
 
+class _IdentityGapIndex:
+    """Index EcmaIdentityGap.covers for one projection."""
+
+    def __init__(self, gaps: tuple[EcmaIdentityGap, ...]) -> None:
+        self._exact: dict[tuple[str, str], set[str]] = {}
+        self._prefixes: dict[str, list[str]] = {}
+        for gap in gaps:
+            self._exact.setdefault((gap.path, gap.qualname), set()).update(gap.node_kinds)
+
+        # Descendants ignore kind. Include the literal dot even for quoted names,
+        # except that an unknown file-level owner covers the whole path.
+        descendants = ((g.path, g.qualname + "." if g.qualname else "")
+                       for g in gaps if g.descendants)
+        for path, prefix in sorted(descendants):
+            prefixes = self._prefixes.setdefault(path, [])
+            # Keep disjoint prefixes so only the nearest predecessor can match.
+            if not prefixes or not prefix.startswith(prefixes[-1]):
+                prefixes.append(prefix)
+
+    def covers(self, key: EcmaSymbolKey) -> bool:
+        if key.kind in self._exact.get((key.path, key.qualname), ()):
+            return True
+        prefixes = self._prefixes.get(key.path, ())
+        end = bisect_right(prefixes, key.qualname)
+        return end > 0 and key.qualname.startswith(prefixes[end - 1])
+
+
 def ecma_view(analysis: EcmaAnalysis, index: IndexRef, captured: Mapping[str, bytes],
               coverage: tuple[PathCoverage, ...], *, trusted_compiler: Path | None = None) -> CodeView:
     """Adapt an actual compiler result and the same immutable capture; never run target code.
@@ -143,17 +171,13 @@ def ecma_view(analysis: EcmaAnalysis, index: IndexRef, captured: Mapping[str, by
     if not set(analysis.analyzed_files).issubset(sources):
         raise ValueError("ECMA analysis refers to uncaptured files")
     signatures = ecma_signatures(analysis.definitions, trusted_compiler=trusted_compiler)
-    gaps_by_path: dict[str, list[EcmaIdentityGap]] = {}
-    for gap in analysis.identity_gaps:
-        gaps_by_path.setdefault(gap.path, []).append(gap)
+    gaps = _IdentityGapIndex(analysis.identity_gaps)
     definitions = tuple(DefinitionFact(
         subject=SymbolKey(language=d.language, path=d.key.path, qualname=d.key.qualname,
                           node_kind=d.key.kind),
         signature=signature if d.key.kind != "method" else None,
         source=sources[d.key.path], ambiguous=d.ambiguous,
-        identity_uncertain=not d.implementation or any(
-            g.covers(d.key.path, d.key.qualname, d.key.kind)
-            for g in gaps_by_path.get(d.key.path, ())))
+        identity_uncertain=not d.implementation or gaps.covers(d.key))
         for d, signature in zip(analysis.definitions, signatures, strict=True))
     errors = tuple((item.path, "parse_error" if item.reason == "syntax_error"
                     else "scope_uncovered") for item in analysis.excluded_files)
