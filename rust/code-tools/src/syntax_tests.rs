@@ -95,6 +95,62 @@ fn auto_delivers_complete_definition_from_large_file_and_defers_other_matches() 
     assert!(!lines["text"].as_str().unwrap().contains("return answer"));
 }
 #[test]
+fn nested_hits_keep_query_sets_and_priority_order_across_find_pages() {
+    let d = tempdir().unwrap();
+    let source = "@mark
+class C:
+    def hidden(self):
+        return inner_hit
+    def chosen(self):
+        return own_hit
+    trailing = tail_hit
+@mark
+def later():
+    pass
+outside_hit = 1
+";
+    fs::write(d.path().join("nested.py"), source).unwrap();
+    let w = Workspace::new(d.path()).unwrap();
+    for (view, expected) in [
+        (
+            "auto",
+            vec![
+                "{1, 4}\ndefinition=C.chosen ",
+                "{2, 3, 5}\ndefinition=C ",
+                "{2}\ndefinition=later ",
+                "{6}\nview=lines definition_complete=false reason=non_declaration_match",
+            ],
+        ),
+        (
+            "definition",
+            vec![
+                "{1, 4}\ndefinition=C.chosen ",
+                "{2, 5}\ndefinition=C ",
+                "{3}\ndefinition=C.hidden ",
+                "{2}\ndefinition=later ",
+                "{6}\nview=lines definition_complete=false reason=non_declaration_match",
+            ],
+        ),
+    ] {
+        let mut args = json!({
+            "view":view, "max_results":1, "context":0,
+            "queries":["chosen", "@mark", "inner_hit", "own_hit", "tail_hit", "outside_hit"]
+        });
+        for (page, prefix) in expected.iter().enumerate() {
+            let result = call(&w, "find", args.clone()).unwrap();
+            let text = result["text"].as_str().unwrap();
+            assert!(
+                text.starts_with(&format!("queries={prefix}")),
+                "{view}: {text}"
+            );
+            assert_eq!(result["details"]["matched_lines"], 7);
+            assert_eq!(result["total"], expected.len());
+            args["cursor"] = result["continuation"].clone();
+            assert_eq!(args["cursor"].is_null(), page + 1 == expected.len());
+        }
+    }
+}
+#[test]
 fn body_hits_remain_lines_in_auto_and_expand_only_in_definition_view() {
     let d = tempdir().unwrap();
     let body = format!(

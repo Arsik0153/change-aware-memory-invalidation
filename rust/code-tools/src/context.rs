@@ -27,13 +27,14 @@ pub struct Rendered {
     pub priority: u8,
     pub text: String,
 }
+type Hit = (usize, BTreeSet<usize>);
 
 fn lines(
     path: &str,
     hash: &str,
     text: &str,
     ranges: &[(usize, usize)],
-    hits: &[(usize, BTreeSet<usize>)],
+    hits: &[Hit],
     context: usize,
     max_bytes: usize,
     prefix: &str,
@@ -129,6 +130,35 @@ fn pick<'a>(defs: &'a [Definition], line: usize, view: View) -> Option<(usize, &
         })
         .min_by_key(|(_, d)| d.end_byte - d.start_byte)
 }
+
+// Hits are in line order. Visit only the hits inside each candidate span,
+// breaking equal byte lengths by the original definition order, as in pick.
+fn pick_hits(
+    defs: &[Definition],
+    hits: &[Hit],
+    view: View,
+    candidates: impl IntoIterator<Item = usize>,
+) -> Vec<Option<usize>> {
+    let rank = |i: usize| (defs[i].end_byte - defs[i].start_byte, i);
+    let mut owners = vec![None; hits.len()];
+    for i in candidates {
+        let def = &defs[i];
+        let end = if view == View::Auto {
+            def.header_end
+        } else {
+            def.end_line
+        };
+        let from = hits.partition_point(|(line, _)| *line < def.start_line);
+        let to = hits.partition_point(|(line, _)| *line < end);
+        for owner in &mut owners[from..to] {
+            if owner.map_or(true, |previous| rank(i) < rank(previous)) {
+                *owner = Some(i);
+            }
+        }
+    }
+    owners
+}
+
 pub fn find_file(
     resolver: &mut Resolver,
     path: &str,
@@ -190,31 +220,24 @@ pub fn find_file(
             ))
         }
     };
-    let mut selected: BTreeMap<usize, Vec<(usize, BTreeSet<usize>)>> = BTreeMap::new();
-    for (line, _) in &hits {
-        if let Some((index, _)) = pick(&defs, *line, view) {
-            selected.entry(index).or_default();
-        }
+    let mut owners = pick_hits(&defs, &hits, view, 0..defs.len());
+    if view == View::Auto {
+        // A selected header also covers body hits, including those inside
+        // nested definitions whose own headers did not match.
+        let selected: BTreeSet<_> = owners.into_iter().flatten().collect();
+        owners = pick_hits(&defs, &hits, View::Definition, selected);
     }
+    let mut selected: BTreeMap<usize, Vec<Hit>> = BTreeMap::new();
     let mut remaining = Vec::new();
-    for hit in hits {
-        if let Some(index) = selected
-            .keys()
-            .copied()
-            .filter(|i| defs[*i].contains(hit.0))
-            .min_by_key(|i| defs[*i].end_byte - defs[*i].start_byte)
-        {
-            selected.get_mut(&index).unwrap().push(hit);
+    for (hit, owner) in hits.into_iter().zip(owners) {
+        if let Some(index) = owner {
+            selected.entry(index).or_default().push(hit);
         } else {
             remaining.push(hit);
         }
     }
     let mut result = Vec::new();
     for (index, hits) in selected {
-        // A selected outer definition can contain hits assigned to a nested one.
-        if hits.is_empty() {
-            continue;
-        }
         let def = &defs[index];
         let priority = if explicit_name(def, queries, ignore_case) {
             0
@@ -303,4 +326,23 @@ pub fn read_definition(
         return Err(def.metadata(false, Some("definition_over_budget")));
     }
     Ok(output)
+}
+
+#[test]
+fn batched_picks_match_single_line_picks_including_equal_spans() {
+    let text = "@tag\ndef outer():\n    def inner():\n        pass\n    return inner\nafter = 1";
+    let Resolution::Parsed(mut defs) = Resolver::default().resolve("nested.py", text) else {
+        panic!("Python parse failed");
+    };
+    defs.push(defs[1].clone());
+    let hits: Vec<Hit> = (0..text.lines().count())
+        .map(|line| (line, BTreeSet::new()))
+        .collect();
+    for view in [View::Auto, View::Definition] {
+        let expected: Vec<_> = hits
+            .iter()
+            .map(|(line, _)| pick(&defs, *line, view).map(|(index, _)| index))
+            .collect();
+        assert_eq!(pick_hits(&defs, &hits, view, 0..defs.len()), expected);
+    }
 }
