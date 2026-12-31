@@ -3,17 +3,23 @@ from __future__ import annotations
 import platform
 import sys
 import time
+from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import replace
 from datetime import datetime, timezone
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
 from cami import __version__
-from cami.artifacts import digest, file_hash, load, load_jsonl, reserve, within, write_bytes, write_immutable, write_json, write_jsonl
+from cami.artifacts import (
+    canonical, digest, file_hash, load, load_jsonl, reserve, within, write_bytes, write_immutable,
+    write_json, write_jsonl,
+)
 from cami.errors import IncompleteError, ResourceError
 from cami.index import ChangeSet, CodeIndex, IndexConfig, Module, build_index, compare_indexes
 from cami.inputs import Inputs, check_inputs
-from cami.models import Behavior, Cost, GraphView, MemoryState, Selection, ValidationResult
+from cami.models import Behavior, Cost, GraphView, MemoryState, ValidationResult
 from cami.policies import SelectionContext, advance_state, select_claims
 from cami.repository import changed_files, git, read_snapshot
 from cami.validation import VALIDATOR_VERSION, ValidationContext, validate_claim
@@ -99,6 +105,12 @@ def run_experiment(config_path: Path, output_dir: Path) -> dict[str, Any]:
     return manifest
 
 
+def _checkpoint(path: Path, history: BytesIO, rows: Iterable[object]) -> None:
+    # Encode only new rows, but atomically publish the entire prefix from this run.
+    history.writelines(canonical(row) + b"\n" for row in rows)
+    write_bytes(path, history.getvalue())
+
+
 def _execute(inputs: Inputs, output: Path, manifest: dict[str, Any],
              frozen_run: dict[str, Any] | None = None) -> None:
     config = inputs.config
@@ -155,17 +167,15 @@ def _execute(inputs: Inputs, output: Path, manifest: dict[str, Any],
         state="valid", last_checked_commit=config.parent_commit, last_supported_commit=config.parent_commit,
         last_verdict="supported", basis="validated", current_provenance=by_prov[c.claim_id], available=True)
         for c in claims)
-    costs = [Cost(phase="preflight", commit=config.parent_commit,
+    pending_costs = [Cost(phase="preflight", commit=config.parent_commit,
                   wall_seconds=time.perf_counter()-start + manifest["input_preflight_seconds"],
                   cpu_seconds=time.process_time()-cpu_start + manifest["input_preflight_cpu_seconds"],
                   logical_validations=len(preflight_results), actual_validations=len(preflight_results),
                   test_executions=sum(r.test_executions for r in preflight_results),
                   actual_validation_seconds=sum(r.duration_seconds for r in preflight_results),
                   reconstructed_validation_seconds=sum(r.duration_seconds for r in preflight_results))]
-    all_states: list[MemoryState] = []
-    selections: list[Selection] = []
-    validations: list[ValidationResult] = []
-    transitions: list[dict[str, Any]] = []
+    histories: defaultdict[str, BytesIO] = defaultdict(BytesIO)
+    state_count = 0
     ast_cache: dict[tuple[str, str, str, str, str], Module] = {}
     before = None
     old_index = None
@@ -216,7 +226,7 @@ def _execute(inputs: Inputs, output: Path, manifest: dict[str, Any],
         selected = select_claims(SelectionContext(commit, claims, provenance, previous, changes,
                                  config.extra_environment_paths, config.protocol_version), config.policy)
         selection_seconds = time.perf_counter() - tick
-        selections.extend(selected)
+        validations: list[ValidationResult] = []
         results: dict[str, ValidationResult] = {}
         by_claim = {c.claim_id: c for c in claims}
         if checking:
@@ -260,25 +270,27 @@ def _execute(inputs: Inputs, output: Path, manifest: dict[str, Any],
         previous = tuple(advance_state(state, decision, config.policy, results.get(state.claim_id),
                          by_claim[state.claim_id].kind in {"symbol_exists", "signature_equals"})
                          for state, decision in zip(previous, selected, strict=True))
-        all_states.extend(previous)
-        current = tuple(results.values())
-        actual = tuple(r for r in current if not r.cache_hit)
-        costs.append(Cost(phase="maintenance", commit=commit,
+        state_count += len(previous)
+        actual = tuple(r for r in validations if not r.cache_hit)
+        pending_costs.append(Cost(phase="maintenance", commit=commit,
             wall_seconds=time.perf_counter()-start, cpu_seconds=time.process_time()-cpu_start,
             index_seconds=index_seconds, initial_index_seconds=initial_index_seconds,
             incremental_index_seconds=index_seconds-initial_index_seconds, selection_seconds=selection_seconds,
-            logical_validations=len(current), actual_validations=len(actual), cache_hits=len(current)-len(actual),
+            logical_validations=len(validations), actual_validations=len(actual),
+            cache_hits=len(validations)-len(actual),
             test_executions=sum(r.test_executions for r in actual),
             input_tokens=sum(r.input_tokens for r in actual), output_tokens=sum(r.output_tokens for r in actual),
-            reconstructed_validation_seconds=sum(r.duration_seconds for r in current),
+            reconstructed_validation_seconds=sum(r.duration_seconds for r in validations),
             actual_validation_seconds=sum(r.duration_seconds for r in actual)))
-        transitions.append({"schema_version": 1, "parent_commit": previous_commit, "commit": commit,
-                            "changed_files": sorted(changes.files)})
-        for name, rows in (("states", all_states), ("selections", selections), ("validations", validations),
-                           ("costs", costs), ("transitions", transitions)):
-            write_jsonl(output / f"{name}.jsonl", rows)
+        transition = {"schema_version": 1, "parent_commit": previous_commit, "commit": commit,
+                      "changed_files": sorted(changes.files)}
+        for name, rows in (("states", previous), ("selections", selected), ("validations", validations),
+                           ("costs", pending_costs), ("transitions", (transition,))):
+            _checkpoint(output / f"{name}.jsonl", histories[name], rows)
+        pending_costs.clear()
         before, old_index, previous_commit = snap, index, commit
-    if len(all_states) != len(claims) * len(config.child_commits):
+    histories.clear()
+    if state_count != len(claims) * len(config.child_commits):
         raise IncompleteError("incomplete state coverage")
     manifest["artifact_hashes"] = {str(path.relative_to(output)): file_hash(path)
         for path in sorted(output.rglob("*")) if path.is_file() and path.name != "manifest.json"}

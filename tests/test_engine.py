@@ -1,11 +1,13 @@
 import json
+import os
 
 import pytest
 
-from cami.artifacts import read_json, read_jsonl
+from cami.artifacts import canonical, file_hash, read_json, read_jsonl
 from cami.demo import POLICIES, create_fixture
 from cami.engine import run_experiment
-from cami.errors import InputError
+from cami.errors import IncompleteError, InputError
+from cami.models import MemoryState
 
 
 def test_policies_replay_and_cache(tmp_path):
@@ -140,3 +142,81 @@ def test_same_blob_symlink_transition_withholds_and_restores(repo, tmp_path, pol
     assert [row['available'] for row in states] == [False, True]
     assert [row['last_checked_commit'] for row in states] == [link, restored]
     assert [row['last_verdict'] for row in states] == ['insufficient_evidence', 'supported']
+
+
+def test_each_checkpoint_publishes_the_complete_canonical_prefix(repo, monkeypatch):
+    parent = repo.commit({"module.py": "def f(): return 1\n"})
+    first = repo.commit({})
+    second = repo.commit({"module.py": "def f(): return 2\n", "café.txt": "edit"})
+    children = [first, second, repo.commit({})]
+    config = repo.config(parent, children, policy="file_validate")
+    out = config.parent / "out"
+    prefix_lengths = {
+        "states": (1, 2, 3),
+        "selections": (1, 2, 3),
+        "validations": (0, 1, 1),
+        "costs": (2, 3, 4),
+        "transitions": (1, 2, 3),
+    }
+    published = []
+    encoded = []
+    replace, dump = os.replace, MemoryState.model_dump
+
+    def observe_replace(src, dst):
+        replace(src, dst)
+        if dst.parent == out and dst.stem in prefix_lengths:
+            published.append((dst.stem, dst.read_bytes()))
+            if len(published) == len(prefix_lengths):
+                # The next checkpoint must be independent of prior files on disk.
+                (out / "states.jsonl").write_bytes(b"corrupt\n")
+
+    def observe_dump(state, **kwargs):
+        encoded.append(state.revision)
+        return dump(state, **kwargs)
+
+    monkeypatch.setattr(os, "replace", observe_replace)
+    monkeypatch.setattr(MemoryState, "model_dump", observe_dump)
+    manifest = run_experiment(config, out)
+    assert encoded == children
+    assert [name for name, _ in published] == list(prefix_lengths) * len(children)
+    for name, lengths in prefix_lengths.items():
+        path = out / f"{name}.jsonl"
+        lines = [canonical(row) + b"\n" for row in read_jsonl(path)]
+        assert len(lines) == lengths[-1]
+        assert manifest["artifact_hashes"][path.name] == file_hash(path)
+        assert [data for key, data in published if key == name] == [
+            b"".join(lines[:count]) for count in lengths
+        ]
+    assert [row["commit"] for row in read_jsonl(out / "costs.jsonl")] == [parent, *children]
+    assert [row["commit"] for row in read_jsonl(out / "validations.jsonl")] == [second]
+
+
+@pytest.mark.parametrize("failure, raised", [
+    (KeyboardInterrupt, KeyboardInterrupt),
+    (OSError, IncompleteError),
+])
+def test_failed_checkpoint_preserves_last_replaced_files(repo, monkeypatch, failure, raised):
+    parent = repo.commit({"module.py": "def f(): return 1\n"})
+    first, second = repo.commit({}), repo.commit({})
+    config = repo.config(parent, [first, second], policy="all_validate")
+    out = config.parent / "out"
+    replace = os.replace
+
+    def fail_second_validation_write(src, dst):
+        if dst == out / "validations.jsonl" and dst.exists():
+            raise failure("stopped during checkpoint")
+        replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", fail_second_validation_write)
+    with pytest.raises(raised, match="stopped during checkpoint"):
+        run_experiment(config, out)
+    manifest = read_json(out / "manifest.json")
+    assert manifest["status"] == "failed"
+    assert manifest["failure"] == f"{failure.__name__}: stopped during checkpoint"
+    assert "artifact_hashes" not in manifest
+    assert not list(out.rglob(".pending-*"))
+    assert [r["revision"] for r in read_jsonl(out / "states.jsonl")] == [first, second]
+    assert [r["commit"] for r in read_jsonl(out / "selections.jsonl")] == [first, second]
+    assert [r["commit"] for r in read_jsonl(out / "validations.jsonl")] == [first]
+    assert [r["commit"] for r in read_jsonl(out / "costs.jsonl")] == [parent, first]
+    assert [r["commit"] for r in read_jsonl(out / "transitions.jsonl")] == [first]
