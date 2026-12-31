@@ -125,6 +125,23 @@ def test_request_local_selection_always_returns_full_source(work, tmp_path):
     assert all(s['text'] in s['rendered'] and s['rendered'] in value['packet'] for s in value['sources'])
 
 
+def test_bridge_identifies_only_the_pinned_count_runtime(work, tmp_path, monkeypatch):
+    from integrations.opencode import context_builder as bridge
+
+    selection = bridge.handle({'workspace': str(work), 'state': str(tmp_path / 'state'), 'task': 'Fix add'})
+    request = {'op': 'count', 'pairs': [{'before': '漢字 <|endoftext|>', 'after': ''}]}
+    counts = bridge.handle(request)
+    assert selection['audit']['tokenizer'] == counts['tokenizer'] == 'o200k_base'
+    assert selection['countRuntime'] == counts['countRuntime'] and len(counts['countRuntime']) == 64
+    assert counts['counts'] == [{'before': context.count('漢字 <|endoftext|>'), 'after': 0}]
+    monkeypatch.setattr(sys, 'executable', '/another/venv/bin/python')
+    assert bridge.handle(request)['countRuntime'] != counts['countRuntime']
+    monkeypatch.setattr(bridge.tiktoken, '__version__', 'unknown')
+    assert bridge.handle(request)['countRuntime'] is None
+    with pytest.raises(ValueError, match='bounded token pairs'):
+        bridge.handle({'op': 'count', 'pairs': request['pairs'] * 129})
+
+
 def test_independent_conversations_keep_their_own_receipts(work, tmp_path):
     packet, a = context.retrieve(work, 'add', tmp_path / 'state', epoch='one')
     context.acknowledge(tmp_path / 'state', work, 'one', a['packet_id'])

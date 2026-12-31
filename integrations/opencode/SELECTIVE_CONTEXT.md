@@ -87,6 +87,14 @@ through. Source records use physical lines, including Unicode inside literals.
 Initial source selection is cached per activation, never model answers, patches
 or reasoning. The incremental profile reuses unchanged parsed modules. Each
 request still captures current input and rebuilds the static graph when needed.
+With an absolute `CAMI_CONTEXT_PYTHON`, the built-in bridge can reuse up to eight
+completed token-count batches per plugin instance. Each fresh selection must
+identify the same pinned `tiktoken==0.12.0` / `o200k_base` runtime. Entries store
+only numeric counts and a digest of the exact ordered JSON request, profile
+identity, activation and runtime. Injected bridges and older installations without
+runtime metadata count each time. Every projection still verifies witnesses,
+coverage, bytes and token savings against the current request.
+
 Selection, tokenization or audit failures preserve the original native messages
 and record `failed-open`; they are operational failures in evaluation. Registered
 profiles use the admitted Codex endpoint's default context-limit errors. Its OAuth

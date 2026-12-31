@@ -146,11 +146,19 @@ function sourceMessage(text, sources) {
   return { role: 'user', content: [part] };
 }
 
+export function validateCounts(result, size) {
+  if (!Array.isArray(result) || result.length !== size) throw new Error('invalid tokenizer result');
+  for (const pair of result) {
+    if (!Number.isSafeInteger(pair?.before) || pair.before < 0 ||
+        !Number.isSafeInteger(pair.after) || pair.after < 0) throw new Error('invalid tokenizer result');
+  }
+}
+
 async function counts(countPairs, pairs) {
   if (!pairs.length) return [];
   if (typeof countPairs !== 'function') return pairs.map(() => ({ before: 0, after: 0 }));
   const result = await countPairs(pairs);
-  if (!Array.isArray(result) || result.length !== pairs.length || result.some(pair => !Number.isSafeInteger(pair.before) || pair.before < 0 || !Number.isSafeInteger(pair.after) || pair.after < 0)) throw new Error('invalid tokenizer result');
+  validateCounts(result, pairs.length);
   return result;
 }
 
