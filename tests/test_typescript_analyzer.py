@@ -273,6 +273,26 @@ def test_syntax_error_excludes_file_and_fix_restores_without_stale_edges() -> No
     assert not fixed.excluded_files
 
 
+def test_shared_module_specifiers_preserve_each_name_importer_and_call_site() -> None:
+    result = analyze_typescript(
+        {
+            "lib.ts": "export function f() {} export function g() {}",
+            "barrel.ts": "export {f as x, g as y} from './lib';",
+            "main.ts": "import {x, y} from './barrel';\nx();\ny();\nx();",
+            "nested/main.ts": "import {x} from './barrel';\nx();\nx();",
+        }
+    )
+    symbols = names(result)
+    assert sorted(
+        (r.site.path, r.site.line, symbols[r.target]) for r in result.relations if r.kind == "calls"
+    ) == [("main.ts", 2, "f"), ("main.ts", 3, "g"), ("main.ts", 4, "f")]
+    assert sorted((u.site.path, u.site.line, u.kind, u.reason) for u in result.unresolved) == [
+        ("nested/main.ts", 1, "imports", "missing_module"),
+        ("nested/main.ts", 2, "calls", "missing_module"),
+        ("nested/main.ts", 3, "calls", "missing_module"),
+    ]
+
+
 def test_config_paths_edit_relative_extends_jsonc_and_jsconfig() -> None:
     files = {
         "jsconfig.json": '{"extends":"./config/base"}',
