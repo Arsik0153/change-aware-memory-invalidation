@@ -20,6 +20,7 @@ import zlib
 SCHEMA = "cami-exact-task-replay/2"
 MAX_BYTES = 64 * 1024 * 1024
 MAX_FILES = 10000
+_HASH_CHUNK_SIZE = 128 * 1024
 
 
 def digest(value):
@@ -85,11 +86,34 @@ def inventory(root):
         total += info.st_size
         if total > MAX_BYTES or len(result) >= MAX_FILES:
             raise ValueError("workspace exceeds replay bound")
-        content = path.read_bytes()
-        if len(content) != info.st_size:
-            raise ValueError("workspace changed during capture")
-        result[relative.as_posix()] = {"sha256": digest(content), "mode": stat.S_IMODE(info.st_mode)}
+        result[relative.as_posix()] = {
+            "sha256": _file_digest(path, info.st_size),
+            "mode": stat.S_IMODE(info.st_mode),
+        }
     return result
+
+
+def _file_digest(path, size):
+    """Hash exactly the observed size and probe one byte further for growth."""
+    with path.open("rb") as stream:
+        if size < _HASH_CHUNK_SIZE:
+            data = stream.read(size + 1)
+            if len(data) != size:
+                raise ValueError("workspace changed during capture")
+            return digest(data)
+
+        hasher = hashlib.sha256()
+        buffer = memoryview(bytearray(_HASH_CHUNK_SIZE))
+        remaining = size
+        while remaining:
+            count = stream.readinto(buffer[:remaining])
+            if not count:
+                break
+            hasher.update(buffer[:count])
+            remaining -= count
+        if remaining or stream.read(1):
+            raise ValueError("workspace changed during capture")
+        return hasher.hexdigest()
 
 
 def identity(files, task, context):
