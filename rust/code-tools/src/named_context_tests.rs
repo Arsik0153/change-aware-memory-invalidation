@@ -164,6 +164,60 @@ fn exact_roots_module_aliases_namespace_and_cycles_have_honest_status() {
     assert!(r["text"].as_str().unwrap().contains("return 'src'"));
 }
 #[test]
+fn namespace_candidates_require_a_full_directory_component_in_each_root() {
+    let d = tempdir().unwrap();
+    let root = d.path();
+    put(root, "pkg_extra/api.py", "");
+    put(root, "src/pkg-old/api.py", "");
+    put(root, "src/pkg/café-old/api.py", "");
+    put(root, "src/pkg/café/api.py", "def target(): return 1\n");
+    let w = Workspace::new(root).unwrap();
+    let name = "pkg.café.api.target";
+    let r = run(&w, &[name]);
+    assert_eq!(r["context"]["statuses"]["resolved_static"], 1, "{r}");
+    assert!(r["text"].as_str().unwrap().contains("return 1"));
+
+    put(root, "pkg/other.py", "");
+    let r = run(&w, &[name]);
+    assert_eq!(r["context"]["statuses"]["ambiguous"], 1, "{r}");
+    assert!(r["text"]
+        .as_str()
+        .unwrap()
+        .contains("source_root_ambiguity"));
+
+    put(root, "src/pkg/café/api/__init__.py", "");
+    let r = named_context::run(&w, json!({"names":[name],"paths":["src"]})).unwrap();
+    assert_eq!(r["context"]["statuses"]["ambiguous"], 1, "{r}");
+    assert!(r["text"]
+        .as_str()
+        .unwrap()
+        .contains("module_file_package_ambiguity"));
+}
+#[test]
+fn similar_namespace_prefixes_do_not_turn_external_calls_into_local_relations() {
+    let d = tempdir().unwrap();
+    put(d.path(), "json_extra/api.py", "");
+    put(d.path(), "src/json2/api.py", "");
+    put(
+        d.path(),
+        "src/api.py",
+        "import json\nfrom json import loads as parse\ndef loads(s): return s\ndef convert(s): return json.loads(s), parse(s)\n",
+    );
+    let w = Workspace::new(d.path()).unwrap();
+    let r = run(&w, &["api.convert"]);
+    let relations = &r["context"]["relations"];
+    assert_eq!(
+        relations["unresolved"]["external_module_not_followed"], 2,
+        "{r}"
+    );
+    assert_eq!(relations["found"], 0);
+
+    let r = run(&w, &["api.loads"]);
+    assert_eq!(r["context"]["loaded_modules"], 1);
+    assert_eq!(r["context"]["relations"]["candidate_scan_complete"], true);
+    assert_eq!(r["context"]["relations"]["found"], 0);
+}
+#[test]
 fn budgets_apply_to_entire_call_and_never_promote_candidates_to_unique() {
     let d = tempdir().unwrap();
     for i in 0..18 {
