@@ -199,13 +199,12 @@ impl Archive {
                 return Err("unexpected history entry".into());
             }
             size = size.saturating_add(metadata.len());
-            count += usize::from(
-                entry
-                    .path()
-                    .extension()
-                    .map(|v| v == "json")
-                    .unwrap_or(false),
-            );
+            // Match Path::extension without building the full path for every
+            // entry. A file named ".json" has no extension.
+            let name = entry.file_name();
+            const SUFFIX: &[u8] = b".json";
+            count +=
+                usize::from(name.len() > SUFFIX.len() && name.as_encoded_bytes().ends_with(SUFFIX));
         }
         if count >= MAX_OBJECTS || size.saturating_add(bytes.len() as u64) > self.quota {
             return Err("history quota reached; no records evicted".into());
