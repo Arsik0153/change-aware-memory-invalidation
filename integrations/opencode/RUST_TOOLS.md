@@ -558,10 +558,60 @@ For repository tasks that need no OpenCode management or MCP resource browsing,
 use [rust-tools.coding.config.template.json](rust-tools.coding.config.template.json)
 with the [working-set setup](#opt-in-recoverable-working-set-v08) above. Replace
 the same absolute paths and export the same three `CAMI_RETENTION_*` variables.
-Launch a fresh instance from the target repository with your private copy.
+On OpenCode 2.2.5 a cold `run --standalone` can send its first request
+before the MCP server connects. In an offline test with this template, the
+first request exposed all four CAMI tools in 4/4 runs after waiting for the
+workspace registry and in 0/3 standalone runs. These are startup checks
+with a simulated provider. The task pilot below used a ready server.
 
-```sh
-OPENCODE_CONFIG=/absolute/private/coding.json opencode run --standalone --agent rust_tools 'Your coding task'
+Use your private config, an unused loopback port and an explicit model
+variant. A fixed session title avoids a separate title generation request.
+The following Bash example starts a private server for one task, checks
+`cami_code` in the target directory and shuts down the server on exit.
+Replace the config path and task text before running.
+
+```bash
+(
+  set -eu
+  cd -- "${CAMI_RETENTION_ROOT:?Set the working-set variables first}"
+  export OPENCODE_CONFIG=/absolute/private/coding.json
+  port=47831
+  OPENCODE_PASSWORD=$(python3 -I -c 'import secrets; print(secrets.token_urlsafe(32))')
+  export OPENCODE_PASSWORD
+  opencode serve --hostname 127.0.0.1 --port "$port" &
+  server_pid=$!
+  trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" || true' EXIT
+  python3 -I - "$port" <<'PY'
+import base64, http.client, json, os, sys, time, urllib.parse
+
+query = urllib.parse.urlencode({"location[directory]": os.getcwd()})
+auth = base64.b64encode(("opencode:" + os.environ["OPENCODE_PASSWORD"]).encode()).decode()
+deadline = time.monotonic() + 30
+while time.monotonic() < deadline:
+    conn = http.client.HTTPConnection("127.0.0.1", int(sys.argv[1]), timeout=2)
+    try:
+        conn.request("GET", "/api/mcp?" + query, headers={"Authorization": "Basic " + auth})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise SystemExit(f"OpenCode registry returned HTTP {response.status}")
+        rows = json.load(response)["data"]
+        states = [r["status"]["status"] for r in rows if r["name"] == "cami_code"]
+        if states == ["connected"]:
+            break
+        if states and states != ["pending"]:
+            raise SystemExit(f"cami_code unavailable {states}")
+    except (ConnectionError, TimeoutError):
+        pass
+    finally:
+        conn.close()
+    time.sleep(0.1)
+else:
+    raise SystemExit("Timed out waiting for cami_code")
+PY
+  kill -0 "$server_pid"
+  opencode run --server "http://127.0.0.1:$port" --agent rust_tools \
+    --title 'Repository task' --model 'openai/gpt-6.1-sol#high' 'Your coding task'
+)
 ```
 
 The template adds two plugin exclusions. `-opencode.tools` removes model lookup,

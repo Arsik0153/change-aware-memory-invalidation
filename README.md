@@ -8,6 +8,13 @@ speed/token goal, honest comparisons, agent roles, and server resource limits.
 
 ## Rust tools for OpenCode · 11 December 2026
 
+For coding tasks inside a repository, start with the
+[coding profile and launch instructions](integrations/opencode/RUST_TOOLS.md#opt-in-coding-profile).
+It keeps the four working-set tools and omits OpenCode management and MCP
+resource browsing. Use the original working-set profile if you need those
+operations. The [three-task pilot](reports/10wh-catalog-pilot-20261231.csv)
+compares the two profiles with native OpenCode under the same benchmark agent.
+
 The [six-page research report](output/thesis-research-1-intermediate-20261211/report.pdf)
 and [supporting data](output/thesis-research-1-intermediate-20261211/README.md)
 cover three distinct comparisons. The twofold speed and token goal remains open.
