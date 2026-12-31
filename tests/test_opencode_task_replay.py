@@ -26,6 +26,67 @@ def case(tmp_path):
     return before, after, cache, output, recorded
 
 
+def test_inventory_prunes_only_root_git_before_scanning(tmp_path, monkeypatch):
+    metadata = tmp_path / ".git"
+    (metadata / "objects").mkdir(parents=True)
+    (tmp_path / "src/.git").mkdir(parents=True)
+    (tmp_path / "src/.git/config").write_text("nested")
+    (tmp_path / ".gitignore").write_text("*.log\n")
+    (tmp_path / "src/ignored.log").touch()
+    (tmp_path / "src.py").touch()
+    scandir = replay.os.scandir
+
+    def checked_scandir(path):
+        assert Path(path) != metadata
+        return scandir(path)
+
+    monkeypatch.setattr(replay.os, "scandir", checked_scandir)
+    assert list(replay.inventory(tmp_path)) == [
+        ".gitignore",
+        "src/.git/config",
+        "src/ignored.log",
+        "src.py",
+    ]
+
+
+def test_root_git_file_does_not_change_replay_key(case):
+    before, _, cache, output, record = case
+    (before / ".git").write_text("gitdir: ../metadata\n")
+    result = replay.materialize(before, "update value", "toolchain-v1", cache, output)
+    assert result["key"] == record["key"]
+    assert result["status"] == "candidate_requires_grading"
+    assert not (output / ".git").exists()
+
+
+@pytest.mark.parametrize("kind", ["directory_symlink", "hardlink"])
+def test_nested_git_entries_still_reject_links(tmp_path, kind):
+    workspace = tmp_path / "workspace"
+    (workspace / "src/.git").mkdir(parents=True)
+    link = workspace / "src/.git/link"
+    if kind == "directory_symlink":
+        link.symlink_to(tmp_path, target_is_directory=True)
+    else:
+        target = tmp_path / "file"
+        target.touch()
+        link.hardlink_to(target)
+    with pytest.raises(ValueError, match="nonregular or hardlinked"):
+        replay.inventory(workspace)
+
+
+@pytest.mark.parametrize("bound", ["MAX_FILES", "MAX_BYTES"])
+def test_inventory_enforces_bounds_in_path_order(tmp_path, monkeypatch, bound):
+    monkeypatch.setattr(replay, bound, 1)
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".git/config").write_bytes(b"ignored")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src/a").write_bytes(b"a")
+    assert list(replay.inventory(tmp_path)) == ["src/a"]
+    (tmp_path / "src/b").write_bytes(b"b")
+    (tmp_path / "src.py").symlink_to(tmp_path / "src/a")
+    with pytest.raises(ValueError, match="workspace exceeds replay bound"):
+        replay.inventory(tmp_path)
+
+
 def test_hit_reproduces_source_changes_without_mutating_input(case):
     before, after, cache, output, record = case
     initial = replay.inventory(before)
