@@ -449,6 +449,8 @@ def main(argv=None):
         v2_inputs = {"v2_module_sha256": {
             module.__name__.rsplit(".", 1)[-1]: hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest()
             for module in (task_context, task_memory, selective_context)}}
+    with Path(binary).open("rb") as executable:
+        binary_sha256 = hashlib.file_digest(executable, "sha256").hexdigest()
     context = json.dumps(
         {
             **v2_inputs,
@@ -457,7 +459,7 @@ def main(argv=None):
             "model": args.model,
             "python": sys.version,
             "platform": sys.platform,
-            "binary_sha256": hashlib.sha256(Path(binary).read_bytes()).hexdigest(),
+            "binary_sha256": binary_sha256,
             "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "replay_sha256": hashlib.sha256(
                 Path(task_session.replay.__file__).read_bytes()
