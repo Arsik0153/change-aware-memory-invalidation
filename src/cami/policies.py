@@ -31,6 +31,11 @@ def select_claims(context: SelectionContext, policy: PolicyConfig) -> tuple[Sele
     checking = policy.id.endswith("_validate")
     symbol = policy.id.startswith("symbol_")
     affected = impacted(context.changes, policy.dependency_depth) if symbol else frozenset()
+    # Only unresolved and limited-path checks need the unbounded forward closure.
+    needs_closure = bool(
+        context.changes.edges and (context.changes.unresolved or context.changes.limited_paths)
+    )
+    forward: dict[Node, list[Node]] | None = None
     selections: list[Selection] = []
     for claim in context.claims:
         reasons: list[str] = []
@@ -45,11 +50,16 @@ def select_claims(context: SelectionContext, policy: PolicyConfig) -> tuple[Sele
                             and claim.kind in {"symbol_exists", "signature_equals"}
                             and not p.dependencies)
             relevant = context.changes.symbols if exact_syntax else affected
-            frontier = set() if exact_syntax else set(nodes)
-            while frontier:
-                dependencies = {edge.target for edge in context.changes.edges if edge.source in frontier}
-                frontier = dependencies - nodes
-                nodes.update(frontier)
+            if not exact_syntax and needs_closure:
+                if forward is None:
+                    forward = {}
+                    for edge in context.changes.edges:
+                        forward.setdefault(edge.source, []).append(edge.target)
+                frontier = set(nodes)
+                while frontier:
+                    dependencies = {target for node in frontier for target in forward.get(node, ())}
+                    frontier = dependencies - nodes
+                    nodes.update(frontier)
             paths = {n.path for n in nodes}
             if p.known_incomplete or p.unresolved_reasons or not p.anchors:
                 reasons.append("known_incomplete")
