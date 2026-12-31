@@ -9,7 +9,7 @@ import sys
 import pytest
 
 from integrations.opencode.task_session import Journal, finish, run, telemetry
-from integrations.opencode import task_replay
+from integrations.opencode import run_task, task_replay
 
 ROOT = Path(__file__).resolve().parents[1]
 USAGE = dict(input=12, output=3, reasoning=2, cache_read=7, cache_write=0)
@@ -137,6 +137,71 @@ def test_corrupt_journal(tmp_path):
     path.write_bytes(b"broken sqlite")
     with pytest.raises(Exception):
         Journal(path)
+
+
+def test_finish_and_recovery_stream_without_materializing_events(tmp_path, monkeypatch):
+    work, grade = fixture(tmp_path)
+    (work / "src/a.py").write_text("new")
+    journal = Journal(tmp_path / "events.sqlite")
+    try:
+        journal.append(
+            "prepared",
+            {
+                "workspace": str(work),
+                "grade": grade,
+                "key": "first",
+                "request_coverage": False,
+            },
+        )
+        journal.append("prepared", {})
+        journal.append("agent_finished", {"returncode": 1})
+        journal.append("response", {"line": '{"type":"request_started","id":"a"}'})
+        for _ in range(32):
+            journal.append("response", {"line": "log:" + "x" * 65536})
+        journal.append(
+            "response",
+            {"line": json.dumps({"type": "request_finished", "id": "a", "usage": USAGE})},
+        )
+        journal.append("agent_finished", {"returncode": 0})
+
+        with monkeypatch.context() as patch:
+            patch.setattr(Journal, "events", lambda self: pytest.fail("materialized the journal"))
+            result = finish(tmp_path, journal)
+            assert result["input_key"] == "first"
+            assert result["execution"] == "success"
+            assert result["telemetry"]["total"] == USAGE
+            assert run_task.recover(tmp_path) == result
+            journal.append("terminal", {})
+            assert finish(tmp_path, journal) == run_task.recover(tmp_path) == {}
+        events = journal.events()
+        assert isinstance(events, list)
+        assert events[-2:] == [("terminal", result), ("terminal", {})]
+    finally:
+        journal.close()
+
+
+@pytest.mark.parametrize("terminal", [False, True])
+def test_invalid_trailing_event_prevents_finish_and_recovery(tmp_path, monkeypatch, terminal):
+    journal = Journal(tmp_path / "events.sqlite")
+    try:
+        journal.append("prepared", {})
+        if terminal:
+            journal.append("terminal", {"quality": "pass"})
+        with journal.db:
+            journal.db.execute("INSERT INTO events(time_ns,kind,data) VALUES(0,'unknown','{')")
+        (tmp_path / "api-session.json").write_text("{}")
+        monkeypatch.setattr(run_task, "api_client", lambda: pytest.fail("unexpected API access"))
+        with pytest.raises(json.JSONDecodeError):
+            journal.events()
+        with pytest.raises(json.JSONDecodeError):
+            finish(tmp_path, journal)
+        with pytest.raises(json.JSONDecodeError):
+            run_task.recover(tmp_path)
+        assert journal.db.execute("SELECT kind FROM events ORDER BY seq DESC").fetchone() == (
+            "unknown",
+        )
+    finally:
+        journal.close()
 
 
 def test_unknown_is_not_zero_and_duplicates_fail():
