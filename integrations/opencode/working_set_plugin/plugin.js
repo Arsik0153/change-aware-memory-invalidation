@@ -4,7 +4,7 @@ import { appendFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { historyAllowed } from './permissions.js';
-import { project } from './projection.js';
+import { prepareProjection, project } from './projection.js';
 import { adaptersKnown } from './admission.js';
 const FRAME = 8 * 1024 * 1024;
 const sha = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -101,8 +101,8 @@ export default { id: 'cami.working_set', setup: async api => {
       const raw = await api.session.context({ sessionID: event.sessionID });
       if (!Array.isArray(raw)) throw new Error('raw session context type');
       stage = 'prepare';
-      const result = await client.prepare({ session_id: event.sessionID, raw,
-        messages: original, events: [...(events.get(event.sessionID)?.values() || [])] });
+      const result = await prepareProjection(client, { session_id: event.sessionID, raw,
+        messages: original, events: [...(events.get(event.sessionID)?.values() || [])] }, FRAME);
       if (result.audit?.status !== 'projected') { await record(result.audit); return; }
       stage = 'projection';
       const projected = project(original, result);
