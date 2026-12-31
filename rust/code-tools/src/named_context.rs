@@ -14,7 +14,7 @@ const MAX_MODULES: usize = 16;
 const MAX_LINKS: usize = 16;
 const MAX_HOPS: usize = 4;
 const MAX_READ_BYTES: usize = 16 * 1024 * 1024;
-const MAX_SCAN_BYTES: usize = 64 * 1024 * 1024;
+pub(crate) const MAX_SCAN_BYTES: usize = 64 * 1024 * 1024;
 const RULE: &str = "named-python/2-bundle";
 #[path = "bundle.rs"]
 mod bundle;
@@ -99,6 +99,17 @@ struct Session<'a> {
     read_bytes: usize,
     scan_bytes: usize,
     drifted: bool,
+}
+pub(crate) fn validate_names(names: &[String]) -> Result<()> {
+    if names.is_empty() || names.len() > 8 {
+        return Err("names must contain 1..8 Python source names".into());
+    }
+    for name in names {
+        if name.len() > 256 || name.split('.').count() > 16 || !name.split('.').all(identifier) {
+            return Err(format!("invalid Python source name: {name}"));
+        }
+    }
+    Ok(())
 }
 fn identifier(s: &str) -> bool {
     let mut chars = s.chars();
@@ -884,14 +895,7 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
         .ok_or("arguments must be object")?
         .remove("cursor");
     let a: Args = serde_json::from_value(args).map_err(|e| e.to_string())?;
-    if a.names.is_empty() || a.names.len() > 8 {
-        return Err("names must contain 1..8 Python source names".into());
-    }
-    for name in &a.names {
-        if name.len() > 256 || name.split('.').count() > 16 || !name.split('.').all(identifier) {
-            return Err(format!("invalid Python source name: {name}"));
-        }
-    }
+    validate_names(&a.names)?;
     if !(512..=131072).contains(&a.max_bytes) {
         return Err("max_bytes must be 512..131072".into());
     }

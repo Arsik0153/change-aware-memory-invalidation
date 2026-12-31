@@ -599,3 +599,89 @@ and common adapter hashes. It uses four authored provider requests, no real mode
 calls, no real credentials, and no external network. Earlier failed attempts
 remain available. This proof does not exercise compaction or interrupt races,
 measure quality, or establish the 2× workflow target.
+
+## Optional Python first lookup with code_focus
+
+For a Python edit with unknown paths, append `--focus` to the MCP server
+command in a private copy of the working-set template. Keep the existing
+archive settings and leave the retention companion command unchanged.
+
+```sh
+/ABS/CAMI/rust/code-tools/target/release/cami-code-tools \
+  --root /ABS/TARGET_REPO --profile working-set \
+  --history-root /ABS/PRIVATE_CAMI_HISTORY --focus
+```
+
+The task pilot used this flag and the following hint appended to the agent's
+existing system instruction after a blank line. The hint is optional.
+
+> For named Python changes, start with code_focus on the relevant names to locate source, stubs and tests together. Read any missing details before editing.
+
+This adds one read-only tool, `cami_code_code_focus` with the template's prefix.
+It uses ordinary MCP permissions and scans only on explicit calls. The existing
+retention policy leaves exchanges containing `code_focus` in the outgoing
+context. Without the flag the original catalog is unchanged. Other profiles and
+`--retention-stdio` mode reject the flag.
+
+Pass 1–8 Python names in priority order, for example
+
+```json
+{"names":["Client.new_method","parse_config"],"max_bytes":7168}
+```
+
+The result gives workspace-relative paths, one-based inclusive spans and
+source excerpts. Short functions usually fit in full. Large classes show
+a header and direct method names with line numbers. Try a proposed method
+name to locate the owning class before the method exists. Stub signatures
+and example test lines can appear in the same response. Decorated definitions
+start at the first decorator. An ellipsis on a separate line can mark omitted
+source between a definition's beginning and end.
+
+Results are always partial. Matching uses the final name and optional immediate
+owner or module, with no import resolution or execution. A `candidate` is an
+unverified declaration line or signature when parsing fails. Test hits use
+exact words in conventional test files or directories and can refer to
+unrelated objects. Use `code_read` for more lines or a fresh hash for
+`code_apply`, and `code_context` for Python definitions and static exports.
+There is no continuation or automatic insertion into model requests.
+
+The text budget includes the footer and defaults to 7168 bytes (512–8192).
+Hidden paths and symlinks are excluded. Discovery reads in-workspace
+`.ignore`, `.gitignore` and `.git/info/exclude` in that priority order.
+For each kind, nearer rules take priority. There are no global rules or
+external gitdir redirects. Symlinked rules, unreadable or malformed rules
+and rule files exceeding 1 MiB in total fail the lookup. Use explicit
+`code_read` paths in that case. These safeguards apply to `code_focus`.
+
+Discovery visits up to 20,000 regular files, scans up to 64 MiB
+of Python source and attempts at most 24 parses. Binary, invalid UTF-8 and
+oversized inputs are skipped and conservatively charged 4 MiB each. The
+footer's `skipped_count` includes files skipped for work limits. At most
+12 source matches and three test lines are selected, subject to the budget.
+
+On workspaces above the discovery limit, switch to `code_context` with
+`paths` set to the relevant directories. `code_focus` itself accepts only
+`names` and `max_bytes`. For a restricted context window, account for the
+additional tool schema and the optional hint before enabling this profile.
+
+### Task pilot
+
+The [per-task measurements](../../reports/10wh-focus-20261231.csv) use
+OpenCode 2.2.5 with `openai/gpt-6.1-sol#high`. The two discovery tasks
+reused controls from the first pilot. All three conditions ran fresh on
+the third repository. Each condition has one observation per task.
+The pilot used the common benchmark agent, the flag and the hint together.
+
+Across these three tasks the experimental profile used 311,393 total
+tokens and 27 model turns, compared with 366,889 and 31 for the original
+working set. Excluding cache reads, usage grew 3.9%. Total time differed
+by under one second. On the third repository the experimental profile
+took 14.5 seconds longer. The native baseline used 355,415 tokens and
+26 turns. The combined profile also changes the catalog and workflow
+instruction and was slower on both discovery tasks than focus alone.
+
+The measured binary predates the ignore, BOM, stub and multi-name fixes.
+Replaying all five focus requests with the final code reproduced four
+responses byte for byte. The third repository's query now shows test
+examples for more of the requested methods. The times describe the pilot
+build. The replay measures tool replies only.

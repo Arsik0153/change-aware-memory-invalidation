@@ -1,6 +1,7 @@
 mod bindings;
 mod context;
 mod evidence;
+mod focus;
 mod history;
 mod named_context;
 mod relations;
@@ -22,7 +23,7 @@ fn tool_schema(name: &str, description: &str, properties: Value, required: Value
 enum Profile {
     Compatibility,
     Context,
-    WorkingSet,
+    WorkingSet { focus: bool },
 }
 fn catalog(profile: Profile) -> Value {
     let page = json!({"type":"integer","minimum":512,"maximum":131072,"default":16000});
@@ -60,8 +61,21 @@ fn catalog(profile: Profile) -> Value {
             .unwrap()
             .remove("view");
     }
-    if profile == Profile::WorkingSet {
+    if matches!(profile, Profile::WorkingSet { .. }) {
         catalog["tools"].as_array_mut().unwrap().push(tool_schema("code_history","Recover an exact archived historical tool exchange by its receipt reference. Returns original arguments/results/envelope as data, never executes them or substitutes current source. Paginated UTF-8 archive record; repeat arguments with continuation.",json!({"ref":{"type":"string","description":"Exact opaque archive reference from a context retention receipt"},"max_bytes":page,"cursor":cursor}),json!(["ref"])));
+    }
+    if matches!(profile, Profile::WorkingSet { focus: true }) {
+        let mut tool = tool_schema(
+            "code_focus",
+            "Start here for Python edits when paths are unknown. Give names like Client.send or parse_config to find function bodies, class methods (even for a new method), .pyi stubs and test lines together. Partial lexical matches.",
+            json!({
+                "names":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"string"}},
+                "max_bytes":{"type":"integer","minimum":512,"maximum":8192,"default":focus::DEFAULT_BYTES}
+            }),
+            json!(["names"]),
+        );
+        tool["annotations"] = json!({"readOnlyHint":true});
+        catalog["tools"].as_array_mut().unwrap().push(tool);
     }
     catalog
 }
@@ -160,7 +174,7 @@ fn dispatch_archived(
         "ping" => Ok(json!({})),
         "tools/list" if *phase == 2 => {
             let mut value = catalog(profile);
-            if profile == Profile::WorkingSet {
+            if matches!(profile, Profile::WorkingSet { .. }) {
                 let namespace = archive.ok_or("history archive unavailable")?.namespace();
                 for tool in value["tools"].as_array_mut().unwrap() {
                     if tool["name"] == "code_history" {
@@ -193,7 +207,10 @@ fn dispatch_archived(
                     }
                 }
                 "code_apply" => tools::apply(workspace, args),
-                "code_history" if profile == Profile::WorkingSet => archive
+                "code_focus" if matches!(profile, Profile::WorkingSet { focus: true }) => {
+                    focus::run(workspace, args)
+                }
+                "code_history" if matches!(profile, Profile::WorkingSet { .. }) => archive
                     .ok_or("history archive unavailable".to_owned())
                     .and_then(|store| store.read(args)),
                 _ => Err("unknown tool".into()),
@@ -213,25 +230,34 @@ fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut root = None;
     let mut profile = Profile::Compatibility;
     let mut profile_seen = false;
+    let mut focus = false;
     let mut history_root = None;
     let mut retention_stdio = false;
     let mut tool_prefix = "cami_code_".to_owned();
     while let Some(flag) = args.next() {
         match flag.to_str() {
             Some("--root") if root.is_none()=>root=Some(PathBuf::from(args.next().ok_or("missing --root value")?)),
-            Some("--profile") if !profile_seen=>{profile_seen=true;profile=match args.next().and_then(|v|v.to_str().map(str::to_owned)).as_deref(){Some("context")=>Profile::Context,Some("working-set")=>Profile::WorkingSet,Some("compatibility")=>Profile::Compatibility,_=>return Err("--profile must be context, working-set or compatibility".into())};},
+            Some("--profile") if !profile_seen=>{profile_seen=true;profile=match args.next().and_then(|v|v.to_str().map(str::to_owned)).as_deref(){Some("context")=>Profile::Context,Some("working-set")=>Profile::WorkingSet { focus: false },Some("compatibility")=>Profile::Compatibility,_=>return Err("--profile must be context, working-set or compatibility".into())};},
             Some("--history-root") if history_root.is_none()=>history_root=Some(PathBuf::from(args.next().ok_or("missing history root")?)),
             Some("--retention-stdio") if !retention_stdio=>retention_stdio=true,
+            Some("--focus") if !focus=>focus=true,
             Some("--tool-prefix")=>tool_prefix=args.next().and_then(|s|s.to_str().map(str::to_owned)).ok_or("missing tool prefix")?,
-            _=>return Err("usage: cami-code-tools --root ABSOLUTE_WORKSPACE [--profile context|compatibility]".into()),
+            _=>return Err("usage: cami-code-tools --root ABSOLUTE_WORKSPACE [--profile context|compatibility|working-set] [--history-root PATH] [--focus]".into()),
         }
+    }
+    if focus {
+        if !matches!(profile, Profile::WorkingSet { .. }) || retention_stdio {
+            return Err("--focus requires --profile working-set in MCP mode".into());
+        }
+        profile = Profile::WorkingSet { focus: true };
     }
     let root = root.ok_or("--root is required")?;
     if !root.is_absolute() {
         return Err("--root must be absolute".into());
     }
     let workspace = Workspace::new(&root).map_err(io::Error::other)?;
-    if (profile == Profile::WorkingSet || retention_stdio) && history_root.is_none() {
+    if (matches!(profile, Profile::WorkingSet { .. }) || retention_stdio) && history_root.is_none()
+    {
         return Err("working-set/retention requires --history-root outside workspace".into());
     }
     if tool_prefix.len() > 64
