@@ -54,6 +54,36 @@ def test_labels_do_not_affect_run(tmp_path):
         assert read_jsonl(tmp_path / "first" / f"{artifact}.jsonl") == read_jsonl(tmp_path / "second" / f"{artifact}.jsonl")
 
 
+def test_validation_lookups_are_local_to_each_child_and_lazy_on_cache_hits(tmp_path, monkeypatch):
+    from cami.index import CodeIndex
+    from cami.repository import Snapshot
+
+    config = create_fixture(tmp_path / "fixture").parent / "all_validate.json"
+    data = read_json(config)
+    data["cache_dir"] = "cache"
+    config.write_text(json.dumps(data))
+    blob_reads, limitation_reads = [], []
+    by_path, limitations = Snapshot.by_path, CodeIndex.limitations
+
+    def read_blobs(snapshot):
+        blob_reads.append(snapshot.revision)
+        return by_path(snapshot)
+
+    def read_limitations(index):
+        limitation_reads.append(index.revision)
+        return limitations(index)
+
+    monkeypatch.setattr(Snapshot, "by_path", read_blobs)
+    monkeypatch.setattr(CodeIndex, "limitations", read_limitations)
+    run_experiment(config, tmp_path / "cold")
+    assert blob_reads == limitation_reads == data["child_commits"]
+    run_experiment(config, tmp_path / "warm")
+    assert blob_reads == data["child_commits"] * 2
+    assert limitation_reads == data["child_commits"]
+    for path in (tmp_path / "cold" / "evidence").glob("*.json"):
+        assert path.read_bytes() == (tmp_path / "warm" / "evidence" / path.name).read_bytes()
+
+
 def test_uncertainty_rechecked(repo):
     a = repo.commit({"module.py": "def f(): pass\n"})
     b = repo.commit({"module.py": "def f(\n"})
