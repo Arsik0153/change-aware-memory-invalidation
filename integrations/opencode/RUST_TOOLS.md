@@ -411,6 +411,44 @@ server does not roll back over possible external edits. Unpublished temporary
 files are removed on normal error/drop; a killed process can leave
 `.cami-code-tools-PID-N` files. Inspect them before manual cleanup.
 
+## Optional coding workflow
+
+For coding tasks, [coding-workflow.txt](coding-workflow.txt) suggests combining
+related edits, reusing earlier findings and keeping every check result visible.
+Use it with a private copy of a working-set configuration. It adds guidance to
+the existing system prompt and leaves the tool inventory and limits unchanged.
+
+From the CAMI repository root, create a new configuration with the suffix added
+once. Supply a JSON config with the template's `rust_tools` agent and resolved
+absolute paths. Keep the existing working-set environment variables.
+
+```sh
+python3 - /absolute/private/working-set.json /absolute/private/workflow.json <<'PYTHON'
+import json
+import os
+import sys
+from pathlib import Path
+
+config = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+agent = config["agents"]["rust_tools"]
+suffix = Path("integrations/opencode/coding-workflow.txt").read_text(encoding="utf-8").strip()
+if suffix not in agent["system"]:
+    agent["system"] += "\n\n" + suffix
+os.umask(0o077)
+with Path(sys.argv[2]).open("x", encoding="utf-8") as output:
+    json.dump(config, output, indent=2)
+PYTHON
+```
+
+Set `OPENCODE_CONFIG` to the new file when launching a fresh instance.
+Switch back to the original file to disable the instruction.
+
+In a [three-task pilot](../../reports/10wh-workflow-pilot-20261231.csv), appending
+the instruction to the benchmark agent reduced total time by 3.16% and session
+tokens by 22.24% versus the original working set. Excluding cache reads, usage
+rose by 21.78%. The benchmark used OpenCode 2.2.5 with one attempt per task and
+configuration. Its system prompt differs from the distributed template.
+
 ## Opt-in recoverable working set (v0.8)
 
 The `working-set` profile adds read-only `code_history` to the context catalog.
@@ -551,14 +589,6 @@ All setup, archive I/O, receipts, extra schema/context tokens, recovery calls,
 retries and later re-reads belong in workflow costs. Cold and natural multi-turn
 measurements answer different questions; this implementation alone proves no
 speedup or quality equivalence.
-
-### Optional coding workflow
-
-To encourage focused searches, coherent patches and grouped checks, keep the
-existing `agents.rust_tools.system` prompt in your local working-set JSON config.
-Just before its closing quote, insert `\n\n` followed by the single line from
-[coding-workflow.txt](coding-workflow.txt) once. If you renamed the agent, use
-its `system` field. Remove the added text and separator to disable it.
 
 ## Verification and measurement
 
