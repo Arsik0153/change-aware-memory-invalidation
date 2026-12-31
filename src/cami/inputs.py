@@ -32,6 +32,7 @@ def check_inputs(config_path: Path) -> Inputs:
     claims = load_jsonl(base / config.claims_path, Claim, "claim_id")
     provenance = load_jsonl(base / config.provenance_path, Provenance, "claim_id")
     receipts = load_jsonl(base / config.parent_receipts_path, ParentReceipt, "claim_id")
+    evidence = EvidenceChecks()
     claim_by_id = {claim.claim_id: claim for claim in claims}
     ids = set(claim_by_id)
     if not ids:
@@ -77,11 +78,38 @@ def check_inputs(config_path: Path) -> Inputs:
                 raise InputError("real behavior parent receipts require independent frozen-probe testing")
             if claim.kind == "prose" and receipt.confirmation_type != "human_review":
                 raise InputError("real prose parent receipts require human review")
-        if file_hash(within(base, receipt.evidence_path)) != receipt.evidence_sha256:
-            raise InputError("parent evidence hash mismatch")
+        evidence.check(within(base, receipt.evidence_path), receipt)
     if config.graph_views_path is not None:
         for revision in (parent, *children):
             view = load(base / config.graph_views_path / f"{revision}.json", GraphView)
             if view.commit != revision:
                 raise InputError("graph view revision mismatch")
     return Inputs(config, base, tuple(sorted(claims, key=lambda c: c.claim_id)), provenance, receipts)
+
+
+class EvidenceChecks:
+    """Verify each receipt, sharing file hashes only within one pass."""
+
+    def __init__(self, *, for_copy: bool = False) -> None:
+        self.for_copy = for_copy
+        self._verified: dict[str, tuple[Path, tuple[int, ...], str]] = {}
+
+    def check(self, path: Path, receipt: ParentReceipt) -> bytes | None:
+        """In the copy pass, return the exact bytes hashed on a fresh read."""
+        info = path.stat()
+        stamp = (info.st_dev, info.st_ino, info.st_mode, info.st_size,
+                 info.st_mtime_ns, info.st_ctime_ns)
+        verified = (path, stamp, receipt.evidence_sha256)
+        if self._verified.get(receipt.evidence_path) == verified:
+            return None
+        if self.for_copy:
+            from hashlib import sha256
+            data = path.read_bytes()
+            actual = sha256(data).hexdigest()
+        else:
+            data = None
+            actual = file_hash(path)
+        if actual != receipt.evidence_sha256:
+            raise InputError("parent evidence hash mismatch")
+        self._verified[receipt.evidence_path] = verified
+        return data

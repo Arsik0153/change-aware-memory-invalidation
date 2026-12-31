@@ -35,6 +35,28 @@ def _graph(inputs: Inputs, index: CodeIndex) -> CodeIndex:
                    global_unresolved=view.global_unresolved)
 
 
+def _copy_parent_evidence(inputs: Inputs, output: Path, hashes: dict[str, str]) -> None:
+    from cami.inputs import EvidenceChecks
+
+    # Check sources afresh after preflight, even when two paths claim the same hash.
+    evidence = EvidenceChecks(for_copy=True)
+    directory = output / "evidence" / "parent"
+    copied: set[str] = set()
+    for receipt in inputs.receipts:
+        path = within(inputs.base_dir, receipt.evidence_path)
+        data = evidence.check(path, receipt)
+        sha = receipt.evidence_sha256
+        if data is not None and sha not in copied:
+            write_bytes(directory / sha, data)
+            copied.add(sha)
+        del data  # Release this file before reading another.
+        hashes[f"parent_evidence/{receipt.claim_id}"] = sha
+    # Check shared destinations before execution can publish a complete manifest.
+    for sha in copied:
+        if file_hash(directory / sha) != sha:
+            raise IncompleteError("parent evidence copy hash mismatch")
+
+
 def run_experiment(config_path: Path, output_dir: Path) -> dict[str, Any]:
     preflight_start, preflight_cpu = time.perf_counter(), time.process_time()
     inputs = check_inputs(config_path)
@@ -69,10 +91,7 @@ def run_experiment(config_path: Path, output_dir: Path) -> dict[str, Any]:
         if config.graph_views_path is not None:
             for revision in (config.parent_commit, *config.child_commits):
                 manifest["input_hashes"][f"graph/{revision}"] = file_hash(inputs.base_dir / config.graph_views_path / f"{revision}.json")
-        for receipt in inputs.receipts:
-            evidence = within(inputs.base_dir, receipt.evidence_path)
-            manifest["input_hashes"][f"parent_evidence/{receipt.claim_id}"] = file_hash(evidence)
-            write_bytes(output_dir / "evidence" / "parent" / receipt.evidence_sha256, evidence.read_bytes())
+        _copy_parent_evidence(inputs, output_dir, manifest["input_hashes"])
         for claim in inputs.claims:
             if isinstance(claim.predicate, Behavior):
                 manifest["input_hashes"][f"probe/{claim.claim_id}"] = claim.predicate.probe_sha256
