@@ -15,7 +15,7 @@ import pytest
 
 from cami.cli import main
 from cami.errors import IncompleteError
-from cami.product import store, worktree
+from cami.product import inputs, store, worktree
 from cami.symbol_search import find_symbols
 
 
@@ -627,6 +627,74 @@ def test_source_exclusion_does_not_hide_active_ignore_policy(repo, prefix):
     assert second["snapshot"]["policy"]["ignore_fingerprint"] != first["snapshot"]["policy"]["ignore_fingerprint"]
     assert not second["observation"]["cache_reused"]
     assert lookup(repo.root, "target", *args)["observation"]["cache_reused"]
+
+
+def test_prefix_lookup_matches_linear_scan_without_iterating_prefixes():
+    class Prefixes(set):
+        def __iter__(self):
+            raise AssertionError("prefix lookup scanned the set")
+
+    paths = (".", "src", "src2", "src/a", "src/ab", "src/a/π.py", "src/a/π.py/child",
+             "src/a/π.pyx", ".hidden", "a\nb", "a\nb/z.py")
+    for group in ((), (".",), ("src/a", "a\nb"), ("src/a/π.py",), paths[1:]):
+        prefixes = Prefixes(group)
+        for path in paths:
+            assert worktree._within_any(path, prefixes) == any(inputs.within(path, p) for p in group)
+
+
+def test_capture_probe_prefixes_and_independent_ignore_check(repo, monkeypatch):
+    repo.commit({"src/tracked.py": "pass\n", "src/tmp2/keep.py": "pass\n",
+                 "src/private2/keep.py": "pass\n", "src/private/drop.py": "pass\n"})
+    (repo.root / ".gitignore").write_text("src/tmp/\nsrc/tracked.py\n*.skip.py\n")
+    (repo.root / "src/tmp").mkdir()
+    (repo.root / "src/link.py").symlink_to("tracked.py")
+    expected = {
+        "src/tracked.py": "present",
+        "src/tmp2/keep.py": "present",
+        "src/private2/keep.py": "present",
+        "src/private/drop.py": "excluded",
+        "src/tmp/deep/a.py": "ignored",
+        "src/tmp/excluded.py": "excluded",
+        "src/tmp/build/a.py": "excluded",
+        "src/missing.skip.py": "ignored",
+        "src/missing.py": "absent",
+        "src/link.py": "unavailable",
+        "src/local/state.py": "excluded",
+    }
+    probes = tuple(sorted(expected))
+    check = worktree._ignored_paths
+
+    def independent_checks(root, paths):
+        if paths == probes:
+            # Only the walk reports the ignored directory. Only this query sees missing files.
+            return {"src/tracked.py", "src/missing.skip.py", "src/tmp/excluded.py"}
+        return check(root, paths)
+
+    monkeypatch.setattr(worktree, "_ignored_paths", independent_checks)
+    excluded = ("src/private", "src/tmp/excluded.py")
+    captured = worktree.capture(repo.root, None, excluded, repo.root / "src/local",
+                                probes[::-1] + probes)
+    assert captured.policy.source_roots == ("src", ".")
+    assert tuple(item.path for item in captured.path_coverage) == probes
+    assert {item.path: item.status for item in captured.path_coverage} == expected
+
+
+def test_capture_root_ancestors_are_traversed_but_are_not_source_files(repo):
+    repo.commit({"pkg/deep/api.py": "pass\n", "pkg/deeper/other.py": "pass\n",
+                 "pkg/out.py": "pass\n", "file.py": "pass\n", "single.py": "pass\n"})
+    (repo.root / "linked").symlink_to("pkg", target_is_directory=True)
+    roots = ("single.py", "pkg/deep", "linked/src", "file.py/child", "pkg/deep")
+    probes = ("file.py", "pkg/deep/api.py", "pkg/deeper/other.py", "pkg/out.py", "single.py")
+    captured = worktree.capture(repo.root, roots, (), store.state_base(), probes)
+    assert captured.policy.source_roots == tuple(sorted(set(roots)))
+    assert [(e.path, e.kind) for e in captured.entries] == [
+        ("linked", "symlink"), ("pkg/deep/api.py", "file"), ("single.py", "file")]
+    assert [item.status for item in captured.path_coverage] == [
+        "excluded", "present", "excluded", "excluded", "present"]
+    assert captured == worktree.capture(repo.root, roots[::-1], (), store.state_base(), probes)
+    excluded = worktree.capture(repo.root, (".",), (".",), store.state_base(), probes)
+    assert not excluded.entries
+    assert [item.status for item in excluded.path_coverage] == ["excluded"] * len(probes)
 
 
 @pytest.mark.parametrize("artifact", ["index.json", "manifest.json", "current.json", "generation", "generations"])

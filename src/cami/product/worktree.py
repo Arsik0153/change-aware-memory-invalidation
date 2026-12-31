@@ -10,7 +10,7 @@ from typing import Literal
 
 from cami.errors import IncompleteError, InputError, ResourceError
 from cami.models import safe_path
-from cami.product.inputs import EXCLUDED_DIRS, ROOT_OUTPUTS, code_input, configuration_inputs
+from cami.product.inputs import CODE_SUFFIXES, EXCLUDED_DIRS, ROOT_OUTPUTS, configuration_inputs
 from cami.product.models import Capture, CapturedPath, CapturePolicy, InputEntry, digest
 from cami.repository import MAX_FILE_BYTES, Blob, git
 
@@ -93,8 +93,17 @@ def _external_ignore(path: Path) -> tuple[str, str | None]:
         os.close(fd)
 
 
-def _within(path: str, prefix: str) -> bool:
-    return prefix == "." or path == prefix or path.startswith(prefix + "/")
+def _within_any(path: str, prefixes: set[str]) -> bool:
+    """Only the path itself and its slash-delimited ancestors can match a canonical path."""
+    if not prefixes:
+        return False
+    if "." in prefixes:
+        return True
+    while path:
+        if path in prefixes:
+            return True
+        path = path.rpartition("/")[0]
+    return False
 
 
 def _ignored_paths(root: Path, paths: tuple[str, ...]) -> set[str]:
@@ -135,11 +144,14 @@ def capture(root: Path, source_roots: tuple[str, ...] | None,
 def _capture(root: Path, source_roots: tuple[str, ...] | None,
              excluded_paths: tuple[str, ...], state_base: Path,
              probe_paths: tuple[str, ...]) -> Capture:
-    roots = tuple(sorted(set(source_roots))) if source_roots is not None else (".",)
+    root_paths = set(source_roots) if source_roots is not None else {"."}
+    roots = tuple(sorted(root_paths))
     if not roots:
         raise InputError("at least one source root is required")
     for path in (*roots, *excluded_paths, *probe_paths):
         safe_path(path)
+    root_parents = {parent.as_posix() for path in roots
+                    for parent in PurePosixPath(path).parents}
     excluded = set(excluded_paths)
     if state_base.is_relative_to(root):
         excluded.add(state_base.relative_to(root).as_posix())
@@ -176,6 +188,9 @@ def _capture(root: Path, source_roots: tuple[str, ...] | None,
     blobs: list[Blob] = []
     directories: dict[str, set[str]] = {}
     ignored_prefixes: set[str] = set()
+
+    def is_source(path: str) -> bool:
+        return path.endswith(CODE_SUFFIXES) and _within_any(path, root_paths)
 
     def record_config(fd: int, name: str, path: str) -> bytes | None:
         content, sha, info = _read_file(fd, name)
@@ -216,9 +231,9 @@ def _capture(root: Path, source_roots: tuple[str, ...] | None,
                 else:
                     raise IncompleteError(f"capture_ignore_unsupported: {path}: "
                                           "expected regular .gitignore file")
-            if any(_within(path, item) for item in excluded):
+            if _within_any(path, excluded):
                 continue
-            if not any(_within(path, item) or _within(item, path) for item in roots):
+            if path not in root_parents and not _within_any(path, root_paths):
                 continue
             candidates.append((path, child))
         ignored: set[str] = set()
@@ -237,9 +252,7 @@ def _capture(root: Path, source_roots: tuple[str, ...] | None,
             kind: LiteralKind
             uncertain_input = ((stat.S_ISLNK(info.st_mode) and not path.endswith(".json"))
                                or path in submodules)
-            if (not stat.S_ISDIR(info.st_mode) and not code_input(path, roots)
-                    and not (uncertain_input and any(_within(path, item) or _within(item, path)
-                                                     for item in roots))):
+            if not stat.S_ISDIR(info.st_mode) and not uncertain_input and not is_source(path):
                 continue
             if path in submodules:
                 kind, limitation, size = "submodule", "submodule_unsupported", 0
@@ -336,12 +349,12 @@ def _capture(root: Path, source_roots: tuple[str, ...] | None,
     for path in sorted(set(probe_paths)):
         parts = PurePosixPath(path).parts
         status: Literal["present", "absent", "excluded", "ignored", "unavailable"]
-        if (not code_input(path, roots)
-                or any(_within(path, item) for item in excluded)
+        if (not is_source(path)
+                or _within_any(path, excluded)
                 or any(part in EXCLUDED_DIRS for part in parts)
                 or parts[0] in ROOT_OUTPUTS):
             status = "excluded"
-        elif (any(_within(path, item) for item in ignored_prefixes)
+        elif (_within_any(path, ignored_prefixes)
               or (path in ignored_probes and path not in tracked)):
             status = "ignored"
         elif path in present:
