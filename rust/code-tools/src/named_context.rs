@@ -14,7 +14,7 @@ const MAX_MODULES: usize = 16;
 const MAX_LINKS: usize = 16;
 const MAX_HOPS: usize = 4;
 const MAX_READ_BYTES: usize = 16 * 1024 * 1024;
-const MAX_SCAN_BYTES: usize = 64 * 1024 * 1024;
+pub(crate) const MAX_SCAN_BYTES: usize = 64 * 1024 * 1024;
 const RULE: &str = "named-python/2-bundle";
 #[path = "bundle.rs"]
 mod bundle;
@@ -100,6 +100,17 @@ struct Session<'a> {
     scan_bytes: usize,
     drifted: bool,
 }
+pub(crate) fn validate_names(names: &[String]) -> Result<()> {
+    if names.is_empty() || names.len() > 8 {
+        return Err("names must contain 1..8 Python source names".into());
+    }
+    for name in names {
+        if name.len() > 256 || name.split('.').count() > 16 || !name.split('.').all(identifier) {
+            return Err(format!("invalid Python source name: {name}"));
+        }
+    }
+    Ok(())
+}
 fn identifier(s: &str) -> bool {
     let mut chars = s.chars();
     chars
@@ -136,45 +147,53 @@ fn declaration_candidate(text: &str, name: &str) -> bool {
         })
     })
 }
+pub(crate) fn python_files(
+    workspace: &Workspace,
+    paths: &[String],
+    include_stubs: bool,
+) -> Result<BTreeSet<String>> {
+    let mut files = BTreeSet::new();
+    let mut visited = 0;
+    for entry in WalkBuilder::new(&workspace.root)
+        .hidden(true)
+        .parents(false)
+        .git_global(false)
+        .require_git(false)
+        .follow_links(false)
+        .filter_entry(|e| e.file_name() != ".git")
+        .build()
+    {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if !entry.file_type().map(|f| f.is_file()).unwrap_or(false) {
+            continue;
+        }
+        let path = entry
+            .path()
+            .strip_prefix(&workspace.root)
+            .map_err(|e| e.to_string())?
+            .to_str()
+            .ok_or("non UTF-8 filename")?
+            .to_owned();
+        if !paths.is_empty()
+            && !paths
+                .iter()
+                .any(|p| p.is_empty() || path == *p || std::path::Path::new(&path).starts_with(p))
+        {
+            continue;
+        }
+        visited += 1;
+        if visited > 20000 {
+            return Err("context discovery exceeds 20000 files; restrict paths".into());
+        }
+        if path.ends_with(".py") || (include_stubs && path.ends_with(".pyi")) {
+            files.insert(path);
+        }
+    }
+    Ok(files)
+}
 impl<'a> Session<'a> {
     fn new(workspace: &'a Workspace, paths: &[String]) -> Result<Self> {
-        let mut files = BTreeSet::new();
-        let mut visited = 0;
-        for entry in WalkBuilder::new(&workspace.root)
-            .hidden(true)
-            .parents(false)
-            .git_global(false)
-            .require_git(false)
-            .follow_links(false)
-            .filter_entry(|e| e.file_name() != ".git")
-            .build()
-        {
-            let entry = entry.map_err(|e| e.to_string())?;
-            if !entry.file_type().map(|f| f.is_file()).unwrap_or(false) {
-                continue;
-            }
-            let path = entry
-                .path()
-                .strip_prefix(&workspace.root)
-                .map_err(|e| e.to_string())?
-                .to_str()
-                .ok_or("non UTF-8 filename")?
-                .to_owned();
-            if !paths.is_empty()
-                && !paths.iter().any(|p| {
-                    p.is_empty() || path == *p || std::path::Path::new(&path).starts_with(p)
-                })
-            {
-                continue;
-            }
-            visited += 1;
-            if visited > 20000 {
-                return Err("context discovery exceeds 20000 files; restrict paths".into());
-            }
-            if path.ends_with(".py") {
-                files.insert(path);
-            }
-        }
+        let files = python_files(workspace, paths, false)?;
         let mut roots = vec![String::new()];
         if files.iter().any(|p| p.starts_with("src/")) {
             roots.push("src".into());
@@ -884,14 +903,7 @@ pub fn run(workspace: &Workspace, args: Value) -> Result<Value> {
         .ok_or("arguments must be object")?
         .remove("cursor");
     let a: Args = serde_json::from_value(args).map_err(|e| e.to_string())?;
-    if a.names.is_empty() || a.names.len() > 8 {
-        return Err("names must contain 1..8 Python source names".into());
-    }
-    for name in &a.names {
-        if name.len() > 256 || name.split('.').count() > 16 || !name.split('.').all(identifier) {
-            return Err(format!("invalid Python source name: {name}"));
-        }
-    }
+    validate_names(&a.names)?;
     if !(512..=131072).contains(&a.max_bytes) {
         return Err("max_bytes must be 512..131072".into());
     }

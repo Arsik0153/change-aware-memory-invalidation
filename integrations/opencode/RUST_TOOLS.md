@@ -599,3 +599,51 @@ and common adapter hashes. It uses four authored provider requests, no real mode
 calls, no real credentials, and no external network. Earlier failed attempts
 remain available. This proof does not exercise compaction or interrupt races,
 measure quality, or establish the 2× workflow target.
+
+## Optional Python first lookup with code_focus
+
+For a Python edit with unknown paths, append `--focus` to the MCP server
+command in a private copy of the working-set template. Keep the existing
+archive settings and leave the retention companion command unchanged.
+
+```sh
+/ABS/CAMI/rust/code-tools/target/release/cami-code-tools \
+  --root /ABS/TARGET_REPO --profile working-set \
+  --history-root /ABS/PRIVATE_CAMI_HISTORY --focus
+```
+
+This adds one read-only tool, `cami_code_code_focus` with the template's prefix.
+It uses ordinary MCP permissions and scans only on explicit calls. The existing
+retention policy leaves exchanges containing `code_focus` in the outgoing
+context. Without the flag the original catalog is unchanged. The flag is rejected in
+other profiles and in `--retention-stdio` mode.
+
+Pass 1–8 Python names in priority order, for example
+
+```json
+{"names":["Client.new_method","parse_config"],"max_bytes":7168}
+```
+
+The result gives workspace-relative paths, one-based inclusive spans and
+source excerpts. Short functions usually fit in full. Large classes show
+a header and direct method names with line numbers. Try a proposed method
+name to locate the owning class before the method exists. Stub signatures
+and example test lines can appear in the same response. Decorated definitions
+start at the first decorator. An ellipsis on a separate line can mark omitted
+source between a definition's beginning and end.
+
+Results are always partial. Matching uses the final name and optional immediate
+owner or module, with no import resolution or execution. A `candidate` is an
+unverified declaration line or signature when parsing fails. Test hits use
+exact words in conventional test files or directories and can refer to
+unrelated objects. Use `code_read` for more lines or a fresh hash for
+`code_apply`, and `code_context` for Python definitions and static exports.
+There is no continuation or automatic insertion into model requests.
+
+The text budget includes the footer and defaults to 7168 bytes (512–8192).
+Discovery uses the same workspace and ignore rules as named context, excluding
+hidden paths and symlinks. It visits up to 20,000 files, scans up to 64 MiB
+of Python source and attempts at most 24 parses. Binary, invalid UTF-8 and
+oversized inputs are skipped and conservatively charged 4 MiB each. The
+footer's `skipped_count` includes files skipped for work limits. At most
+12 source matches and three test lines are selected, subject to the budget.

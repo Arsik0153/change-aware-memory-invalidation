@@ -45,10 +45,7 @@ pub struct Resolver {
     parser: Option<Parser>,
 }
 impl Resolver {
-    fn tree(&mut self, path: &str, text: &str) -> Result<Tree, &'static str> {
-        if !path.ends_with(".py") {
-            return Err("unsupported_language");
-        }
+    fn tree(&mut self, text: &str) -> Result<Tree, &'static str> {
         if text.len() > MAX_PARSE_BYTES {
             return Err("parser_size_limit");
         }
@@ -90,8 +87,14 @@ impl Resolver {
         Ok(result)
     }
     pub fn resolve(&mut self, path: &str, text: &str) -> Resolution {
+        if !path.ends_with(".py") {
+            return Resolution::Fallback("unsupported_language");
+        }
+        self.resolve_python(text)
+    }
+    pub fn resolve_python(&mut self, text: &str) -> Resolution {
         match self
-            .tree(path, text)
+            .tree(text)
             .and_then(|tree| Self::definitions(&tree, text))
         {
             Ok(definitions) => Resolution::Parsed(definitions),
@@ -99,7 +102,10 @@ impl Resolver {
         }
     }
     pub fn analyze(&mut self, path: &str, text: &str) -> Result<Analysis, &'static str> {
-        let tree = self.tree(path, text)?;
+        if !path.ends_with(".py") {
+            return Err("unsupported_language");
+        }
+        let tree = self.tree(text)?;
         let definitions = Self::definitions(&tree, text)?;
         let bindings = crate::bindings::analyze(tree.root_node(), text, &definitions)?;
         let references = crate::relations::analyze(tree.root_node(), text, &definitions)
